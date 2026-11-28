@@ -1579,8 +1579,12 @@
         "name": "Kawalan Serangga & Makhluk Perosak",
         "desc": "Umpan anai-anai berkesan, kawalan lipas, semburan nyamuk, dan pencegahan tikus"
       },
+      "futsal_court": {
+        "name": "Gelanggang / Arena Futsal",
+        "desc": "Gelanggang futsal rumput sintetik & indoor, tempahan slot per jam, dan sesi lampu LED malam"
+      },
       "badminton_court": {
-        "name": "Gelanggang Badminton & Futsal",
+        "name": "Gelanggang Badminton & Dewan",
         "desc": "Sewa gelanggang permainan setiap jam, pasang tali raket, dan penganjuran kejohanan"
       },
       "pickleball_court": {

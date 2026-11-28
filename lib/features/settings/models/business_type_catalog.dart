@@ -425,13 +425,22 @@ class BusinessTypeCatalog {
 
     // ─── 8. Sukan & Rekreasi / Sports ────────────────────────────────────────
     const BusinessTypeItem(
+      id: 'futsal_court',
+      categoryGroup: 'sports',
+      bookingMode: 'time_slot',
+      nameKey: 'business_type.items.futsal_court.name',
+      descKey: 'business_type.items.futsal_court.desc',
+      icon: HugeIcons.strokeRoundedFootballPitch,
+      keywords: ['futsal', 'arena', 'gelanggang', 'court', 'bola', 'padang', 'turf', 'sintetik', '5v5', 'sukan'],
+    ),
+    const BusinessTypeItem(
       id: 'badminton_court',
       categoryGroup: 'sports',
       bookingMode: 'time_slot',
       nameKey: 'business_type.items.badminton_court.name',
       descKey: 'business_type.items.badminton_court.desc',
       icon: HugeIcons.strokeRoundedBadminton,
-      keywords: ['badminton', 'gelanggang', 'court', 'dewan', 'futsal', 'sukan', 'sewa', 'raket'],
+      keywords: ['badminton', 'gelanggang', 'court', 'dewan', 'sukan', 'sewa', 'raket'],
     ),
     const BusinessTypeItem(
       id: 'pickleball_court',

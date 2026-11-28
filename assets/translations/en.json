@@ -1579,8 +1579,12 @@
         "name": "Pest Control Specialist",
         "desc": "Termite treatment, cockroach, mosquito fogging, and rodent prevention"
       },
+      "futsal_court": {
+        "name": "Futsal Arena / Court",
+        "desc": "Synthetic turf & indoor futsal courts, hourly slot bookings, and LED night matches"
+      },
       "badminton_court": {
-        "name": "Badminton & Futsal Arena",
+        "name": "Badminton Court & Hall",
         "desc": "Indoor court hourly rental, racquet stringing, and tournament venues"
       },
       "pickleball_court": {

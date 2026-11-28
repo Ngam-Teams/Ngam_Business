@@ -146,8 +146,10 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
                     ? meta['phone'].toString().trim()
                     : '-',
                 'service': serviceLabel,
-                'dateTime': '${b['booking_date'] ?? 'Hari Ini'}, ${b['booking_time'] ?? ''}',
-                'staff': meta['provider_name'] ?? 'Staff',
+                'dateTime': (meta['time_range'] != null && meta['time_range'].toString().trim().isNotEmpty)
+                    ? '${b['booking_date'] ?? 'Hari Ini'}, ${meta['time_range']}'
+                    : '${b['booking_date'] ?? 'Hari Ini'}, ${b['booking_time'] ?? ''}',
+                'staff': meta['court_name'] ?? meta['provider_name'] ?? 'Staff',
                 'price': price,
                 'deposit': isPaidOnline ? price : 0.0,
                 'payment_status': payStatus,

@@ -1,6 +1,6 @@
 {
-  "version": "1.0.97",
-  "build_number": 77,
-  "released_at": "2026-11-28T18:49:24Z",
-  "changelog": "Kekalkan kelutsinaran (alpha transparency) gambar produk PNG/WebP semasa muat naik dengan membuang pemampatan JPEG paksa pada pemilih gambar produk."
+  "version": "1.0.98",
+  "build_number": 78,
+  "released_at": "2026-11-28T18:54:06Z",
+  "changelog": "Tambah jenis perniagaan khas Gelanggang / Arena Futsal (futsal_court) dengan ikon padang serta paparan julat waktu main gelanggang (cth. 21:00 – 23:00) pada kad tempahan."
 }
