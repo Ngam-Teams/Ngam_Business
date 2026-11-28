@@ -995,6 +995,7 @@
     "gps_permission_denied": "GPS permission denied. Please allow location access.",
     "gps_permission_permanent": "GPS permission permanently denied. Please allow in app settings.",
     "gps_weak_toast": "GPS signal weak. You can open the map to pin manually.",
+    "gps_drag_fallback": "Unable to detect GPS. Please drag the map to your store entrance.",
     "hours_section_title": "Operating Hours & Settings",
     "hours_section_subtitle": "Control business open hours, halal certification, and booking capacity",
     "halal_title": "Halal Certified / Muslim Friendly",

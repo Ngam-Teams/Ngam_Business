@@ -995,6 +995,7 @@
     "gps_permission_denied": "Kebenaran GPS ditolak. Sila benarkan akses lokasi.",
     "gps_permission_permanent": "Kebenaran GPS disekat kekal. Sila benarkan dalam tetapan peranti.",
     "gps_weak_toast": "Satelit GPS lemah. Anda boleh buka peta untuk pin kedai secara manual.",
+    "gps_drag_fallback": "Gagal mengesan GPS. Sila seret peta ke pintu kedai anda.",
     "hours_section_title": "Waktu Operasi & Tetapan",
     "hours_section_subtitle": "Kawal waktu buka kedai, pensijilan halal, dan kapasiti tempahan",
     "halal_title": "Pensijilan Halal / Mesra Muslim",

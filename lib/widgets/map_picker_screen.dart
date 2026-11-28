@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -85,10 +86,29 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
 
   Future<void> _fetchInitialGps() async {
     try {
-      final pos = await Geolocator.getLastKnownPosition();
+      Position? pos;
+      if (!kIsWeb) {
+        try {
+          pos = await Geolocator.getLastKnownPosition();
+        } catch (_) {}
+      }
+      if (pos == null) {
+        final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+        if (!serviceEnabled) return;
+        final permission = await Geolocator.checkPermission();
+        if (permission == LocationPermission.whileInUse ||
+            permission == LocationPermission.always) {
+          pos = await Geolocator.getCurrentPosition(
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.low,
+              timeLimit: Duration(seconds: 8),
+            ),
+          );
+        }
+      }
       if (pos != null && mounted) {
         setState(() {
-          _userGpsLocation = LatLng(pos.latitude, pos.longitude);
+          _userGpsLocation = LatLng(pos!.latitude, pos.longitude);
         });
       }
     } catch (_) {}
@@ -301,8 +321,12 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
         if (mounted && !isAuto) {
-          showGlassToast(context, 'GPS dimatikan. Sila buka tetapan lokasi.', isError: true);
-          await Geolocator.openLocationSettings();
+          showGlassToast(context, 'business_profile.gps_service_disabled'.tr(), isError: true);
+          if (!kIsWeb) {
+            try {
+              await Geolocator.openLocationSettings();
+            } catch (_) {}
+          }
         }
         return;
       }
@@ -312,7 +336,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
           if (mounted && !isAuto) {
-            showGlassToast(context, 'Keizinan GPS ditolak.', isError: true);
+            showGlassToast(context, 'business_profile.gps_permission_denied'.tr(), isError: true);
           }
           return;
         }
@@ -320,15 +344,64 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
 
       if (permission == LocationPermission.deniedForever) {
         if (mounted && !isAuto) {
-          showGlassToast(context, 'Keizinan GPS ditolak kekal.', isError: true);
-          await Geolocator.openAppSettings();
+          showGlassToast(context, 'business_profile.gps_permission_permanent'.tr(), isError: true);
+          if (!kIsWeb) {
+            try {
+              await Geolocator.openAppSettings();
+            } catch (_) {}
+          }
         }
         return;
       }
 
-      final Position? lastKnown = await Geolocator.getLastKnownPosition();
-      if (lastKnown != null) {
-        final loc = LatLng(lastKnown.latitude, lastKnown.longitude);
+      // Check last known position first as quick fallback (not supported on Web)
+      Position? lastKnown;
+      if (!kIsWeb) {
+        try {
+          lastKnown = await Geolocator.getLastKnownPosition();
+          if (lastKnown != null && mounted) {
+            final loc = LatLng(lastKnown.latitude, lastKnown.longitude);
+            setState(() {
+              _userGpsLocation = loc;
+              _currentCenter = loc;
+            });
+            _mapController.move(loc, 17.0);
+            _scheduleReverseGeocode(loc);
+          }
+        } catch (_) {}
+      }
+
+      Position? currentPos;
+      try {
+        currentPos = await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.high,
+            timeLimit: Duration(seconds: 10),
+          ),
+        );
+      } catch (_) {
+        try {
+          // Fallback to low accuracy (uses Wi-Fi/network location on Web & indoors)
+          currentPos = await Geolocator.getCurrentPosition(
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.low,
+              timeLimit: Duration(seconds: 10),
+            ),
+          );
+        } catch (_) {
+          currentPos = lastKnown;
+        }
+      }
+
+      if (currentPos == null) {
+        if (mounted && !isAuto) {
+          showGlassToast(context, 'business_profile.gps_drag_fallback'.tr(), isError: true);
+        }
+        return;
+      }
+
+      final loc = LatLng(currentPos.latitude, currentPos.longitude);
+      if (mounted) {
         setState(() {
           _userGpsLocation = loc;
           _currentCenter = loc;
@@ -337,37 +410,15 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
         _scheduleReverseGeocode(loc);
       }
 
-      Position currentPos;
-      try {
-        currentPos = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.high,
-            timeLimit: Duration(seconds: 8),
-          ),
-        );
-      } catch (_) {
-        currentPos = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.medium,
-            timeLimit: Duration(seconds: 6),
-          ),
-        );
-      }
-
-      final loc = LatLng(currentPos.latitude, currentPos.longitude);
-      setState(() {
-        _userGpsLocation = loc;
-        _currentCenter = loc;
-      });
-      _mapController.move(loc, 17.0);
-      _scheduleReverseGeocode(loc);
-
       if (mounted && !isAuto) {
-        showGlassToast(context, 'GPS dijumpai: ${currentPos.latitude.toStringAsFixed(4)}, ${currentPos.longitude.toStringAsFixed(4)}');
+        showGlassToast(context, 'business_profile.gps_success_toast'.tr(args: [
+          currentPos.latitude.toStringAsFixed(4),
+          currentPos.longitude.toStringAsFixed(4),
+        ]));
       }
     } catch (e) {
       if (mounted && !isAuto) {
-        showGlassToast(context, 'Sila seret peta ke pintu kedai anda.', isError: true);
+        showGlassToast(context, 'business_profile.gps_drag_fallback'.tr(), isError: true);
       }
     } finally {
       if (mounted) setState(() => _isLocating = false);

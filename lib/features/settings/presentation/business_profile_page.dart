@@ -2222,7 +2222,11 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
         if (mounted) {
           showGlassToast(context, 'business_profile.gps_service_disabled'.tr(), isError: true);
         }
-        await Geolocator.openLocationSettings();
+        if (!kIsWeb) {
+          try {
+            await Geolocator.openLocationSettings();
+          } catch (_) {}
+        }
         return;
       }
 
@@ -2241,40 +2245,63 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
         if (mounted) {
           showGlassToast(context, 'business_profile.gps_permission_permanent'.tr(), isError: true);
         }
-        await Geolocator.openAppSettings();
+        if (!kIsWeb) {
+          try {
+            await Geolocator.openAppSettings();
+          } catch (_) {}
+        }
         return;
       }
 
-      // Check last known position first as quick fallback
-      final Position? lastKnown = await Geolocator.getLastKnownPosition();
-      if (lastKnown != null) {
-        setState(() {
-          _latitude = lastKnown.latitude;
-          _longitude = lastKnown.longitude;
-        });
+      // Check last known position first as quick fallback (not supported on Web)
+      Position? lastKnown;
+      if (!kIsWeb) {
+        try {
+          lastKnown = await Geolocator.getLastKnownPosition();
+          if (lastKnown != null && mounted) {
+            setState(() {
+              _latitude = lastKnown!.latitude;
+              _longitude = lastKnown.longitude;
+            });
+          }
+        } catch (_) {}
       }
 
-      Position currentPos;
+      Position? currentPos;
       try {
         currentPos = await Geolocator.getCurrentPosition(
           locationSettings: const LocationSettings(
             accuracy: LocationAccuracy.high,
-            timeLimit: Duration(seconds: 8),
+            timeLimit: Duration(seconds: 10),
           ),
         );
       } catch (_) {
-        currentPos = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.medium,
-            timeLimit: Duration(seconds: 6),
-          ),
-        );
+        try {
+          // Fallback to low accuracy (uses Wi-Fi/network location on Web & indoors)
+          currentPos = await Geolocator.getCurrentPosition(
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.low,
+              timeLimit: Duration(seconds: 10),
+            ),
+          );
+        } catch (_) {
+          currentPos = lastKnown;
+        }
       }
 
-      setState(() {
-        _latitude = currentPos.latitude;
-        _longitude = currentPos.longitude;
-      });
+      if (currentPos == null) {
+        if (mounted) {
+          showGlassToast(context, 'business_profile.gps_weak_toast'.tr(), isError: true);
+        }
+        return;
+      }
+
+      if (mounted) {
+        setState(() {
+          _latitude = currentPos!.latitude;
+          _longitude = currentPos.longitude;
+        });
+      }
 
       if (_businessId != null) {
         await _service.updateBusinessProfile(_businessId!, {

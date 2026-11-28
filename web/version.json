@@ -1,6 +1,6 @@
 {
-  "version": "1.0.98",
-  "build_number": 78,
-  "released_at": "2026-11-28T18:54:06Z",
-  "changelog": "Tambah jenis perniagaan khas Gelanggang / Arena Futsal (futsal_court) dengan ikon padang serta paparan julat waktu main gelanggang (cth. 21:00 – 23:00) pada kad tempahan."
+  "version": "1.0.99",
+  "build_number": 79,
+  "released_at": "2026-11-28T19:32:05Z",
+  "changelog": "Baiki pengesanan GPS automatik & butang lokasi peta pada Web/PWA (elak ralat getLastKnownPosition di pelayar dan tambah fallback lokasi rangkaian/Wi-Fi)."
 }
