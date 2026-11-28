@@ -1,6 +1,6 @@
 {
-  "version": "1.0.95",
-  "build_number": 75,
-  "released_at": "2026-11-28T06:08:55Z",
-  "changelog": "Perbaiki kemas kini PWA Ngam Business: salin _headers no-cache ke Cloudflare Pages dan tambah auto cache-busting pada flutter_bootstrap.js setiap kali deploy."
+  "version": "1.0.96",
+  "build_number": 76,
+  "released_at": "2026-11-28T17:54:19Z",
+  "changelog": "Baiki sistem komen Ngam Feed di Ngam Business: tambah auto-refresh langsung, dialog pengesahan padam + padam cascade balasan, RPC atomik like pemilik (kekal selepas buka semula), paparan ralat & Cuba Semula, identiti pemilik kedai tepat serta terjemahan penuh EN/MS."
 }

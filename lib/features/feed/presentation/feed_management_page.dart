@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -2936,8 +2937,10 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
   List<Map<String, dynamic>> _comments = [];
   bool _loading = true;
   bool _sending = false;
+  String? _loadError;
   String? _replyingToCommentId;
   String? _replyingToUser;
+  Timer? _pollTimer;
 
   static const List<String> _quickReplies = [
     'Terima kasih! Jemput singgah lagi 🙏🔥',
@@ -2959,36 +2962,58 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
   void initState() {
     super.initState();
     _loadComments();
+    _pollTimer = Timer.periodic(const Duration(seconds: 8), (_) {
+      if (mounted && !_sending) {
+        _loadComments(silent: true);
+      }
+    });
   }
 
   @override
   void dispose() {
+    _pollTimer?.cancel();
     _controller.dispose();
     _focusNode.dispose();
     super.dispose();
   }
 
-  Future<void> _loadComments() async {
-    setState(() => _loading = true);
-    final list = await _feedService.getPostComments(widget.post.id);
-    if (mounted) {
+  Future<void> _loadComments({bool silent = false}) async {
+    if (!silent) {
       setState(() {
-        _comments = list;
-        _loading = false;
+        _loading = true;
+        _loadError = null;
       });
-      widget.onCountChanged?.call(_totalCommentsCount);
+    }
+    try {
+      final list = await _feedService.getPostComments(widget.post.id);
+      if (mounted) {
+        setState(() {
+          _comments = list;
+          _loading = false;
+          _loadError = null;
+        });
+        widget.onCountChanged?.call(_totalCommentsCount);
+      }
+    } catch (e) {
+      debugPrint('[_OwnerPostCommentsSheet] Error loading comments: $e');
+      if (mounted && !silent) {
+        setState(() {
+          _loading = false;
+          _loadError = e.toString();
+        });
+      }
     }
   }
 
   String _formatTimeAgo(String raw) {
-    if (raw.isEmpty) return 'Baru saja';
+    if (raw.isEmpty) return 'feed.comments_just_now'.tr();
     DateTime? dt = DateTime.tryParse(raw)?.toLocal();
     if (dt == null && !raw.endsWith('Z') && raw.contains('T')) {
       dt = DateTime.tryParse('${raw}Z')?.toLocal();
     }
-    if (dt == null) return 'Baru saja';
+    if (dt == null) return 'feed.comments_just_now'.tr();
     final diff = DateTime.now().difference(dt);
-    if (diff.isNegative || diff.inSeconds < 60) return 'Baru saja';
+    if (diff.isNegative || diff.inSeconds < 60) return 'feed.comments_just_now'.tr();
     if (diff.inMinutes < 60) return '${diff.inMinutes}m';
     if (diff.inHours < 24) return '${diff.inHours}j';
     if (diff.inDays < 7) return '${diff.inDays}h';
@@ -3023,21 +3048,22 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
         _replyingToCommentId = null;
         _replyingToUser = null;
       });
-      await _loadComments();
+      await _loadComments(silent: true);
       widget.onCommentsUpdated?.call();
       if (mounted) {
         showGlassToast(
           context,
           parentId != null
-              ? 'Balasan Pemilik Kedai dihantar!'
-              : 'Komen Pemilik Kedai disiarkan!',
+              ? 'feed.comments_owner_reply_sent'.tr()
+              : 'feed.comments_owner_comment_sent'.tr(),
           type: GlassToastType.success,
           color: const Color(0xFF10B981),
         );
       }
     } catch (e) {
+      debugPrint('[_OwnerPostCommentsSheet] Error posting owner comment: $e');
       if (mounted) {
-        showGlassToast(context, 'Gagal menghantar balasan: $e', isError: true);
+        showGlassToast(context, 'feed.comments_send_failed'.tr(), isError: true);
       }
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -3046,16 +3072,54 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
 
   Future<void> _deleteItem(String commentId) async {
     if (commentId.isEmpty) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dlgCtx) => AlertDialog(
+        backgroundColor: const Color(0xFF141827),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        title: Text(
+          'feed.comments_delete_title'.tr(),
+          style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+        content: Text(
+          'feed.comments_delete_confirm'.tr(),
+          style: const TextStyle(color: Colors.white70, fontSize: 13.5),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dlgCtx, false),
+            child: Text(
+              'feed.comments_cancel'.tr(),
+              style: const TextStyle(color: Colors.white54),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.redAccent,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            onPressed: () => Navigator.pop(dlgCtx, true),
+            child: Text(
+              'feed.comments_delete'.tr(),
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
     try {
       await _feedService.deleteComment(commentId);
-      await _loadComments();
+      await _loadComments(silent: true);
       widget.onCommentsUpdated?.call();
       if (mounted) {
-        showGlassToast(context, 'Komen telah dipadam.');
+        showGlassToast(context, 'feed.comments_deleted'.tr());
       }
     } catch (e) {
+      debugPrint('[_OwnerPostCommentsSheet] Error deleting comment: $e');
       if (mounted) {
-        showGlassToast(context, 'Gagal memadam komen: $e', isError: true);
+        showGlassToast(context, 'feed.comments_delete_failed'.tr(), isError: true);
       }
     }
   }
@@ -3073,7 +3137,7 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
     });
 
     if (cid.isNotEmpty) {
-      await _feedService.toggleLikeComment(cid, newLikes);
+      await _feedService.toggleLikeComment(cid, newLikes, nowLiked: nowLiked);
     }
   }
 
@@ -3121,14 +3185,14 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
         borderRadius: BorderRadius.circular(5),
         border: Border.all(color: const Color(0xFFFE2C55).withValues(alpha: 0.45), width: 0.8),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.storefront_rounded, size: 10, color: Color(0xFFFE2C55)),
-          SizedBox(width: 3),
+          const Icon(Icons.storefront_rounded, size: 10, color: Color(0xFFFE2C55)),
+          const SizedBox(width: 3),
           Text(
-            'Pemilik Kedai',
-            style: TextStyle(color: Color(0xFFFE2C55), fontSize: 9.5, fontWeight: FontWeight.w800),
+            'feed.comments_owner_badge'.tr(),
+            style: const TextStyle(color: Color(0xFFFE2C55), fontSize: 9.5, fontWeight: FontWeight.w800),
           ),
         ],
       ),
@@ -3182,9 +3246,9 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
                       children: [
                         Row(
                           children: [
-                            const Text(
-                              'Komen & Balasan Pelanggan',
-                              style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900),
+                            Text(
+                              'feed.comments_title'.tr(),
+                              style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900),
                             ),
                             const SizedBox(width: 8),
                             Container(
@@ -3213,7 +3277,7 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
                   IconButton(
                     onPressed: _loadComments,
                     icon: const Icon(Icons.refresh_rounded, color: Colors.white70, size: 20),
-                    tooltip: 'Muat Semula',
+                    tooltip: 'feed.comments_refresh'.tr(),
                   ),
                   IconButton(
                     onPressed: () => Navigator.pop(context),
@@ -3231,37 +3295,69 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
                   ? const Center(
                       child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF00E5FF)),
                     )
-                  : _comments.isEmpty
+                  : _loadError != null
                       ? Center(
                           child: Padding(
                             padding: const EdgeInsets.all(28),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.chat_bubble_outline_rounded, color: Colors.white.withValues(alpha: 0.25), size: 42),
+                                Icon(Icons.cloud_off_rounded, color: Colors.orangeAccent.withValues(alpha: 0.8), size: 40),
                                 const SizedBox(height: 12),
-                                const Text(
-                                  'Belum ada komen pada video ini',
-                                  style: TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.bold),
-                                ),
-                                const SizedBox(height: 4),
-                                const Text(
-                                  'Mulakan perbualan sebagai Pemilik Kedai atau tunggu komen pelanggan daripada aplikasi Ngam!',
+                                Text(
+                                  'feed.comments_load_error'.tr(),
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(color: Colors.white38, fontSize: 12),
+                                  style: const TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.bold),
+                                ),
+                                const SizedBox(height: 14),
+                                ElevatedButton.icon(
+                                  onPressed: _loadComments,
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xFF00E5FF),
+                                    foregroundColor: Colors.black,
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                  ),
+                                  icon: const Icon(Icons.refresh_rounded, size: 16),
+                                  label: Text(
+                                    'feed.comments_retry'.tr(),
+                                    style: const TextStyle(fontWeight: FontWeight.bold),
+                                  ),
                                 ),
                               ],
                             ),
                           ),
                         )
-                      : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
-                          itemCount: _comments.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 16),
-                          itemBuilder: (ctx, idx) {
-                            final c = _comments[idx];
-                            final String cid = c['id']?.toString() ?? '';
-                            final String user = c['user']?.toString() ?? 'Pelanggan Ngam';
+                      : _comments.isEmpty
+                          ? Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(28),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.chat_bubble_outline_rounded, color: Colors.white.withValues(alpha: 0.25), size: 42),
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      'feed.comments_empty_title'.tr(),
+                                      style: const TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.bold),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'feed.comments_empty_subtitle'.tr(),
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(color: Colors.white38, fontSize: 12),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          : ListView.separated(
+                              padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
+                              itemCount: _comments.length,
+                              separatorBuilder: (_, __) => const SizedBox(height: 16),
+                              itemBuilder: (ctx, idx) {
+                                final c = _comments[idx];
+                                final String cid = c['id']?.toString() ?? '';
+                                final String user = c['user']?.toString() ?? 'feed.comments_default_customer'.tr();
                             final String? avatar = c['avatar']?.toString();
                             final parsed = _extractCommentTextAndImage(c['text']?.toString() ?? '');
                             final String text = parsed.text;
@@ -3338,16 +3434,16 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
                                                   });
                                                   _focusNode.requestFocus();
                                                 },
-                                                child: const Text(
-                                                  'Balas sebagai Pemilik',
-                                                  style: TextStyle(color: Color(0xFF00E5FF), fontSize: 11.5, fontWeight: FontWeight.w700),
+                                                child: Text(
+                                                  'feed.comments_reply_as_owner'.tr(),
+                                                  style: const TextStyle(color: Color(0xFF00E5FF), fontSize: 11.5, fontWeight: FontWeight.w700),
                                                 ),
                                               ),
                                               const SizedBox(width: 16),
                                               GestureDetector(
                                                 onTap: () => _deleteItem(cid),
                                                 child: Text(
-                                                  'Padam',
+                                                  'feed.comments_delete'.tr(),
                                                   style: TextStyle(color: Colors.redAccent.withValues(alpha: 0.85), fontSize: 11.5, fontWeight: FontWeight.w600),
                                                 ),
                                               ),
@@ -3470,16 +3566,16 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
                                                             });
                                                             _focusNode.requestFocus();
                                                           },
-                                                          child: const Text(
-                                                            'Balas',
-                                                            style: TextStyle(color: Color(0xFF00E5FF), fontSize: 11, fontWeight: FontWeight.w700),
+                                                          child: Text(
+                                                            'feed.comments_reply'.tr(),
+                                                            style: const TextStyle(color: Color(0xFF00E5FF), fontSize: 11, fontWeight: FontWeight.w700),
                                                           ),
                                                         ),
                                                         const SizedBox(width: 14),
                                                         GestureDetector(
                                                           onTap: () => _deleteItem(rid),
                                                           child: Text(
-                                                            'Padam',
+                                                            'feed.comments_delete'.tr(),
                                                             style: TextStyle(color: Colors.redAccent.withValues(alpha: 0.85), fontSize: 11, fontWeight: FontWeight.w600),
                                                           ),
                                                         ),

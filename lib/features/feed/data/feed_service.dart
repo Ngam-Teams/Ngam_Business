@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/services/audit_service.dart';
 import '../../settings/data/business_service.dart';
@@ -323,159 +324,169 @@ class FeedService {
     }
   }
 
+  static const String _likedCommentsPrefsKey = 'ngam_biz_liked_feed_comments';
+
   /// Dapatkan senarai komen & balasan (replies) untuk sesuatu post,
   /// lengkap dengan profil sebenar pengguna Ngam (`public.users`) dan lencana Pemilik Kedai.
   Future<List<Map<String, dynamic>>> getPostComments(String postId) async {
+    final profile = await _businessService.getBusinessProfile();
+    final String shopName = profile?['business_name']?.toString().trim() ??
+        profile?['name']?.toString().trim() ??
+        'Kedai Anda';
+    final String shopAvatar = profile?['business_logo_url']?.toString().trim() ??
+        profile?['logo_url']?.toString().trim() ??
+        '';
+    final String? ownerUid = _client.auth.currentUser?.id;
+
+    Set<String> localLikedIds = {};
     try {
-      final profile = await _businessService.getBusinessProfile();
-      final String shopName = profile?['name']?.toString().trim() ??
-          profile?['business_name']?.toString().trim() ??
-          'Kedai Anda';
-      final String shopAvatar = profile?['logo_url']?.toString().trim() ??
-          profile?['business_logo_url']?.toString().trim() ??
-          '';
-      final String? ownerUid = _client.auth.currentUser?.id;
+      final prefs = await SharedPreferences.getInstance();
+      localLikedIds =
+          (prefs.getStringList(_likedCommentsPrefsKey) ?? const <String>[]).toSet();
+    } catch (_) {}
 
-      final dbRes = await _client
-          .from('feed_comments')
-          .select()
-          .eq('post_id', postId)
-          .order('created_at', ascending: true)
-          .limit(200);
+    final dbRes = await _client
+        .from('feed_comments')
+        .select()
+        .eq('post_id', postId)
+        .order('created_at', ascending: true)
+        .limit(200);
 
-      final Set<String> userIds = {};
-      for (final row in dbRes) {
-        final uid = row['user_id']?.toString() ?? '';
-        if (uid.length > 20) userIds.add(uid);
+    final Set<String> userIds = {};
+    for (final row in dbRes) {
+      final uid = row['user_id']?.toString() ?? '';
+      if (uid.length > 20) userIds.add(uid);
+    }
+
+    final Map<String, Map<String, String>> appProfilesByUid = {};
+    if (userIds.isNotEmpty) {
+      try {
+        final usersRows = await _client
+            .from('users')
+            .select('id, user_name, user_avatar_url')
+            .inFilter('id', userIds.toList());
+        for (final u in usersRows) {
+          final uid = u['id']?.toString() ?? '';
+          if (uid.isNotEmpty) {
+            appProfilesByUid[uid] = {
+              'name': u['user_name']?.toString().trim() ?? '',
+              'avatar': u['user_avatar_url']?.toString().trim() ?? '',
+            };
+          }
+        }
+      } catch (_) {}
+    }
+
+    final List<Map<String, dynamic>> topLevel = [];
+    final Map<String, List<Map<String, dynamic>>> repliesByParent = {};
+    final replyRegex = RegExp(
+      r'^\[\[REPLY:([^|\]]+)\|([^|\]]*)(?:\|([^\]]*))?\]\]\s*(.*)$',
+      dotAll: true,
+    );
+
+    for (final row in dbRes) {
+      final String rowId = row['id']?.toString() ?? '';
+      final String rowUserId = row['user_id']?.toString() ?? '';
+      String rawText = row['comment_text']?.toString() ?? '';
+
+      bool hasOwnerTag = false;
+      if (rawText.startsWith('[[OWNER]]')) {
+        hasOwnerTag = true;
+        rawText = rawText.replaceFirst(RegExp(r'^\[\[OWNER\]\]\s*'), '');
+      }
+      final match = replyRegex.firstMatch(rawText);
+      if (match != null && (match.group(3)?.toUpperCase().contains('OWNER') ?? false)) {
+        hasOwnerTag = true;
       }
 
-      final Map<String, Map<String, String>> appProfilesByUid = {};
-      if (userIds.isNotEmpty) {
-        try {
-          final usersRows = await _client
-              .from('users')
-              .select('id, user_name, user_avatar_url')
-              .inFilter('id', userIds.toList());
-          for (final u in usersRows) {
-            final uid = u['id']?.toString() ?? '';
-            if (uid.isNotEmpty) {
-              appProfilesByUid[uid] = {
-                'name': u['user_name']?.toString().trim() ?? '',
-                'avatar': u['user_avatar_url']?.toString().trim() ?? '',
-              };
-            }
-          }
-        } catch (_) {}
+      String userName = row['user_name']?.toString().trim() ?? '';
+      String userAvatar = row['user_avatar']?.toString().trim() ?? '';
+
+      final bool isRowMatchingShop = shopName.isNotEmpty &&
+          userName.toLowerCase().trim() == shopName.toLowerCase().trim();
+      final bool isRowByOwner =
+          ownerUid != null && rowUserId.isNotEmpty && rowUserId == ownerUid;
+      final bool isOwnerComment = hasOwnerTag || isRowMatchingShop || isRowByOwner;
+      final bool isOfficialBrandReply = hasOwnerTag || isRowMatchingShop;
+
+      if (!isOfficialBrandReply &&
+          rowUserId.isNotEmpty &&
+          appProfilesByUid.containsKey(rowUserId)) {
+        final appProf = appProfilesByUid[rowUserId]!;
+        if ((appProf['name'] ?? '').isNotEmpty) {
+          userName = appProf['name']!;
+        }
+        userAvatar = appProf['avatar'] ?? '';
       }
 
-      final List<Map<String, dynamic>> topLevel = [];
-      final Map<String, List<Map<String, dynamic>>> repliesByParent = {};
-      final replyRegex = RegExp(
-        r'^\[\[REPLY:([^|\]]+)\|([^|\]]*)(?:\|([^\]]*))?\]\]\s*(.*)$',
-        dotAll: true,
-      );
+      if (userName.isEmpty) {
+        userName = isOfficialBrandReply && shopName.isNotEmpty ? shopName : 'Pelanggan Ngam';
+      }
+      if (isOwnerComment && userAvatar.isEmpty && shopAvatar.isNotEmpty) {
+        userAvatar = shopAvatar;
+      }
 
-      for (final row in dbRes) {
-        final String rowId = row['id']?.toString() ?? '';
-        final String rowUserId = row['user_id']?.toString() ?? '';
-        String rawText = row['comment_text']?.toString() ?? '';
+      final int likes = (row['likes_count'] as num?)?.toInt() ?? 0;
+      final bool likedByOwner = row['liked_by_owner'] == true;
+      final bool isLiked = likedByOwner || localLikedIds.contains(rowId);
+      final String createdAt = row['created_at']?.toString() ?? '';
 
-        bool hasOwnerTag = false;
-        if (rawText.startsWith('[[OWNER]]')) {
-          hasOwnerTag = true;
-          rawText = rawText.replaceFirst(RegExp(r'^\[\[OWNER\]\]\s*'), '');
+      if (match != null) {
+        final String parentId = match.group(1)!.trim();
+        final String replyToUser = match.group(2)!.trim();
+        String cleanText = match.group(4)!.trim();
+        if (cleanText.startsWith('[[OWNER]]')) {
+          cleanText = cleanText.replaceFirst(RegExp(r'^\[\[OWNER\]\]\s*'), '');
         }
-        final match = replyRegex.firstMatch(rawText);
-        if (match != null && (match.group(3)?.toUpperCase().contains('OWNER') ?? false)) {
-          hasOwnerTag = true;
-        }
+        repliesByParent.putIfAbsent(parentId, () => []).add({
+          'id': rowId,
+          'parentId': parentId,
+          'userId': rowUserId,
+          'user': userName,
+          'replyToUser': replyToUser,
+          'avatar': userAvatar,
+          'text': cleanText,
+          'createdAt': createdAt,
+          'likes': isLiked && likes == 0 ? 1 : likes,
+          'isLiked': isLiked,
+          'isOwner': isOwnerComment,
+        });
+      } else {
+        topLevel.add({
+          'id': rowId,
+          'userId': rowUserId,
+          'user': userName,
+          'avatar': userAvatar,
+          'text': rawText,
+          'createdAt': createdAt,
+          'likes': isLiked && likes == 0 ? 1 : likes,
+          'isLiked': isLiked,
+          'isOwner': isOwnerComment,
+          'replies': <Map<String, dynamic>>[],
+        });
+      }
+    }
 
-        String userName = row['user_name']?.toString().trim() ?? 'Pelanggan Ngam';
-        String userAvatar = row['user_avatar']?.toString().trim() ?? '';
+    for (final c in topLevel) {
+      final cid = c['id'].toString();
+      if (repliesByParent.containsKey(cid)) {
+        c['replies'] = repliesByParent[cid]!;
+      }
+    }
 
-        final bool isRowMatchingShop = shopName.isNotEmpty &&
-            userName.toLowerCase().trim() == shopName.toLowerCase().trim();
-        final bool isRowByOwner =
-            ownerUid != null && rowUserId.isNotEmpty && rowUserId == ownerUid;
-        final bool isOwnerComment = hasOwnerTag || isRowMatchingShop || isRowByOwner;
-
-        if (!isRowMatchingShop &&
-            rowUserId.isNotEmpty &&
-            appProfilesByUid.containsKey(rowUserId)) {
-          final appProf = appProfilesByUid[rowUserId]!;
-          if ((appProf['name'] ?? '').isNotEmpty) {
-            userName = appProf['name']!;
-          }
-          userAvatar = appProf['avatar'] ?? '';
-        }
-
-        if (isOwnerComment && userAvatar.isEmpty && shopAvatar.isNotEmpty) {
-          userAvatar = shopAvatar;
-        }
-
-        final int likes = (row['likes_count'] as num?)?.toInt() ?? 0;
-        final String createdAt = row['created_at']?.toString() ?? '';
-
-        if (match != null) {
-          final String parentId = match.group(1)!.trim();
-          final String replyToUser = match.group(2)!.trim();
-          String cleanText = match.group(4)!.trim();
-          if (cleanText.startsWith('[[OWNER]]')) {
-            cleanText = cleanText.replaceFirst(RegExp(r'^\[\[OWNER\]\]\s*'), '');
-          }
-          repliesByParent.putIfAbsent(parentId, () => []).add({
-            'id': rowId,
-            'parentId': parentId,
-            'userId': rowUserId,
-            'user': userName,
-            'replyToUser': replyToUser,
-            'avatar': userAvatar,
-            'text': cleanText,
-            'createdAt': createdAt,
-            'likes': likes,
-            'isLiked': false,
-            'isOwner': isOwnerComment,
-          });
-        } else {
+    final matchedParentIds = topLevel.map((c) => c['id'].toString()).toSet();
+    for (final entry in repliesByParent.entries) {
+      if (!matchedParentIds.contains(entry.key)) {
+        for (final orphan in entry.value) {
           topLevel.add({
-            'id': rowId,
-            'userId': rowUserId,
-            'user': userName,
-            'avatar': userAvatar,
-            'text': rawText,
-            'createdAt': createdAt,
-            'likes': likes,
-            'isLiked': false,
-            'isOwner': isOwnerComment,
+            ...orphan,
             'replies': <Map<String, dynamic>>[],
           });
         }
       }
-
-      for (final c in topLevel) {
-        final cid = c['id'].toString();
-        if (repliesByParent.containsKey(cid)) {
-          c['replies'] = repliesByParent[cid]!;
-        }
-      }
-
-      final matchedParentIds = topLevel.map((c) => c['id'].toString()).toSet();
-      for (final entry in repliesByParent.entries) {
-        if (!matchedParentIds.contains(entry.key)) {
-          for (final orphan in entry.value) {
-            topLevel.add({
-              ...orphan,
-              'replies': <Map<String, dynamic>>[],
-            });
-          }
-        }
-      }
-
-      return topLevel.reversed.toList();
-    } catch (e) {
-      debugPrint('[FeedService] Error fetching post comments: $e');
-      return [];
     }
+
+    return topLevel.reversed.toList();
   }
 
   /// Hantar komen atau balasan rasmi sebagai Pemilik Kedai (Owner)
@@ -486,11 +497,11 @@ class FeedService {
     String? replyToUser,
   }) async {
     final profile = await _businessService.getBusinessProfile();
-    final String shopName = profile?['name']?.toString().trim() ??
-        profile?['business_name']?.toString().trim() ??
+    final String shopName = profile?['business_name']?.toString().trim() ??
+        profile?['name']?.toString().trim() ??
         'Kedai Ngam';
-    final String shopAvatar = profile?['logo_url']?.toString().trim() ??
-        profile?['business_logo_url']?.toString().trim() ??
+    final String shopAvatar = profile?['business_logo_url']?.toString().trim() ??
+        profile?['logo_url']?.toString().trim() ??
         '';
     final String? ownerUid = _client.auth.currentUser?.id;
 
@@ -514,20 +525,54 @@ class FeedService {
     return Map<String, dynamic>.from(inserted as Map);
   }
 
-  /// Kemas kini kiraan sukaan (like) pada komen
-  Future<void> toggleLikeComment(String commentId, int newLikes) async {
+  /// Kemas kini kiraan sukaan (like) pada komen secara atomik melalui RPC (selamat RLS)
+  Future<void> toggleLikeComment(
+    String commentId,
+    int newLikes, {
+    bool nowLiked = true,
+  }) async {
     try {
-      await _client
-          .from('feed_comments')
-          .update({'likes_count': newLikes})
-          .eq('id', commentId);
-    } catch (e) {
-      debugPrint('[FeedService] toggleLikeComment error: $e');
+      final prefs = await SharedPreferences.getInstance();
+      final list =
+          (prefs.getStringList(_likedCommentsPrefsKey) ?? const <String>[]).toSet();
+      if (nowLiked) {
+        list.add(commentId);
+      } else {
+        list.remove(commentId);
+      }
+      await prefs.setStringList(_likedCommentsPrefsKey, list.toList());
+    } catch (_) {}
+
+    try {
+      await _client.rpc(
+        'toggle_feed_comment_like',
+        params: {
+          'p_comment_id': commentId,
+          'p_delta': nowLiked ? 1 : -1,
+          'p_is_owner': true,
+        },
+      );
+    } catch (_) {
+      try {
+        await _client
+            .from('feed_comments')
+            .update({'likes_count': newLikes})
+            .eq('id', commentId);
+      } catch (e) {
+        debugPrint('[FeedService] toggleLikeComment error: $e');
+      }
     }
   }
 
-  /// Padam komen atau balasan daripada post kedai
+  /// Padam komen beserta balasannya secara cascade melalui RPC (elak orphan reply)
   Future<void> deleteComment(String commentId) async {
-    await _client.from('feed_comments').delete().eq('id', commentId);
+    try {
+      await _client.rpc(
+        'delete_feed_comment_cascade',
+        params: {'p_comment_id': commentId},
+      );
+    } catch (_) {
+      await _client.from('feed_comments').delete().eq('id', commentId);
+    }
   }
 }
