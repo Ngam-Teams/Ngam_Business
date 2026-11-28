@@ -790,7 +790,8 @@ class _AddProductSheetState extends State<_AddProductSheet> {
       return;
     }
     final picker = ImagePicker();
-    final picked = await picker.pickMultiImage(maxWidth: 1400, imageQuality: 85);
+    // Do NOT pass imageQuality so PNG/WebP alpha transparency is 100% preserved (never converted to black-bg JPEG)
+    final picked = await picker.pickMultiImage(maxWidth: 1400);
     if (picked.isEmpty) return;
 
     final toAdd = picked.take(remaining).toList();

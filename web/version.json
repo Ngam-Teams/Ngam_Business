@@ -1,6 +1,6 @@
 {
-  "version": "1.0.96",
-  "build_number": 76,
-  "released_at": "2026-11-28T17:54:19Z",
-  "changelog": "Baiki sistem komen Ngam Feed di Ngam Business: tambah auto-refresh langsung, dialog pengesahan padam + padam cascade balasan, RPC atomik like pemilik (kekal selepas buka semula), paparan ralat & Cuba Semula, identiti pemilik kedai tepat serta terjemahan penuh EN/MS."
+  "version": "1.0.97",
+  "build_number": 77,
+  "released_at": "2026-11-28T18:49:24Z",
+  "changelog": "Kekalkan kelutsinaran (alpha transparency) gambar produk PNG/WebP semasa muat naik dengan membuang pemampatan JPEG paksa pada pemilih gambar produk."
 }
