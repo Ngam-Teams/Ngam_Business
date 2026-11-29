@@ -1,7 +1,13 @@
 // ignore_for_file: avoid_web_libraries_in_flutter, deprecated_member_use
 import 'dart:html' as html;
+import 'dart:js' as js;
 
-void _sweepDomVideoStreams() {
+void _invokeJsCameraStop() {
+  try {
+    if (js.context.hasProperty('__ngamStopAllCameras')) {
+      js.context.callMethod('__ngamStopAllCameras');
+    }
+  } catch (_) {}
   try {
     final videos = html.document.querySelectorAll('video');
     for (final node in videos) {
@@ -24,9 +30,9 @@ void _sweepDomVideoStreams() {
 }
 
 void stopAllWebCameraStreams({bool scheduleDelayedSweep = true}) {
-  _sweepDomVideoStreams();
+  _invokeJsCameraStop();
   if (scheduleDelayedSweep) {
-    Future<void>.delayed(const Duration(milliseconds: 350), _sweepDomVideoStreams);
-    Future<void>.delayed(const Duration(milliseconds: 900), _sweepDomVideoStreams);
+    Future<void>.delayed(const Duration(milliseconds: 250), _invokeJsCameraStop);
+    Future<void>.delayed(const Duration(milliseconds: 750), _invokeJsCameraStop);
   }
 }

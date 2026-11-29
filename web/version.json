@@ -1,6 +1,6 @@
 {
-  "version": "1.0.104",
-  "build_number": 84,
-  "released_at": "2026-11-29T15:29:30Z",
-  "changelog": "Betulkan pepijat privasi kamera pengimbas QR & POS: pastikan strim kamera pelayar (MediaStream) dimatikan serta-merta apabila skrin pengimbas ditutup."
+  "version": "1.0.105",
+  "build_number": 85,
+  "released_at": "2026-11-29T16:06:47Z",
+  "changelog": "Baiki menyeluruh penutupan kamera pengimbas QR & POS pada Web/PWA: pintas & rekod setiap strim getUserMedia serta sapu Shadow DOM Flutter supaya kamera mati 100% serta-merta apabila ditutup."
 }
