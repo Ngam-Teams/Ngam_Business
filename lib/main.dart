@@ -14,13 +14,21 @@ import 'core/router/app_router.dart';
 import 'core/router/url_strategy.dart';
 import 'core/services/app_update_service.dart';
 import 'core/services/network_status_service.dart';
+import 'core/services/web_image_recovery.dart';
 import 'features/auth/data/auth_service.dart';
 import 'features/settings/data/business_service.dart';
 import 'widgets/offline_banner.dart';
 import 'widgets/responsive_landscape_scale.dart';
 
+AppLifecycleListener? _bizLifecycleListener;
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  PaintingBinding.instance.imageCache.maximumSize = 400;
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 120 * 1024 * 1024;
+  _bizLifecycleListener ??= AppLifecycleListener(
+    onResume: WebImageRecovery.notifyAppResumed,
+  );
   await EasyLocalization.ensureInitialized();
   setCleanUrlStrategy();
   AppUpdateService.getAppVersion();

@@ -10,6 +10,7 @@ import '../features/auth/data/auth_service.dart';
 import '../features/settings/data/business_service.dart';
 import '../features/inbox/data/merchant_chat_service.dart';
 import '../core/services/app_update_service.dart';
+import '../core/services/web_image_recovery.dart';
 
 /// DashboardScaffold — master responsive layout for Ngam Business.
 ///
@@ -950,31 +951,37 @@ class _StoreAvatar extends StatelessWidget {
 
     final avatarContent = ClipOval(
       child: hasLogo
-          ? Image.network(
-              logoUrl!.trim(),
-              width: size,
-              height: size,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return _buildFallback(initial);
-              },
-              loadingBuilder: (context, child, loadingProgress) {
-                if (loadingProgress == null) return child;
-                return Container(
-                  width: size,
-                  height: size,
-                  color: Colors.white.withValues(alpha: 0.05),
-                  alignment: Alignment.center,
-                  child: SizedBox(
-                    width: size * 0.4,
-                    height: size * 0.4,
-                    child: const CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Color(0xFF42A5F5),
+          ? ValueListenableBuilder<int>(
+              valueListenable: WebImageRecovery.resumeEpoch,
+              builder: (_, epoch, __) => Image.network(
+                logoUrl!.trim(),
+                key: ValueKey('${logoUrl!.trim()}_$epoch'),
+                width: size,
+                height: size,
+                cacheWidth: 160,
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+                errorBuilder: (context, error, stackTrace) {
+                  return _buildFallback(initial);
+                },
+                loadingBuilder: (context, child, loadingProgress) {
+                  if (loadingProgress == null) return child;
+                  return Container(
+                    width: size,
+                    height: size,
+                    color: Colors.white.withValues(alpha: 0.05),
+                    alignment: Alignment.center,
+                    child: SizedBox(
+                      width: size * 0.4,
+                      height: size * 0.4,
+                      child: const CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Color(0xFF42A5F5),
+                      ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             )
           : _buildFallback(initial),
     );

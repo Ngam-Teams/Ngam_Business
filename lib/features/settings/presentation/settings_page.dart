@@ -9,6 +9,7 @@ import '../../../widgets/glass_toast.dart';
 import '../../auth/data/auth_service.dart';
 import '../data/business_service.dart';
 import '../../../core/services/app_update_service.dart';
+import '../../../core/services/web_image_recovery.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -746,8 +747,8 @@ class _SettingsPageState extends State<SettingsPage> {
                       height: 120,
                       width: double.infinity,
                       margin: const EdgeInsets.only(bottom: 42),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
                           colors: [
                             Color(0xFF1E2640),
                             Color(0xFF0F1424),
@@ -755,15 +756,22 @@ class _SettingsPageState extends State<SettingsPage> {
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
-                        image: (coverUrl != null && coverUrl.isNotEmpty)
-                            ? DecorationImage(
-                                image: NetworkImage(coverUrl),
-                                fit: BoxFit.cover,
-                              )
-                            : null,
                       ),
                       child: Stack(
+                        fit: StackFit.expand,
                         children: [
+                          if (coverUrl != null && coverUrl.isNotEmpty)
+                            ValueListenableBuilder<int>(
+                              valueListenable: WebImageRecovery.resumeEpoch,
+                              builder: (_, epoch, __) => Image.network(
+                                coverUrl,
+                                key: ValueKey('${coverUrl}_$epoch'),
+                                cacheWidth: 900,
+                                fit: BoxFit.cover,
+                                gaplessPlayback: true,
+                                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                              ),
+                            ),
                           // Contrast overlay gradient
                           Container(
                             decoration: BoxDecoration(
@@ -845,22 +853,36 @@ class _SettingsPageState extends State<SettingsPage> {
                               color: const Color(0xFF42A5F5).withValues(alpha: 0.7),
                               width: 1.8,
                             ),
-                            image: (logoUrl != null && logoUrl.isNotEmpty)
-                                ? DecorationImage(
-                                    image: NetworkImage(logoUrl),
-                                    fit: BoxFit.cover,
-                                  )
-                                : null,
                           ),
-                          child: (logoUrl == null || logoUrl.isEmpty)
-                              ? const Center(
-                                  child: HugeIcon(
-                                    icon: HugeIcons.strokeRoundedStore01,
-                                    color: Color(0xFF42A5F5),
-                                    size: 34,
+                          child: ClipOval(
+                            child: (logoUrl != null && logoUrl.isNotEmpty)
+                                ? ValueListenableBuilder<int>(
+                                    valueListenable: WebImageRecovery.resumeEpoch,
+                                    builder: (_, epoch, __) => Image.network(
+                                      logoUrl,
+                                      key: ValueKey('${logoUrl}_$epoch'),
+                                      width: 84,
+                                      height: 84,
+                                      cacheWidth: 240,
+                                      fit: BoxFit.cover,
+                                      gaplessPlayback: true,
+                                      errorBuilder: (_, __, ___) => const Center(
+                                        child: HugeIcon(
+                                          icon: HugeIcons.strokeRoundedStore01,
+                                          color: Color(0xFF42A5F5),
+                                          size: 34,
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                : const Center(
+                                    child: HugeIcon(
+                                      icon: HugeIcons.strokeRoundedStore01,
+                                      color: Color(0xFF42A5F5),
+                                      size: 34,
+                                    ),
                                   ),
-                                )
-                              : null,
+                          ),
                         ),
                       ),
                     ),
