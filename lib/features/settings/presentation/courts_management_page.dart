@@ -9,6 +9,7 @@ import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
 import '../data/business_service.dart';
 
+/// Standalone route wrapper for `/courts-management`.
 class CourtsManagementPage extends StatefulWidget {
   const CourtsManagementPage({super.key});
 
@@ -17,7 +18,87 @@ class CourtsManagementPage extends StatefulWidget {
 }
 
 class _CourtsManagementPageState extends State<CourtsManagementPage> {
-  static const Color _bgDark = Color(0xFF0A0A14);
+  final _bodyKey = GlobalKey<CourtsManagementBodyState>();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF0A0A14),
+      floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: const Color(0xFF10B981),
+        foregroundColor: Colors.white,
+        onPressed: () => _bodyKey.currentState?.openCourtEditor(),
+        icon: const Icon(Icons.add_rounded),
+        label: Text(
+          'courts.add_court_btn'.tr(),
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+              child: Row(
+                children: [
+                  GlassNavButton(
+                    icon: Icons.arrow_back_ios_new_rounded,
+                    onTap: () => context.pop(),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'courts.page_title'.tr(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 19,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          'courts.page_subtitle'.tr(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white54, fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: CourtsManagementBody(key: _bodyKey),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Reusable Sports / Futsal Court Management body — embedded directly inside
+/// `ProductCataloguePage` (Items & Services → Courts tab) for sports venues.
+class CourtsManagementBody extends StatefulWidget {
+  final ValueChanged<int>? onCourtsCountChanged;
+  final EdgeInsetsGeometry padding;
+
+  const CourtsManagementBody({
+    super.key,
+    this.onCourtsCountChanged,
+    this.padding = const EdgeInsets.fromLTRB(16, 8, 16, 96),
+  });
+
+  @override
+  State<CourtsManagementBody> createState() => CourtsManagementBodyState();
+}
+
+class CourtsManagementBodyState extends State<CourtsManagementBody> {
   static const Color _cardDark = Color(0xFF141422);
   static const Color _emerald = Color(0xFF10B981);
   static const Color _emeraldDark = Color(0xFF059669);
@@ -35,10 +116,10 @@ class _CourtsManagementPageState extends State<CourtsManagementPage> {
   @override
   void initState() {
     super.initState();
-    _loadCourts();
+    loadCourts();
   }
 
-  Future<void> _loadCourts() async {
+  Future<void> loadCourts() async {
     setState(() => _isLoading = true);
     try {
       final profile = await _businessService.getBusinessProfile();
@@ -71,9 +152,10 @@ class _CourtsManagementPageState extends State<CourtsManagementPage> {
           _operatingHours = {};
           _courts = [];
         }
+        widget.onCourtsCountChanged?.call(_courts.length);
       }
     } catch (e) {
-      debugPrint('[CourtsManagementPage] load error: $e');
+      debugPrint('[CourtsManagementBody] load error: $e');
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -109,10 +191,11 @@ class _CourtsManagementPageState extends State<CourtsManagementPage> {
           _operatingHours = merged;
           _courts = updated;
         });
+        widget.onCourtsCountChanged?.call(_courts.length);
       }
       return true;
     } catch (e) {
-      debugPrint('[CourtsManagementPage] save error: $e');
+      debugPrint('[CourtsManagementBody] save error: $e');
       if (mounted) {
         showGlassToast(context, 'courts.save_failed'.tr(), isError: true);
       }
@@ -181,7 +264,8 @@ class _CourtsManagementPageState extends State<CourtsManagementPage> {
     }
   }
 
-  Future<void> _openCourtEditor({int? editIndex}) async {
+  Future<void> openCourtEditor({int? editIndex}) async {
+    if (_isSaving) return;
     final bool isEdit = editIndex != null;
     final existing = isEdit ? _courts[editIndex] : null;
     final bool isFutsal = _businessType == 'futsal_court' || !_businessType.contains('badminton');
@@ -637,195 +721,141 @@ class _CourtsManagementPageState extends State<CourtsManagementPage> {
     final openStr = _operatingHours['open_time']?.toString() ?? '09:00';
     final closeStr = _operatingHours['close_time']?.toString() ?? '23:00';
 
-    return Scaffold(
-      backgroundColor: _bgDark,
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: _emerald,
-        foregroundColor: Colors.white,
-        onPressed: _isSaving ? null : () => _openCourtEditor(),
-        icon: const Icon(Icons.add_rounded),
-        label: Text(
-          'courts.add_court_btn'.tr(),
-          style: const TextStyle(fontWeight: FontWeight.w800),
-        ),
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-              child: Row(
-                children: [
-                  GlassNavButton(
-                    icon: Icons.arrow_back_ios_new_rounded,
-                    onTap: () => context.pop(),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'courts.page_title'.tr(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 19,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        Text(
-                          'courts.page_subtitle'.tr(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white54, fontSize: 12),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (_isSaving)
-                    const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: _emerald),
-                    ),
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator(color: _emerald));
+    }
+
+    return RefreshIndicator(
+      color: _emerald,
+      backgroundColor: _cardDark,
+      onRefresh: loadCourts,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+        padding: widget.padding,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  _emerald.withValues(alpha: 0.16),
+                  _emeraldDark.withValues(alpha: 0.06),
                 ],
               ),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: _emerald.withValues(alpha: 0.3)),
             ),
-            Expanded(
-              child: _isLoading
-                  ? const Center(child: CircularProgressIndicator(color: _emerald))
-                  : RefreshIndicator(
-                      color: _emerald,
-                      backgroundColor: _cardDark,
-                      onRefresh: _loadCourts,
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-                        children: [
-                          // Summary strip + quick Operating Hours shortcut
-                          Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  _emerald.withValues(alpha: 0.16),
-                                  _emeraldDark.withValues(alpha: 0.06),
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(18),
-                              border: Border.all(color: _emerald.withValues(alpha: 0.3)),
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
-                                    color: _emerald.withValues(alpha: 0.2),
-                                    borderRadius: BorderRadius.circular(14),
-                                  ),
-                                  child: const HugeIcon(
-                                    icon: HugeIcons.strokeRoundedFootballPitch,
-                                    color: _emerald,
-                                    size: 22,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'courts.active_summary'.tr(args: ['$activeCount', '${_courts.length}']),
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        'courts.slot_hours_summary'.tr(args: [openStr, closeStr]),
-                                        style: const TextStyle(color: Colors.white70, fontSize: 12),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                TextButton(
-                                  onPressed: () async {
-                                    await context.push('/operating-hours');
-                                    _loadCourts();
-                                  },
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: const Color(0xFF6EE7B7),
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                  ),
-                                  child: Text(
-                                    'courts.edit_hours_btn'.tr(),
-                                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-
-                          if (_courts.isEmpty)
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
-                              decoration: BoxDecoration(
-                                color: _cardDark,
-                                borderRadius: BorderRadius.circular(22),
-                                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-                              ),
-                              child: Column(
-                                children: [
-                                  Container(
-                                    width: 64,
-                                    height: 64,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: _emerald.withValues(alpha: 0.14),
-                                    ),
-                                    child: const Center(
-                                      child: HugeIcon(
-                                        icon: HugeIcons.strokeRoundedFootballPitch,
-                                        color: _emerald,
-                                        size: 30,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 16),
-                                  Text(
-                                    'courts.empty_title'.tr(),
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    'courts.empty_desc'.tr(),
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      color: Colors.white54,
-                                      fontSize: 13,
-                                      height: 1.45,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            )
-                          else
-                            ...List.generate(_courts.length, (i) => _buildCourtCard(i)),
-                        ],
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: _emerald.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const HugeIcon(
+                    icon: HugeIcons.strokeRoundedFootballPitch,
+                    color: _emerald,
+                    size: 22,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'courts.active_summary'.tr(args: ['$activeCount', '${_courts.length}']),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'courts.slot_hours_summary'.tr(args: [openStr, closeStr]),
+                        style: const TextStyle(color: Colors.white70, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+                if (_isSaving)
+                  const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: _emerald),
+                  )
+                else
+                  TextButton(
+                    onPressed: () async {
+                      await context.push('/operating-hours');
+                      loadCourts();
+                    },
+                    style: TextButton.styleFrom(
+                      foregroundColor: const Color(0xFF6EE7B7),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    ),
+                    child: Text(
+                      'courts.edit_hours_btn'.tr(),
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          if (_courts.isEmpty)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+              decoration: BoxDecoration(
+                color: _cardDark,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              ),
+              child: Column(
+                children: [
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: _emerald.withValues(alpha: 0.14),
+                    ),
+                    child: const Center(
+                      child: HugeIcon(
+                        icon: HugeIcons.strokeRoundedFootballPitch,
+                        color: _emerald,
+                        size: 30,
                       ),
                     ),
-            ),
-          ],
-        ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'courts.empty_title'.tr(),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'courts.empty_desc'.tr(),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white54,
+                      fontSize: 13,
+                      height: 1.45,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            ...List.generate(_courts.length, (i) => _buildCourtCard(i)),
+        ],
       ),
     );
   }
@@ -942,7 +972,7 @@ class _CourtsManagementPageState extends State<CourtsManagementPage> {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               TextButton.icon(
-                onPressed: () => _openCourtEditor(editIndex: index),
+                onPressed: () => openCourtEditor(editIndex: index),
                 icon: const Icon(Icons.edit_rounded, size: 16),
                 label: Text('courts.edit_btn'.tr()),
                 style: TextButton.styleFrom(foregroundColor: const Color(0xFF6EE7B7)),

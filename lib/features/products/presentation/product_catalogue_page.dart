@@ -10,6 +10,8 @@ import 'package:video_player/video_player.dart';
 
 import '../../../widgets/glass_toast.dart';
 import '../../pos/models/product_model.dart';
+import '../../settings/data/business_service.dart';
+import '../../settings/presentation/courts_management_page.dart';
 import '../data/product_service.dart';
 import '../../../widgets/glass_nav_button.dart';
 
@@ -22,7 +24,12 @@ class ProductCataloguePage extends StatefulWidget {
 
 class _ProductCataloguePageState extends State<ProductCataloguePage> {
   final _service = ProductService();
+  final _businessService = BusinessService();
+  final _courtsBodyKey = GlobalKey<CourtsManagementBodyState>();
+
   bool _isLoading = true;
+  bool _isSportsCourtBusiness = false;
+  int _courtsCount = 0;
   List<ProductModel> _products = [];
   StreamSubscription<List<ProductModel>>? _productSubscription;
 
@@ -33,7 +40,37 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
   @override
   void initState() {
     super.initState();
+    _loadBusinessContext();
     _initProductStream();
+  }
+
+  Future<void> _loadBusinessContext() async {
+    try {
+      final p = await _businessService.getBusinessProfile();
+      if (p == null || !mounted) return;
+      final bType = (p['business_type'] ?? '').toString().toLowerCase().trim();
+      final cGroup = (p['category_group'] ?? '').toString().toLowerCase().trim();
+      final name = (p['business_name'] ?? '').toString().toLowerCase();
+      final ind = (p['business_industry'] ?? '').toString().toLowerCase();
+      final isSports = bType == 'futsal_court' ||
+          bType == 'badminton_court' ||
+          bType == 'pickleball_court' ||
+          cGroup == 'sports' ||
+          name.contains('futsal') ||
+          name.contains('badminton') ||
+          name.contains('pickleball') ||
+          name.contains('gelanggang') ||
+          ind.contains('futsal') ||
+          ind.contains('sports');
+      if (isSports && mounted) {
+        setState(() {
+          _isSportsCourtBusiness = true;
+          _typeFilter = 'service';
+        });
+      }
+    } catch (e) {
+      debugPrint('[ProductCataloguePage] business context error: $e');
+    }
   }
 
   @override
@@ -147,128 +184,183 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
     final productCount = _products.where((p) => p.isProduct).length;
     final serviceCount = _products.where((p) => p.isService).length;
     final filtered = _filteredProducts;
+    final bool isCourtsTab = _isSportsCourtBusiness && _typeFilter == 'service';
 
     return GlassScaffold(
       backgroundColor: const Color(0xFF0A0A14),
-      title: 'Products & Services',
-      subtitle: 'Katalog produk & servis kedai',
+      title: _isSportsCourtBusiness ? 'courts.catalogue_title'.tr() : 'Products & Services',
+      subtitle: _isSportsCourtBusiness ? 'courts.catalogue_subtitle'.tr() : 'Katalog produk & servis kedai',
       actionItems: [
         GlassNavPillItem(
           icon: HugeIcons.strokeRoundedAdd01,
-          tooltip: 'Tambah Item / Servis',
-          onTap: () => _showAddProductModal(),
+          tooltip: isCourtsTab ? 'courts.add_court_btn'.tr() : 'Tambah Item / Servis',
+          onTap: isCourtsTab
+              ? () => _courtsBodyKey.currentState?.openCourtEditor()
+              : () => _showAddProductModal(),
         ),
       ],
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showAddProductModal(),
-        backgroundColor: const Color(0xFF42A5F5),
+        onPressed: isCourtsTab
+            ? () => _courtsBodyKey.currentState?.openCourtEditor()
+            : () => _showAddProductModal(),
+        backgroundColor: isCourtsTab ? const Color(0xFF10B981) : const Color(0xFF42A5F5),
         icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Colors.white, size: 20),
-        label: const Text('Add Item / Service', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+        label: Text(
+          isCourtsTab ? 'courts.add_court_btn'.tr() : 'Add Item / Service',
+          style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+        ),
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFF42A5F5)))
-          : RefreshIndicator(
-              color: const Color(0xFF42A5F5),
-              onRefresh: _loadProducts,
-              child: CustomScrollView(
-                physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-                slivers: [
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: 68),
+      body: isCourtsTab
+          ? Column(
+              children: [
+                const SizedBox(height: 68),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                  child: Row(
+                    children: [
+                      _buildFilterChip(
+                        'service',
+                        'courts.tab_courts'.tr(args: ['$_courtsCount']),
+                      ),
+                      const SizedBox(width: 8),
+                      _buildFilterChip(
+                        'product',
+                        'courts.tab_addons'.tr(args: ['${_products.length}']),
+                      ),
+                    ],
                   ),
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                      child: Column(
-                        children: [
-                          // Search Bar
-                          Container(
-                            height: 48,
-                            padding: const EdgeInsets.only(left: 16, right: 6),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.06),
-                              borderRadius: BorderRadius.circular(26),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.14),
-                                width: 1.0,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(Icons.search_rounded, color: Colors.white54, size: 19),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: TextField(
-                                    controller: _searchController,
-                                    onChanged: (val) => setState(() => _searchQuery = val.trim()),
-                                    style: const TextStyle(color: Colors.white, fontSize: 13.5),
-                                    decoration: const InputDecoration(
-                                      hintText: 'Search products, services, SKU or categories...',
-                                      hintStyle: TextStyle(color: Colors.white38, fontSize: 13.5),
-                                      filled: false,
-                                      fillColor: Colors.transparent,
-                                      isDense: true,
-                                      contentPadding: EdgeInsets.zero,
-                                      border: InputBorder.none,
-                                      enabledBorder: InputBorder.none,
-                                      focusedBorder: InputBorder.none,
-                                      errorBorder: InputBorder.none,
-                                      disabledBorder: InputBorder.none,
-                                      focusedErrorBorder: InputBorder.none,
-                                    ),
+                ),
+                Expanded(
+                  child: CourtsManagementBody(
+                    key: _courtsBodyKey,
+                    onCourtsCountChanged: (count) {
+                      if (mounted && _courtsCount != count) {
+                        setState(() => _courtsCount = count);
+                      }
+                    },
+                  ),
+                ),
+              ],
+            )
+          : _isLoading
+              ? const Center(child: CircularProgressIndicator(color: Color(0xFF42A5F5)))
+              : RefreshIndicator(
+                  color: const Color(0xFF42A5F5),
+                  onRefresh: _loadProducts,
+                  child: CustomScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+                    slivers: [
+                      const SliverToBoxAdapter(
+                        child: SizedBox(height: 68),
+                      ),
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                          child: Column(
+                            children: [
+                              // Search Bar
+                              Container(
+                                height: 48,
+                                padding: const EdgeInsets.only(left: 16, right: 6),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.06),
+                                  borderRadius: BorderRadius.circular(26),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.14),
+                                    width: 1.0,
                                   ),
                                 ),
-                                if (_searchQuery.isNotEmpty)
-                                  IconButton(
-                                    icon: const Icon(Icons.clear, color: Colors.white54, size: 18),
-                                    onPressed: () {
-                                      _searchController.clear();
-                                      setState(() => _searchQuery = '');
-                                    },
-                                  ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 10),
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.search_rounded, color: Colors.white54, size: 19),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: TextField(
+                                        controller: _searchController,
+                                        onChanged: (val) => setState(() => _searchQuery = val.trim()),
+                                        style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                                        decoration: const InputDecoration(
+                                          hintText: 'Search products, services, SKU or categories...',
+                                          hintStyle: TextStyle(color: Colors.white38, fontSize: 13.5),
+                                          filled: false,
+                                          fillColor: Colors.transparent,
+                                          isDense: true,
+                                          contentPadding: EdgeInsets.zero,
+                                          border: InputBorder.none,
+                                          enabledBorder: InputBorder.none,
+                                          focusedBorder: InputBorder.none,
+                                          errorBorder: InputBorder.none,
+                                          disabledBorder: InputBorder.none,
+                                          focusedErrorBorder: InputBorder.none,
+                                        ),
+                                      ),
+                                    ),
+                                    if (_searchQuery.isNotEmpty)
+                                      IconButton(
+                                        icon: const Icon(Icons.clear, color: Colors.white54, size: 18),
+                                        onPressed: () {
+                                          _searchController.clear();
+                                          setState(() => _searchQuery = '');
+                                        },
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 10),
 
-                          // Filter Pills (All / Products / Services)
-                          Row(
-                            children: [
-                              _buildFilterChip('all', 'All (${_products.length})'),
-                              const SizedBox(width: 8),
-                              _buildFilterChip('product', '📦 Products ($productCount)'),
-                              const SizedBox(width: 8),
-                              _buildFilterChip('service', '✂️ Services ($serviceCount)'),
+                              // Filter Pills
+                              if (_isSportsCourtBusiness)
+                                Row(
+                                  children: [
+                                    _buildFilterChip(
+                                      'service',
+                                      'courts.tab_courts'.tr(args: ['$_courtsCount']),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    _buildFilterChip(
+                                      'product',
+                                      'courts.tab_addons'.tr(args: ['${_products.length}']),
+                                    ),
+                                  ],
+                                )
+                              else
+                                Row(
+                                  children: [
+                                    _buildFilterChip('all', 'All (${_products.length})'),
+                                    const SizedBox(width: 8),
+                                    _buildFilterChip('product', '📦 Products ($productCount)'),
+                                    const SizedBox(width: 8),
+                                    _buildFilterChip('service', '✂️ Services ($serviceCount)'),
+                                  ],
+                                ),
                             ],
                           ),
-                        ],
+                        ),
                       ),
-                    ),
+                      if (filtered.isEmpty)
+                        SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: _buildEmptyState(),
+                        )
+                      else
+                        SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+                          sliver: SliverGrid(
+                            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                              maxCrossAxisExtent: 220,
+                              crossAxisSpacing: 14,
+                              mainAxisSpacing: 14,
+                              childAspectRatio: 0.72,
+                            ),
+                            delegate: SliverChildBuilderDelegate(
+                              (context, index) => _buildProductCard(filtered[index]),
+                              childCount: filtered.length,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
-                  if (filtered.isEmpty)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: _buildEmptyState(),
-                    )
-                  else
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
-                      sliver: SliverGrid(
-                        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 220,
-                          crossAxisSpacing: 14,
-                          mainAxisSpacing: 14,
-                          childAspectRatio: 0.72,
-                        ),
-                        delegate: SliverChildBuilderDelegate(
-                          (context, index) => _buildProductCard(filtered[index]),
-                          childCount: filtered.length,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+                ),
     );
   }
 

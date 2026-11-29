@@ -1,6 +1,6 @@
 {
-  "version": "1.0.100",
-  "build_number": 80,
-  "released_at": "2026-11-29T07:14:08Z",
-  "changelog": "Tambah skrin khas Pengurusan Gelanggang (Courts & Facilities) dalam Tetapan bagi premis futsal/sukan untuk urus Court A/B/C, jenis permukaan, kadar siang & lampu LED malam, serta status aktif/penyelenggaraan terus ke pangkalan data."
+  "version": "1.0.101",
+  "build_number": 81,
+  "released_at": "2026-11-29T08:47:09Z",
+  "changelog": "Pindahkan Pengurusan Gelanggang terus ke dalam tab Gelanggang (Services) pada halaman Item & Perkhidmatan bagi premis futsal/sukan supaya semua perkhidmatan diurus mengikut jenis perniagaan di satu tempat."
 }

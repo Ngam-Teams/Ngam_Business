@@ -2126,6 +2126,10 @@
     "surface_synthetic": "Synthetic Turf (5v5)",
     "surface_interlocking": "Indoor Interlocking",
     "surface_rubber": "BWF Rubber Mat",
-    "surface_outdoor": "Outdoor Open Pitch"
+    "surface_outdoor": "Outdoor Open Pitch",
+    "tab_courts": "Courts ({})",
+    "tab_addons": "Items & Add-ons ({})",
+    "catalogue_title": "Courts & Add-ons",
+    "catalogue_subtitle": "Manage courts, hourly LED rates & gear rentals"
   }
 }

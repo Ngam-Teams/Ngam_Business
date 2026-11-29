@@ -68,25 +68,6 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
-  bool get _isSportsCourtBusiness {
-    final p = _businessProfile;
-    if (p == null) return false;
-    final bType = (p['business_type'] ?? '').toString().toLowerCase().trim();
-    final cGroup = (p['category_group'] ?? '').toString().toLowerCase().trim();
-    final name = (p['business_name'] ?? '').toString().toLowerCase();
-    final ind = (p['business_industry'] ?? '').toString().toLowerCase();
-    return bType == 'futsal_court' ||
-        bType == 'badminton_court' ||
-        bType == 'pickleball_court' ||
-        cGroup == 'sports' ||
-        name.contains('futsal') ||
-        name.contains('badminton') ||
-        name.contains('pickleball') ||
-        name.contains('gelanggang') ||
-        ind.contains('futsal') ||
-        ind.contains('sports');
-  }
-
   Future<void> _signOut() async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -371,14 +352,6 @@ class _SettingsPageState extends State<SettingsPage> {
             },
           ),
           const Divider(height: 24, color: Color(0x1AFFFFFF)),
-          if (_isSportsCourtBusiness) ...[
-            _buildNavRow(
-              label: 'settings.courts_management'.tr(),
-              icon: HugeIcons.strokeRoundedFootballPitch,
-              onTap: () => context.push('/courts-management'),
-            ),
-            const Divider(height: 24, color: Color(0x1AFFFFFF)),
-          ],
           _buildNavRow(
             label: 'settings.staff_management'.tr(),
             icon: HugeIcons.strokeRoundedUserGroup,

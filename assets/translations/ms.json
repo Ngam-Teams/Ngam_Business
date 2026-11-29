@@ -2126,6 +2126,10 @@
     "surface_synthetic": "Rumput Sintetik (5v5)",
     "surface_interlocking": "Indoor Interlocking",
     "surface_rubber": "Lantai Getah BWF",
-    "surface_outdoor": "Gelanggang Terbuka"
+    "surface_outdoor": "Gelanggang Terbuka",
+    "tab_courts": "Gelanggang ({})",
+    "tab_addons": "Item & Add-on ({})",
+    "catalogue_title": "Gelanggang & Add-on",
+    "catalogue_subtitle": "Urus gelanggang, kadar LED per jam & sewaan peralatan"
   }
 }
