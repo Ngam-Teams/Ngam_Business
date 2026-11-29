@@ -1072,6 +1072,9 @@ class _AddProductSheetState extends State<_AddProductSheet> {
   }
 
   bool get _hasVariantStocks => _variants.any((v) {
+        if (v['use_shared_stock'] == true) return false;
+        final pq = (v['pack_qty'] as num?)?.toInt() ?? 1;
+        if (pq > 1) return false;
         final raw = v['stock'];
         if (raw == null) return false;
         if (raw is num) return true;
@@ -1079,6 +1082,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
       });
 
   int get _totalVariantStock => _variants.fold<int>(0, (sum, v) {
+        if (v['use_shared_stock'] == true) return sum;
         final raw = v['stock'];
         final s = raw is num ? raw.toInt() : (int.tryParse(raw?.toString() ?? '') ?? 0);
         return sum + (s < 0 ? 0 : s);
@@ -1098,13 +1102,15 @@ class _AddProductSheetState extends State<_AddProductSheet> {
         submitLabel: 'common.add'.tr(),
         showStockAndWeight: _itemType == 'product',
         requirePositivePrice: true,
-        onAdd: (name, pr, stock, weightKg) {
+        onAdd: (name, pr, stock, weightKg, packQty, useSharedStock) {
           setState(() {
             _variants.add({
               'name': name,
               'price': pr,
-              if (stock != null) 'stock': stock,
+              if (!useSharedStock && stock != null) 'stock': stock,
               if (weightKg != null) 'weight_kg': weightKg,
+              if (useSharedStock) 'use_shared_stock': true,
+              if (packQty > 1 || useSharedStock) 'pack_qty': packQty,
             });
           });
         },
@@ -1127,6 +1133,10 @@ class _AddProductSheetState extends State<_AddProductSheet> {
     final currentWeight = rawWeight is num
         ? rawWeight.toDouble().toString()
         : (rawWeight?.toString() ?? '');
+    final currentPackQty = (item['pack_qty'] as num?)?.toInt() ??
+        int.tryParse(item['pack_qty']?.toString() ?? '') ??
+        1;
+    final currentUseShared = item['use_shared_stock'] == true || currentPackQty > 1;
     showDialog(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.45),
@@ -1138,17 +1148,21 @@ class _AddProductSheetState extends State<_AddProductSheet> {
         initialPrice: currentPrice,
         initialStock: currentStock,
         initialWeight: currentWeight,
+        initialPackQty: currentPackQty,
+        initialUseSharedStock: currentUseShared,
         submitLabel: 'common.save'.tr(),
         showStockAndWeight: _itemType == 'product',
         requirePositivePrice: true,
-        onAdd: (name, pr, stock, weightKg) {
+        onAdd: (name, pr, stock, weightKg, packQty, useSharedStock) {
           setState(() {
             _variants[index] = {
               ...item,
               'name': name,
               'price': pr,
-              if (stock != null) 'stock': stock else 'stock': null,
-              if (weightKg != null) 'weight_kg': weightKg else 'weight_kg': null,
+              'stock': (!useSharedStock && stock != null) ? stock : null,
+              'weight_kg': weightKg,
+              'use_shared_stock': useSharedStock ? true : null,
+              'pack_qty': (packQty > 1 || useSharedStock) ? packQty : null,
             }..removeWhere((k, v) => v == null);
           });
         },
@@ -1188,7 +1202,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
         priceLabel: 'products.modifier_price'.tr(),
         initialPrice: '0.00',
         submitLabel: 'common.add'.tr(),
-        onAdd: (name, pr, _, __) {
+        onAdd: (name, pr, _, __, ___, ____) {
           setState(() {
             _modifiers.add({'name': name, 'price': pr});
           });
@@ -1211,7 +1225,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
         initialName: currentName,
         initialPrice: currentPrice,
         submitLabel: 'common.save'.tr(),
-        onAdd: (name, pr, _, __) {
+        onAdd: (name, pr, _, __, ___, ____) {
           setState(() {
             _modifiers[index] = {'name': name, 'price': pr};
           });
@@ -2012,6 +2026,10 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                           final vStock = vStockRaw is num
                               ? vStockRaw.toInt()
                               : int.tryParse(vStockRaw?.toString() ?? '');
+                          final vPackQty = (v['pack_qty'] as num?)?.toInt() ??
+                              int.tryParse(v['pack_qty']?.toString() ?? '') ??
+                              1;
+                          final vUseShared = v['use_shared_stock'] == true || vPackQty > 1;
                           final vWeightRaw = v['weight_kg'];
                           final vWeight = vWeightRaw is num
                               ? vWeightRaw.toDouble()
@@ -2019,7 +2037,12 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                           final parts = <String>[
                             '${v['name'] ?? ''}',
                             'RM ${vPrice.toStringAsFixed(2)}',
-                            if (vStock != null) 'products.variant_stock_short'.tr(args: ['$vStock']),
+                            if (vUseShared && vPackQty > 1)
+                              'products.pack_qty_short'.tr(args: ['$vPackQty'])
+                            else if (vUseShared)
+                              'products.shared_stock_badge'.tr()
+                            else if (vStock != null)
+                              'products.variant_stock_short'.tr(args: ['$vStock']),
                             if (vWeight != null && vWeight > 0)
                               '${vWeight % 1 == 0 ? vWeight.toStringAsFixed(0) : vWeight.toString()}kg',
                           ];
@@ -2699,10 +2722,19 @@ class _OptionInputDialog extends StatefulWidget {
   final String initialPrice;
   final String initialStock;
   final String initialWeight;
+  final int initialPackQty;
+  final bool initialUseSharedStock;
   final String submitLabel;
   final bool showStockAndWeight;
   final bool requirePositivePrice;
-  final void Function(String name, double price, int? stock, double? weightKg) onAdd;
+  final void Function(
+    String name,
+    double price,
+    int? stock,
+    double? weightKg,
+    int packQty,
+    bool useSharedStock,
+  ) onAdd;
 
   const _OptionInputDialog({
     required this.title,
@@ -2712,6 +2744,8 @@ class _OptionInputDialog extends StatefulWidget {
     required this.initialPrice,
     this.initialStock = '',
     this.initialWeight = '',
+    this.initialPackQty = 1,
+    this.initialUseSharedStock = false,
     required this.submitLabel,
     this.showStockAndWeight = false,
     this.requirePositivePrice = false,
@@ -2727,6 +2761,8 @@ class _OptionInputDialogState extends State<_OptionInputDialog> {
   late final TextEditingController _priceCtrl;
   late final TextEditingController _stockCtrl;
   late final TextEditingController _weightCtrl;
+  late final TextEditingController _packQtyCtrl;
+  late bool _useSharedStock;
   bool _weightEditedManually = false;
   String? _errorText;
 
@@ -2737,6 +2773,10 @@ class _OptionInputDialogState extends State<_OptionInputDialog> {
     _priceCtrl = TextEditingController(text: widget.initialPrice);
     _stockCtrl = TextEditingController(text: widget.initialStock);
     _weightCtrl = TextEditingController(text: widget.initialWeight);
+    _packQtyCtrl = TextEditingController(
+      text: (widget.initialPackQty < 1 ? 1 : widget.initialPackQty).toString(),
+    );
+    _useSharedStock = widget.initialUseSharedStock || widget.initialPackQty > 1;
     _weightEditedManually = widget.initialWeight.trim().isNotEmpty;
     if (widget.showStockAndWeight) {
       _nameCtrl.addListener(_maybeAutoFillWeight);
@@ -2765,6 +2805,7 @@ class _OptionInputDialogState extends State<_OptionInputDialog> {
     _priceCtrl.dispose();
     _stockCtrl.dispose();
     _weightCtrl.dispose();
+    _packQtyCtrl.dispose();
     super.dispose();
   }
 
@@ -2816,17 +2857,23 @@ class _OptionInputDialogState extends State<_OptionInputDialog> {
       setState(() => _errorText = 'products.variant_price_required'.tr());
       return;
     }
-    final stock = widget.showStockAndWeight && _stockCtrl.text.trim().isNotEmpty
+    final stock = widget.showStockAndWeight && !_useSharedStock && _stockCtrl.text.trim().isNotEmpty
         ? int.tryParse(_stockCtrl.text.trim())
         : null;
     final weightKg = widget.showStockAndWeight && _weightCtrl.text.trim().isNotEmpty
         ? double.tryParse(_weightCtrl.text.trim())
         : null;
+    final parsedPack = widget.showStockAndWeight && _useSharedStock
+        ? (int.tryParse(_packQtyCtrl.text.trim()) ?? 1)
+        : 1;
+    final safePackQty = parsedPack < 1 ? 1 : parsedPack;
     widget.onAdd(
       name,
       pr ?? 0.0,
       stock != null && stock >= 0 ? stock : null,
       weightKg != null && weightKg > 0 ? weightKg : null,
+      safePackQty,
+      widget.showStockAndWeight && _useSharedStock,
     );
     Navigator.pop(context);
   }
@@ -2834,6 +2881,7 @@ class _OptionInputDialogState extends State<_OptionInputDialog> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final previewPack = (int.tryParse(_packQtyCtrl.text.trim()) ?? 1).clamp(1, 9999);
     return Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
@@ -2905,22 +2953,85 @@ class _OptionInputDialogState extends State<_OptionInputDialog> {
                     ),
                     if (widget.showStockAndWeight) ...[
                       const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: _useSharedStock
+                              ? const Color(0xFF10B981).withValues(alpha: 0.12)
+                              : Colors.white.withValues(alpha: isDark ? 0.04 : 0.4),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: _useSharedStock
+                                ? const Color(0xFF10B981).withValues(alpha: 0.4)
+                                : Colors.white.withValues(alpha: isDark ? 0.1 : 0.35),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'products.shared_stock_pack_toggle'.tr(),
+                                    style: TextStyle(
+                                      color: isDark ? Colors.white : Colors.black87,
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'products.shared_stock_pack_desc'.tr(),
+                                    style: TextStyle(
+                                      color: isDark ? Colors.white54 : Colors.black54,
+                                      fontSize: 10.5,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Switch(
+                              value: _useSharedStock,
+                              activeThumbColor: Colors.white,
+                              activeTrackColor: const Color(0xFF10B981),
+                              onChanged: (v) => setState(() => _useSharedStock = v),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Expanded(
-                            child: TextField(
-                              controller: _stockCtrl,
-                              keyboardType: TextInputType.number,
-                              style: TextStyle(
-                                color: isDark ? Colors.white : Colors.black87,
-                                fontSize: 14,
-                              ),
-                              decoration: _glassFieldDecoration(
-                                'products.variant_stock'.tr(),
-                                isDark,
-                              ),
-                            ),
+                            child: _useSharedStock
+                                ? TextField(
+                                    controller: _packQtyCtrl,
+                                    keyboardType: TextInputType.number,
+                                    onChanged: (_) => setState(() {}),
+                                    style: TextStyle(
+                                      color: isDark ? Colors.white : Colors.black87,
+                                      fontSize: 14,
+                                    ),
+                                    decoration: _glassFieldDecoration(
+                                      'products.pack_qty_label'.tr(),
+                                      isDark,
+                                      helperText: 'products.pack_qty_hint'.tr(args: ['$previewPack']),
+                                    ),
+                                  )
+                                : TextField(
+                                    controller: _stockCtrl,
+                                    keyboardType: TextInputType.number,
+                                    style: TextStyle(
+                                      color: isDark ? Colors.white : Colors.black87,
+                                      fontSize: 14,
+                                    ),
+                                    decoration: _glassFieldDecoration(
+                                      'products.variant_stock'.tr(),
+                                      isDark,
+                                    ),
+                                  ),
                           ),
                           const SizedBox(width: 10),
                           Expanded(

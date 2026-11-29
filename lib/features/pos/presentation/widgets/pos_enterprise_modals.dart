@@ -20,6 +20,7 @@ import '../../../../widgets/glass_toast.dart';
 class ItemModifierResult {
   final String? selectedVariant;
   final double variantPriceDelta;
+  final int packQty;
   final List<Map<String, dynamic>> selectedModifiers;
   final String? itemNote;
   final int quantity;
@@ -27,6 +28,7 @@ class ItemModifierResult {
   ItemModifierResult({
     this.selectedVariant,
     this.variantPriceDelta = 0.0,
+    this.packQty = 1,
     required this.selectedModifiers,
     this.itemNote,
     this.quantity = 1,
@@ -64,6 +66,7 @@ class PosItemModifierModal extends StatefulWidget {
 class _PosItemModifierModalState extends State<PosItemModifierModal> {
   String? _selectedVariant;
   double _variantPriceDelta = 0.0;
+  int _packQty = 1;
   final List<Map<String, dynamic>> _selectedModifiers = [];
   late final TextEditingController _noteCtrl;
   final TextEditingController _customModNameCtrl = TextEditingController();
@@ -279,33 +282,47 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
                         final exactPrice = widget.product.variantEffectivePrice(v);
                         final vDelta = (v['price_delta'] as num?)?.toDouble() ??
                             (exactPrice - widget.product.price);
+                        final vPackQty = ((v['pack_qty'] as num?)?.toInt() ??
+                                int.tryParse(v['pack_qty']?.toString() ?? '') ??
+                                1)
+                            .clamp(1, 9999);
                         final isSel = _selectedVariant == vName;
+                        final outOfSharedStock = widget.product.isProduct &&
+                            widget.product.trackInventory &&
+                            vPackQty > 1 &&
+                            widget.product.stock < vPackQty;
 
                         return ChoiceChip(
                           label: Text(
                             exactPrice > 0
-                                ? '$vName • RM ${exactPrice.toStringAsFixed(2)}'
+                                ? '$vName • RM ${exactPrice.toStringAsFixed(2)}${vPackQty > 1 ? ' (×$vPackQty)' : ''}'
                                 : vName,
                           ),
                           selected: isSel,
                           selectedColor: const Color(0xFF42A5F5),
                           backgroundColor: Colors.white.withValues(alpha: 0.06),
                           labelStyle: TextStyle(
-                            color: isSel ? Colors.white : Colors.white70,
+                            color: outOfSharedStock
+                                ? Colors.white24
+                                : (isSel ? Colors.white : Colors.white70),
                             fontSize: 12,
                             fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
                           ),
-                          onSelected: (sel) {
-                            setState(() {
-                              if (sel) {
-                                _selectedVariant = vName;
-                                _variantPriceDelta = vDelta;
-                              } else {
-                                _selectedVariant = null;
-                                _variantPriceDelta = 0.0;
-                              }
-                            });
-                          },
+                          onSelected: outOfSharedStock
+                              ? null
+                              : (sel) {
+                                  setState(() {
+                                    if (sel) {
+                                      _selectedVariant = vName;
+                                      _variantPriceDelta = vDelta;
+                                      _packQty = vPackQty;
+                                    } else {
+                                      _selectedVariant = null;
+                                      _variantPriceDelta = 0.0;
+                                      _packQty = 1;
+                                    }
+                                  });
+                                },
                         );
                       }).toList(),
                     ),
@@ -513,6 +530,7 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
                           ItemModifierResult(
                             selectedVariant: _selectedVariant,
                             variantPriceDelta: _variantPriceDelta,
+                            packQty: _packQty,
                             selectedModifiers: _selectedModifiers,
                             itemNote: _noteCtrl.text.trim().isEmpty ? null : _noteCtrl.text.trim(),
                             quantity: _quantity,

@@ -27,6 +27,9 @@ class OrderModel {
   final double shippingFee;
   final String? shippingServiceId;
   final String? shippingCourierId;
+  final bool stockDeducted;
+  final bool stockRestored;
+  final DateTime? returnReceivedAt;
   final DateTime createdAt;
 
   OrderModel({
@@ -49,6 +52,9 @@ class OrderModel {
     this.shippingFee = 0.0,
     this.shippingServiceId,
     this.shippingCourierId,
+    this.stockDeducted = false,
+    this.stockRestored = false,
+    this.returnReceivedAt,
     required this.createdAt,
   });
 
@@ -91,6 +97,11 @@ class OrderModel {
       shippingFee: (json['shipping_fee'] as num?)?.toDouble() ?? 0.0,
       shippingServiceId: json['shipping_service_id']?.toString(),
       shippingCourierId: json['shipping_courier_id']?.toString(),
+      stockDeducted: json['stock_deducted'] == true,
+      stockRestored: json['stock_restored'] == true,
+      returnReceivedAt: json['return_received_at'] != null
+          ? DateTime.tryParse(json['return_received_at'].toString())
+          : null,
       createdAt: DateTime.parse(json['created_at'] as String),
     );
   }
@@ -115,6 +126,9 @@ class OrderModel {
     if (shippingFee > 0) 'shipping_fee': shippingFee,
     if (shippingServiceId != null) 'shipping_service_id': shippingServiceId,
     if (shippingCourierId != null) 'shipping_courier_id': shippingCourierId,
+    'stock_deducted': stockDeducted,
+    'stock_restored': stockRestored,
+    if (returnReceivedAt != null) 'return_received_at': returnReceivedAt!.toIso8601String(),
     'created_at': createdAt.toIso8601String(),
   };
 }
@@ -432,6 +446,23 @@ class OrdersService {
     } catch (e) {
       debugPrint('[OrdersService] fetchOrderItems error ($orderId): $e');
       return [];
+    }
+  }
+
+  /// Sahkan barang pulangan telah diterima secara fizikal & masukkan semula stok
+  Future<Map<String, dynamic>> confirmReturnAndRestock(String orderId) async {
+    try {
+      final res = await _client.rpc(
+        'confirm_return_and_restock',
+        params: {'p_order_id': orderId},
+      );
+      final map = res is Map
+          ? Map<String, dynamic>.from(res)
+          : <String, dynamic>{'ok': false, 'reason': 'invalid_response'};
+      return map;
+    } catch (e) {
+      debugPrint('[OrdersService] confirmReturnAndRestock error ($orderId): $e');
+      return {'ok': false, 'reason': e.toString()};
     }
   }
 }

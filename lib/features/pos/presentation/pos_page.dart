@@ -366,8 +366,9 @@ class _PosPageState extends State<PosPage> {
     if (product.isProduct && product.trackInventory) {
       final otherQty = _cart
           .where((i) => i.product.id == product.id && !identical(i, existingItem))
-          .fold<int>(0, (sum, i) => sum + i.quantity);
-      final requestedTotal = otherQty + (existingItem != null ? existingItem.quantity : res.quantity);
+          .fold<int>(0, (sum, i) => sum + (i.quantity * i.packQty));
+      final requestedTotal = otherQty +
+          ((existingItem != null ? existingItem.quantity : res.quantity) * res.packQty);
       if (requestedTotal > product.stock) {
         SoundService.instance.playErrorBeep();
         showGlassToast(
@@ -383,6 +384,7 @@ class _PosPageState extends State<PosPage> {
       if (existingItem != null) {
         existingItem.selectedVariant = res.selectedVariant;
         existingItem.variantPriceDelta = res.variantPriceDelta;
+        existingItem.packQty = res.packQty;
         existingItem.selectedModifiers = List<Map<String, dynamic>>.from(res.selectedModifiers);
         existingItem.itemNote = res.itemNote;
       } else {
@@ -391,6 +393,7 @@ class _PosPageState extends State<PosPage> {
           quantity: res.quantity,
           selectedVariant: res.selectedVariant,
           variantPriceDelta: res.variantPriceDelta,
+          packQty: res.packQty,
           selectedModifiers: List<Map<String, dynamic>>.from(res.selectedModifiers),
           itemNote: res.itemNote,
         );

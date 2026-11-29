@@ -299,12 +299,19 @@ class PosService {
         if (isValidUuid) 'product_id': item.product.id,
         'product_name': item.formattedOrderItemName,
         'quantity': item.quantity,
+        'pack_qty': item.packQty,
         'unit_price': item.unitPriceWithAddons,
         'subtotal': item.subtotal,
       };
     }).toList();
 
-    await _client.from('order_items').insert(orderItems);
+    try {
+      await _client.from('order_items').insert(orderItems);
+    } catch (_) {
+      // Fallback if pack_qty column hasn't been migrated yet
+      final legacyItems = orderItems.map((m) => Map<String, dynamic>.from(m)..remove('pack_qty')).toList();
+      await _client.from('order_items').insert(legacyItems);
+    }
 
     // Auto-deduct inventory stock atomically via SECURITY DEFINER RPC (with owner fallback)
     final createdOrderId = order['id']?.toString() ?? '';
@@ -330,7 +337,8 @@ class PosService {
 
             if (current != null) {
               final currentStock = (current['stock'] as int?) ?? item.product.stock;
-              final newStock = (currentStock - item.quantity).clamp(0, 999999);
+              final deductUnits = item.quantity * item.packQty;
+              final newStock = (currentStock - deductUnits).clamp(0, 999999);
               await _client
                   .from('business_products')
                   .update({'stock': newStock})

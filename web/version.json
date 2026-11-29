@@ -1,6 +1,6 @@
 {
-  "version": "1.0.110",
-  "build_number": 90,
-  "released_at": "2026-11-29T17:31:22Z",
-  "changelog": "Naik taraf butang '+' skrin Services kepada pemilih pintar 'Utama + Tambahan' ikut jenis bisnes (Gelanggang/Padang/Meja untuk Kompleks Sukan, fokus spesifik + Servis Tambahan untuk Futsal/Badminton/Pickleball/F&B/Penginapan) serta jenis bisnes baharu sports_complex."
+  "version": "1.0.111",
+  "build_number": 91,
+  "released_at": "2026-11-29T23:45:30Z",
+  "changelog": "Tambah variasi Set/Pakej Stok Induk Berkongsi (pack_qty) dalam Katalog Produk & POS serta butang 'Sahkan Barang Diterima & Masuk Stok' pada butiran pesanan refund."
 }

@@ -11,6 +11,7 @@ class CartItem {
   final String? rewardDescription;
   String? selectedVariant;
   double variantPriceDelta;
+  int packQty;
   List<Map<String, dynamic>> selectedModifiers;
   String? itemNote;
 
@@ -21,6 +22,7 @@ class CartItem {
     this.rewardDescription,
     this.selectedVariant,
     this.variantPriceDelta = 0.0,
+    this.packQty = 1,
     List<Map<String, dynamic>>? selectedModifiers,
     this.itemNote,
   }) : selectedModifiers = selectedModifiers ?? [];
@@ -43,7 +45,7 @@ class CartItem {
   /// Unique key to distinguish same product with different variants/modifiers in the cart
   String get cartLineKey {
     final modNames = selectedModifiers.map((m) => m['name']?.toString() ?? '').toList()..sort();
-    return '${product.id}|${selectedVariant ?? ""}|${modNames.join(",")}|${itemNote ?? ""}|$isReward';
+    return '${product.id}|${selectedVariant ?? ""}|$packQty|${modNames.join(",")}|${itemNote ?? ""}|$isReward';
   }
 
   /// Compact summary for POS cart UI
@@ -97,6 +99,7 @@ class CartItem {
         'reward_description': rewardDescription,
         'selected_variant': selectedVariant,
         'variant_price_delta': variantPriceDelta,
+        'pack_qty': packQty,
         'selected_modifiers': selectedModifiers,
         'item_note': itemNote,
       };
@@ -109,6 +112,7 @@ class CartItem {
       rewardDescription: json['reward_description'] as String?,
       selectedVariant: json['selected_variant'] as String?,
       variantPriceDelta: (json['variant_price_delta'] as num?)?.toDouble() ?? 0.0,
+      packQty: ((json['pack_qty'] as num?)?.toInt() ?? 1).clamp(1, 9999),
       selectedModifiers: (json['selected_modifiers'] as List?)
               ?.map((e) => Map<String, dynamic>.from(e as Map))
               .toList() ??

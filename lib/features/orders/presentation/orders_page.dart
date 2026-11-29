@@ -1885,6 +1885,110 @@ class _OrdersPageState extends State<OrdersPage> {
                         },
                       ),
                     ] else if (order.status == 'disputed' || order.status == 'refunded') ...[
+                      if (order.status == 'refunded' || order.paymentStatus == 'refunded') ...[
+                        if (order.stockDeducted && !order.stockRestored) ...[
+                          Container(
+                            width: double.infinity,
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF59E0B).withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: const Color(0xFFF59E0B).withValues(alpha: 0.35),
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.inventory_2_outlined,
+                                      color: Color(0xFFF59E0B),
+                                      size: 16,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        'orders.return_awaiting_title'.tr(),
+                                        style: const TextStyle(
+                                          color: Color(0xFFF59E0B),
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 12.5,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'orders.return_awaiting_desc'.tr(),
+                                  style: const TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 11.5,
+                                    height: 1.35,
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: ElevatedButton.icon(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: const Color(0xFF10B981),
+                                      foregroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(vertical: 12),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                    onPressed: () => _handleConfirmReturnRestock(order, modalCtx),
+                                    icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
+                                    label: Text(
+                                      'orders.confirm_return_restock_btn'.tr(),
+                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ] else if (order.stockRestored) ...[
+                          Container(
+                            width: double.infinity,
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF10B981).withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: const Color(0xFF10B981).withValues(alpha: 0.35),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.check_circle_rounded,
+                                  color: Color(0xFF10B981),
+                                  size: 16,
+                                ),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    'orders.return_received_badge'.tr(),
+                                    style: const TextStyle(
+                                      color: Color(0xFF10B981),
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 12.5,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton.icon(
@@ -1912,6 +2016,28 @@ class _OrdersPageState extends State<OrdersPage> {
                         ),
                       ),
                     ] else ...[
+                      if (order.status == 'cancelled' && order.stockDeducted && !order.stockRestored) ...[
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF10B981),
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 13),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                            ),
+                            onPressed: () => _handleConfirmReturnRestock(order, modalCtx),
+                            icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
+                            label: Text(
+                              'orders.confirm_return_restock_btn'.tr(),
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
@@ -1939,6 +2065,61 @@ class _OrdersPageState extends State<OrdersPage> {
     );
       },
     );
+  }
+
+  Future<void> _handleConfirmReturnRestock(OrderModel order, BuildContext modalCtx) async {
+    final confirm = await showDialog<bool>(
+      context: modalCtx,
+      builder: (dlgCtx) => AlertDialog(
+        backgroundColor: const Color(0xFF141422),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+        ),
+        title: Text(
+          'orders.confirm_return_dialog_title'.tr(),
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+        ),
+        content: Text(
+          'orders.confirm_return_dialog_desc'.tr(),
+          style: const TextStyle(color: Colors.white70, fontSize: 13.5, height: 1.4),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dlgCtx, false),
+            child: Text('common.cancel'.tr(), style: const TextStyle(color: Colors.white54)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF10B981),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            onPressed: () => Navigator.pop(dlgCtx, true),
+            child: Text('orders.confirm_return_restock_btn'.tr()),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+
+    final res = await _ordersService.confirmReturnAndRestock(order.id);
+    if (!mounted) return;
+
+    if (res['ok'] == true) {
+      final restoredUnits = (res['restored_units'] as num?)?.toInt() ?? 0;
+      if (modalCtx.mounted) Navigator.pop(modalCtx);
+      showGlassToast(
+        context,
+        'orders.return_restocked_toast'.tr(args: ['$restoredUnits']),
+      );
+    } else {
+      showGlassToast(
+        context,
+        'orders.return_restock_failed'.tr(),
+        isError: true,
+      );
+    }
   }
 
   Widget _buildFallbackOrderItemRow(OrderModel order, NumberFormat fmt) {
