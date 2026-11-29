@@ -1,6 +1,6 @@
 {
-  "version": "1.0.99",
-  "build_number": 79,
-  "released_at": "2026-11-28T19:32:05Z",
-  "changelog": "Baiki pengesanan GPS automatik & butang lokasi peta pada Web/PWA (elak ralat getLastKnownPosition di pelayar dan tambah fallback lokasi rangkaian/Wi-Fi)."
+  "version": "1.0.100",
+  "build_number": 80,
+  "released_at": "2026-11-29T07:14:08Z",
+  "changelog": "Tambah skrin khas Pengurusan Gelanggang (Courts & Facilities) dalam Tetapan bagi premis futsal/sukan untuk urus Court A/B/C, jenis permukaan, kadar siang & lampu LED malam, serta status aktif/penyelenggaraan terus ke pangkalan data."
 }

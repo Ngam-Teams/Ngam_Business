@@ -248,6 +248,7 @@ class GlassNavButton extends StatelessWidget {
         if (const {
           '/business-profile',
           '/business-type',
+          '/courts-management',
           '/staff-management',
           '/product-catalogue',
           '/operating-hours',
