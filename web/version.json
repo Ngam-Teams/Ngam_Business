@@ -1,6 +1,6 @@
 {
-  "version": "1.0.102",
-  "build_number": 82,
-  "released_at": "2026-11-29T14:30:25Z",
-  "changelog": "Asingkan pengurusan kepada dua ruang seragam: Produk & Stok (gabungan produk fizikal + amaran stok rendah & restok pantas) dan Perkhidmatan (UI dalaman automatik ikut jenis perniagaan seperti Gelanggang Futsal/Sukan atau Pakej Servis)."
+  "version": "1.0.103",
+  "build_number": 83,
+  "released_at": "2026-11-29T14:40:20Z",
+  "changelog": "Betulkan padding skrol pada skrin Perkhidmatan (Services) supaya kad gelanggang meluncur kemas di belakang header terapung glassmorphism 1:1 seperti halaman lain tanpa terpotong."
 }

@@ -334,9 +334,9 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
       body: _isCheckingType
           ? Center(child: CircularProgressIndicator(color: accent))
           : _isSportsCourtBusiness
-              ? Padding(
-                  padding: const EdgeInsets.only(top: 64),
-                  child: CourtsManagementBody(key: _courtsBodyKey),
+              ? CourtsManagementBody(
+                  key: _courtsBodyKey,
+                  padding: const EdgeInsets.fromLTRB(16, 76, 16, 100),
                 )
               : _isLoadingServices
                   ? Center(child: CircularProgressIndicator(color: accent))
