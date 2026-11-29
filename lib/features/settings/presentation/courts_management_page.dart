@@ -87,11 +87,13 @@ class _CourtsManagementPageState extends State<CourtsManagementPage> {
 class CourtsManagementBody extends StatefulWidget {
   final ValueChanged<int>? onCourtsCountChanged;
   final EdgeInsetsGeometry padding;
+  final Widget? footer;
 
   const CourtsManagementBody({
     super.key,
     this.onCourtsCountChanged,
     this.padding = const EdgeInsets.fromLTRB(16, 8, 16, 96),
+    this.footer,
   });
 
   @override
@@ -264,23 +266,124 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
     }
   }
 
-  Future<void> openCourtEditor({int? editIndex}) async {
+  Future<void> openCourtEditor({int? editIndex, String? facilityPreset}) async {
     if (_isSaving) return;
     final bool isEdit = editIndex != null;
     final existing = isEdit ? _courts[editIndex] : null;
-    final bool isFutsal = _businessType == 'futsal_court' || !_businessType.contains('badminton');
+
+    final String resolvedPreset = facilityPreset ??
+        existing?['facility_type']?.toString() ??
+        (_businessType.contains('badminton')
+            ? 'badminton'
+            : _businessType.contains('pickleball')
+                ? 'pickleball'
+                : 'futsal');
+
+    final String facilityType = (resolvedPreset == 'field' || resolvedPreset == 'table')
+        ? resolvedPreset
+        : 'court';
+
+    late final String defaultPrefix;
+    late final String defaultSurface;
+    late final String defaultRate;
+    late final int defaultPlayers;
+    late final bool defaultIndoor;
+    late final List<String> surfacePresets;
+    late final String modalTitle;
+
+    switch (resolvedPreset) {
+      case 'badminton':
+        defaultPrefix = 'Court';
+        defaultSurface = 'courts.surface_rubber'.tr();
+        defaultRate = '25';
+        defaultPlayers = 4;
+        defaultIndoor = true;
+        surfacePresets = [
+          'courts.surface_rubber'.tr(),
+          'courts.surface_parquet'.tr(),
+          'courts.surface_cement'.tr(),
+        ];
+        modalTitle = isEdit ? 'courts.edit_court_title'.tr() : 'courts.add_court_title'.tr();
+        break;
+      case 'pickleball':
+        defaultPrefix = 'Court';
+        defaultSurface = 'courts.surface_acrylic'.tr();
+        defaultRate = '40';
+        defaultPlayers = 4;
+        defaultIndoor = false;
+        surfacePresets = [
+          'courts.surface_acrylic'.tr(),
+          'courts.surface_interlocking'.tr(),
+          'courts.surface_asphalt'.tr(),
+        ];
+        modalTitle = isEdit ? 'courts.edit_court_title'.tr() : 'courts.add_court_title'.tr();
+        break;
+      case 'field':
+        defaultPrefix = 'Field';
+        defaultSurface = 'courts.surface_turf_7v7'.tr();
+        defaultRate = '180';
+        defaultPlayers = 14;
+        defaultIndoor = false;
+        surfacePresets = [
+          'courts.surface_turf_7v7'.tr(),
+          'courts.surface_grass_11v11'.tr(),
+          'courts.surface_outdoor'.tr(),
+        ];
+        modalTitle = isEdit ? 'courts.edit_facility_title'.tr() : 'courts.add_field_title'.tr();
+        break;
+      case 'table':
+        defaultPrefix = 'Table';
+        defaultSurface = 'courts.surface_snooker'.tr();
+        defaultRate = '20';
+        defaultPlayers = 2;
+        defaultIndoor = true;
+        surfacePresets = [
+          'courts.surface_snooker'.tr(),
+          'courts.surface_pool'.tr(),
+          'courts.surface_pingpong'.tr(),
+        ];
+        modalTitle = isEdit ? 'courts.edit_facility_title'.tr() : 'courts.add_table_title'.tr();
+        break;
+      case 'court':
+        defaultPrefix = 'Court';
+        defaultSurface = 'courts.surface_synthetic'.tr();
+        defaultRate = '60';
+        defaultPlayers = 8;
+        defaultIndoor = true;
+        surfacePresets = [
+          'courts.surface_synthetic'.tr(),
+          'courts.surface_interlocking'.tr(),
+          'courts.surface_rubber'.tr(),
+          'courts.surface_acrylic'.tr(),
+        ];
+        modalTitle = isEdit ? 'courts.edit_court_title'.tr() : 'courts.add_court_title'.tr();
+        break;
+      case 'futsal':
+      default:
+        defaultPrefix = 'Court';
+        defaultSurface = 'courts.surface_synthetic'.tr();
+        defaultRate = '80';
+        defaultPlayers = 10;
+        defaultIndoor = true;
+        surfacePresets = [
+          'courts.surface_synthetic'.tr(),
+          'courts.surface_interlocking'.tr(),
+          'courts.surface_outdoor'.tr(),
+        ];
+        modalTitle = isEdit ? 'courts.edit_court_title'.tr() : 'courts.add_court_title'.tr();
+        break;
+    }
 
     final nameCtrl = TextEditingController(
-      text: existing?['name']?.toString() ?? 'Court ${_courts.length + 1}',
+      text: existing?['name']?.toString() ?? '$defaultPrefix ${_courts.length + 1}',
     );
     final surfaceCtrl = TextEditingController(
-      text: existing?['surface']?.toString() ??
-          (isFutsal ? 'courts.surface_synthetic'.tr() : 'courts.surface_rubber'.tr()),
+      text: existing?['surface']?.toString() ?? defaultSurface,
     );
     final dayRateCtrl = TextEditingController(
       text: existing != null && existing['hourly_rate'] != null
           ? _fmtMoney((existing['hourly_rate'] as num?) ?? 80)
-          : (isFutsal ? '80' : '25'),
+          : defaultRate,
     );
     final nightRateCtrl = TextEditingController(
       text: existing != null &&
@@ -291,17 +394,10 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
     );
 
     int nightStartHour = (existing?['night_start_hour'] as num?)?.toInt() ?? 19;
-    int maxPlayers = (existing?['max_players'] as num?)?.toInt() ?? (isFutsal ? 10 : 4);
-    bool isIndoor = existing?['is_indoor'] ?? true;
+    int maxPlayers = (existing?['max_players'] as num?)?.toInt() ?? defaultPlayers;
+    bool isIndoor = existing?['is_indoor'] ?? defaultIndoor;
     bool hasLed = existing?['has_led'] ?? true;
     bool isActive = existing?['is_active'] ?? true;
-
-    final surfacePresets = [
-      'courts.surface_synthetic'.tr(),
-      'courts.surface_interlocking'.tr(),
-      'courts.surface_rubber'.tr(),
-      'courts.surface_outdoor'.tr(),
-    ];
 
     final saved = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
@@ -352,7 +448,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              isEdit ? 'courts.edit_court_title'.tr() : 'courts.add_court_title'.tr(),
+                              modalTitle,
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 17,
@@ -584,6 +680,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                                   Navigator.pop(ctx, {
                                     'id': existing?['id']?.toString() ??
                                         'court_${DateTime.now().millisecondsSinceEpoch}',
+                                    'facility_type': facilityType,
                                     'name': cleanName,
                                     'surface': surfaceCtrl.text.trim(),
                                     'hourly_rate': dayRate,
@@ -855,6 +952,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
             )
           else
             ...List.generate(_courts.length, (i) => _buildCourtCard(i)),
+          if (widget.footer != null) widget.footer!,
         ],
       ),
     );
@@ -862,6 +960,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
 
   Widget _buildCourtCard(int index) {
     final c = _courts[index];
+    final String facilityType = (c['facility_type'] ?? 'court').toString();
     final String name = (c['name'] ?? 'Court ${index + 1}').toString();
     final String surface = (c['surface'] ?? '').toString();
     final double dayRate = (c['hourly_rate'] as num?)?.toDouble() ?? 0.0;
@@ -955,6 +1054,10 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
             spacing: 6,
             runSpacing: 6,
             children: [
+              if (facilityType == 'field')
+                chip('courts.facility_badge_field'.tr(), const Color(0xFF34D399)),
+              if (facilityType == 'table')
+                chip('courts.facility_badge_table'.tr(), const Color(0xFFF472B6)),
               chip('RM${_fmtMoney(dayRate)} / ${'courts.per_hour'.tr()}', _emerald),
               if (nightRate > 0)
                 chip(

@@ -1,6 +1,6 @@
 {
-  "version": "1.0.109",
-  "build_number": 89,
-  "released_at": "2026-11-29T17:15:19Z",
-  "changelog": "Naik taraf pemilih Jenis Perniagaan (Pendaftaran & Tetapan) kepada gaya 2-langkah: Grid Kad Kategori Besar dahulu, kemudian Sub-Kategori bersama carian pintas serta-merta."
+  "version": "1.0.110",
+  "build_number": 90,
+  "released_at": "2026-11-29T17:31:22Z",
+  "changelog": "Naik taraf butang '+' skrin Services kepada pemilih pintar 'Utama + Tambahan' ikut jenis bisnes (Gelanggang/Padang/Meja untuk Kompleks Sukan, fokus spesifik + Servis Tambahan untuk Futsal/Badminton/Pickleball/F&B/Penginapan) serta jenis bisnes baharu sports_complex."
 }

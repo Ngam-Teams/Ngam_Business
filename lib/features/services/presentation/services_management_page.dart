@@ -35,6 +35,9 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
 
   bool _isCheckingType = true;
   bool _isSportsCourtBusiness = false;
+  bool _isMultiSportComplex = false;
+  String _businessType = '';
+  String _categoryGroup = '';
   bool _isLoadingServices = true;
   String _searchQuery = '';
   List<ProductModel> _services = [];
@@ -61,16 +64,34 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
         final cGroup = (p['category_group'] ?? '').toString().toLowerCase().trim();
         final name = (p['business_name'] ?? '').toString().toLowerCase();
         final ind = (p['business_industry'] ?? '').toString().toLowerCase();
-        _isSportsCourtBusiness = bType == 'futsal_court' ||
+        _businessType = bType;
+        _categoryGroup = cGroup;
+
+        final isSpecificCourt = bType == 'futsal_court' ||
             bType == 'badminton_court' ||
-            bType == 'pickleball_court' ||
-            cGroup == 'sports' ||
-            name.contains('futsal') ||
-            name.contains('badminton') ||
-            name.contains('pickleball') ||
-            name.contains('gelanggang') ||
-            ind.contains('futsal') ||
-            ind.contains('sports');
+            bType == 'pickleball_court';
+        final isNonCourtSport = bType == 'fitness_gym' ||
+            bType == 'yoga_pilates' ||
+            bType == 'swimming_academy';
+
+        _isMultiSportComplex = bType == 'sports_complex' ||
+            (!isSpecificCourt &&
+                !isNonCourtSport &&
+                (cGroup == 'sports' || ind.contains('sports')) &&
+                !name.contains('futsal') &&
+                !name.contains('badminton') &&
+                !name.contains('pickleball'));
+
+        _isSportsCourtBusiness = isSpecificCourt ||
+            _isMultiSportComplex ||
+            (!isNonCourtSport &&
+                (cGroup == 'sports' ||
+                    name.contains('futsal') ||
+                    name.contains('badminton') ||
+                    name.contains('pickleball') ||
+                    name.contains('gelanggang') ||
+                    ind.contains('futsal') ||
+                    ind.contains('sports')));
       }
     } catch (e) {
       debugPrint('[ServicesManagementPage] detect error: $e');
@@ -80,9 +101,8 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
       }
     }
 
-    if (!_isSportsCourtBusiness) {
-      _initServiceStream();
-    }
+    // Always stream bookable services so even sports venues see their extra services
+    _initServiceStream();
   }
 
   void _initServiceStream() {
@@ -296,6 +316,323 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
     );
   }
 
+  void _onAddPressed() {
+    if (_isCheckingType) return;
+
+    // 1. Multi-Sport Complex: full relevant sports facility picker (Court / Field / Table / Other Service)
+    if (_isMultiSportComplex) {
+      _showSmartAddPicker([
+        _AddOption(
+          title: 'services_hub.opt_sports_court_title'.tr(),
+          subtitle: 'services_hub.opt_sports_court_desc'.tr(),
+          icon: HugeIcons.strokeRoundedFootballPitch,
+          color: _emerald,
+          isPrimary: true,
+          onTap: () => _courtsBodyKey.currentState?.openCourtEditor(facilityPreset: 'court'),
+        ),
+        _AddOption(
+          title: 'services_hub.opt_sports_field_title'.tr(),
+          subtitle: 'services_hub.opt_sports_field_desc'.tr(),
+          icon: HugeIcons.strokeRoundedChampion,
+          color: const Color(0xFF34D399),
+          onTap: () => _courtsBodyKey.currentState?.openCourtEditor(facilityPreset: 'field'),
+        ),
+        _AddOption(
+          title: 'services_hub.opt_sports_table_title'.tr(),
+          subtitle: 'services_hub.opt_sports_table_desc'.tr(),
+          icon: HugeIcons.strokeRoundedGameController02,
+          color: const Color(0xFFF472B6),
+          onTap: () => _courtsBodyKey.currentState?.openCourtEditor(facilityPreset: 'table'),
+        ),
+        _AddOption(
+          title: 'services_hub.opt_other_service_title'.tr(),
+          subtitle: 'services_hub.opt_other_service_desc'.tr(),
+          icon: HugeIcons.strokeRoundedSparkles,
+          color: _blue,
+          onTap: () => _openAddOrEditService(),
+        ),
+      ]);
+      return;
+    }
+
+    // 2. Specific Sports Court Venue (Futsal / Badminton / Pickleball): Primary + Escape Hatch
+    if (_isSportsCourtBusiness) {
+      final bool isBadminton = _businessType.contains('badminton');
+      final bool isPickleball = _businessType.contains('pickleball');
+      final String preset = isBadminton
+          ? 'badminton'
+          : (isPickleball ? 'pickleball' : 'futsal');
+      final String primaryTitle = isBadminton
+          ? 'services_hub.opt_badminton_court_title'.tr()
+          : (isPickleball
+              ? 'services_hub.opt_pickleball_court_title'.tr()
+              : 'services_hub.opt_futsal_court_title'.tr());
+      final String primaryDesc = isBadminton
+          ? 'services_hub.opt_badminton_court_desc'.tr()
+          : (isPickleball
+              ? 'services_hub.opt_pickleball_court_desc'.tr()
+              : 'services_hub.opt_futsal_court_desc'.tr());
+      final dynamic primaryIcon = isBadminton
+          ? HugeIcons.strokeRoundedBadminton
+          : (isPickleball
+              ? HugeIcons.strokeRoundedTennisRacket
+              : HugeIcons.strokeRoundedFootballPitch);
+
+      _showSmartAddPicker([
+        _AddOption(
+          title: primaryTitle,
+          subtitle: primaryDesc,
+          icon: primaryIcon,
+          color: _emerald,
+          isPrimary: true,
+          onTap: () => _courtsBodyKey.currentState?.openCourtEditor(facilityPreset: preset),
+        ),
+        _AddOption(
+          title: 'services_hub.opt_other_service_title'.tr(),
+          subtitle: 'services_hub.opt_other_service_desc'.tr(),
+          icon: HugeIcons.strokeRoundedSparkles,
+          color: _blue,
+          onTap: () => _openAddOrEditService(),
+        ),
+      ]);
+      return;
+    }
+
+    // 3. F&B: Bookable Space/Table + Catering/Custom Service
+    if (_categoryGroup == 'fnb') {
+      _showSmartAddPicker([
+        _AddOption(
+          title: 'services_hub.opt_fnb_space_title'.tr(),
+          subtitle: 'services_hub.opt_fnb_space_desc'.tr(),
+          icon: HugeIcons.strokeRoundedRestaurant01,
+          color: const Color(0xFFF59E0B),
+          isPrimary: true,
+          onTap: () => _openAddOrEditService(),
+        ),
+        _AddOption(
+          title: 'services_hub.opt_fnb_service_title'.tr(),
+          subtitle: 'services_hub.opt_fnb_service_desc'.tr(),
+          icon: HugeIcons.strokeRoundedSparkles,
+          color: _blue,
+          onTap: () => _openAddOrEditService(),
+        ),
+      ]);
+      return;
+    }
+
+    // 4. Stay / Pets: Room/Stay Package + Add-On/Other Service
+    if (_categoryGroup == 'stay' || _categoryGroup == 'pets') {
+      _showSmartAddPicker([
+        _AddOption(
+          title: 'services_hub.opt_stay_room_title'.tr(),
+          subtitle: 'services_hub.opt_stay_room_desc'.tr(),
+          icon: HugeIcons.strokeRoundedBedDouble,
+          color: const Color(0xFFA78BFA),
+          isPrimary: true,
+          onTap: () => _openAddOrEditService(),
+        ),
+        _AddOption(
+          title: 'services_hub.opt_stay_addon_title'.tr(),
+          subtitle: 'services_hub.opt_stay_addon_desc'.tr(),
+          icon: HugeIcons.strokeRoundedSparkles,
+          color: _blue,
+          onTap: () => _openAddOrEditService(),
+        ),
+      ]);
+      return;
+    }
+
+    // 5. Focused 1-type service businesses (Salon, Clinic, Workshop, etc.): 1 tap directly
+    _openAddOrEditService();
+  }
+
+  Future<void> _showSmartAddPicker(List<_AddOption> options) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (ctx) {
+        return Container(
+          decoration: BoxDecoration(
+            color: _cardDark,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+          ),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            12,
+            20,
+            MediaQuery.of(ctx).padding.bottom + 20,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(100),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'services_hub.picker_title'.tr(),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'services_hub.picker_subtitle'.tr(),
+                style: const TextStyle(color: Colors.white54, fontSize: 12.5),
+              ),
+              const SizedBox(height: 16),
+              ...options.map((opt) {
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  decoration: BoxDecoration(
+                    color: opt.isPrimary
+                        ? opt.color.withValues(alpha: 0.1)
+                        : Colors.white.withValues(alpha: 0.04),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: opt.isPrimary
+                          ? opt.color.withValues(alpha: 0.38)
+                          : Colors.white.withValues(alpha: 0.08),
+                    ),
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(18),
+                      onTap: () {
+                        Navigator.pop(ctx);
+                        opt.onTap();
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: opt.color.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(13),
+                              ),
+                              child: Center(
+                                child: HugeIcon(
+                                  icon: opt.icon,
+                                  color: opt.color,
+                                  size: 22,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 13),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          opt.title,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 14.5,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                      ),
+                                      if (opt.isPrimary) ...[
+                                        const SizedBox(width: 8),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 7,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: opt.color.withValues(alpha: 0.2),
+                                            borderRadius: BorderRadius.circular(100),
+                                          ),
+                                          child: Text(
+                                            'services_hub.primary_badge'.tr(),
+                                            style: TextStyle(
+                                              color: opt.color,
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    opt.subtitle,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white54,
+                                      fontSize: 12,
+                                      height: 1.3,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              color: opt.isPrimary ? opt.color : Colors.white38,
+                              size: 22,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget? _buildOtherServicesFooter() {
+    if (_services.isEmpty) return null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 12),
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 10),
+          child: Text(
+            'services_hub.other_services_section'.tr(args: ['${_services.length}']),
+            style: const TextStyle(
+              color: Colors.white70,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.2,
+            ),
+          ),
+        ),
+        ..._services.map(_buildServiceCard),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final accent = _isSportsCourtBusiness ? _emerald : _blue;
@@ -311,9 +648,7 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
           tooltip: _isSportsCourtBusiness
               ? 'courts.add_court_btn'.tr()
               : 'services_hub.add_btn'.tr(),
-          onTap: _isSportsCourtBusiness
-              ? () => _courtsBodyKey.currentState?.openCourtEditor()
-              : () => _openAddOrEditService(),
+          onTap: _onAddPressed,
         ),
       ],
       body: _isCheckingType
@@ -321,7 +656,8 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
           : _isSportsCourtBusiness
               ? CourtsManagementBody(
                   key: _courtsBodyKey,
-                  padding: const EdgeInsets.fromLTRB(16, 76, 16, 100),
+                  padding: const EdgeInsets.fromLTRB(16, 76, 16, 48),
+                  footer: _buildOtherServicesFooter(),
                 )
               : _isLoadingServices
                   ? Center(child: CircularProgressIndicator(color: accent))
@@ -426,4 +762,22 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                     ),
     );
   }
+}
+
+class _AddOption {
+  final String title;
+  final String subtitle;
+  final dynamic icon;
+  final Color color;
+  final bool isPrimary;
+  final VoidCallback onTap;
+
+  const _AddOption({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+    this.isPrimary = false,
+  });
 }

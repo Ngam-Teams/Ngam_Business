@@ -518,6 +518,15 @@ class BusinessTypeCatalog {
       keywords: ['pickleball', 'tenis', 'tennis', 'padel', 'court', 'gelanggang', 'sukan'],
     ),
     const BusinessTypeItem(
+      id: 'sports_complex',
+      categoryGroup: 'sports',
+      bookingMode: 'time_slot',
+      nameKey: 'business_type.items.sports_complex.name',
+      descKey: 'business_type.items.sports_complex.desc',
+      icon: HugeIcons.strokeRoundedChampion,
+      keywords: ['sports', 'complex', 'kompleks', 'arena', 'sukan', 'futsal', 'badminton', 'padang', 'field', 'snooker', 'ping pong', 'multi'],
+    ),
+    const BusinessTypeItem(
       id: 'fitness_gym',
       categoryGroup: 'sports',
       bookingMode: 'time_slot',
