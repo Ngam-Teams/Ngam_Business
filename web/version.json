@@ -1,6 +1,6 @@
 {
-  "version": "1.0.103",
-  "build_number": 83,
-  "released_at": "2026-11-29T14:40:20Z",
-  "changelog": "Betulkan padding skrol pada skrin Perkhidmatan (Services) supaya kad gelanggang meluncur kemas di belakang header terapung glassmorphism 1:1 seperti halaman lain tanpa terpotong."
+  "version": "1.0.104",
+  "build_number": 84,
+  "released_at": "2026-11-29T15:29:30Z",
+  "changelog": "Betulkan pepijat privasi kamera pengimbas QR & POS: pastikan strim kamera pelayar (MediaStream) dimatikan serta-merta apabila skrin pengimbas ditutup."
 }

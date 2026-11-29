@@ -5,6 +5,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../../core/utils/camera_cleanup.dart';
 
 import '../../../../core/services/sound_service.dart';
 import '../../../../core/utils/ngam_ref.dart';
@@ -51,7 +52,9 @@ class _OrderPickupQrScannerScreenState extends State<OrderPickupQrScannerScreen>
 
   @override
   void dispose() {
+    _controller.stop().catchError((_) {});
     _controller.dispose();
+    stopAllWebCameraStreams(scheduleDelayedSweep: true);
     super.dispose();
   }
 

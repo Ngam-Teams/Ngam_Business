@@ -5,6 +5,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/services/sound_service.dart';
+import '../../../../core/utils/camera_cleanup.dart';
 import '../../../../core/utils/ngam_ref.dart';
 import '../../../customers/data/membership_service.dart';
 import '../../../promotions/data/voucher_service.dart';
@@ -167,7 +168,9 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
 
   @override
   void dispose() {
+    _cameraController?.stop().catchError((_) {});
     _cameraController?.dispose();
+    stopAllWebCameraStreams(scheduleDelayedSweep: true);
     _laserAnim.dispose();
     _inputCtrl.dispose();
     _inputFocus.dispose();
