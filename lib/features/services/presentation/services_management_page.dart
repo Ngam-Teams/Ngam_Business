@@ -316,21 +316,6 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
               : () => _openAddOrEditService(),
         ),
       ],
-      floatingActionButton: _isCheckingType
-          ? null
-          : FloatingActionButton.extended(
-              onPressed: _isSportsCourtBusiness
-                  ? () => _courtsBodyKey.currentState?.openCourtEditor()
-                  : () => _openAddOrEditService(),
-              backgroundColor: accent,
-              icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Colors.white, size: 20),
-              label: Text(
-                _isSportsCourtBusiness
-                    ? 'courts.add_court_btn'.tr()
-                    : 'services_hub.add_btn'.tr(),
-                style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
-              ),
-            ),
       body: _isCheckingType
           ? Center(child: CircularProgressIndicator(color: accent))
           : _isSportsCourtBusiness

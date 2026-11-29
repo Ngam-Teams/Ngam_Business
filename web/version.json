@@ -1,6 +1,6 @@
 {
-  "version": "1.0.105",
-  "build_number": 85,
-  "released_at": "2026-11-29T16:06:47Z",
-  "changelog": "Baiki menyeluruh penutupan kamera pengimbas QR & POS pada Web/PWA: pintas & rekod setiap strim getUserMedia serta sapu Shadow DOM Flutter supaya kamera mati 100% serta-merta apabila ditutup."
+  "version": "1.0.106",
+  "build_number": 86,
+  "released_at": "2026-11-29T16:46:26Z",
+  "changelog": "Buang butang FAB bertindih pada skrin Products & Stock serta Services — kekalkan butang '+' kaca di bahagian atas-kanan untuk paparan lebih kemas."
 }

@@ -283,15 +283,6 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
           onTap: () => _showAddProductModal(),
         ),
       ],
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showAddProductModal(),
-        backgroundColor: const Color(0xFF42A5F5),
-        icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Colors.white, size: 20),
-        label: Text(
-          'products_stock.add_btn'.tr(),
-          style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
-        ),
-      ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: Color(0xFF42A5F5)))
           : RefreshIndicator(
