@@ -249,6 +249,7 @@ class GlassNavButton extends StatelessWidget {
           '/business-profile',
           '/business-type',
           '/courts-management',
+          '/services-management',
           '/staff-management',
           '/product-catalogue',
           '/operating-hours',

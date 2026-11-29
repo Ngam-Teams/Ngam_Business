@@ -903,10 +903,10 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
         onTap: () => context.push('/appointments'),
       ),
       (
-        label: 'Inventory &\nStock Alerts',
+        label: 'products_stock.tile_label'.tr(),
         icon: HugeIcons.strokeRoundedPackageDelivered,
         color: const Color(0xFFF9C80E),
-        onTap: () => context.push('/inventory'),
+        onTap: () => context.push('/product-catalogue'),
       ),
       (
         label: 'Feed & Post\nStudio',
@@ -939,10 +939,10 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
         onTap: () => context.push('/customers'),
       ),
       (
-        label: 'Items &\nServices',
-        icon: HugeIcons.strokeRoundedGridView,
+        label: 'services_hub.tile_label'.tr(),
+        icon: HugeIcons.strokeRoundedSparkles,
         color: const Color(0xFF44CF6C),
-        onTap: () => context.push('/product-catalogue'),
+        onTap: () => context.push('/services-management'),
       ),
       (
         label: 'Business Details\n& Map Pin',

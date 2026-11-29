@@ -359,9 +359,15 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           const Divider(height: 24, color: Color(0x1AFFFFFF)),
           _buildNavRow(
-            label: 'settings.items_services'.tr(),
-            icon: HugeIcons.strokeRoundedGridView,
+            label: 'settings.products_stock'.tr(),
+            icon: HugeIcons.strokeRoundedPackageDelivered,
             onTap: () => context.push('/product-catalogue'),
+          ),
+          const Divider(height: 24, color: Color(0x1AFFFFFF)),
+          _buildNavRow(
+            label: 'settings.services_management'.tr(),
+            icon: HugeIcons.strokeRoundedSparkles,
+            onTap: () => context.push('/services-management'),
           ),
           const Divider(height: 24, color: Color(0x1AFFFFFF)),
           _buildNavRow(
@@ -374,12 +380,6 @@ class _SettingsPageState extends State<SettingsPage> {
             label: 'shipping_settings.settings_row_title'.tr(),
             icon: HugeIcons.strokeRoundedDeliveryTruck01,
             onTap: () => context.push('/shipping-settings'),
-          ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
-          _buildNavRow(
-            label: 'settings.inventory'.tr(),
-            icon: HugeIcons.strokeRoundedPackageDelivered,
-            onTap: () => context.push('/inventory'),
           ),
           const Divider(height: 24, color: Color(0x1AFFFFFF)),
           _buildNavRow(

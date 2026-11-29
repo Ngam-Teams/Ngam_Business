@@ -850,6 +850,8 @@
     "courts_management": "Courts & Facilities",
     "staff_management": "Staff and Ngam Teams",
     "items_services": "Items and Services",
+    "products_stock": "Products & Stock",
+    "services_management": "Services",
     "operating_hours": "Operating Hours and Rush Mode",
     "inventory": "Inventory and Stock Alerts",
     "feed_studio": "Ngam Feed and Post Studio",
@@ -2131,5 +2133,33 @@
     "tab_addons": "Items & Add-ons ({})",
     "catalogue_title": "Courts & Add-ons",
     "catalogue_subtitle": "Manage courts, hourly LED rates & gear rentals"
+  },
+  "products_stock": {
+    "tile_label": "Products &\nStock",
+    "page_title": "Products & Stock",
+    "page_subtitle": "Manage physical items, prices & stock alerts",
+    "tab_all": "All Products ({})",
+    "tab_low_stock": "Low Stock ({})",
+    "search_hint": "Search products, SKU or categories...",
+    "add_btn": "Add Product",
+    "low_stock_empty_title": "All Stock Levels Healthy",
+    "low_stock_empty_desc": "None of your products are running low on stock right now.",
+    "quick_restock_btn": "+10 Stock",
+    "restocked_toast": "Restocked {} (+10 units)",
+    "stock_left": "{} left",
+    "out_of_stock": "Out of stock"
+  },
+  "services_hub": {
+    "tile_label": "Services",
+    "page_title": "Services",
+    "page_subtitle": "Manage bookable services tailored to your business",
+    "add_btn": "Add Service",
+    "search_hint": "Search services or categories...",
+    "empty_title": "No services added yet",
+    "empty_desc": "Add your bookable services, packages, and durations so customers can book online.",
+    "duration_mins": "{} mins",
+    "delete_title": "Delete Service?",
+    "delete_confirm": "Are you sure you want to delete \"{}\"?",
+    "deleted_toast": "Service deleted"
   }
 }

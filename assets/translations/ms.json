@@ -850,6 +850,8 @@
     "courts_management": "Pengurusan Gelanggang",
     "staff_management": "Staf dan Ngam Teams",
     "items_services": "Item dan Perkhidmatan",
+    "products_stock": "Produk & Stok",
+    "services_management": "Perkhidmatan",
     "operating_hours": "Waktu Operasi dan Mod Puncak",
     "inventory": "Inventori dan Amaran Stok",
     "feed_studio": "Suapan Ngam dan Studio Cerita",
@@ -2131,5 +2133,33 @@
     "tab_addons": "Item & Add-on ({})",
     "catalogue_title": "Gelanggang & Add-on",
     "catalogue_subtitle": "Urus gelanggang, kadar LED per jam & sewaan peralatan"
+  },
+  "products_stock": {
+    "tile_label": "Produk &\nStok",
+    "page_title": "Produk & Stok",
+    "page_subtitle": "Urus barang jualan, harga & amaran stok",
+    "tab_all": "Semua Produk ({})",
+    "tab_low_stock": "Stok Rendah ({})",
+    "search_hint": "Cari produk, SKU atau kategori...",
+    "add_btn": "Tambah Produk",
+    "low_stock_empty_title": "Semua Stok Mencukupi",
+    "low_stock_empty_desc": "Tiada produk yang hampir kehabisan stok buat masa ini.",
+    "quick_restock_btn": "+10 Stok",
+    "restocked_toast": "Stok {} ditambah (+10 unit)",
+    "stock_left": "Baki {}",
+    "out_of_stock": "Kehabisan stok"
+  },
+  "services_hub": {
+    "tile_label": "Perkhidmatan",
+    "page_title": "Perkhidmatan",
+    "page_subtitle": "Urus servis tempahan mengikut jenis perniagaan anda",
+    "add_btn": "Tambah Servis",
+    "search_hint": "Cari servis atau kategori...",
+    "empty_title": "Belum ada servis ditambah",
+    "empty_desc": "Tambah servis, pakej dan tempoh masa supaya pelanggan boleh membuat tempahan secara dalam talian.",
+    "duration_mins": "{} minit",
+    "delete_title": "Padam Servis?",
+    "delete_confirm": "Anda pasti mahu memadam \"{}\"?",
+    "deleted_toast": "Servis dipadam"
   }
 }

@@ -10,10 +10,25 @@ import 'package:video_player/video_player.dart';
 
 import '../../../widgets/glass_toast.dart';
 import '../../pos/models/product_model.dart';
-import '../../settings/data/business_service.dart';
-import '../../settings/presentation/courts_management_page.dart';
 import '../data/product_service.dart';
 import '../../../widgets/glass_nav_button.dart';
+
+/// Opens the Add/Edit Product or Service bottom sheet with a specified default item type.
+Future<bool?> showAddProductOrServiceModal(
+  BuildContext context, {
+  ProductModel? product,
+  String initialItemType = 'product',
+}) {
+  return showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (context) => _AddProductSheet(
+      existingProduct: product,
+      initialItemType: initialItemType,
+    ),
+  );
+}
 
 class ProductCataloguePage extends StatefulWidget {
   const ProductCataloguePage({super.key});
@@ -24,53 +39,19 @@ class ProductCataloguePage extends StatefulWidget {
 
 class _ProductCataloguePageState extends State<ProductCataloguePage> {
   final _service = ProductService();
-  final _businessService = BusinessService();
-  final _courtsBodyKey = GlobalKey<CourtsManagementBodyState>();
 
   bool _isLoading = true;
-  bool _isSportsCourtBusiness = false;
-  int _courtsCount = 0;
   List<ProductModel> _products = [];
   StreamSubscription<List<ProductModel>>? _productSubscription;
 
-  String _typeFilter = 'all'; // 'all', 'product', 'service'
+  String _typeFilter = 'all'; // 'all' | 'low_stock'
   String _searchQuery = '';
   final _searchController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    _loadBusinessContext();
     _initProductStream();
-  }
-
-  Future<void> _loadBusinessContext() async {
-    try {
-      final p = await _businessService.getBusinessProfile();
-      if (p == null || !mounted) return;
-      final bType = (p['business_type'] ?? '').toString().toLowerCase().trim();
-      final cGroup = (p['category_group'] ?? '').toString().toLowerCase().trim();
-      final name = (p['business_name'] ?? '').toString().toLowerCase();
-      final ind = (p['business_industry'] ?? '').toString().toLowerCase();
-      final isSports = bType == 'futsal_court' ||
-          bType == 'badminton_court' ||
-          bType == 'pickleball_court' ||
-          cGroup == 'sports' ||
-          name.contains('futsal') ||
-          name.contains('badminton') ||
-          name.contains('pickleball') ||
-          name.contains('gelanggang') ||
-          ind.contains('futsal') ||
-          ind.contains('sports');
-      if (isSports && mounted) {
-        setState(() {
-          _isSportsCourtBusiness = true;
-          _typeFilter = 'service';
-        });
-      }
-    } catch (e) {
-      debugPrint('[ProductCataloguePage] business context error: $e');
-    }
   }
 
   @override
@@ -106,32 +87,57 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
     }
   }
 
+  bool _isLowStock(ProductModel p) {
+    if (!p.isProduct || !p.trackInventory) return false;
+    final threshold = p.lowStockThreshold > 0 ? p.lowStockThreshold : 5;
+    return p.stock <= threshold;
+  }
+
+  List<ProductModel> get _physicalProducts =>
+      _products.where((p) => p.isProduct).toList();
+
+  List<ProductModel> get _lowStockProducts =>
+      _physicalProducts.where(_isLowStock).toList();
+
   List<ProductModel> get _filteredProducts {
-    return _products.where((p) {
-      if (_typeFilter == 'product' && p.isService) return false;
-      if (_typeFilter == 'service' && p.isProduct) return false;
-      if (_searchQuery.isNotEmpty) {
-        final q = _searchQuery.toLowerCase();
-        final matchName = p.name.toLowerCase().contains(q);
-        final matchCat = (p.category ?? '').toLowerCase().contains(q);
-        final matchSku = (p.sku ?? '').toLowerCase().contains(q);
-        if (!matchName && !matchCat && !matchSku) return false;
-      }
-      return true;
+    final base = _typeFilter == 'low_stock' ? _lowStockProducts : _physicalProducts;
+    if (_searchQuery.isEmpty) return base;
+    final q = _searchQuery.toLowerCase();
+    return base.where((p) {
+      final matchName = p.name.toLowerCase().contains(q);
+      final matchCat = (p.category ?? '').toLowerCase().contains(q);
+      final matchSku = (p.sku ?? '').toLowerCase().contains(q);
+      return matchName || matchCat || matchSku;
     }).toList();
   }
 
   void _showAddProductModal({ProductModel? product}) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => _AddProductSheet(existingProduct: product),
+    showAddProductOrServiceModal(
+      context,
+      product: product,
+      initialItemType: 'product',
     ).then((value) {
       if (value == true) {
         _loadProducts();
       }
     });
+  }
+
+  Future<void> _quickRestock(ProductModel product) async {
+    final newStock = product.stock + 10;
+    final success = await _service.updateProduct(
+      product.id,
+      {'stock_quantity': newStock},
+    );
+    if (success) {
+      _loadProducts();
+      if (mounted) {
+        showGlassToast(
+          context,
+          'products_stock.restocked_toast'.tr(args: [product.name]),
+        );
+      }
+    }
   }
 
   Future<void> _toggleAvailability(ProductModel product) async {
@@ -179,188 +185,266 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final productCount = _products.where((p) => p.isProduct).length;
-    final serviceCount = _products.where((p) => p.isService).length;
-    final filtered = _filteredProducts;
-    final bool isCourtsTab = _isSportsCourtBusiness && _typeFilter == 'service';
-
-    return GlassScaffold(
-      backgroundColor: const Color(0xFF0A0A14),
-      title: _isSportsCourtBusiness ? 'courts.catalogue_title'.tr() : 'Products & Services',
-      subtitle: _isSportsCourtBusiness ? 'courts.catalogue_subtitle'.tr() : 'Katalog produk & servis kedai',
-      actionItems: [
-        GlassNavPillItem(
-          icon: HugeIcons.strokeRoundedAdd01,
-          tooltip: isCourtsTab ? 'courts.add_court_btn'.tr() : 'Tambah Item / Servis',
-          onTap: isCourtsTab
-              ? () => _courtsBodyKey.currentState?.openCourtEditor()
-              : () => _showAddProductModal(),
-        ),
-      ],
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: isCourtsTab
-            ? () => _courtsBodyKey.currentState?.openCourtEditor()
-            : () => _showAddProductModal(),
-        backgroundColor: isCourtsTab ? const Color(0xFF10B981) : const Color(0xFF42A5F5),
-        icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Colors.white, size: 20),
-        label: Text(
-          isCourtsTab ? 'courts.add_court_btn'.tr() : 'Add Item / Service',
-          style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
-        ),
+  Widget _buildLowStockRow(ProductModel item) {
+    final bool isOut = item.stock <= 0;
+    final Color badgeColor = isOut ? Colors.redAccent : const Color(0xFFF59E0B);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF141422),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: badgeColor.withValues(alpha: 0.35)),
       ),
-      body: isCourtsTab
-          ? Column(
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: item.imageUrl != null && item.imageUrl!.isNotEmpty
+                ? Image.network(item.imageUrl!, fit: BoxFit.cover)
+                : Icon(Icons.inventory_2_outlined, color: badgeColor, size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 68),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                  child: Row(
-                    children: [
-                      _buildFilterChip(
-                        'service',
-                        'courts.tab_courts'.tr(args: ['$_courtsCount']),
-                      ),
-                      const SizedBox(width: 8),
-                      _buildFilterChip(
-                        'product',
-                        'courts.tab_addons'.tr(args: ['${_products.length}']),
-                      ),
-                    ],
+                Text(
+                  item.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                Expanded(
-                  child: CourtsManagementBody(
-                    key: _courtsBodyKey,
-                    onCourtsCountChanged: (count) {
-                      if (mounted && _courtsCount != count) {
-                        setState(() => _courtsCount = count);
-                      }
-                    },
+                const SizedBox(height: 4),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: badgeColor.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(100),
+                  ),
+                  child: Text(
+                    isOut
+                        ? 'products_stock.out_of_stock'.tr()
+                        : 'products_stock.stock_left'.tr(args: ['${item.stock}']),
+                    style: TextStyle(
+                      color: badgeColor,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ],
-            )
-          : _isLoading
-              ? const Center(child: CircularProgressIndicator(color: Color(0xFF42A5F5)))
-              : RefreshIndicator(
-                  color: const Color(0xFF42A5F5),
-                  onRefresh: _loadProducts,
-                  child: CustomScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-                    slivers: [
-                      const SliverToBoxAdapter(
-                        child: SizedBox(height: 68),
-                      ),
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                          child: Column(
-                            children: [
-                              // Search Bar
-                              Container(
-                                height: 48,
-                                padding: const EdgeInsets.only(left: 16, right: 6),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.06),
-                                  borderRadius: BorderRadius.circular(26),
-                                  border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.14),
-                                    width: 1.0,
+            ),
+          ),
+          const SizedBox(width: 8),
+          ElevatedButton(
+            onPressed: () => _quickRestock(item),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF10B981),
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              elevation: 0,
+            ),
+            child: Text(
+              'products_stock.quick_restock_btn'.tr(),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final productCount = _physicalProducts.length;
+    final lowStockCount = _lowStockProducts.length;
+    final filtered = _filteredProducts;
+
+    return GlassScaffold(
+      backgroundColor: const Color(0xFF0A0A14),
+      title: 'products_stock.page_title'.tr(),
+      subtitle: 'products_stock.page_subtitle'.tr(),
+      actionItems: [
+        GlassNavPillItem(
+          icon: HugeIcons.strokeRoundedAdd01,
+          tooltip: 'products_stock.add_btn'.tr(),
+          onTap: () => _showAddProductModal(),
+        ),
+      ],
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _showAddProductModal(),
+        backgroundColor: const Color(0xFF42A5F5),
+        icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Colors.white, size: 20),
+        label: Text(
+          'products_stock.add_btn'.tr(),
+          style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+        ),
+      ),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator(color: Color(0xFF42A5F5)))
+          : RefreshIndicator(
+              color: const Color(0xFF42A5F5),
+              onRefresh: _loadProducts,
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+                slivers: [
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: 68),
+                  ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      child: Column(
+                        children: [
+                          // Search Bar
+                          Container(
+                            height: 48,
+                            padding: const EdgeInsets.only(left: 16, right: 6),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.06),
+                              borderRadius: BorderRadius.circular(26),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.14),
+                                width: 1.0,
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.search_rounded, color: Colors.white54, size: 19),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: TextField(
+                                    controller: _searchController,
+                                    onChanged: (val) => setState(() => _searchQuery = val.trim()),
+                                    style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                                    decoration: InputDecoration(
+                                      hintText: 'products_stock.search_hint'.tr(),
+                                      hintStyle: const TextStyle(color: Colors.white38, fontSize: 13.5),
+                                      filled: false,
+                                      fillColor: Colors.transparent,
+                                      isDense: true,
+                                      contentPadding: EdgeInsets.zero,
+                                      border: InputBorder.none,
+                                      enabledBorder: InputBorder.none,
+                                      focusedBorder: InputBorder.none,
+                                      errorBorder: InputBorder.none,
+                                      disabledBorder: InputBorder.none,
+                                      focusedErrorBorder: InputBorder.none,
+                                    ),
                                   ),
                                 ),
-                                child: Row(
-                                  children: [
-                                    const Icon(Icons.search_rounded, color: Colors.white54, size: 19),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: TextField(
-                                        controller: _searchController,
-                                        onChanged: (val) => setState(() => _searchQuery = val.trim()),
-                                        style: const TextStyle(color: Colors.white, fontSize: 13.5),
-                                        decoration: const InputDecoration(
-                                          hintText: 'Search products, services, SKU or categories...',
-                                          hintStyle: TextStyle(color: Colors.white38, fontSize: 13.5),
-                                          filled: false,
-                                          fillColor: Colors.transparent,
-                                          isDense: true,
-                                          contentPadding: EdgeInsets.zero,
-                                          border: InputBorder.none,
-                                          enabledBorder: InputBorder.none,
-                                          focusedBorder: InputBorder.none,
-                                          errorBorder: InputBorder.none,
-                                          disabledBorder: InputBorder.none,
-                                          focusedErrorBorder: InputBorder.none,
-                                        ),
-                                      ),
-                                    ),
-                                    if (_searchQuery.isNotEmpty)
-                                      IconButton(
-                                        icon: const Icon(Icons.clear, color: Colors.white54, size: 18),
-                                        onPressed: () {
-                                          _searchController.clear();
-                                          setState(() => _searchQuery = '');
-                                        },
-                                      ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 10),
+                                if (_searchQuery.isNotEmpty)
+                                  IconButton(
+                                    icon: const Icon(Icons.clear, color: Colors.white54, size: 18),
+                                    onPressed: () {
+                                      _searchController.clear();
+                                      setState(() => _searchQuery = '');
+                                    },
+                                  ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 10),
 
-                              // Filter Pills
-                              if (_isSportsCourtBusiness)
-                                Row(
-                                  children: [
-                                    _buildFilterChip(
-                                      'service',
-                                      'courts.tab_courts'.tr(args: ['$_courtsCount']),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    _buildFilterChip(
-                                      'product',
-                                      'courts.tab_addons'.tr(args: ['${_products.length}']),
-                                    ),
-                                  ],
-                                )
-                              else
-                                Row(
-                                  children: [
-                                    _buildFilterChip('all', 'All (${_products.length})'),
-                                    const SizedBox(width: 8),
-                                    _buildFilterChip('product', '📦 Products ($productCount)'),
-                                    const SizedBox(width: 8),
-                                    _buildFilterChip('service', '✂️ Services ($serviceCount)'),
-                                  ],
-                                ),
+                          // Filter Pills (All Products / Low Stock Alerts)
+                          Row(
+                            children: [
+                              _buildFilterChip(
+                                'all',
+                                'products_stock.tab_all'.tr(args: ['$productCount']),
+                              ),
+                              const SizedBox(width: 8),
+                              _buildFilterChip(
+                                'low_stock',
+                                'products_stock.tab_low_stock'.tr(args: ['$lowStockCount']),
+                              ),
                             ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (_typeFilter == 'low_stock') ...[
+                    if (filtered.isEmpty)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(32),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const HugeIcon(
+                                  icon: HugeIcons.strokeRoundedCheckmarkCircle02,
+                                  color: Color(0xFF10B981),
+                                  size: 48,
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  'products_stock.low_stock_empty_title'.tr(),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'products_stock.low_stock_empty_desc'.tr(),
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(color: Colors.white54, fontSize: 13),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
+                        sliver: SliverList(
+                          delegate: SliverChildBuilderDelegate(
+                            (context, index) => _buildLowStockRow(filtered[index]),
+                            childCount: filtered.length,
                           ),
                         ),
                       ),
-                      if (filtered.isEmpty)
-                        SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: _buildEmptyState(),
-                        )
-                      else
-                        SliverPadding(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
-                          sliver: SliverGrid(
-                            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                              maxCrossAxisExtent: 220,
-                              crossAxisSpacing: 14,
-                              mainAxisSpacing: 14,
-                              childAspectRatio: 0.72,
-                            ),
-                            delegate: SliverChildBuilderDelegate(
-                              (context, index) => _buildProductCard(filtered[index]),
-                              childCount: filtered.length,
-                            ),
-                          ),
+                  ] else if (filtered.isEmpty)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: _buildEmptyState(),
+                    )
+                  else
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+                      sliver: SliverGrid(
+                        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 220,
+                          crossAxisSpacing: 14,
+                          mainAxisSpacing: 14,
+                          childAspectRatio: 0.72,
                         ),
-                    ],
-                  ),
-                ),
+                        delegate: SliverChildBuilderDelegate(
+                          (context, index) => _buildProductCard(filtered[index]),
+                          childCount: filtered.length,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
     );
   }
 
@@ -701,7 +785,11 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
 
 class _AddProductSheet extends StatefulWidget {
   final ProductModel? existingProduct;
-  const _AddProductSheet({this.existingProduct});
+  final String initialItemType;
+  const _AddProductSheet({
+    this.existingProduct,
+    this.initialItemType = 'product',
+  });
 
   @override
   State<_AddProductSheet> createState() => _AddProductSheetState();
@@ -771,6 +859,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
   @override
   void initState() {
     super.initState();
+    _itemType = widget.initialItemType;
     if (widget.existingProduct != null) {
       final p = widget.existingProduct!;
       _itemType = p.itemType;

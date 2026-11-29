@@ -40,6 +40,7 @@ import '../../features/loyalty/presentation/loyalty_stamps_page.dart';
 import '../../features/settings/presentation/mfa_setup_page.dart';
 import '../../features/settings/presentation/audit_logs_page.dart';
 import '../../features/settings/presentation/courts_management_page.dart';
+import '../../features/services/presentation/services_management_page.dart';
 import '../../features/feed/presentation/feed_management_page.dart';
 import '../../features/integrations/presentation/integrations_page.dart';
 import '../../features/support/presentation/merchant_help_center_page.dart';
@@ -463,6 +464,10 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/courts-management',
       builder: (context, state) => const CourtsManagementPage(),
+    ),
+    GoRoute(
+      path: '/services-management',
+      builder: (context, state) => const ServicesManagementPage(),
     ),
     GoRoute(
       path: '/staff-management',
