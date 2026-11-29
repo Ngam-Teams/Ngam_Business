@@ -1,3 +1,5 @@
+import 'dart:ui' show Color;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:hugeicons/hugeicons.dart';
 
@@ -38,6 +40,70 @@ class BusinessTypeCatalog {
     'education',
     'professional',
   ];
+
+  static List<String> get mainCategories =>
+      categories.where((c) => c != 'all').toList();
+
+  static int countForCategory(String cat) =>
+      allTypes.where((t) => t.categoryGroup == cat).length;
+
+  static dynamic categoryIcon(String cat) {
+    switch (cat) {
+      case 'fnb':
+        return HugeIcons.strokeRoundedRestaurant;
+      case 'retail':
+        return HugeIcons.strokeRoundedShoppingBag01;
+      case 'beauty':
+        return HugeIcons.strokeRoundedSparkles;
+      case 'stay':
+        return HugeIcons.strokeRoundedHotel01;
+      case 'automotive':
+        return HugeIcons.strokeRoundedCar01;
+      case 'home_services':
+        return HugeIcons.strokeRoundedWrench01;
+      case 'health':
+        return HugeIcons.strokeRoundedHospital02;
+      case 'sports':
+        return HugeIcons.strokeRoundedFootballPitch;
+      case 'pets':
+        return HugeIcons.strokeRoundedStore01;
+      case 'education':
+        return HugeIcons.strokeRoundedBookOpen01;
+      case 'professional':
+        return HugeIcons.strokeRoundedBriefcase01;
+      default:
+        return HugeIcons.strokeRoundedGridView;
+    }
+  }
+
+  static Color categoryColor(String cat) {
+    switch (cat) {
+      case 'fnb':
+        return const Color(0xFFF97316);
+      case 'retail':
+        return const Color(0xFF38BDF8);
+      case 'beauty':
+        return const Color(0xFFEC4899);
+      case 'stay':
+        return const Color(0xFF8B5CF6);
+      case 'automotive':
+        return const Color(0xFF6366F1);
+      case 'home_services':
+        return const Color(0xFF14B8A6);
+      case 'health':
+        return const Color(0xFFEF4444);
+      case 'sports':
+        return const Color(0xFF10B981);
+      case 'pets':
+        return const Color(0xFFF59E0B);
+      case 'education':
+        return const Color(0xFF3B82F6);
+      case 'professional':
+        return const Color(0xFFA78BFA);
+      default:
+        return const Color(0xFF44CF6C);
+    }
+  }
 
   static final List<BusinessTypeItem> allTypes = [
     // ─── 1. Makanan & Minuman / F&B ──────────────────────────────────────────

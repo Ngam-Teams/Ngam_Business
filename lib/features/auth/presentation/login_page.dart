@@ -876,10 +876,13 @@ class _LoginPageState extends State<LoginPage>
   }
 
   Future<void> _showRegisterBusinessTypePicker() async {
-    String selectedCat = 'all';
+    String? selectedGroup;
     String query = '';
     final searchCtrl = TextEditingController();
     const brandGreen = Color(0xFF44CF6C);
+    final currentSelectedItem = _regBusinessTypeId != null
+        ? BusinessTypeCatalog.findById(_regBusinessTypeId)
+        : null;
 
     await showModalBottomSheet<void>(
       context: context,
@@ -887,11 +890,15 @@ class _LoginPageState extends State<LoginPage>
       backgroundColor: Colors.transparent,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) {
-          final items = BusinessTypeCatalog.searchRanked(
-            query,
-            categoryGroup: selectedCat,
-          );
-          final maxH = MediaQuery.of(ctx).size.height * 0.78;
+          final bool isSearching = query.trim().isNotEmpty;
+          final bool showCategoryGrid = !isSearching && selectedGroup == null;
+          final items = isSearching
+              ? BusinessTypeCatalog.searchRanked(query, categoryGroup: 'all')
+              : (selectedGroup != null
+                  ? BusinessTypeCatalog.searchRanked('', categoryGroup: selectedGroup!)
+                  : const <BusinessTypeItem>[]);
+          final maxH = MediaQuery.of(ctx).size.height * 0.80;
+
           return Container(
             height: maxH,
             decoration: BoxDecoration(
@@ -913,12 +920,26 @@ class _LoginPageState extends State<LoginPage>
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 14, 12, 8),
+                    padding: const EdgeInsets.fromLTRB(14, 12, 10, 8),
                     child: Row(
                       children: [
+                        if (!showCategoryGrid && !isSearching) ...[
+                          IconButton(
+                            onPressed: () => setModalState(() => selectedGroup = null),
+                            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 18),
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                          ),
+                          const SizedBox(width: 4),
+                        ] else
+                          const SizedBox(width: 4),
                         Expanded(
                           child: Text(
-                            'business_type.register_picker_title'.tr(),
+                            showCategoryGrid
+                                ? 'business_type.step_choose_category'.tr()
+                                : (selectedGroup != null && !isSearching
+                                    ? 'business_type.categories.$selectedGroup'.tr()
+                                    : 'business_type.register_picker_title'.tr()),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.outfit(
@@ -972,138 +993,196 @@ class _LoginPageState extends State<LoginPage>
                       ),
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  SizedBox(
-                    height: 36,
-                    child: ListView.separated(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      scrollDirection: Axis.horizontal,
-                      itemCount: BusinessTypeCatalog.categories.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 8),
-                      itemBuilder: (_, idx) {
-                        final cat = BusinessTypeCatalog.categories[idx];
-                        final active = cat == selectedCat;
-                        return GestureDetector(
-                          onTap: () => setModalState(() => selectedCat = cat),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            decoration: BoxDecoration(
-                              color: active ? brandGreen : Colors.white.withValues(alpha: 0.06),
-                              borderRadius: BorderRadius.circular(100),
-                            ),
-                            child: Center(
-                              child: Text(
-                                'business_type.categories.$cat'.tr(),
-                                style: TextStyle(
-                                  color: active ? Colors.black : Colors.white70,
-                                  fontSize: 11.5,
-                                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   Expanded(
-                    child: items.isEmpty
-                        ? Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(24),
-                              child: Text(
-                                'business_type.no_results_title'.tr(),
-                                style: const TextStyle(color: Colors.white54, fontSize: 13),
-                              ),
+                    child: showCategoryGrid
+                        ? GridView.builder(
+                            padding: const EdgeInsets.fromLTRB(16, 2, 16, 20),
+                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              mainAxisSpacing: 10,
+                              crossAxisSpacing: 10,
+                              childAspectRatio: 1.48,
                             ),
-                          )
-                        : ListView.separated(
-                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-                            itemCount: items.length,
-                            separatorBuilder: (_, __) => const SizedBox(height: 8),
+                            itemCount: BusinessTypeCatalog.mainCategories.length,
                             itemBuilder: (_, idx) {
-                              final item = items[idx];
-                              final selected = _regBusinessTypeId == item.id;
+                              final cat = BusinessTypeCatalog.mainCategories[idx];
+                              final color = BusinessTypeCatalog.categoryColor(cat);
+                              final count = BusinessTypeCatalog.countForCategory(cat);
+                              final hasActive = currentSelectedItem?.categoryGroup == cat;
                               return InkWell(
-                                borderRadius: BorderRadius.circular(14),
-                                onTap: () {
-                                  setState(() => _regBusinessTypeId = item.id);
-                                  Navigator.of(ctx).pop();
-                                },
+                                borderRadius: BorderRadius.circular(18),
+                                onTap: () => setModalState(() => selectedGroup = cat),
                                 child: Container(
-                                  padding: const EdgeInsets.all(12),
+                                  padding: const EdgeInsets.all(13),
                                   decoration: BoxDecoration(
-                                    color: selected
-                                        ? brandGreen.withValues(alpha: 0.14)
-                                        : Colors.white.withValues(alpha: 0.04),
-                                    borderRadius: BorderRadius.circular(14),
+                                    color: hasActive
+                                        ? brandGreen.withValues(alpha: 0.12)
+                                        : Colors.white.withValues(alpha: 0.045),
+                                    borderRadius: BorderRadius.circular(18),
                                     border: Border.all(
-                                      color: selected
+                                      color: hasActive
                                           ? brandGreen
                                           : Colors.white.withValues(alpha: 0.09),
+                                      width: hasActive ? 1.3 : 1.0,
                                     ),
                                   ),
-                                  child: Row(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Container(
-                                        width: 38,
-                                        height: 38,
-                                        decoration: BoxDecoration(
-                                          color: selected
-                                              ? brandGreen.withValues(alpha: 0.22)
-                                              : Colors.white.withValues(alpha: 0.06),
-                                          borderRadius: BorderRadius.circular(10),
-                                        ),
-                                        child: Center(
-                                          child: HugeIcon(
-                                            icon: item.icon,
-                                            color: selected ? brandGreen : Colors.white70,
-                                            size: 19,
+                                      Row(
+                                        children: [
+                                          Container(
+                                            width: 36,
+                                            height: 36,
+                                            decoration: BoxDecoration(
+                                              color: color.withValues(alpha: 0.16),
+                                              borderRadius: BorderRadius.circular(11),
+                                            ),
+                                            child: Center(
+                                              child: HugeIcon(
+                                                icon: BusinessTypeCatalog.categoryIcon(cat),
+                                                color: color,
+                                                size: 18,
+                                              ),
+                                            ),
                                           ),
-                                        ),
+                                          const Spacer(),
+                                          Icon(
+                                            Icons.chevron_right_rounded,
+                                            color: Colors.white.withValues(alpha: 0.35),
+                                            size: 18,
+                                          ),
+                                        ],
                                       ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Text(
-                                              item.nameKey.tr(),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 13.5,
-                                                fontWeight: FontWeight.w700,
-                                              ),
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'business_type.categories.$cat'.tr(),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w800,
                                             ),
-                                            const SizedBox(height: 2),
-                                            Text(
-                                              'business_type.categories.${item.categoryGroup}'.tr(),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                color: Colors.white54,
-                                                fontSize: 11,
-                                              ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            'business_type.types_count'.tr(args: ['$count']),
+                                            style: const TextStyle(
+                                              color: Colors.white54,
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w500,
                                             ),
-                                          ],
-                                        ),
+                                          ),
+                                        ],
                                       ),
-                                      if (selected)
-                                        const Icon(
-                                          Icons.check_circle_rounded,
-                                          color: brandGreen,
-                                          size: 20,
-                                        ),
                                     ],
                                   ),
                                 ),
                               );
                             },
-                          ),
+                          )
+                        : items.isEmpty
+                            ? Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(24),
+                                  child: Text(
+                                    'business_type.no_results_title'.tr(),
+                                    style: const TextStyle(color: Colors.white54, fontSize: 13),
+                                  ),
+                                ),
+                              )
+                            : ListView.separated(
+                                padding: const EdgeInsets.fromLTRB(16, 2, 16, 20),
+                                itemCount: items.length,
+                                separatorBuilder: (_, __) => const SizedBox(height: 8),
+                                itemBuilder: (_, idx) {
+                                  final item = items[idx];
+                                  final selected = _regBusinessTypeId == item.id;
+                                  final catColor = BusinessTypeCatalog.categoryColor(item.categoryGroup);
+                                  return InkWell(
+                                    borderRadius: BorderRadius.circular(14),
+                                    onTap: () {
+                                      setState(() => _regBusinessTypeId = item.id);
+                                      Navigator.of(ctx).pop();
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.all(12),
+                                      decoration: BoxDecoration(
+                                        color: selected
+                                            ? brandGreen.withValues(alpha: 0.14)
+                                            : Colors.white.withValues(alpha: 0.04),
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(
+                                          color: selected
+                                              ? brandGreen
+                                              : Colors.white.withValues(alpha: 0.09),
+                                        ),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Container(
+                                            width: 38,
+                                            height: 38,
+                                            decoration: BoxDecoration(
+                                              color: selected
+                                                  ? brandGreen.withValues(alpha: 0.22)
+                                                  : catColor.withValues(alpha: 0.14),
+                                              borderRadius: BorderRadius.circular(10),
+                                            ),
+                                            child: Center(
+                                              child: HugeIcon(
+                                                icon: item.icon,
+                                                color: selected ? brandGreen : catColor,
+                                                size: 19,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Text(
+                                                  item.nameKey.tr(),
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                  style: const TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 13.5,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 2),
+                                                Text(
+                                                  item.descKey.tr(),
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                  style: const TextStyle(
+                                                    color: Colors.white54,
+                                                    fontSize: 11,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          if (selected)
+                                            const Icon(
+                                              Icons.check_circle_rounded,
+                                              color: brandGreen,
+                                              size: 20,
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
                   ),
                 ],
               ),

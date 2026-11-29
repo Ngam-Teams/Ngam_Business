@@ -1,6 +1,6 @@
 {
-  "version": "1.0.108",
-  "build_number": 88,
-  "released_at": "2026-11-29T16:55:19Z",
-  "changelog": "Luaskan WebImageRecovery ke seluruh app Ngam Business secara global (auto re-resolve semua Image & DecorationImage bila Chrome/PWA disambung semula tanpa reset skrol/borang) serta tambah widget piawai NgamNetworkImage untuk semua skrin akan datang."
+  "version": "1.0.109",
+  "build_number": 89,
+  "released_at": "2026-11-29T17:15:19Z",
+  "changelog": "Naik taraf pemilih Jenis Perniagaan (Pendaftaran & Tetapan) kepada gaya 2-langkah: Grid Kad Kategori Besar dahulu, kemudian Sub-Kategori bersama carian pintas serta-merta."
 }

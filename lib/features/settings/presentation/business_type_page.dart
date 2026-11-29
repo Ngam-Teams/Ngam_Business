@@ -298,58 +298,64 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
             ),
           ),
 
-          // ─── Category Filter Chips (Ordered by real-world volume) ───────
-          SizedBox(
-            height: 46,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              itemCount: BusinessTypeCatalog.categories.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (context, idx) {
-                final cat = BusinessTypeCatalog.categories[idx];
-                final isSelected = _selectedCategory == cat;
-                final label = 'business_type.categories.$cat'.tr();
-
-                return InkWell(
-                  onTap: () => setState(() => _selectedCategory = cat),
-                  borderRadius: BorderRadius.circular(20),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: isSelected ? brandGreen : chipBg,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: isSelected ? brandGreen : borderColor,
-                        width: 1,
+          // ─── Step 2 Breadcrumb Back Pill (when inside a Category) ──────
+          if (_selectedCategory != 'all' && _searchQuery.trim().isEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+              child: Row(
+                children: [
+                  InkWell(
+                    borderRadius: BorderRadius.circular(100),
+                    onTap: () => setState(() => _selectedCategory = 'all'),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                      decoration: BoxDecoration(
+                        color: chipBg,
+                        borderRadius: BorderRadius.circular(100),
+                        border: Border.all(color: borderColor),
                       ),
-                    ),
-                    child: Center(
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected
-                              ? Colors.black
-                              : (isDark ? Colors.white70 : const Color(0xFF334155)),
-                        ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            size: 13,
+                            color: primaryText,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            'business_type.all_categories_back'.tr(),
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: primaryText,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                );
-              },
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'business_type.categories.$_selectedCategory'.tr(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: BusinessTypeCatalog.categoryColor(_selectedCategory),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
 
           // ─── Active Selected Banner ─────────────────────────────────────
           if (activeItem != null)
             Container(
-              margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              margin: const EdgeInsets.fromLTRB(16, 6, 16, 8),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: brandGreen.withValues(alpha: isDark ? 0.1 : 0.08),
@@ -427,72 +433,161 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
               ),
             ),
 
-          // ─── Business Types List / Responsive Grid ──────────────────────
+          // ─── Step 1: Main Category Grid OR Step 2: Sub-Category List ────
           Expanded(
-            child: filtered.isEmpty
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.search_off_rounded,
-                            size: 48,
-                            color: isDark ? Colors.white30 : const Color(0xFF94A3B8),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            'business_type.no_results_title'.tr(),
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: primaryText,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'business_type.no_results_desc'.tr(),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: secondaryText,
-                            ),
-                          ),
-                        ],
-                      ),
+            child: (_selectedCategory == 'all' && _searchQuery.trim().isEmpty)
+                ? GridView.builder(
+                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 108),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: screenWidth >= 1024 ? 3 : 2,
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: 1.48,
                     ),
-                  )
-                : useGrid
-                    ? GridView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 108),
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: screenWidth >= 1024 ? 3 : 2,
-                          mainAxisExtent: 126,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
+                    itemCount: BusinessTypeCatalog.mainCategories.length,
+                    itemBuilder: (context, idx) {
+                      final cat = BusinessTypeCatalog.mainCategories[idx];
+                      final color = BusinessTypeCatalog.categoryColor(cat);
+                      final count = BusinessTypeCatalog.countForCategory(cat);
+                      final hasActive = activeItem?.categoryGroup == cat;
+                      return InkWell(
+                        borderRadius: BorderRadius.circular(18),
+                        onTap: () => setState(() => _selectedCategory = cat),
+                        child: Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: hasActive
+                                ? brandGreen.withValues(alpha: isDark ? 0.12 : 0.08)
+                                : cardBg,
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(
+                              color: hasActive ? brandGreen : borderColor,
+                              width: hasActive ? 1.3 : 1.0,
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    width: 38,
+                                    height: 38,
+                                    decoration: BoxDecoration(
+                                      color: color.withValues(alpha: 0.16),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Center(
+                                      child: HugeIcon(
+                                        icon: BusinessTypeCatalog.categoryIcon(cat),
+                                        color: color,
+                                        size: 19,
+                                      ),
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  Icon(
+                                    Icons.chevron_right_rounded,
+                                    color: secondaryText,
+                                    size: 18,
+                                  ),
+                                ],
+                              ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'business_type.categories.$cat'.tr(),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: primaryText,
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'business_type.types_count'.tr(args: ['$count']),
+                                    style: TextStyle(
+                                      color: secondaryText,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
-                        itemCount: filtered.length,
-                        itemBuilder: (context, idx) => _buildTypeCard(
-                          item: filtered[idx],
-                          isDark: isDark,
-                          cardBg: cardBg,
-                          borderColor: borderColor,
-                          primaryText: primaryText,
-                          secondaryText: secondaryText,
-                          brandGreen: brandGreen,
+                      );
+                    },
+                  )
+                : filtered.isEmpty
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(32),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.search_off_rounded,
+                                size: 48,
+                                color: isDark ? Colors.white30 : const Color(0xFF94A3B8),
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                'business_type.no_results_title'.tr(),
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: primaryText,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                'business_type.no_results_desc'.tr(),
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: secondaryText,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       )
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 108),
-                        itemCount: filtered.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 10),
-                        itemBuilder: (context, idx) => _buildTypeCard(
-                          item: filtered[idx],
-                          isDark: isDark,
-                          cardBg: cardBg,
-                          borderColor: borderColor,
-                          primaryText: primaryText,
+                    : useGrid
+                        ? GridView.builder(
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 108),
+                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: screenWidth >= 1024 ? 3 : 2,
+                              mainAxisExtent: 126,
+                              crossAxisSpacing: 12,
+                              mainAxisSpacing: 12,
+                            ),
+                            itemCount: filtered.length,
+                            itemBuilder: (context, idx) => _buildTypeCard(
+                              item: filtered[idx],
+                              isDark: isDark,
+                              cardBg: cardBg,
+                              borderColor: borderColor,
+                              primaryText: primaryText,
+                              secondaryText: secondaryText,
+                              brandGreen: brandGreen,
+                            ),
+                          )
+                        : ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 108),
+                            itemCount: filtered.length,
+                            separatorBuilder: (_, __) => const SizedBox(height: 10),
+                            itemBuilder: (context, idx) => _buildTypeCard(
+                              item: filtered[idx],
+                              isDark: isDark,
+                              cardBg: cardBg,
+                              borderColor: borderColor,
+                              primaryText: primaryText,
                           secondaryText: secondaryText,
                           brandGreen: brandGreen,
                         ),
