@@ -1,6 +1,6 @@
 {
-  "version": "1.0.107",
-  "build_number": 87,
-  "released_at": "2026-11-29T16:53:01Z",
-  "changelog": "Baiki isu gambar logo & cover hilang jadi bulatan kosong di Chrome/PWA: tambah WebImageRecovery (kosongkan imageCache pada resume + auto lukis semula), cacheWidth & fallback ralat pada Tetapan dan Avatar Kedai."
+  "version": "1.0.108",
+  "build_number": 88,
+  "released_at": "2026-11-29T16:55:19Z",
+  "changelog": "Luaskan WebImageRecovery ke seluruh app Ngam Business secara global (auto re-resolve semua Image & DecorationImage bila Chrome/PWA disambung semula tanpa reset skrol/borang) serta tambah widget piawai NgamNetworkImage untuk semua skrin akan datang."
 }
