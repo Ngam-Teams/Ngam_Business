@@ -223,15 +223,45 @@ class OrderAlertService {
     final String source = order['source']?.toString().toLowerCase() ?? 'online';
     final bool isPreOrder = source == 'pre_order';
     final bool isTable = source == 'table';
-    final String? notes = order['notes']?.toString();
+    final String? rawNotes = order['notes']?.toString();
+
+    // Parse structured shipping/courier tags out of raw notes so merchant sees clean info
+    String? parsedCourier;
+    String? parsedAddress;
+    String? cleanNote;
+    if (rawNotes != null && rawNotes.trim().isNotEmpty) {
+      String working = rawNotes.trim();
+      final kurierMatch = RegExp(r'\[Kurier:\s*([^|\]]+)').firstMatch(working);
+      if (kurierMatch != null) {
+        parsedCourier = kurierMatch.group(1)?.trim();
+      }
+      final courierBlockMatch =
+          RegExp(r'\[Courier:\s*([^(\]]+?)(?:\s*\(Alamat:\s*([^)]+)\))?\]').firstMatch(working);
+      if (courierBlockMatch != null) {
+        parsedCourier ??= courierBlockMatch.group(1)?.trim();
+        parsedAddress = courierBlockMatch.group(2)?.trim();
+      }
+      // Strip bracketed system metadata tags for clean customer note display
+      final stripped = working
+          .replaceAll(RegExp(r'\[[^\]]*\]'), '')
+          .replaceAll(RegExp(r'\s+'), ' ')
+          .trim();
+      if (stripped.isNotEmpty) {
+        cleanNote = stripped;
+      }
+    }
 
     final Color accentColor = isPreOrder
-        ? const Color(0xFFC084FC) // Soft lavender
-        : (isTable ? const Color(0xFF34D399) : const Color(0xFF38BDF8));
+        ? const Color(0xFFA78BFA)
+        : (isTable ? const Color(0xFF10B981) : const Color(0xFF10B981));
 
     final String badgeText = isPreOrder
-        ? '📅 PESANAN AWAL (PRE-ORDER)'
-        : (isTable ? '🍽️ PESANAN IMBAS MEJA (NGAM APP)' : '🔔 PESANAN ONLINE NGAM APP');
+        ? 'PESANAN AWAL (PRE-ORDER)'
+        : (isTable ? 'PESANAN IMBAS MEJA' : 'PESANAN ONLINE BARU');
+
+    final dynamic headerIcon = isPreOrder
+        ? HugeIcons.strokeRoundedCalendar03
+        : (isTable ? HugeIcons.strokeRoundedQrCode : HugeIcons.strokeRoundedShoppingBag02);
 
     showDialog(
       context: navContext,
@@ -251,33 +281,28 @@ class OrderAlertService {
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(
-                  maxWidth: 420,
+                  maxWidth: 400,
                   minWidth: 280,
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(28),
                   child: BackdropFilter(
-                    filter: ui.ImageFilter.blur(sigmaX: 25, sigmaY: 25),
+                    filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
                     child: Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 26),
+                      padding: const EdgeInsets.fromLTRB(22, 24, 22, 18),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0F172A).withValues(alpha: 0.78),
+                        color: const Color(0xFF12121C).withValues(alpha: 0.94),
                         borderRadius: BorderRadius.circular(28),
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.14),
-                          width: 1.2,
+                          color: Colors.white.withValues(alpha: 0.12),
+                          width: 1.0,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.5),
-                            blurRadius: 32,
-                            offset: const Offset(0, 12),
-                          ),
-                          BoxShadow(
-                            color: Colors.white.withValues(alpha: 0.05),
-                            blurRadius: 0,
-                            spreadRadius: 1,
+                            color: Colors.black.withValues(alpha: 0.55),
+                            blurRadius: 36,
+                            offset: const Offset(0, 14),
                           ),
                         ],
                       ),
@@ -285,73 +310,89 @@ class OrderAlertService {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            // Top Glassmorphic Icon Avatar
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(24),
-                              child: Container(
-                                width: 64,
-                                height: 64,
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.06),
-                                  borderRadius: BorderRadius.circular(24),
-                                  border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.12),
-                                    width: 1,
-                                  ),
+                            // Glowing circular emblem (clean shopping bag / QR / calendar — no double bell)
+                            Container(
+                              width: 66,
+                              height: 66,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: accentColor.withValues(alpha: 0.14),
+                                border: Border.all(
+                                  color: accentColor.withValues(alpha: 0.45),
+                                  width: 1.5,
                                 ),
-                                child: Center(
-                                  child: HugeIcon(
-                                    icon: isPreOrder
-                                        ? HugeIcons.strokeRoundedCalendar03
-                                        : (isTable ? HugeIcons.strokeRoundedQrCode : HugeIcons.strokeRoundedNotification03),
-                                    color: accentColor,
-                                    size: 32,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: accentColor.withValues(alpha: 0.22),
+                                    blurRadius: 20,
+                                    spreadRadius: 1,
                                   ),
+                                ],
+                              ),
+                              child: Center(
+                                child: HugeIcon(
+                                  icon: headerIcon,
+                                  color: accentColor,
+                                  size: 28,
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: 14),
 
-                            // Title Glass Pill Badge
+                            // Sleek live status pill (colored dot + clean text, no emoji)
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.08),
-                                borderRadius: BorderRadius.circular(20),
+                                color: accentColor.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(100),
                                 border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.12),
+                                  color: accentColor.withValues(alpha: 0.3),
                                   width: 0.8,
                                 ),
                               ),
-                              child: Text(
-                                badgeText,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.4,
-                                ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 6,
+                                    height: 6,
+                                    decoration: BoxDecoration(
+                                      color: accentColor,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 7),
+                                  Text(
+                                    badgeText,
+                                    style: TextStyle(
+                                      color: accentColor,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 0.5,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: 14),
 
-                            // Total Price
+                            // Total Amount
                             Text(
                               'RM ${total.toStringAsFixed(2)}',
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 34,
                                 fontWeight: FontWeight.w900,
-                                letterSpacing: -0.5,
+                                letterSpacing: -0.6,
                               ),
                             ),
                             const SizedBox(height: 4),
 
                             // Customer Name
                             Text(
-                              'Daripada: $customerName',
+                              customerName,
                               style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.75),
+                                color: Colors.white.withValues(alpha: 0.78),
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -359,39 +400,99 @@ class OrderAlertService {
                               overflow: TextOverflow.ellipsis,
                             ),
 
-                            // Order Notes (if present)
-                            if (notes != null && notes.trim().isNotEmpty) ...[
+                            // Clean parsed Delivery / Note card
+                            if (parsedCourier != null ||
+                                parsedAddress != null ||
+                                cleanNote != null) ...[
                               const SizedBox(height: 14),
                               Container(
                                 width: double.infinity,
-                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                                padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.25),
-                                  borderRadius: BorderRadius.circular(14),
+                                  color: Colors.white.withValues(alpha: 0.04),
+                                  borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
                                     color: Colors.white.withValues(alpha: 0.08),
-                                    width: 0.8,
                                   ),
                                 ),
-                                child: Text(
-                                  'Nota: $notes',
-                                  style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.65),
-                                    fontSize: 12.5,
-                                    fontStyle: FontStyle.italic,
-                                  ),
-                                  maxLines: 4,
-                                  overflow: TextOverflow.ellipsis,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    if (parsedCourier != null && parsedCourier.isNotEmpty)
+                                      Row(
+                                        children: [
+                                          const HugeIcon(
+                                            icon: HugeIcons.strokeRoundedDeliveryTruck01,
+                                            color: Color(0xFF38BDF8),
+                                            size: 15,
+                                          ),
+                                          const SizedBox(width: 7),
+                                          Expanded(
+                                            child: Text(
+                                              parsedCourier,
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 12.5,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    if (parsedAddress != null && parsedAddress.isNotEmpty) ...[
+                                      if (parsedCourier != null) const SizedBox(height: 6),
+                                      Row(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Padding(
+                                            padding: const EdgeInsets.only(top: 1),
+                                            child: Icon(
+                                              Icons.location_on_outlined,
+                                              color: Colors.white.withValues(alpha: 0.5),
+                                              size: 14,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          Expanded(
+                                            child: Text(
+                                              parsedAddress,
+                                              style: TextStyle(
+                                                color: Colors.white.withValues(alpha: 0.65),
+                                                fontSize: 12,
+                                                height: 1.3,
+                                              ),
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                    if (cleanNote != null && cleanNote.isNotEmpty) ...[
+                                      if (parsedCourier != null || parsedAddress != null)
+                                        const SizedBox(height: 6),
+                                      Text(
+                                        'Nota: $cleanNote',
+                                        style: TextStyle(
+                                          color: Colors.white.withValues(alpha: 0.7),
+                                          fontSize: 12,
+                                        ),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                  ],
                                 ),
                               ),
                             ],
 
-                            const SizedBox(height: 24),
+                            const SizedBox(height: 20),
 
-                            // Action Buttons (Glassmorphic style)
+                            // Primary & Secondary Action Buttons
                             Row(
                               children: [
-                                // Accept Button
                                 Expanded(
                                   child: Material(
                                     color: Colors.transparent,
@@ -401,31 +502,28 @@ class OrderAlertService {
                                         _isModalShowing = false;
                                         Navigator.of(ctx, rootNavigator: true).pop();
 
-                                        // Mark as accepted & preparing in Supabase so it flows into KDS & TV Queue
                                         try {
                                           await Supabase.instance.client
                                               .from('orders')
-                                              .update({
-                                                'status': 'preparing',
-                                              })
+                                              .update({'status': 'preparing'})
                                               .eq('id', orderId);
                                         } catch (e) {
                                           debugPrint('[OrderAlertService] Error accepting order: $e');
                                         }
                                       },
-                                      borderRadius: BorderRadius.circular(16),
+                                      borderRadius: BorderRadius.circular(14),
                                       child: Container(
-                                        padding: const EdgeInsets.symmetric(vertical: 14),
+                                        padding: const EdgeInsets.symmetric(vertical: 13),
                                         decoration: BoxDecoration(
                                           gradient: const LinearGradient(
                                             colors: [Color(0xFF10B981), Color(0xFF059669)],
                                             begin: Alignment.topLeft,
                                             end: Alignment.bottomRight,
                                           ),
-                                          borderRadius: BorderRadius.circular(16),
+                                          borderRadius: BorderRadius.circular(14),
                                           boxShadow: [
                                             BoxShadow(
-                                              color: const Color(0xFF10B981).withValues(alpha: 0.3),
+                                              color: const Color(0xFF10B981).withValues(alpha: 0.28),
                                               blurRadius: 12,
                                               offset: const Offset(0, 4),
                                             ),
@@ -435,7 +533,7 @@ class OrderAlertService {
                                           mainAxisAlignment: MainAxisAlignment.center,
                                           children: [
                                             HugeIcon(
-                                              icon: HugeIcons.strokeRoundedCheckmarkBadge01,
+                                              icon: HugeIcons.strokeRoundedCheckmarkCircle02,
                                               color: Colors.white,
                                               size: 18,
                                             ),
@@ -444,7 +542,7 @@ class OrderAlertService {
                                               'Terima',
                                               style: TextStyle(
                                                 color: Colors.white,
-                                                fontWeight: FontWeight.bold,
+                                                fontWeight: FontWeight.w800,
                                                 fontSize: 14,
                                               ),
                                             ),
@@ -454,9 +552,7 @@ class OrderAlertService {
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 12),
-
-                                // View Orders Tab Button
+                                const SizedBox(width: 10),
                                 Expanded(
                                   child: Material(
                                     color: Colors.transparent,
@@ -468,17 +564,16 @@ class OrderAlertService {
                                         try {
                                           navContext.go('/');
                                         } catch (_) {}
-                                        onSwitchTab?.call(1); // Navigate to Orders Tab
+                                        onSwitchTab?.call(1);
                                       },
-                                      borderRadius: BorderRadius.circular(16),
+                                      borderRadius: BorderRadius.circular(14),
                                       child: Container(
-                                        padding: const EdgeInsets.symmetric(vertical: 14),
+                                        padding: const EdgeInsets.symmetric(vertical: 13),
                                         decoration: BoxDecoration(
-                                          color: Colors.white.withValues(alpha: 0.1),
-                                          borderRadius: BorderRadius.circular(16),
+                                          color: Colors.white.withValues(alpha: 0.08),
+                                          borderRadius: BorderRadius.circular(14),
                                           border: Border.all(
-                                            color: Colors.white.withValues(alpha: 0.18),
-                                            width: 1,
+                                            color: Colors.white.withValues(alpha: 0.14),
                                           ),
                                         ),
                                         child: const Row(
@@ -494,7 +589,7 @@ class OrderAlertService {
                                               'Buka Order',
                                               style: TextStyle(
                                                 color: Colors.white,
-                                                fontWeight: FontWeight.bold,
+                                                fontWeight: FontWeight.w700,
                                                 fontSize: 14,
                                               ),
                                             ),
@@ -506,9 +601,8 @@ class OrderAlertService {
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 14),
+                            const SizedBox(height: 8),
 
-                            // Dismiss / Silence button
                             TextButton(
                               onPressed: () {
                                 stopAlertSound();
@@ -516,14 +610,16 @@ class OrderAlertService {
                                 Navigator.of(ctx, rootNavigator: true).pop();
                               },
                               style: TextButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               ),
                               child: Text(
                                 'Senyapkan / Tutup',
                                 style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.5),
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
+                                  color: Colors.white.withValues(alpha: 0.45),
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),

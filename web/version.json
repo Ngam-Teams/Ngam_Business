@@ -1,6 +1,6 @@
 {
-  "version": "1.0.114",
-  "build_number": 94,
-  "released_at": "2026-11-30T12:44:53Z",
-  "changelog": "Baiki aliran EasyParcel 1-Klik AWB bila pelanggan sudah pilih & bayar kurier: auto-tarik no. telefon pemilik kedai (dengan auto-simpan sekali sahaja), elak borang panjang 12-medan berkelip semasa semak kadar, dan terus paparkan kad Sahkan & Cetak AWB."
+  "version": "1.0.115",
+  "build_number": 95,
+  "released_at": "2026-11-30T12:51:15Z",
+  "changelog": "Reka semula popup pesanan masuk baharu (Ngam Business) dengan gaya kaca gelap moden, ikon beg/QR bersih tanpa loceng berganda, serta paparan kurier & alamat yang kemas."
 }
