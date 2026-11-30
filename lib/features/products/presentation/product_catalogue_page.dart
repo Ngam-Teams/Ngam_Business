@@ -18,6 +18,8 @@ Future<bool?> showAddProductOrServiceModal(
   BuildContext context, {
   ProductModel? product,
   String initialItemType = 'product',
+  String? initialCategory,
+  String? initialSubCategory,
 }) {
   return showModalBottomSheet<bool>(
     context: context,
@@ -26,6 +28,8 @@ Future<bool?> showAddProductOrServiceModal(
     builder: (context) => _AddProductSheet(
       existingProduct: product,
       initialItemType: initialItemType,
+      initialCategory: initialCategory,
+      initialSubCategory: initialSubCategory,
     ),
   );
 }
@@ -777,9 +781,13 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
 class _AddProductSheet extends StatefulWidget {
   final ProductModel? existingProduct;
   final String initialItemType;
+  final String? initialCategory;
+  final String? initialSubCategory;
   const _AddProductSheet({
     this.existingProduct,
     this.initialItemType = 'product',
+    this.initialCategory,
+    this.initialSubCategory,
   });
 
   @override
@@ -851,6 +859,14 @@ class _AddProductSheetState extends State<_AddProductSheet> {
   void initState() {
     super.initState();
     _itemType = widget.initialItemType;
+    if (widget.existingProduct == null) {
+      if (widget.initialCategory != null && widget.initialCategory!.trim().isNotEmpty) {
+        _categoryController.text = widget.initialCategory!.trim();
+      }
+      if (widget.initialSubCategory != null && widget.initialSubCategory!.trim().isNotEmpty) {
+        _subCategoryController.text = widget.initialSubCategory!.trim();
+      }
+    }
     if (widget.existingProduct != null) {
       final p = widget.existingProduct!;
       _itemType = p.itemType;
@@ -1420,7 +1436,13 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          widget.existingProduct != null ? 'Edit Item' : 'New Product / Service',
+                          _itemType == 'service'
+                              ? (widget.existingProduct != null
+                                  ? 'services_hub.edit_service_title'.tr()
+                                  : 'services_hub.new_service_title'.tr())
+                              : (widget.existingProduct != null
+                                  ? 'services_hub.edit_product_title'.tr()
+                                  : 'services_hub.new_product_title'.tr()),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 18,
@@ -1433,75 +1455,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 14),
-
-                    // ─── Type Segmented Switcher (Product vs Service) ────────
-                    Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.05),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () => setState(() => _itemType = 'product'),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: _itemType == 'product' ? const Color(0xFF3B82F6) : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const HugeIcon(icon: HugeIcons.strokeRoundedPackage, color: Colors.white, size: 16),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      'Physical / F&B Product',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: _itemType == 'product' ? FontWeight.bold : FontWeight.w500,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () => setState(() => _itemType = 'service'),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: _itemType == 'service' ? const Color(0xFF8B5CF6) : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const Icon(Icons.content_cut_rounded, color: Colors.white, size: 16),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      'Service / Appointment',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: _itemType == 'service' ? FontWeight.bold : FontWeight.w500,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 16),
 
                     // ─── Shopee-Style Multi-Image Gallery & Video Section ────
                     _buildMediaGallerySection(),

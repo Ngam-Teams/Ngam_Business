@@ -1,6 +1,6 @@
 {
-  "version": "1.0.111",
-  "build_number": 91,
-  "released_at": "2026-11-29T23:45:30Z",
-  "changelog": "Tambah variasi Set/Pakej Stok Induk Berkongsi (pack_qty) dalam Katalog Produk & POS serta butang 'Sahkan Barang Diterima & Masuk Stok' pada butiran pesanan refund."
+  "version": "1.0.112",
+  "build_number": 92,
+  "released_at": "2026-11-30T06:33:00Z",
+  "changelog": "Buang suis slider Produk/Servis yang bertindih (Tambah Produk terus borang Produk, Tambah Servis terus borang Servis) serta baiki pemilih Servis agar pilihan Utama tepat ikut sub-kategori bisnes (Pet Shop tidak lagi naik Room/Stay) dan servis lain disusun kemas di bawah bumbung kategori induk yang sama."
 }

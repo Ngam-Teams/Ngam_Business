@@ -9,6 +9,7 @@ import '../../pos/models/product_model.dart';
 import '../../products/data/product_service.dart';
 import '../../products/presentation/product_catalogue_page.dart';
 import '../../settings/data/business_service.dart';
+import '../../settings/models/business_type_catalog.dart';
 import '../../settings/presentation/courts_management_page.dart';
 
 /// Unified, industry-adaptive Services Hub (`/services-management`).
@@ -137,11 +138,17 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
     }).toList();
   }
 
-  Future<void> _openAddOrEditService({ProductModel? service}) async {
+  Future<void> _openAddOrEditService({
+    ProductModel? service,
+    String? initialCategory,
+    String? initialSubCategory,
+  }) async {
     final changed = await showAddProductOrServiceModal(
       context,
       product: service,
       initialItemType: 'service',
+      initialCategory: initialCategory,
+      initialSubCategory: initialSubCategory,
     );
     if (changed == true) {
       _reloadServices();
@@ -319,9 +326,25 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
   void _onAddPressed() {
     if (_isCheckingType) return;
 
-    // 1. Multi-Sport Complex: full relevant sports facility picker (Court / Field / Table / Other Service)
+    final BusinessTypeItem? currentItem = BusinessTypeCatalog.findById(_businessType);
+    final String parentGroup = (currentItem?.categoryGroup ?? _categoryGroup).trim().toLowerCase();
+    final String? parentLabel =
+        parentGroup.isNotEmpty ? 'business_type.categories.$parentGroup'.tr() : null;
+    final Color parentColor =
+        parentGroup.isNotEmpty ? BusinessTypeCatalog.categoryColor(parentGroup) : _blue;
+
+    // Sibling sub-categories under the SAME parent category roof
+    final List<BusinessTypeItem> siblings = parentGroup.isEmpty
+        ? const <BusinessTypeItem>[]
+        : BusinessTypeCatalog.allTypes
+            .where((item) => item.categoryGroup == parentGroup && item.id != currentItem?.id)
+            .toList();
+
+    final List<_AddOption> primaryOptions = [];
+
+    // 1. Multi-Sport Complex: Court / Field / Table primary options
     if (_isMultiSportComplex) {
-      _showSmartAddPicker([
+      primaryOptions.addAll([
         _AddOption(
           title: 'services_hub.opt_sports_court_title'.tr(),
           subtitle: 'services_hub.opt_sports_court_desc'.tr(),
@@ -344,19 +367,9 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
           color: const Color(0xFFF472B6),
           onTap: () => _courtsBodyKey.currentState?.openCourtEditor(facilityPreset: 'table'),
         ),
-        _AddOption(
-          title: 'services_hub.opt_other_service_title'.tr(),
-          subtitle: 'services_hub.opt_other_service_desc'.tr(),
-          icon: HugeIcons.strokeRoundedSparkles,
-          color: _blue,
-          onTap: () => _openAddOrEditService(),
-        ),
       ]);
-      return;
-    }
-
-    // 2. Specific Sports Court Venue (Futsal / Badminton / Pickleball): Primary + Escape Hatch
-    if (_isSportsCourtBusiness) {
+    } else if (_isSportsCourtBusiness) {
+      // 2. Specific Sports Court Venue (Futsal / Badminton / Pickleball)
       final bool isBadminton = _businessType.contains('badminton');
       final bool isPickleball = _businessType.contains('pickleball');
       final String preset = isBadminton
@@ -378,7 +391,7 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
               ? HugeIcons.strokeRoundedTennisRacket
               : HugeIcons.strokeRoundedFootballPitch);
 
-      _showSmartAddPicker([
+      primaryOptions.add(
         _AddOption(
           title: primaryTitle,
           subtitle: primaryDesc,
@@ -387,223 +400,302 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
           isPrimary: true,
           onTap: () => _courtsBodyKey.currentState?.openCourtEditor(facilityPreset: preset),
         ),
-        _AddOption(
-          title: 'services_hub.opt_other_service_title'.tr(),
-          subtitle: 'services_hub.opt_other_service_desc'.tr(),
-          icon: HugeIcons.strokeRoundedSparkles,
-          color: _blue,
-          onTap: () => _openAddOrEditService(),
-        ),
-      ]);
-      return;
-    }
-
-    // 3. F&B: Bookable Space/Table + Catering/Custom Service
-    if (_categoryGroup == 'fnb') {
-      _showSmartAddPicker([
-        _AddOption(
-          title: 'services_hub.opt_fnb_space_title'.tr(),
-          subtitle: 'services_hub.opt_fnb_space_desc'.tr(),
-          icon: HugeIcons.strokeRoundedRestaurant01,
-          color: const Color(0xFFF59E0B),
-          isPrimary: true,
-          onTap: () => _openAddOrEditService(),
-        ),
-        _AddOption(
-          title: 'services_hub.opt_fnb_service_title'.tr(),
-          subtitle: 'services_hub.opt_fnb_service_desc'.tr(),
-          icon: HugeIcons.strokeRoundedSparkles,
-          color: _blue,
-          onTap: () => _openAddOrEditService(),
-        ),
-      ]);
-      return;
-    }
-
-    // 4. Stay / Pets: Room/Stay Package + Add-On/Other Service
-    if (_categoryGroup == 'stay' || _categoryGroup == 'pets') {
-      _showSmartAddPicker([
+      );
+    } else if (currentItem != null &&
+        (currentItem.bookingMode == 'overnight' || currentItem.id == 'pet_hotel')) {
+      // 3. Genuine Stay / Overnight / Pet Hotel businesses ONLY (never Pet Shop!)
+      primaryOptions.add(
         _AddOption(
           title: 'services_hub.opt_stay_room_title'.tr(),
           subtitle: 'services_hub.opt_stay_room_desc'.tr(),
           icon: HugeIcons.strokeRoundedBedDouble,
           color: const Color(0xFFA78BFA),
           isPrimary: true,
-          onTap: () => _openAddOrEditService(),
+          onTap: () => _openAddOrEditService(
+            initialCategory: parentLabel,
+            initialSubCategory: currentItem.nameKey.tr(),
+          ),
         ),
+      );
+    } else if (parentGroup == 'fnb') {
+      // 4. F&B: Bookable Space / VIP Table
+      primaryOptions.add(
         _AddOption(
-          title: 'services_hub.opt_stay_addon_title'.tr(),
-          subtitle: 'services_hub.opt_stay_addon_desc'.tr(),
-          icon: HugeIcons.strokeRoundedSparkles,
-          color: _blue,
-          onTap: () => _openAddOrEditService(),
+          title: 'services_hub.opt_fnb_space_title'.tr(),
+          subtitle: 'services_hub.opt_fnb_space_desc'.tr(),
+          icon: HugeIcons.strokeRoundedRestaurant01,
+          color: const Color(0xFFF59E0B),
+          isPrimary: true,
+          onTap: () => _openAddOrEditService(
+            initialCategory: parentLabel,
+            initialSubCategory: currentItem?.nameKey.tr(),
+          ),
         ),
-      ]);
+      );
+    } else if (currentItem != null) {
+      // 5. All other sub-categories (e.g. Pet Shop, Pet Grooming, Barbershop, Clinic, etc.)
+      primaryOptions.add(
+        _AddOption(
+          title: currentItem.nameKey.tr(),
+          subtitle: currentItem.descKey.tr(),
+          icon: currentItem.icon,
+          color: parentColor,
+          isPrimary: true,
+          onTap: () => _openAddOrEditService(
+            initialCategory: parentLabel,
+            initialSubCategory: currentItem.nameKey.tr(),
+          ),
+        ),
+      );
+    } else {
+      // Fallback if business_type hasn't been configured yet
+      _openAddOrEditService(initialCategory: parentLabel);
       return;
     }
 
-    // 5. Focused 1-type service businesses (Salon, Clinic, Workshop, etc.): 1 tap directly
-    _openAddOrEditService();
+    // Sibling sub-categories under the SAME parent category (e.g. Pet Shop can add
+    // Pet Grooming, Pet Hotel / Boarding, Vet Clinic, or Pet Cafe under 'Pets' roof!)
+    final List<_AddOption> siblingOptions = siblings.map((sib) {
+      final bool isCourtSibling = _isSportsCourtBusiness &&
+          (sib.id == 'futsal_court' ||
+              sib.id == 'badminton_court' ||
+              sib.id == 'pickleball_court');
+      final String? courtPreset = sib.id == 'badminton_court'
+          ? 'badminton'
+          : (sib.id == 'pickleball_court'
+              ? 'pickleball'
+              : (sib.id == 'futsal_court' ? 'futsal' : null));
+
+      return _AddOption(
+        title: sib.nameKey.tr(),
+        subtitle: sib.descKey.tr(),
+        icon: sib.icon,
+        color: parentColor,
+        onTap: () {
+          if (isCourtSibling && courtPreset != null) {
+            _courtsBodyKey.currentState?.openCourtEditor(facilityPreset: courtPreset);
+          } else {
+            _openAddOrEditService(
+              initialCategory: parentLabel,
+              initialSubCategory: sib.nameKey.tr(),
+            );
+          }
+        },
+      );
+    }).toList();
+
+    final _AddOption escapeOption = _AddOption(
+      title: 'services_hub.opt_other_service_title'.tr(),
+      subtitle: 'services_hub.opt_other_service_desc'.tr(),
+      icon: HugeIcons.strokeRoundedSparkles,
+      color: _blue,
+      onTap: () => _openAddOrEditService(initialCategory: parentLabel),
+    );
+
+    _showSmartAddPicker(
+      primaryOptions: primaryOptions,
+      siblingOptions: siblingOptions,
+      parentLabel: parentLabel,
+      escapeOption: escapeOption,
+    );
   }
 
-  Future<void> _showSmartAddPicker(List<_AddOption> options) async {
+  Widget _buildAddOptionTile(BuildContext ctx, _AddOption opt) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: opt.isPrimary
+            ? opt.color.withValues(alpha: 0.1)
+            : Colors.white.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: opt.isPrimary
+              ? opt.color.withValues(alpha: 0.38)
+              : Colors.white.withValues(alpha: 0.08),
+        ),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () {
+            Navigator.pop(ctx);
+            opt.onTap();
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: opt.color.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Center(
+                    child: HugeIcon(
+                      icon: opt.icon,
+                      color: opt.color,
+                      size: 22,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 13),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              opt.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          if (opt.isPrimary) ...[
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: opt.color.withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(100),
+                              ),
+                              child: Text(
+                                'services_hub.primary_badge'.tr(),
+                                style: TextStyle(
+                                  color: opt.color,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        opt.subtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white54,
+                          fontSize: 12,
+                          height: 1.3,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: opt.isPrimary ? opt.color : Colors.white38,
+                  size: 22,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showSmartAddPicker({
+    required List<_AddOption> primaryOptions,
+    required List<_AddOption> siblingOptions,
+    required String? parentLabel,
+    required _AddOption escapeOption,
+  }) async {
     await showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (ctx) {
-        return Container(
-          decoration: BoxDecoration(
-            color: _cardDark,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-          ),
-          padding: EdgeInsets.fromLTRB(
-            20,
-            12,
-            20,
-            MediaQuery.of(ctx).padding.bottom + 20,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.white24,
-                    borderRadius: BorderRadius.circular(100),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'services_hub.picker_title'.tr(),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'services_hub.picker_subtitle'.tr(),
-                style: const TextStyle(color: Colors.white54, fontSize: 12.5),
-              ),
-              const SizedBox(height: 16),
-              ...options.map((opt) {
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  decoration: BoxDecoration(
-                    color: opt.isPrimary
-                        ? opt.color.withValues(alpha: 0.1)
-                        : Colors.white.withValues(alpha: 0.04),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: opt.isPrimary
-                          ? opt.color.withValues(alpha: 0.38)
-                          : Colors.white.withValues(alpha: 0.08),
+        final maxH = MediaQuery.of(ctx).size.height * 0.78;
+        return ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxH),
+          child: Container(
+            decoration: BoxDecoration(
+              color: _cardDark,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+            ),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              12,
+              20,
+              MediaQuery.of(ctx).padding.bottom + 20,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.white24,
+                      borderRadius: BorderRadius.circular(100),
                     ),
                   ),
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(18),
-                      onTap: () {
-                        Navigator.pop(ctx);
-                        opt.onTap();
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: opt.color.withValues(alpha: 0.16),
-                                borderRadius: BorderRadius.circular(13),
-                              ),
-                              child: Center(
-                                child: HugeIcon(
-                                  icon: opt.icon,
-                                  color: opt.color,
-                                  size: 22,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 13),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Flexible(
-                                        child: Text(
-                                          opt.title,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 14.5,
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
-                                      ),
-                                      if (opt.isPrimary) ...[
-                                        const SizedBox(width: 8),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 7,
-                                            vertical: 2,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: opt.color.withValues(alpha: 0.2),
-                                            borderRadius: BorderRadius.circular(100),
-                                          ),
-                                          child: Text(
-                                            'services_hub.primary_badge'.tr(),
-                                            style: TextStyle(
-                                              color: opt.color,
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.w800,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    opt.subtitle,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Colors.white54,
-                                      fontSize: 12,
-                                      height: 1.3,
-                                    ),
-                                  ),
-                                ],
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'services_hub.picker_title'.tr(),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'services_hub.picker_subtitle'.tr(),
+                  style: const TextStyle(color: Colors.white54, fontSize: 12.5),
+                ),
+                const SizedBox(height: 16),
+                Flexible(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ...primaryOptions.map((opt) => _buildAddOptionTile(ctx, opt)),
+                        if (siblingOptions.isNotEmpty && parentLabel != null) ...[
+                          Padding(
+                            padding: const EdgeInsets.only(top: 6, bottom: 10, left: 4),
+                            child: Text(
+                              'services_hub.parent_siblings_label'.tr(args: [parentLabel]),
+                              style: const TextStyle(
+                                color: Colors.white60,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.2,
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            Icon(
-                              Icons.chevron_right_rounded,
-                              color: opt.isPrimary ? opt.color : Colors.white38,
-                              size: 22,
-                            ),
-                          ],
-                        ),
-                      ),
+                          ),
+                          ...siblingOptions.map((opt) => _buildAddOptionTile(ctx, opt)),
+                        ],
+                        const SizedBox(height: 4),
+                        _buildAddOptionTile(ctx, escapeOption),
+                      ],
                     ),
                   ),
-                );
-              }),
-            ],
+                ),
+              ],
+            ),
           ),
         );
       },
