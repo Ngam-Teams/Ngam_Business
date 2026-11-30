@@ -1,6 +1,8 @@
 {
-  "version": "1.0.115",
-  "build_number": 95,
-  "released_at": "2026-11-30T12:51:15Z",
-  "changelog": "Reka semula popup pesanan masuk baharu (Ngam Business) dengan gaya kaca gelap moden, ikon beg/QR bersih tanpa loceng berganda, serta paparan kurier & alamat yang kemas."
+  "version": "1.0.116",
+  "build_number": 96,
+  "released_at": "2026-11-30T18:58:29Z",
+  "changelog": [
+    "Tambah jenis perniagaan runcit baharu: Kedai Pokok & Nurseri, Buku & Alat Tulis, Elektronik & Gajet, Perkakasan, Perabot & Hiasan Rumah, Bayi & Mainan, Kosmetik & Penjagaan Kulit."
+  ]
 }

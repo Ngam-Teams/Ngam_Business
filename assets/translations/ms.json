@@ -1711,6 +1711,34 @@
       "event_hall": {
         "name": "Dewan Acara & Penganjuran Majlis",
         "desc": "Sewa dewan jamuan berhawa dingin, hiasan pelamin dewan perkahwinan, dan sistem audio pentas"
+      },
+      "plant_nursery": {
+        "name": "Kedai Pokok & Nurseri",
+        "desc": "Pokok hiasan dalaman, pokok berbunga, pasu, tanah, benih, dan peralatan berkebun"
+      },
+      "bookstore_stationery": {
+        "name": "Kedai Buku & Alat Tulis",
+        "desc": "Buku sekolah, novel, keperluan pejabat, bahan seni, dan alat tulis hadiah"
+      },
+      "electronics_shop": {
+        "name": "Kedai Elektronik & Gajet",
+        "desc": "Telefon, komputer riba, aksesori, peralatan audio, dan gajet rumah pintar"
+      },
+      "hardware_store": {
+        "name": "Kedai Perkakasan & Bahan Binaan",
+        "desc": "Alatan tangan, alatan elektrik, cat, paip, wayar, dan bahan binaan"
+      },
+      "furniture_decor": {
+        "name": "Kedai Perabot & Hiasan Rumah",
+        "desc": "Sofa, katil, almari, langsir, tilam, dan hiasan rumah"
+      },
+      "baby_toy_shop": {
+        "name": "Kedai Bayi & Mainan",
+        "desc": "Keperluan bayi, lampin, susu formula, stroller, mainan, dan aksesori kanak-kanak"
+      },
+      "cosmetics_store": {
+        "name": "Kedai Kosmetik & Penjagaan Kulit",
+        "desc": "Solekan, penjagaan kulit, minyak wangi, dan produk penjagaan diri"
       }
     }
   },

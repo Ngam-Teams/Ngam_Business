@@ -1711,6 +1711,34 @@
       "event_hall": {
         "name": "Event Hall & Wedding Planning",
         "desc": "Banquet hall rental, wedding decorations, sound system, and stage setup"
+      },
+      "plant_nursery": {
+        "name": "Plant Shop & Nursery",
+        "desc": "Indoor plants, flowering trees, pots, soil, seeds, and gardening supplies"
+      },
+      "bookstore_stationery": {
+        "name": "Bookstore & Stationery",
+        "desc": "School books, novels, office supplies, art materials, and gift stationery"
+      },
+      "electronics_shop": {
+        "name": "Electronics & Gadget Shop",
+        "desc": "Phones, laptops, accessories, audio gear, and smart home gadgets"
+      },
+      "hardware_store": {
+        "name": "Hardware & Building Supplies",
+        "desc": "Hand tools, power tools, paint, pipes, wiring, and building materials"
+      },
+      "furniture_decor": {
+        "name": "Furniture & Home Decor",
+        "desc": "Sofas, beds, cabinets, curtains, mattresses, and home decoration"
+      },
+      "baby_toy_shop": {
+        "name": "Baby & Toy Store",
+        "desc": "Baby essentials, diapers, formula, strollers, toys, and kids accessories"
+      },
+      "cosmetics_store": {
+        "name": "Cosmetics & Skincare Store",
+        "desc": "Makeup, skincare, perfumes, and personal care products"
       }
     }
   },
