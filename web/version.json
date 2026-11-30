@@ -1,6 +1,6 @@
 {
-  "version": "1.0.113",
-  "build_number": 93,
-  "released_at": "2026-11-30T07:03:45Z",
-  "changelog": "Pastikan seni bina Kategori Induk + Sub-Kategori Adik-Beradik dalam Services berfungsi seragam untuk semua 12 kategori bisnes (termasuk F&B Katering/Kafe/Kedai Makan, Kecantikan, Automotif, Kesihatan, Penginapan, Sukan & Haiwan Peliharaan) dengan resolusi sandaran 3-lapisan business_type."
+  "version": "1.0.114",
+  "build_number": 94,
+  "released_at": "2026-11-30T12:44:53Z",
+  "changelog": "Baiki aliran EasyParcel 1-Klik AWB bila pelanggan sudah pilih & bayar kurier: auto-tarik no. telefon pemilik kedai (dengan auto-simpan sekali sahaja), elak borang panjang 12-medan berkelip semasa semak kadar, dan terus paparkan kad Sahkan & Cetak AWB."
 }

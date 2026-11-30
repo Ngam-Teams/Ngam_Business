@@ -359,7 +359,15 @@ class EasyParcelService {
     }
 
     final name = pick(['business_name', 'name']);
-    final phone = pick(['business_phone', 'phone', 'contact_phone']);
+    final phone = pick([
+      'business_phone',
+      'phone',
+      'contact_phone',
+      'whatsapp_number',
+      'whatsapp',
+      'owner_phone',
+      'mobile',
+    ]);
     final addr1 = pick(['address_line', 'address', 'business_address']);
     final directPostcode = pick(['postcode', 'business_postcode']);
     final postcode = directPostcode.isNotEmpty ? directPostcode : extractPostcode(addr1);

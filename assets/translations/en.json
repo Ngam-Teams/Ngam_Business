@@ -2057,6 +2057,9 @@
     "one_click_arrange_btn": "1-Click Arrange Shipment & Print AWB",
     "one_click_confirm_btn": "Confirm & Print AWB Now",
     "edit_details_btn": "Edit Address / Change Courier",
+    "preparing_express_awb": "Preparing {} shipment for 1-click AWB...",
+    "missing_pickup_phone_hint": "Enter shop pickup phone once (auto-saved for future orders)",
+    "pickup_phone_label": "Pickup Phone Number",
     "merchant_net_sales": "Product Sales (Merchant)",
     "shipping_fee_label": "Courier Postage (Paid by Customer)"
   },

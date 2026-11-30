@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../widgets/glass_toast.dart';
 import '../../../../widgets/liquid_glass_compat.dart';
@@ -115,6 +116,17 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
 
     _pickNameCtrl.text = cfg.senderName.trim().isNotEmpty ? cfg.senderName : (biz['name'] ?? '');
     _pickPhoneCtrl.text = cfg.senderPhone.trim().isNotEmpty ? cfg.senderPhone : (biz['phone'] ?? '');
+    // Fallback to logged-in business owner's account phone in public.users if shop phone wasn't set
+    if (_pickPhoneCtrl.text.trim().isEmpty) {
+      final ownerUid = profile?['owner_id']?.toString().trim() ??
+          Supabase.instance.client.auth.currentUser?.id;
+      if (ownerUid != null && ownerUid.isNotEmpty) {
+        final ownerInfo = await _service.fetchCustomerAddress(ownerUid);
+        if ((ownerInfo['phone'] ?? '').isNotEmpty) {
+          _pickPhoneCtrl.text = ownerInfo['phone']!;
+        }
+      }
+    }
     _pickAddrCtrl.text = cfg.senderAddr1.trim().isNotEmpty ? cfg.senderAddr1 : (biz['addr1'] ?? '');
     _pickPostcodeCtrl.text = cfg.senderPostcode.trim().isNotEmpty
         ? cfg.senderPostcode
@@ -161,16 +173,21 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
     _weightCtrl.text = estimatedWeight.toStringAsFixed(estimatedWeight % 1 == 0 ? 1 : 2);
 
     if (!mounted) return;
+    final customerChoice = _extractCustomerChosenCourier();
+    final hasPostcodes = _pickPostcodeCtrl.text.trim().length >= 5 &&
+        _sendPostcodeCtrl.text.trim().length >= 5;
     setState(() {
       _config = cfg;
       _shipment = existing;
       _loadingConfig = false;
+      // Default straight to 1-Click Express mode when customer already selected & paid courier
+      if (existing == null && customerChoice.courierName != null && hasPostcodes) {
+        _showFullForm = false;
+      }
     });
 
     // 3. Auto-check courier rates immediately if both sender & receiver postcodes are ready!
-    if (existing == null &&
-        _pickPostcodeCtrl.text.trim().length >= 5 &&
-        _sendPostcodeCtrl.text.trim().length >= 5) {
+    if (existing == null && hasPostcodes) {
       _checkRates();
     }
   }
@@ -249,18 +266,19 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
           _selectedRate = _rates.first;
         }
 
-        // If customer already chose courier & all addresses are ready, collapse long form for 1-click AWB!
-        if (_isExpressReady && customerChoice.courierName != null) {
+        // If customer already chose courier & addresses are ready, keep compact 1-click AWB view!
+        if (_isExpressAddressesReady && customerChoice.courierName != null) {
           _showFullForm = false;
         }
+      } else {
+        _showFullForm = true;
       }
     });
   }
 
-  bool get _isExpressReady =>
+  bool get _isExpressAddressesReady =>
       _selectedRate != null &&
       _pickNameCtrl.text.trim().isNotEmpty &&
-      _pickPhoneCtrl.text.trim().isNotEmpty &&
       _pickAddrCtrl.text.trim().isNotEmpty &&
       _pickPostcodeCtrl.text.trim().length >= 5 &&
       _sendNameCtrl.text.trim().isNotEmpty &&
@@ -307,6 +325,17 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
     }
 
     setState(() => _booking = true);
+
+    // Auto-save shop pickup phone to business profile if it was empty so future orders are 1-click
+    final enteredPhone = _pickPhoneCtrl.text.trim();
+    if (enteredPhone.isNotEmpty) {
+      final cachedBiz = BusinessService.cachedProfile;
+      final bizId = cachedBiz?['id']?.toString();
+      final existingBizPhone = (cachedBiz?['business_phone'] ?? '').toString().trim();
+      if (bizId != null && bizId.isNotEmpty && existingBizPhone.isEmpty) {
+        BusinessService().updateBusinessProfile(bizId, {'business_phone': enteredPhone}).catchError((_) {});
+      }
+    }
 
     try {
       final weight = double.tryParse(_weightCtrl.text.trim()) ?? 1.0;
@@ -753,7 +782,37 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
             ),
           ),
         ],
-        if (_isExpressReady && !_showFullForm && _selectedRate != null) ...[
+        if (customerChoice.courierName != null && !_showFullForm && _checkingRates) ...[
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.04),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+            ),
+            child: Column(
+              children: [
+                const SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(strokeWidth: 2.4, color: Color(0xFF10B981)),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'easyparcel.preparing_express_awb'.tr(args: [customerChoice.courierName!]),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ] else if (_isExpressAddressesReady && !_showFullForm && _selectedRate != null) ...[
           Container(
             width: double.infinity,
             margin: const EdgeInsets.only(bottom: 12),
@@ -881,6 +940,25 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                     ],
                   ),
                 ),
+                if (_pickPhoneCtrl.text.trim().isEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    'easyparcel.missing_pickup_phone_hint'.tr(),
+                    style: const TextStyle(
+                      color: Color(0xFFFBBF24),
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: _pickPhoneCtrl,
+                    onChanged: (_) => setState(() {}),
+                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                    keyboardType: TextInputType.phone,
+                    decoration: _fieldDecoration('easyparcel.pickup_phone_label'.tr()),
+                  ),
+                ],
                 const SizedBox(height: 14),
                 SizedBox(
                   width: double.infinity,

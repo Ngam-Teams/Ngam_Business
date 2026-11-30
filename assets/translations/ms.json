@@ -2057,6 +2057,9 @@
     "one_click_arrange_btn": "1-Klik Atur Penghantaran & Cetak AWB",
     "one_click_confirm_btn": "Sahkan & Cetak AWB Sekarang",
     "edit_details_btn": "Ubah Alamat / Tukar Kurier",
+    "preparing_express_awb": "Menyediakan penghantaran {} untuk AWB 1-klik...",
+    "missing_pickup_phone_hint": "Masukkan no. telefon kedai sekali sahaja (disimpan automatik)",
+    "pickup_phone_label": "No. Telefon Pickup",
     "merchant_net_sales": "Jualan Produk (Peniaga)",
     "shipping_fee_label": "Kos Pos Kurier (Dibayar Pelanggan)"
   },
