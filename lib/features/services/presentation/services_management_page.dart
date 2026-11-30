@@ -61,10 +61,26 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
     try {
       final p = await _businessService.getBusinessProfile();
       if (p != null) {
-        final bType = (p['business_type'] ?? '').toString().toLowerCase().trim();
-        final cGroup = (p['category_group'] ?? '').toString().toLowerCase().trim();
+        String bType = (p['business_type'] ?? '').toString().toLowerCase().trim();
+        String cGroup = (p['category_group'] ?? '').toString().toLowerCase().trim();
+        final settings = p['settings'];
+        final opHours = (settings is Map && settings['operating_hours'] is Map)
+            ? settings['operating_hours'] as Map
+            : null;
+        if (bType.isEmpty && opHours != null) {
+          bType = (opHours['business_type'] ?? '').toString().toLowerCase().trim();
+        }
+        final ind = (p['business_industry'] ?? '').toString().toLowerCase().trim();
+        if (bType.isEmpty && ind.isNotEmpty) {
+          bType = BusinessTypeCatalog.findById(ind)?.id ?? '';
+        }
+        if (cGroup.isEmpty && opHours != null) {
+          cGroup = (opHours['category_group'] ?? '').toString().toLowerCase().trim();
+        }
+        if (cGroup.isEmpty && bType.isNotEmpty) {
+          cGroup = BusinessTypeCatalog.findById(bType)?.categoryGroup ?? '';
+        }
         final name = (p['business_name'] ?? '').toString().toLowerCase();
-        final ind = (p['business_industry'] ?? '').toString().toLowerCase();
         _businessType = bType;
         _categoryGroup = cGroup;
 
@@ -417,8 +433,9 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
           ),
         ),
       );
-    } else if (parentGroup == 'fnb') {
-      // 4. F&B: Bookable Space / VIP Table
+    } else if (parentGroup == 'fnb' &&
+        (currentItem == null || currentItem.bookingMode == 'time_slot')) {
+      // 4. F&B Table-Booking venues (e.g. Restaurant): Bookable Space / VIP Table
       primaryOptions.add(
         _AddOption(
           title: 'services_hub.opt_fnb_space_title'.tr(),
