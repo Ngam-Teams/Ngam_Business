@@ -1,8 +1,8 @@
 {
-  "version": "1.0.116",
-  "build_number": 96,
-  "released_at": "2026-11-30T18:58:29Z",
+  "version": "1.0.117",
+  "build_number": 97,
+  "released_at": "2026-12-01T13:44:35Z",
   "changelog": [
-    "Tambah jenis perniagaan runcit baharu: Kedai Pokok & Nurseri, Buku & Alat Tulis, Elektronik & Gajet, Perkakasan, Perabot & Hiasan Rumah, Bayi & Mainan, Kosmetik & Penjagaan Kulit."
+    "Sorokkan butang 'Ship via EasyParcel' bagi pesanan Self-Pickup, Dine-In, Takeaway & Walk-In."
   ]
 }

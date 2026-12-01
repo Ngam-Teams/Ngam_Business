@@ -1631,7 +1631,17 @@ class _OrdersPageState extends State<OrdersPage> {
                       ),
                     ],
 
-                    if (order.status != 'cancelled' && order.status != 'refunded') ...[
+                    if (order.status != 'cancelled' &&
+                        order.status != 'refunded' &&
+                        ((order.trackingNumber != null && order.trackingNumber!.isNotEmpty) ||
+                            !((order.notes ?? '').toLowerCase().contains('self-pickup') ||
+                                (order.notes ?? '').toLowerCase().contains('self pickup') ||
+                                (order.notes ?? '').toLowerCase().contains('ambil sendiri') ||
+                                (order.notes ?? '').toLowerCase().contains('dine-in') ||
+                                (order.notes ?? '').toLowerCase().contains('dine in') ||
+                                (order.notes ?? '').toLowerCase().contains('makan di kedai') ||
+                                (order.notes ?? '').toLowerCase().contains('takeaway') ||
+                                (order.notes ?? '').toLowerCase().contains('walk-in')))) ...[
                       const SizedBox(height: 8),
                       Builder(
                         builder: (_) {
