@@ -2263,5 +2263,14 @@
     "opt_stay_room_desc": "Bookable room, suite, cage, or overnight stay package",
     "opt_stay_addon_title": "Add-On / Other Service",
     "opt_stay_addon_desc": "Grooming, spa, airport transfer, late checkout, or custom service"
+  },
+  "feed_studio": {
+    "music_label": "Background Music (Optional)",
+    "music_placeholder": "Choose a track from Ngam Music Library",
+    "music_picker_title": "Select Background Music",
+    "music_search_hint": "Search song or artist...",
+    "music_empty": "No tracks in library yet. Upload MP3 tracks from Ngam Admin.",
+    "music_clear": "Remove",
+    "music_selected_badge": "Selected"
   }
 }

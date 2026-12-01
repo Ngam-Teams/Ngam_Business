@@ -72,6 +72,23 @@ class FeedService {
     }
   }
 
+  /// Ambil senarai muzik aktif daripada Pustaka Muzik Feed (feed_music_tracks)
+  Future<List<Map<String, dynamic>>> fetchMusicTracks() async {
+    try {
+      final rows = await _client
+          .from('feed_music_tracks')
+          .select()
+          .eq('is_active', true)
+          .order('use_count', ascending: false)
+          .order('created_at', ascending: false)
+          .limit(60);
+      return (rows as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+    } catch (e) {
+      debugPrint('[FeedService] fetchMusicTracks notice: $e');
+      return [];
+    }
+  }
+
   /// Cipta post baharu di feed
   Future<FeedPostModel> createPost({
     required String title,
@@ -84,6 +101,10 @@ class FeedService {
     String ctaText = '⚡ AMBIL GILIRAN',
     String status = 'published',
     bool isPinned = false,
+    String? musicTrackId,
+    String? musicTitle,
+    String? musicArtist,
+    String? musicAudioUrl,
   }) async {
     final businessId = await _getBusinessId();
     if (businessId == null) {
@@ -107,6 +128,10 @@ class FeedService {
       'cta_text': ctaText,
       'status': status,
       'is_pinned': isPinned,
+      if (musicTrackId != null && musicTrackId.isNotEmpty) 'music_track_id': musicTrackId,
+      if (musicTitle != null && musicTitle.isNotEmpty) 'music_title': musicTitle,
+      if (musicArtist != null && musicArtist.isNotEmpty) 'music_artist': musicArtist,
+      if (musicAudioUrl != null && musicAudioUrl.isNotEmpty) 'music_audio_url': musicAudioUrl,
       'created_at': DateTime.now().toUtc().toIso8601String(),
       'updated_at': DateTime.now().toUtc().toIso8601String(),
     };
@@ -148,6 +173,11 @@ class FeedService {
     String ctaText = '⚡ AMBIL GILIRAN',
     String status = 'published',
     bool? isPinned,
+    String? musicTrackId,
+    String? musicTitle,
+    String? musicArtist,
+    String? musicAudioUrl,
+    bool updateMusic = false,
   }) async {
     final parsed = FeedPostModel.parseMediaItems(mediaUrl, mediaType);
     final effectiveMediaType = parsed.isNotEmpty
@@ -169,6 +199,12 @@ class FeedService {
 
     if (isPinned != null) {
       payload['is_pinned'] = isPinned;
+    }
+    if (updateMusic) {
+      payload['music_track_id'] = (musicTrackId != null && musicTrackId.isNotEmpty) ? musicTrackId : null;
+      payload['music_title'] = (musicTitle != null && musicTitle.isNotEmpty) ? musicTitle : null;
+      payload['music_artist'] = (musicArtist != null && musicArtist.isNotEmpty) ? musicArtist : null;
+      payload['music_audio_url'] = (musicAudioUrl != null && musicAudioUrl.isNotEmpty) ? musicAudioUrl : null;
     }
 
     Map<String, dynamic>? before;

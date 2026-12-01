@@ -2263,5 +2263,14 @@
     "opt_stay_room_desc": "Bilik, suite, sangkar haiwan atau pakej bermalam boleh ditempah",
     "opt_stay_addon_title": "Servis Tambahan / Add-On",
     "opt_stay_addon_desc": "Grooming, spa, pengangkutan, daftar keluar lewat atau servis lain"
+  },
+  "feed_studio": {
+    "music_label": "Muzik Latar (Pilihan)",
+    "music_placeholder": "Pilih lagu daripada Pustaka Muzik Ngam",
+    "music_picker_title": "Pilih Muzik Latar",
+    "music_search_hint": "Cari lagu atau artis...",
+    "music_empty": "Belum ada lagu dalam pustaka. Muat naik fail MP3 dari Ngam Admin.",
+    "music_clear": "Buang",
+    "music_selected_badge": "Dipilih"
   }
 }

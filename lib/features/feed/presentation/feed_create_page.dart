@@ -51,6 +51,11 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
   static const int _maxCtaCount = 3;
   final List<String> _selectedCtaKeys = [];
   bool _isPinned = false;
+  String? _selectedMusicTrackId;
+  String? _selectedMusicTitle;
+  String? _selectedMusicArtist;
+  String? _selectedMusicAudioUrl;
+  bool _musicDirty = false;
 
   // Multi-media Carousel state (supports mixed videos + photos)
   final List<_DraftMediaItem> _mediaItems = [];
@@ -614,6 +619,11 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
           ctaText: effectiveCtaText,
           status: targetStatus,
           isPinned: _isPinned,
+          musicTrackId: _selectedMusicTrackId,
+          musicTitle: _selectedMusicTitle,
+          musicArtist: _selectedMusicArtist,
+          musicAudioUrl: _selectedMusicAudioUrl,
+          updateMusic: _musicDirty,
         );
       } else {
         await _feedService.createPost(
@@ -627,6 +637,10 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
           ctaText: effectiveCtaText,
           status: targetStatus,
           isPinned: _isPinned,
+          musicTrackId: _selectedMusicTrackId,
+          musicTitle: _selectedMusicTitle,
+          musicArtist: _selectedMusicArtist,
+          musicAudioUrl: _selectedMusicAudioUrl,
         );
       }
 
@@ -653,6 +667,267 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
         showGlassToast(context, 'Gagal menyimpan siaran: $e', isError: true);
       }
     }
+  }
+
+  Future<void> _showMusicPickerSheet() async {
+    VideoPlayerController? previewCtrl;
+    String? playingId;
+    bool loadingPreview = false;
+    List<Map<String, dynamic>> tracks = [];
+    bool loadingList = true;
+    String query = '';
+
+    Future<void> stopPreview() async {
+      final c = previewCtrl;
+      previewCtrl = null;
+      if (c != null) {
+        try {
+          await c.pause();
+          await c.dispose();
+        } catch (_) {}
+      }
+    }
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF10131C),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheetCtx) {
+        bool startedFetch = false;
+        return StatefulBuilder(
+          builder: (ctx, setSheet) {
+            if (!startedFetch) {
+              startedFetch = true;
+              _feedService.fetchMusicTracks().then((rows) {
+                if (ctx.mounted) {
+                  setSheet(() {
+                    tracks = rows;
+                    loadingList = false;
+                  });
+                }
+              });
+            }
+
+            final filtered = query.trim().isEmpty
+                ? tracks
+                : tracks.where((t) {
+                    final q = query.trim().toLowerCase();
+                    return (t['title'] ?? '').toString().toLowerCase().contains(q) ||
+                        (t['artist'] ?? '').toString().toLowerCase().contains(q) ||
+                        (t['mood'] ?? '').toString().toLowerCase().contains(q);
+                  }).toList();
+
+            return DraggableScrollableSheet(
+              expand: false,
+              initialChildSize: 0.72,
+              maxChildSize: 0.9,
+              minChildSize: 0.45,
+              builder: (_, scrollCtrl) => Column(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 4,
+                    margin: const EdgeInsets.only(top: 10, bottom: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.white24,
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      children: [
+                        const HugeIcon(icon: HugeIcons.strokeRoundedMusicNote03, color: Color(0xFFED0058), size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'feed_studio.music_picker_title'.tr(),
+                            style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close_rounded, color: Colors.white60),
+                          onPressed: () => Navigator.pop(sheetCtx),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                    child: TextField(
+                      onChanged: (v) => setSheet(() => query = v),
+                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                      decoration: InputDecoration(
+                        hintText: 'feed_studio.music_search_hint'.tr(),
+                        hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
+                        prefixIcon: const Icon(Icons.search_rounded, color: Colors.white54, size: 18),
+                        filled: true,
+                        fillColor: Colors.white.withValues(alpha: 0.06),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: loadingList
+                        ? const Center(child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFED0058)))
+                        : filtered.isEmpty
+                            ? Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(24),
+                                  child: Text(
+                                    'feed_studio.music_empty'.tr(),
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(color: Colors.white54, fontSize: 13),
+                                  ),
+                                ),
+                              )
+                            : ListView.separated(
+                                controller: scrollCtrl,
+                                padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                                itemCount: filtered.length,
+                                separatorBuilder: (_, __) => const SizedBox(height: 8),
+                                itemBuilder: (_, i) {
+                                  final t = filtered[i];
+                                  final id = (t['id'] ?? '').toString();
+                                  final title = (t['title'] ?? 'Ngam Audio').toString();
+                                  final artist = (t['artist'] ?? 'Ngam Audio').toString();
+                                  final audioUrl = (t['audio_url'] ?? '').toString();
+                                  final dur = (t['duration_seconds'] as num?)?.toInt() ?? 30;
+                                  final isSel = _selectedMusicTrackId == id;
+                                  final isPlay = playingId == id;
+                                  return Container(
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      color: isSel
+                                          ? const Color(0xFFED0058).withValues(alpha: 0.14)
+                                          : Colors.white.withValues(alpha: 0.04),
+                                      borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(
+                                        color: isSel ? const Color(0xFFED0058) : Colors.white.withValues(alpha: 0.08),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        GestureDetector(
+                                          onTap: () async {
+                                            if (playingId == id) {
+                                              await stopPreview();
+                                              if (ctx.mounted) setSheet(() => playingId = null);
+                                              return;
+                                            }
+                                            if (audioUrl.isEmpty) return;
+                                            await stopPreview();
+                                            if (ctx.mounted) {
+                                              setSheet(() {
+                                                playingId = id;
+                                                loadingPreview = true;
+                                              });
+                                            }
+                                            try {
+                                              final c = VideoPlayerController.networkUrl(Uri.parse(audioUrl));
+                                              previewCtrl = c;
+                                              await c.initialize();
+                                              await c.setLooping(true);
+                                              await c.setVolume(1.0);
+                                              await c.play();
+                                              if (ctx.mounted) setSheet(() => loadingPreview = false);
+                                            } catch (_) {
+                                              await stopPreview();
+                                              if (ctx.mounted) {
+                                                setSheet(() {
+                                                  playingId = null;
+                                                  loadingPreview = false;
+                                                });
+                                              }
+                                            }
+                                          },
+                                          child: Container(
+                                            width: 42,
+                                            height: 42,
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(10),
+                                              gradient: const LinearGradient(
+                                                colors: [Color(0xFFED0058), Color(0xFF7C3AED)],
+                                              ),
+                                            ),
+                                            alignment: Alignment.center,
+                                            child: isPlay && loadingPreview
+                                                ? const SizedBox(
+                                                    width: 16,
+                                                    height: 16,
+                                                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                                  )
+                                                : Icon(
+                                                    isPlay ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                                                    color: Colors.white,
+                                                    size: 22,
+                                                  ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                title,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w700),
+                                              ),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                '$artist · ${dur}s',
+                                                style: const TextStyle(color: Colors.white54, fontSize: 11.5),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        ElevatedButton(
+                                          onPressed: () {
+                                            setState(() {
+                                              _selectedMusicTrackId = id;
+                                              _selectedMusicTitle = title;
+                                              _selectedMusicArtist = artist;
+                                              _selectedMusicAudioUrl = audioUrl;
+                                              _musicDirty = true;
+                                            });
+                                            Navigator.pop(sheetCtx);
+                                          },
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: isSel ? const Color(0xFF10B981) : const Color(0xFFED0058),
+                                            foregroundColor: Colors.white,
+                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                            minimumSize: Size.zero,
+                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                          ),
+                                          child: Text(
+                                            isSel ? 'feed_studio.music_selected_badge'.tr() : 'Pilih',
+                                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+    await stopPreview();
   }
 
   @override
@@ -1661,6 +1936,86 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
         ),
 
         const SizedBox(height: 16),
+
+        // Muzik Latar (Pilihan — Pustaka Muzik Ngam)
+        GestureDetector(
+          onTap: _showMusicPickerSheet,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: _selectedMusicTitle != null
+                  ? const Color(0xFFED0058).withValues(alpha: 0.12)
+                  : Colors.white.withValues(alpha: 0.04),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: _selectedMusicTitle != null
+                    ? const Color(0xFFED0058).withValues(alpha: 0.55)
+                    : Colors.white.withValues(alpha: 0.14),
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFED0058).withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  alignment: Alignment.center,
+                  child: const HugeIcon(
+                    icon: HugeIcons.strokeRoundedMusicNote03,
+                    color: Color(0xFFED0058),
+                    size: 18,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'feed_studio.music_label'.tr(),
+                        style: const TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        _selectedMusicTitle != null
+                            ? '$_selectedMusicTitle · ${_selectedMusicArtist ?? 'Ngam Audio'}'
+                            : 'feed_studio.music_placeholder'.tr(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: _selectedMusicTitle != null ? Colors.white : Colors.white70,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (_selectedMusicTitle != null)
+                  IconButton(
+                    tooltip: 'feed_studio.music_clear'.tr(),
+                    icon: const Icon(Icons.close_rounded, color: Colors.white60, size: 18),
+                    onPressed: () {
+                      setState(() {
+                        _selectedMusicTrackId = null;
+                        _selectedMusicTitle = null;
+                        _selectedMusicArtist = null;
+                        _selectedMusicAudioUrl = null;
+                        _musicDirty = true;
+                      });
+                    },
+                  )
+                else
+                  const Icon(Icons.chevron_right_rounded, color: Colors.white54, size: 20),
+              ],
+            ),
+          ),
+        ),
+
+        const SizedBox(height: 14),
 
         // Tag Servis / Harga Pilihan
         TextField(

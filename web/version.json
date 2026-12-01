@@ -1,8 +1,8 @@
 {
-  "version": "1.0.118",
-  "build_number": 98,
-  "released_at": "2026-12-01T14:04:33Z",
+  "version": "1.0.119",
+  "build_number": 99,
+  "released_at": "2026-12-01T16:48:07Z",
   "changelog": [
-    "Reka bentuk semula halaman Settings (Ngam Business): susunan grid ikon 3-lajur kompak ikut kategori (Kedai & Katalog, Pemasaran & Pelanggan, Operasi & Kewangan) + bar carian pantas supaya tidak perlu scroll panjang."
+    "Tambah pilihan 'Muzik Latar (Pilihan)' dalam Feed Studio (Sunting/Cipta Siaran) supaya peniaga boleh pilih lagu dari Pustaka Muzik Ngam dengan pratonton audio."
   ]
 }
