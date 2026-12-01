@@ -915,7 +915,11 @@
     "ind_spa": "Spa & Wellness",
     "ind_clinic": "Clinic & Dental",
     "ind_motorcycle": "Motorcycle Workshop & Parts",
-    "ind_other": "Services Business"
+    "ind_other": "Services Business",
+    "search_hint": "Search settings (e.g. courier, staff, receipt)...",
+    "group_store": "Store & Catalog",
+    "group_marketing": "Marketing & Customers",
+    "group_operations": "Operations & Finance"
   },
   "business_profile": {
     "title": "Business Profile",

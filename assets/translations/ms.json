@@ -915,7 +915,11 @@
     "ind_spa": "Spa & Kesihatan",
     "ind_clinic": "Klinik & Pergigian",
     "ind_motorcycle": "Bengkel Motosikal & Alat Ganti",
-    "ind_other": "Perniagaan Perkhidmatan"
+    "ind_other": "Perniagaan Perkhidmatan",
+    "search_hint": "Cari tetapan (cth. kurier, staf, resit)...",
+    "group_store": "Kedai & Katalog",
+    "group_marketing": "Pemasaran & Pelanggan",
+    "group_operations": "Operasi & Kewangan"
   },
   "business_profile": {
     "title": "Profil Perniagaan",

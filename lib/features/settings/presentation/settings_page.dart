@@ -52,6 +52,8 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   bool _isCheckingUpdate = false;
+  final TextEditingController _searchCtrl = TextEditingController();
+  String _searchQuery = '';
 
   @override
   void dispose() {
@@ -330,130 +332,195 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _buildBusinessManagementPanel() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final q = _searchQuery.trim().toLowerCase();
+
+    final storeItems = [
+      (label: 'settings.business_profile'.tr(), icon: HugeIcons.strokeRoundedNote01, color: const Color(0xFF38BDF8), onTap: () async { await context.push('/business-profile'); _loadBusiness(); }),
+      (label: 'settings.business_type'.tr(), icon: HugeIcons.strokeRoundedStore03, color: const Color(0xFF818CF8), onTap: () async { await context.push('/business-type'); _loadBusiness(); }),
+      (label: 'settings.products_stock'.tr(), icon: HugeIcons.strokeRoundedPackageDelivered, color: const Color(0xFF34D399), onTap: () => context.push('/product-catalogue')),
+      (label: 'settings.services_management'.tr(), icon: HugeIcons.strokeRoundedSparkles, color: const Color(0xFFC084FC), onTap: () => context.push('/services-management')),
+      (label: 'settings.operating_hours'.tr(), icon: HugeIcons.strokeRoundedTime02, color: const Color(0xFFFBBF24), onTap: () => context.push('/operating-hours')),
+      (label: 'shipping_settings.settings_row_title'.tr(), icon: HugeIcons.strokeRoundedDeliveryTruck01, color: const Color(0xFFEC4899), onTap: () => context.push('/shipping-settings')),
+    ];
+
+    final marketingItems = [
+      (label: 'settings.feed_studio'.tr(), icon: HugeIcons.strokeRoundedVideo01, color: const Color(0xFFF43F5E), onTap: () => context.push('/feed-studio')),
+      (label: 'settings.promotions'.tr(), icon: HugeIcons.strokeRoundedDiscountTag02, color: const Color(0xFFFB923C), onTap: () => context.push('/promotions')),
+      (label: 'settings.customer_reviews'.tr(), icon: HugeIcons.strokeRoundedStar, color: const Color(0xFFFACC15), onTap: () => context.push('/customer-reviews')),
+      (label: 'settings.customer_insights'.tr(), icon: HugeIcons.strokeRoundedUserGroup, color: const Color(0xFF2DD4BF), onTap: () => context.push('/customers')),
+      (label: 'settings.inbox'.tr(), icon: HugeIcons.strokeRoundedChatting01, color: const Color(0xFF60A5FA), onTap: () => context.push('/merchant-inbox')),
+      (label: 'settings.qr_generator'.tr(), icon: HugeIcons.strokeRoundedQrCode, color: const Color(0xFFA78BFA), onTap: () => context.push('/qr-generator')),
+    ];
+
+    final opsItems = [
+      (label: 'dashboard.action_bookings'.tr(), icon: HugeIcons.strokeRoundedCalendar03, color: const Color(0xFF38BDF8), onTap: () => context.push('/appointments')),
+      (label: 'settings.kds_board'.tr(), icon: HugeIcons.strokeRoundedTv01, color: const Color(0xFFF97316), onTap: () => context.push('/kds')),
+      (label: 'settings.payouts'.tr(), icon: HugeIcons.strokeRoundedMoneySend02, color: const Color(0xFF10B981), onTap: () => context.push('/payouts')),
+      (label: 'settings.cash_drawer'.tr(), icon: HugeIcons.strokeRoundedMoney01, color: const Color(0xFF22C55E), onTap: () => context.push('/cash-drawer')),
+      (label: 'settings.receipts'.tr(), icon: HugeIcons.strokeRoundedPrinter, color: const Color(0xFF94A3B8), onTap: () => context.push('/receipt-settings')),
+      (label: 'settings.staff_management'.tr(), icon: HugeIcons.strokeRoundedUserGroup, color: const Color(0xFF6366F1), onTap: () => context.push('/staff-management')),
+      (label: 'dashboard.action_integrations'.tr(), icon: HugeIcons.strokeRoundedPlugSocket, color: const Color(0xFF06B6D4), onTap: () => context.push('/integrations')),
+    ];
+
+    List<({String label, dynamic icon, Color color, VoidCallback onTap})> filter(
+      List<({String label, dynamic icon, Color color, VoidCallback onTap})> items,
+    ) {
+      if (q.isEmpty) return items;
+      return items.where((it) => it.label.toLowerCase().contains(q)).toList();
+    }
+
+    final fStore = filter(storeItems);
+    final fMkt = filter(marketingItems);
+    final fOps = filter(opsItems);
+
+    Widget buildGridGroup(
+      String groupTitle,
+      List<({String label, dynamic icon, Color color, VoidCallback onTap})> items,
+    ) {
+      if (items.isEmpty) return const SizedBox.shrink();
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(
+              groupTitle,
+              style: TextStyle(
+                color: isDark ? Colors.white60 : const Color(0xFF64748B),
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.4,
+              ),
+            ),
+          ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final cols = constraints.maxWidth >= 600 ? 4 : 3;
+              const spacing = 8.0;
+              final tileWidth = (constraints.maxWidth - spacing * (cols - 1)) / cols;
+              return Wrap(
+                spacing: spacing,
+                runSpacing: spacing,
+                children: items.map((item) {
+                  return SizedBox(
+                    width: tileWidth,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: item.onTap,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.04)
+                                : const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.07)
+                                  : Colors.black.withValues(alpha: 0.06),
+                            ),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 36,
+                                height: 36,
+                                decoration: BoxDecoration(
+                                  color: item.color.withValues(alpha: isDark ? 0.16 : 0.12),
+                                  borderRadius: BorderRadius.circular(11),
+                                ),
+                                alignment: Alignment.center,
+                                child: HugeIcon(icon: item.icon, color: item.color, size: 19),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                item.label,
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: isDark ? Colors.white.withValues(alpha: 0.92) : const Color(0xFF0F172A),
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.25,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              );
+            },
+          ),
+        ],
+      );
+    }
+
     return _buildPanel(
       title: 'settings.section_business'.tr(),
       icon: HugeIcons.strokeRoundedBuilding03,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildNavRow(
-            label: 'settings.business_profile'.tr(),
-            icon: HugeIcons.strokeRoundedNote01,
-            onTap: () async {
-              await context.push('/business-profile');
-              _loadBusiness();
-            },
+          // Quick Search Bar
+          TextField(
+            controller: _searchCtrl,
+            onChanged: (v) => setState(() => _searchQuery = v),
+            style: TextStyle(
+              color: isDark ? Colors.white : const Color(0xFF0F172A),
+              fontSize: 13,
+            ),
+            decoration: InputDecoration(
+              hintText: 'settings.search_hint'.tr(),
+              hintStyle: TextStyle(
+                color: isDark ? Colors.white38 : const Color(0xFF94A3B8),
+                fontSize: 12.5,
+              ),
+              prefixIcon: Padding(
+                padding: const EdgeInsets.all(11),
+                child: HugeIcon(
+                  icon: HugeIcons.strokeRoundedSearch01,
+                  color: isDark ? Colors.white54 : const Color(0xFF64748B),
+                  size: 17,
+                ),
+              ),
+              suffixIcon: _searchQuery.isNotEmpty
+                  ? IconButton(
+                      icon: Icon(
+                        Icons.close_rounded,
+                        size: 16,
+                        color: isDark ? Colors.white54 : const Color(0xFF64748B),
+                      ),
+                      onPressed: () {
+                        _searchCtrl.clear();
+                        setState(() => _searchQuery = '');
+                      },
+                    )
+                  : null,
+              filled: true,
+              fillColor: isDark
+                  ? Colors.white.withValues(alpha: 0.05)
+                  : const Color(0xFFF1F5F9),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none,
+              ),
+            ),
           ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
-          _buildNavRow(
-            label: 'settings.business_type'.tr(),
-            icon: HugeIcons.strokeRoundedStore03,
-            onTap: () async {
-              await context.push('/business-type');
-              _loadBusiness();
-            },
-          ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
-          _buildNavRow(
-            label: 'settings.staff_management'.tr(),
-            icon: HugeIcons.strokeRoundedUserGroup,
-            onTap: () => context.push('/staff-management'),
-          ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
-          _buildNavRow(
-            label: 'settings.products_stock'.tr(),
-            icon: HugeIcons.strokeRoundedPackageDelivered,
-            onTap: () => context.push('/product-catalogue'),
-          ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
-          _buildNavRow(
-            label: 'settings.services_management'.tr(),
-            icon: HugeIcons.strokeRoundedSparkles,
-            onTap: () => context.push('/services-management'),
-          ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
-          _buildNavRow(
-            label: 'settings.operating_hours'.tr(),
-            icon: HugeIcons.strokeRoundedTime02,
-            onTap: () => context.push('/operating-hours'),
-          ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
-          _buildNavRow(
-            label: 'shipping_settings.settings_row_title'.tr(),
-            icon: HugeIcons.strokeRoundedDeliveryTruck01,
-            onTap: () => context.push('/shipping-settings'),
-          ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
-          _buildNavRow(
-            label: 'settings.feed_studio'.tr(),
-            icon: HugeIcons.strokeRoundedVideo01,
-            onTap: () => context.push('/feed-studio'),
-          ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
-          _buildNavRow(
-            label: 'settings.promotions'.tr(),
-            icon: HugeIcons.strokeRoundedDiscountTag02,
-            onTap: () => context.push('/promotions'),
-          ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
-          _buildNavRow(
-            label: 'settings.customer_reviews'.tr(),
-            icon: HugeIcons.strokeRoundedStar,
-            onTap: () => context.push('/customer-reviews'),
-          ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
-          _buildNavRow(
-            label: 'settings.customer_insights'.tr(),
-            icon: HugeIcons.strokeRoundedUserGroup,
-            onTap: () => context.push('/customers'),
-          ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
-          _buildNavRow(
-            label: 'settings.payouts'.tr(),
-            icon: HugeIcons.strokeRoundedMoneySend02,
-            onTap: () => context.push('/payouts'),
-          ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
-          _buildNavRow(
-            label: 'settings.kds_board'.tr(),
-            icon: HugeIcons.strokeRoundedTv01,
-            onTap: () => context.push('/kds'),
-          ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
-          _buildNavRow(
-            label: 'settings.inbox'.tr(),
-            icon: HugeIcons.strokeRoundedChatting01,
-            onTap: () => context.push('/merchant-inbox'),
-          ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
-          _buildNavRow(
-            label: 'settings.qr_generator'.tr(),
-            icon: HugeIcons.strokeRoundedQrCode,
-            onTap: () => context.push('/qr-generator'),
-          ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
-          _buildNavRow(
-            label: 'settings.cash_drawer'.tr(),
-            icon: HugeIcons.strokeRoundedMoney01,
-            onTap: () => context.push('/cash-drawer'),
-          ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
-          _buildNavRow(
-            label: 'settings.receipts'.tr(),
-            icon: HugeIcons.strokeRoundedPrinter,
-            onTap: () => context.push('/receipt-settings'),
-          ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
-          _buildNavRow(
-            label: 'dashboard.action_bookings'.tr(),
-            icon: HugeIcons.strokeRoundedCalendar03,
-            onTap: () => context.push('/appointments'),
-          ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
-          _buildNavRow(
-            label: 'dashboard.action_integrations'.tr(),
-            icon: HugeIcons.strokeRoundedPlugSocket,
-            onTap: () => context.push('/integrations'),
-          ),
+          const SizedBox(height: 16),
+          buildGridGroup('settings.group_store'.tr(), fStore),
+          if (fStore.isNotEmpty && fMkt.isNotEmpty) const SizedBox(height: 16),
+          buildGridGroup('settings.group_marketing'.tr(), fMkt),
+          if ((fStore.isNotEmpty || fMkt.isNotEmpty) && fOps.isNotEmpty) const SizedBox(height: 16),
+          buildGridGroup('settings.group_operations'.tr(), fOps),
         ],
       ),
     );

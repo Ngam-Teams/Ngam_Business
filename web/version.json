@@ -1,8 +1,8 @@
 {
-  "version": "1.0.117",
-  "build_number": 97,
-  "released_at": "2026-12-01T13:44:35Z",
+  "version": "1.0.118",
+  "build_number": 98,
+  "released_at": "2026-12-01T14:04:33Z",
   "changelog": [
-    "Sorokkan butang 'Ship via EasyParcel' bagi pesanan Self-Pickup, Dine-In, Takeaway & Walk-In."
+    "Reka bentuk semula halaman Settings (Ngam Business): susunan grid ikon 3-lajur kompak ikut kategori (Kedai & Katalog, Pemasaran & Pelanggan, Operasi & Kewangan) + bar carian pantas supaya tidak perlu scroll panjang."
   ]
 }
