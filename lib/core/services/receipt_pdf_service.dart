@@ -4,15 +4,22 @@ import 'package:intl/intl.dart';
 import '../utils/file_saver/file_saver.dart';
 import '../utils/ngam_ref.dart';
 
-/// Pure Dart PDF Receipt Generator Service for Ngam Business.
+/// Pure Dart Minimalist Fintech PDF Receipt Generator Service for Ngam Business.
 /// Produces 100% compliant, standard PDF 1.4 documents without any external native dependencies.
 /// Fully compatible with Flutter Web (blob download) and Android/iOS/Desktop (native open/save).
 class ReceiptPdfService {
   ReceiptPdfService._();
 
+  // A4 Page Dimensions (points)
+  static const double _pageW = 595.28;
+  static const double _pageH = 841.89;
+  static const double _margin = 44.0;
+  static const double _contentW = _pageW - (_margin * 2); // 507.28
+  static const double _rightX = _pageW - _margin; // 551.28
+
   static String _escapePdf(String? text) {
     if (text == null || text.isEmpty) return '';
-    
+
     final clean = text
         .replaceAll('•', '-')
         .replaceAll('—', '-')
@@ -48,6 +55,111 @@ class ReceiptPdfService {
     return '${text.substring(0, maxLength - 2)}..';
   }
 
+  static double _estimateTextWidth(String text, double fontSize, {bool bold = false}) {
+    double units = 0.0;
+    for (int i = 0; i < text.length; i++) {
+      final c = text[i];
+      if (c == 'i' || c == 'l' || c == 'I' || c == '|' || c == '.' || c == ',' || c == ':' || c == ';' || c == '!' || c == "'") {
+        units += 0.28;
+      } else if (c == ' ' || c == '-' || c == '/' || c == '(' || c == ')') {
+        units += 0.32;
+      } else if (c == 'f' || c == 'j' || c == 'r' || c == 't') {
+        units += 0.34;
+      } else if (c == 'm' || c == 'w' || c == 'M' || c == 'W' || c == '@' || c == '%') {
+        units += 0.82;
+      } else if (c.codeUnitAt(0) >= 65 && c.codeUnitAt(0) <= 90) {
+        units += 0.68;
+      } else if (c.codeUnitAt(0) >= 48 && c.codeUnitAt(0) <= 57) {
+        units += 0.56;
+      } else {
+        units += 0.53;
+      }
+    }
+    return units * fontSize * (bold ? 1.05 : 1.0);
+  }
+
+  static String _f(double v) => v.toStringAsFixed(2);
+
+  static String _roundedRectPath(double x, double y, double w, double h, double r) {
+    final radius = r.clamp(0.0, (w < h ? w : h) / 2.0);
+    const k = 0.5522847498;
+    final c = radius * k;
+    final x1 = x + w;
+    final y1 = y + h;
+    return [
+      '${_f(x + radius)} ${_f(y)} m',
+      '${_f(x1 - radius)} ${_f(y)} l',
+      '${_f(x1 - radius + c)} ${_f(y)} ${_f(x1)} ${_f(y + radius - c)} ${_f(x1)} ${_f(y + radius)} c',
+      '${_f(x1)} ${_f(y1 - radius)} l',
+      '${_f(x1)} ${_f(y1 - radius + c)} ${_f(x1 - radius + c)} ${_f(y1)} ${_f(x1 - radius)} ${_f(y1)} c',
+      '${_f(x + radius)} ${_f(y1)} l',
+      '${_f(x + radius - c)} ${_f(y1)} ${_f(x)} ${_f(y1 - radius + c)} ${_f(x)} ${_f(y1 - radius)} c',
+      '${_f(x)} ${_f(y + radius)} l',
+      '${_f(x)} ${_f(y + radius - c)} ${_f(x + radius - c)} ${_f(y)} ${_f(x + radius)} ${_f(y)} c',
+      'h',
+    ].join(' ');
+  }
+
+  static void _drawRoundedBox(
+    List<String> commands, {
+    required double x,
+    required double y,
+    required double w,
+    required double h,
+    double r = 8.0,
+    String? fillRgb,
+    String? strokeRgb,
+    double strokeWidth = 0.75,
+  }) {
+    final path = _roundedRectPath(x, y, w, h, r);
+    if (fillRgb != null && strokeRgb != null) {
+      commands.add('$fillRgb rg $strokeRgb RG ${_f(strokeWidth)} w $path B');
+    } else if (fillRgb != null) {
+      commands.add('$fillRgb rg $path f');
+    } else if (strokeRgb != null) {
+      commands.add('$strokeRgb RG ${_f(strokeWidth)} w $path S');
+    }
+  }
+
+  static void _drawText(
+    List<String> commands,
+    String text, {
+    required double x,
+    required double y,
+    double size = 9.0,
+    bool bold = false,
+    String rgb = '0.059 0.090 0.165',
+  }) {
+    final font = bold ? '/F2' : '/F1';
+    commands.add('BT $font ${_f(size)} Tf $rgb rg ${_f(x)} ${_f(y)} Td (${_escapePdf(text)}) Tj ET');
+  }
+
+  static void _drawTextRight(
+    List<String> commands,
+    String text, {
+    required double rightX,
+    required double y,
+    double size = 9.0,
+    bool bold = false,
+    String rgb = '0.059 0.090 0.165',
+  }) {
+    final w = _estimateTextWidth(text, size, bold: bold);
+    _drawText(commands, text, x: rightX - w, y: y, size: size, bold: bold, rgb: rgb);
+  }
+
+  static void _drawTextCenter(
+    List<String> commands,
+    String text, {
+    required double centerX,
+    required double y,
+    double size = 9.0,
+    bool bold = false,
+    String rgb = '0.059 0.090 0.165',
+  }) {
+    final w = _estimateTextWidth(text, size, bold: bold);
+    _drawText(commands, text, x: centerX - (w / 2.0), y: y, size: size, bold: bold, rgb: rgb);
+  }
+
   static Uint8List generateReceiptPdfBytes({
     required String orderId,
     required String shopName,
@@ -65,14 +177,16 @@ class ReceiptPdfService {
     String? notes,
     List<Map<String, dynamic>> items = const [],
     double subtotal = 0.0,
+    double shippingFee = 0.0,
     double tax = 0.0,
     double discount = 0.0,
     required double totalAmount,
   }) {
     final currency = NumberFormat.currency(locale: 'ms_MY', symbol: 'RM ');
-    final dateFormat = DateFormat('dd/MM/yyyy hh:mm a');
+    final dateFormat = DateFormat('dd MMM yyyy, hh:mm a');
 
-    final displayRef = NgamRef.isBookingReference(orderId)
+    final isBooking = NgamRef.isBookingReference(orderId);
+    final displayRef = isBooking
         ? NgamRef.booking(orderId, orderCreatedAt)
         : NgamRef.order(orderId, createdAt: orderCreatedAt);
     final createdStr = orderCreatedAt != null ? dateFormat.format(orderCreatedAt) : dateFormat.format(DateTime.now());
@@ -80,139 +194,249 @@ class ReceiptPdfService {
     final payMethodStr = (paymentMethod == null || paymentMethod.isEmpty) ? 'DuitNow QR / FPX' : paymentMethod.toUpperCase();
     final paidTimeStr = paymentTime != null ? dateFormat.format(paymentTime) : (isPaid ? createdStr : '-');
 
+    const cBlue = '0.145 0.388 0.922';       // #2563EB Ngam Blue
+    const cInk = '0.059 0.090 0.165';        // #0F172A Deep Slate
+    const cSlate = '0.278 0.333 0.412';      // #475569 Body Slate
+    const cMuted = '0.392 0.455 0.545';      // #64748B Muted Label
+    const cSubtleBg = '0.973 0.980 0.988';   // #F8FAFC Card Fill
+    const cBorder = '0.886 0.910 0.941';     // #E2E8F0 Hairline Border
+    const cWhite = '1 1 1';
+    const cGreenBg = '0.925 0.992 0.961';    // #ECFDF5
+    const cGreenBorder = '0.063 0.725 0.506';// #10B981
+    const cGreenText = '0.020 0.471 0.341';  // #057857
+    const cAmberBg = '1.0 0.984 0.922';      // #FFFBEB
+    const cAmberBorder = '0.961 0.620 0.043';// #F59E0B
+    const cAmberText = '0.706 0.325 0.035';  // #B45309
+
     final commands = <String>[];
 
-    // 1. BRAND HEADER CARD (#0B132B)
-    commands.add('0.043 0.075 0.169 rg 40 735 515.28 75 re f');
-    commands.add('0.0 0.898 1.0 rg 40 732 515.28 3 re f');
-    commands.add('BT /F2 20 Tf 1 1 1 rg 55 776 Td (${_escapePdf("NGAM BUSINESS")}) Tj ET');
-    commands.add('BT /F1 8.5 Tf 0.7 0.82 0.95 rg 55 758 Td (${_escapePdf("RESIT PESANAN RASMI / OFFICIAL ORDER RECEIPT")}) Tj ET');
-    commands.add('BT /F2 10.5 Tf 1 1 1 rg 350 776 Td (${_escapePdf("NO. PESANAN: #$displayRef")}) Tj ET');
-    commands.add('BT /F1 8.5 Tf 0.7 0.82 0.95 rg 350 758 Td (${_escapePdf("Tarikh Pesanan: $createdStr")}) Tj ET');
+    // 1. TOP NGAM BLUE ACCENT BAR (5pt)
+    commands.add('$cBlue rg 0 ${_f(_pageH - 5)} ${_f(_pageW)} 5 re f');
 
-    // 2. STORE & TRANSACTION DETAILS CARD (#F8FAFC)
-    commands.add('0.97 0.98 0.99 rg 40 622 515.28 98 re f');
-    commands.add('0.88 0.91 0.94 RG 1 w 40 622 515.28 98 re S');
+    // 2. MINIMALIST HEADER (Clean White)
+    _drawRoundedBox(commands, x: _margin, y: 766, w: 30, h: 30, r: 8, fillRgb: cBlue);
+    _drawTextCenter(commands, 'N', centerX: _margin + 15, y: 775.5, size: 15, bold: true, rgb: cWhite);
+    _drawText(commands, 'NGAM', x: _margin + 39, y: 781, size: 17, bold: true, rgb: cInk);
+    _drawText(
+      commands,
+      isBooking ? 'OFFICIAL BOOKING RECEIPT  |  RESIT TEMPAHAN' : 'OFFICIAL E-RECEIPT  |  RESIT RASMI',
+      x: _margin + 39,
+      y: 768.5,
+      size: 7.5,
+      rgb: cMuted,
+    );
 
+    final statusLabel = isPaid ? 'PAID  /  DIBAYAR' : 'PAY AT COUNTER';
+    final pillW = isPaid ? 112.0 : 108.0;
+    _drawRoundedBox(
+      commands,
+      x: _rightX - pillW,
+      y: 778,
+      w: pillW,
+      h: 20,
+      r: 10,
+      fillRgb: isPaid ? cGreenBg : cAmberBg,
+      strokeRgb: isPaid ? cGreenBorder : cAmberBorder,
+      strokeWidth: 0.8,
+    );
+    _drawTextCenter(
+      commands,
+      statusLabel,
+      centerX: _rightX - (pillW / 2),
+      y: 785,
+      size: 7.8,
+      bold: true,
+      rgb: isPaid ? cGreenText : cAmberText,
+    );
+    _drawTextRight(commands, '#$displayRef', rightX: _rightX, y: 763, size: 9.0, bold: true, rgb: cInk);
+
+    commands.add('$cBorder RG 0.75 w ${_f(_margin)} 750 m ${_f(_rightX)} 750 l S');
+
+    // 3. HERO AMOUNT SUMMARY CARD
+    _drawRoundedBox(
+      commands,
+      x: _margin,
+      y: 672,
+      w: _contentW,
+      h: 64,
+      r: 10,
+      fillRgb: cSubtleBg,
+      strokeRgb: cBorder,
+      strokeWidth: 0.75,
+    );
+
+    _drawText(
+      commands,
+      isPaid ? 'AMOUNT PAID  /  JUMLAH DIBAYAR' : 'TOTAL DUE  /  JUMLAH PERLU DIBAYAR',
+      x: _margin + 18,
+      y: 717,
+      size: 7.5,
+      bold: true,
+      rgb: cMuted,
+    );
+    _drawText(commands, currency.format(totalAmount), x: _margin + 18, y: 689, size: 22.0, bold: true, rgb: cInk);
+
+    _drawTextRight(commands, 'PAYMENT METHOD', rightX: _rightX - 18, y: 717, size: 7.5, bold: true, rgb: cMuted);
+    _drawTextRight(commands, _truncate(payMethodStr, 26), rightX: _rightX - 18, y: 702, size: 9.5, bold: true, rgb: cInk);
+    _drawTextRight(commands, paidTimeStr, rightX: _rightX - 18, y: 687, size: 8.2, rgb: cSlate);
+
+    // 4. TWO-COLUMN MERCHANT & ORDER METADATA
+    const double metaTopY = 650;
+    const double col2X = _margin + 270;
+
+    _drawText(commands, 'MERCHANT  /  PENIAGA', x: _margin, y: metaTopY, size: 7.5, bold: true, rgb: cMuted);
     final displayShopName = _truncate(shopName.isNotEmpty ? shopName : 'Perniagaan Ngam', 36);
-    commands.add('BT /F2 11 Tf 0.08 0.12 0.2 rg 55 698 Td (${_escapePdf("KEDAI: $displayShopName")}) Tj ET');
+    _drawText(commands, displayShopName, x: _margin, y: metaTopY - 15, size: 10.5, bold: true, rgb: cInk);
 
+    double leftY = metaTopY - 29;
     if (shopAddress != null && shopAddress.trim().isNotEmpty) {
-      final addr = _truncate(shopAddress.trim(), 45);
-      commands.add('BT /F1 8.5 Tf 0.35 0.42 0.52 rg 55 683 Td (${_escapePdf("Alamat: $addr")}) Tj ET');
+      _drawText(commands, _truncate(shopAddress.trim(), 46), x: _margin, y: leftY, size: 8.3, rgb: cSlate);
+      leftY -= 13;
     } else {
-      commands.add('BT /F1 8.5 Tf 0.35 0.42 0.52 rg 55 683 Td (${_escapePdf("Platform: Peniaga Sah Berdaftar Ngam")}) Tj ET');
+      _drawText(commands, 'Verified Ngam Merchant Partner', x: _margin, y: leftY, size: 8.3, rgb: cSlate);
+      leftY -= 13;
     }
-
     if (shopPhone != null && shopPhone.trim().isNotEmpty) {
-      commands.add('BT /F1 8.5 Tf 0.35 0.42 0.52 rg 55 668 Td (${_escapePdf("Hubungi Kedai: $shopPhone")}) Tj ET');
+      _drawText(commands, 'Tel: ${shopPhone.trim()}', x: _margin, y: leftY, size: 8.3, rgb: cSlate);
     } else {
-      commands.add('BT /F1 8.5 Tf 0.35 0.42 0.52 rg 55 668 Td (${_escapePdf("Sokongan: support@ngam.my")}) Tj ET');
+      _drawText(commands, 'Support: support@ngam.my', x: _margin, y: leftY, size: 8.3, rgb: cSlate);
     }
 
-    final fulfill = fulfillmentType ?? 'Bungkus / Takeaway';
-    final slot = pickupTime != null && pickupTime.isNotEmpty ? ' • $pickupTime' : '';
-    commands.add('BT /F1 8.5 Tf 0.0 0.55 0.7 rg 55 653 Td (${_escapePdf("Kaedah: $fulfill$slot")}) Tj ET');
-
-    if (isPaid) {
-      commands.add('0.9 0.98 0.94 rg 350 660 190 44 re f');
-      commands.add('0.06 0.72 0.5 RG 1 w 350 660 190 44 re S');
-      commands.add('BT /F2 10 Tf 0.04 0.5 0.3 rg 362 686 Td (${_escapePdf("STATUS: SUDAH DIBAYAR")}) Tj ET');
-      commands.add('BT /F1 8 Tf 0.1 0.4 0.25 rg 362 672 Td (${_escapePdf("Kaedah: $payMethodStr")}) Tj ET');
-    } else {
-      commands.add('1.0 0.97 0.9 rg 350 660 190 44 re f');
-      commands.add('0.95 0.6 0.05 RG 1 w 350 660 190 44 re S');
-      commands.add('BT /F2 10 Tf 0.8 0.45 0.0 rg 362 686 Td (${_escapePdf("STATUS: BAYAR DI KAUNTER")}) Tj ET');
-      commands.add('BT /F1 8 Tf 0.6 0.35 0.0 rg 362 672 Td (${_escapePdf("Menunggu Pembayaran di Kaunter")}) Tj ET');
+    _drawText(commands, 'ORDER DETAILS  /  BUTIRAN', x: col2X, y: metaTopY, size: 7.5, bold: true, rgb: cMuted);
+    double rightY = metaTopY - 15;
+    if (customerName != null && customerName.trim().isNotEmpty) {
+      final phonePart = (customerPhone != null && customerPhone.trim().isNotEmpty) ? ' (${customerPhone.trim()})' : '';
+      _drawText(commands, _truncate('${customerName.trim()}$phonePart', 38), x: col2X, y: rightY, size: 9.2, bold: true, rgb: cInk);
+      rightY -= 14;
     }
-    commands.add('BT /F1 8 Tf 0.4 0.45 0.55 rg 350 642 Td (${_escapePdf("Masa Bayaran: $paidTimeStr")}) Tj ET');
+    _drawText(commands, 'Date: $createdStr', x: col2X, y: rightY, size: 8.3, rgb: cSlate);
+    rightY -= 13;
 
-    // 3. TABLE HEADER (#0F172A)
-    commands.add('0.08 0.12 0.2 rg 40 580 515.28 24 re f');
-    commands.add('BT /F2 9 Tf 1 1 1 rg 52 588 Td (${_escapePdf("ITEM / PERKHIDMATAN")}) Tj ET');
-    commands.add('BT /F2 9 Tf 1 1 1 rg 330 588 Td (${_escapePdf("KTY")}) Tj ET');
-    commands.add('BT /F2 9 Tf 1 1 1 rg 385 588 Td (${_escapePdf("HARGA SEUNIT")}) Tj ET');
-    commands.add('BT /F2 9 Tf 1 1 1 rg 480 588 Td (${_escapePdf("JUMLAH")}) Tj ET');
+    final fulfill = (fulfillmentType != null && fulfillmentType.trim().isNotEmpty)
+        ? fulfillmentType.trim()
+        : 'Self-Pickup / Ambil Sendiri';
+    final slotPart = (pickupTime != null && pickupTime.trim().isNotEmpty) ? ' - ${pickupTime.trim()}' : '';
+    final tablePart = (tableNumber != null && tableNumber.trim().isNotEmpty) ? ' (Table ${tableNumber.trim()})' : '';
+    _drawText(commands, _truncate('$fulfill$slotPart$tablePart', 42), x: col2X, y: rightY, size: 8.3, rgb: cBlue);
 
-    // 4. ITEMIZED ROWS
-    double y = 556;
+    // 5. ITEMIZED TABLE (Stripe / Apple Style)
+    double y = 574;
+    _drawRoundedBox(commands, x: _margin, y: y, w: _contentW, h: 24, r: 6, fillRgb: cSubtleBg);
+
+    const double colQtyRight = _margin + 320;
+    const double colUnitRight = _margin + 412;
+    const double colAmtRight = _rightX - 10;
+
+    _drawText(commands, 'DESCRIPTION  /  PERIHAL', x: _margin + 10, y: y + 8.5, size: 7.5, bold: true, rgb: cMuted);
+    _drawTextRight(commands, 'QTY', rightX: colQtyRight, y: y + 8.5, size: 7.5, bold: true, rgb: cMuted);
+    _drawTextRight(commands, 'UNIT PRICE', rightX: colUnitRight, y: y + 8.5, size: 7.5, bold: true, rgb: cMuted);
+    _drawTextRight(commands, 'AMOUNT', rightX: colAmtRight, y: y + 8.5, size: 7.5, bold: true, rgb: cMuted);
+
+    y -= 6;
+
     final displayItems = items.isNotEmpty
         ? items
         : [
             {
-              'name': notes?.isNotEmpty == true ? notes! : 'Pesanan Jualan',
+              'name': notes?.isNotEmpty == true ? notes! : 'Pesanan Kedai',
               'qty': 1,
               'unit_price': totalAmount,
               'price': totalAmount,
             }
           ];
 
-    for (final it in displayItems) {
+    for (int i = 0; i < displayItems.length; i++) {
+      final it = displayItems[i];
       final rawName = it['name'] ?? it['product_name'] ?? it['title'] ?? 'Item';
-      final name = _truncate(rawName.toString(), 42);
-      final qty = (it['qty'] ?? it['quantity'] ?? 1).toString();
+      final name = _truncate(rawName.toString(), 44);
+      final qtyInt = int.tryParse((it['qty'] ?? it['quantity'] ?? 1).toString()) ?? 1;
       final unitPrice = (it['unit_price'] as num?)?.toDouble() ??
-          (((it['price'] ?? it['subtotal'] as num?)?.toDouble() ?? 0.0) /
-              (int.tryParse(qty) ?? 1));
-      final lineTotal = (it['price'] ?? it['subtotal'] as num?)?.toDouble() ?? (unitPrice * (int.tryParse(qty) ?? 1));
+          (((it['price'] ?? it['subtotal'] as num?)?.toDouble() ?? 0.0) / (qtyInt > 0 ? qtyInt : 1));
+      final lineTotal = (it['price'] ?? it['subtotal'] as num?)?.toDouble() ?? (unitPrice * qtyInt);
 
-      final qtyStr = '${qty}x';
-      final unitPriceStr = currency.format(unitPrice);
-      final lineTotalStr = currency.format(lineTotal);
+      y -= 18;
+      _drawText(commands, name, x: _margin + 10, y: y, size: 9.2, bold: true, rgb: cInk);
+      _drawTextRight(commands, '${qtyInt}x', rightX: colQtyRight, y: y, size: 9.0, rgb: cSlate);
+      _drawTextRight(commands, currency.format(unitPrice), rightX: colUnitRight, y: y, size: 9.0, rgb: cSlate);
+      _drawTextRight(commands, currency.format(lineTotal), rightX: colAmtRight, y: y, size: 9.2, bold: true, rgb: cInk);
 
-      commands.add('0.9 0.92 0.95 RG 0.5 w 40 $y m 555.28 $y l S');
-      y -= 16;
-
-      commands.add('BT /F1 9 Tf 0.1 0.15 0.22 rg 52 $y Td (${_escapePdf(name)}) Tj ET');
-      commands.add('BT /F1 9 Tf 0.1 0.15 0.22 rg 335 $y Td (${_escapePdf(qtyStr)}) Tj ET');
-      commands.add('BT /F1 9 Tf 0.1 0.15 0.22 rg 385 $y Td (${_escapePdf(unitPriceStr)}) Tj ET');
-      commands.add('BT /F2 9 Tf 0.1 0.15 0.22 rg 480 $y Td (${_escapePdf(lineTotalStr)}) Tj ET');
       y -= 10;
+      commands.add('$cBorder RG 0.5 w ${_f(_margin)} ${_f(y)} m ${_f(_rightX)} ${_f(y)} l S');
     }
 
-    commands.add('0.85 0.88 0.92 RG 1 w 40 $y m 555.28 $y l S');
-    y -= 22;
+    // 6. RIGHT-ALIGNED TOTALS BREAKDOWN
+    y -= 20;
+    const double sumLabelX = _margin + 280;
 
-    // 5. TOTALS SUMMARY BOX (Right Aligned)
     final calcSubtotal = subtotal > 0 ? subtotal : totalAmount;
-    final subtotalStr = currency.format(calcSubtotal);
-    commands.add('BT /F1 9 Tf 0.35 0.4 0.5 rg 330 $y Td (${_escapePdf("Jumlah Kecil:")}) Tj ET');
-    commands.add('BT /F1 9.5 Tf 0.1 0.15 0.22 rg 480 $y Td (${_escapePdf(subtotalStr)}) Tj ET');
-    y -= 18;
+    _drawText(commands, 'Subtotal / Jumlah Kecil', x: sumLabelX, y: y, size: 8.8, rgb: cSlate);
+    _drawTextRight(commands, currency.format(calcSubtotal), rightX: colAmtRight, y: y, size: 9.0, rgb: cInk);
+    y -= 17;
+
+    if (shippingFee > 0) {
+      _drawText(commands, 'Delivery / Penghantaran', x: sumLabelX, y: y, size: 8.8, rgb: cSlate);
+      _drawTextRight(commands, currency.format(shippingFee), rightX: colAmtRight, y: y, size: 9.0, rgb: cInk);
+      y -= 17;
+    }
 
     if (discount > 0) {
-      final discountStr = '- ${currency.format(discount)}';
-      commands.add('BT /F1 9 Tf 0.05 0.6 0.35 rg 330 $y Td (${_escapePdf("Diskaun / Baucar:")}) Tj ET');
-      commands.add('BT /F1 9.5 Tf 0.05 0.6 0.35 rg 480 $y Td (${_escapePdf(discountStr)}) Tj ET');
-      y -= 18;
+      _drawText(commands, 'Discount / Baucar', x: sumLabelX, y: y, size: 8.8, rgb: cGreenText);
+      _drawTextRight(commands, '- ${currency.format(discount)}', rightX: colAmtRight, y: y, size: 9.0, bold: true, rgb: cGreenText);
+      y -= 17;
     }
 
     if (tax > 0) {
-      final taxStr = currency.format(tax);
-      commands.add('BT /F1 9 Tf 0.35 0.4 0.5 rg 330 $y Td (${_escapePdf("Cukai & Caj Servis:")}) Tj ET');
-      commands.add('BT /F1 9.5 Tf 0.1 0.15 0.22 rg 480 $y Td (${_escapePdf(taxStr)}) Tj ET');
-      y -= 18;
+      _drawText(commands, 'Tax & Service / Cukai', x: sumLabelX, y: y, size: 8.8, rgb: cSlate);
+      _drawTextRight(commands, currency.format(tax), rightX: colAmtRight, y: y, size: 9.0, rgb: cInk);
+      y -= 17;
     }
 
-    commands.add('0.043 0.075 0.169 rg 315 ${y - 8} 240.28 28 re f');
-    commands.add('BT /F2 10.5 Tf 1 1 1 rg 325 $y Td (${_escapePdf("JUMLAH KESELURUHAN:")}) Tj ET');
-    commands.add('BT /F2 12 Tf 0.0 0.898 1.0 rg 475 $y Td (${_escapePdf(currency.format(totalAmount))}) Tj ET');
-    y -= 32;
+    y -= 2;
+    commands.add('$cInk RG 1.0 w ${_f(sumLabelX)} ${_f(y + 10)} m ${_f(_rightX)} ${_f(y + 10)} l S');
+    y -= 8;
+    _drawText(commands, 'TOTAL / JUMLAH', x: sumLabelX, y: y, size: 10.5, bold: true, rgb: cInk);
+    _drawTextRight(commands, currency.format(totalAmount), rightX: colAmtRight, y: y, size: 13.0, bold: true, rgb: cBlue);
+    y -= 26;
 
+    // 7. CUSTOMER NOTE CALLOUT
     if (notes != null && notes.trim().isNotEmpty) {
       final cleanNote = notes.replaceAll(RegExp(r'\[.*?\]'), '').trim();
-      if (cleanNote.isNotEmpty) {
-        commands.add('0.98 0.98 0.95 rg 40 ${y - 20} 515.28 26 re f');
-        commands.add('0.9 0.85 0.6 RG 0.8 w 40 ${y - 20} 515.28 26 re S');
-        final displayNote = _truncate(cleanNote, 70);
-        commands.add('BT /F1 8.5 Tf 0.4 0.35 0.1 rg 50 ${y - 8} Td (${_escapePdf("Nota Pelanggan: $displayNote")}) Tj ET');
+      if (cleanNote.isNotEmpty && y > 110) {
+        _drawRoundedBox(
+          commands,
+          x: _margin,
+          y: y - 22,
+          w: _contentW,
+          h: 28,
+          r: 6,
+          fillRgb: cSubtleBg,
+          strokeRgb: cBorder,
+          strokeWidth: 0.6,
+        );
+        commands.add('$cBlue rg ${_f(_margin)} ${_f(y - 22)} 3 28 re f');
+        _drawText(commands, 'Note: ${_truncate(cleanNote, 74)}', x: _margin + 12, y: y - 11, size: 8.3, rgb: cSlate);
       }
     }
 
-    // 6. FOOTER & VERIFICATION
-    commands.add('0.85 0.88 0.92 RG 0.8 w 40 75 m 555.28 75 l S');
-    commands.add('BT /F2 8.5 Tf 0.25 0.32 0.42 rg 135 56 Td (${_escapePdf("Terima kasih atas sokongan anda! Dijana oleh Platform Ngam Business.")}) Tj ET');
-    commands.add('BT /F1 7.5 Tf 0.45 0.5 0.6 rg 148 42 Td (${_escapePdf("Resit digital ini sah dan diperakui untuk tujuan rekod perniagaan & pelanggan.")}) Tj ET');
+    // 8. MINIMALIST FOOTER
+    commands.add('$cBorder RG 0.75 w ${_f(_margin)} 76 m ${_f(_rightX)} 76 l S');
+    _drawTextCenter(
+      commands,
+      'Thank you for choosing Ngam  |  Terima kasih kerana menggunakan Ngam',
+      centerX: _pageW / 2,
+      y: 57,
+      size: 8.5,
+      bold: true,
+      rgb: cInk,
+    );
+    _drawTextCenter(
+      commands,
+      'Digitally generated official receipt - valid without signature  |  ngam.my',
+      centerX: _pageW / 2,
+      y: 43,
+      size: 7.5,
+      rgb: cMuted,
+    );
 
     final contentStream = utf8.encode(commands.join('\n'));
     final objs = <List<int>>[];
@@ -222,6 +446,7 @@ class ReceiptPdfService {
     objs.add(utf8.encode('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>\nendobj\n'));
     objs.add(utf8.encode('4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n'));
     objs.add(utf8.encode('5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n'));
+
     final streamHeader = utf8.encode('6 0 obj\n<< /Length ${contentStream.length} >>\nstream\n');
     final streamFooter = utf8.encode('\nendstream\nendobj\n');
     objs.add([...streamHeader, ...contentStream, ...streamFooter]);
@@ -266,6 +491,7 @@ class ReceiptPdfService {
     String? notes,
     List<Map<String, dynamic>> items = const [],
     double subtotal = 0.0,
+    double shippingFee = 0.0,
     double tax = 0.0,
     double discount = 0.0,
     required double totalAmount,
@@ -287,6 +513,7 @@ class ReceiptPdfService {
       notes: notes,
       items: items,
       subtotal: subtotal,
+      shippingFee: shippingFee,
       tax: tax,
       discount: discount,
       totalAmount: totalAmount,
