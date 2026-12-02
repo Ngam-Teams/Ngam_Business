@@ -38,11 +38,13 @@ class VisualMusicTrimmer extends StatefulWidget {
   State<VisualMusicTrimmer> createState() => _VisualMusicTrimmerState();
 }
 
-class _VisualMusicTrimmerState extends State<VisualMusicTrimmer> {
+class _VisualMusicTrimmerState extends State<VisualMusicTrimmer>
+    with WidgetsBindingObserver {
   static const int _barCount = 46;
   static const Color _accent = Color(0xFFED0058);
 
   VideoPlayerController? _ctrl;
+  int _audioToken = 0;
   bool _loading = true;
   bool _hasError = false;
   bool _isPlaying = false;
@@ -56,12 +58,21 @@ class _VisualMusicTrimmerState extends State<VisualMusicTrimmer> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _startSec = widget.initialStartSeconds < 0 ? 0 : widget.initialStartSeconds;
     _clipDurSec =
         widget.initialDurationSeconds > 0 ? widget.initialDurationSeconds : 30;
     _playheadSec = _startSec.toDouble();
     _waveHeights = _generateWaveform(widget.audioUrl + widget.title);
     _initAudio();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) {
+      _ctrl?.pause();
+      if (mounted && _isPlaying) setState(() => _isPlaying = false);
+    }
   }
 
   @override
@@ -77,7 +88,14 @@ class _VisualMusicTrimmerState extends State<VisualMusicTrimmer> {
   }
 
   @override
+  void deactivate() {
+    _ctrl?.pause();
+    super.deactivate();
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _disposeController();
     super.dispose();
   }
@@ -92,6 +110,7 @@ class _VisualMusicTrimmerState extends State<VisualMusicTrimmer> {
   }
 
   Future<void> _disposeController() async {
+    _audioToken++;
     final c = _ctrl;
     _ctrl = null;
     if (c != null) {
@@ -114,17 +133,25 @@ class _VisualMusicTrimmerState extends State<VisualMusicTrimmer> {
       return;
     }
 
+    final token = ++_audioToken;
     setState(() {
       _loading = true;
       _hasError = false;
       _isPlaying = false;
     });
 
+    VideoPlayerController? ctrl;
     try {
-      final ctrl =
-          VideoPlayerController.networkUrl(Uri.parse(widget.audioUrl.trim()));
+      ctrl = VideoPlayerController.networkUrl(Uri.parse(widget.audioUrl.trim()));
       _ctrl = ctrl;
       await ctrl.initialize();
+      if (!mounted || token != _audioToken || _ctrl != ctrl) {
+        try {
+          await ctrl.pause();
+          await ctrl.dispose();
+        } catch (_) {}
+        return;
+      }
       await ctrl.setLooping(true);
       await ctrl.setVolume(1.0);
 
@@ -146,7 +173,7 @@ class _VisualMusicTrimmerState extends State<VisualMusicTrimmer> {
 
       ctrl.addListener(_onAudioTick);
 
-      if (!mounted) {
+      if (!mounted || token != _audioToken || _ctrl != ctrl) {
         await _disposeController();
         return;
       }
@@ -161,6 +188,12 @@ class _VisualMusicTrimmerState extends State<VisualMusicTrimmer> {
 
       widget.onTrimChanged(_startSec, _clipDurSec, _totalSec);
     } catch (_) {
+      if (ctrl != null && _ctrl != ctrl) {
+        try {
+          await ctrl.pause();
+          await ctrl.dispose();
+        } catch (_) {}
+      }
       await _disposeController();
       if (mounted) {
         setState(() {

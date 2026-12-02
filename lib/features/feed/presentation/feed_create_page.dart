@@ -710,6 +710,8 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
 
   Future<void> _showMusicPickerSheet() async {
     VideoPlayerController? previewCtrl;
+    int previewToken = 0;
+    bool sheetClosed = false;
     String? playingId;
     bool loadingPreview = false;
     List<Map<String, dynamic>> tracks = [];
@@ -717,6 +719,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
     String query = '';
 
     Future<void> stopPreview() async {
+      previewToken++;
       final c = previewCtrl;
       previewCtrl = null;
       if (c != null) {
@@ -863,21 +866,40 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                                             }
                                             if (audioUrl.isEmpty) return;
                                             await stopPreview();
+                                            final token = ++previewToken;
                                             if (ctx.mounted) {
                                               setSheet(() {
                                                 playingId = id;
                                                 loadingPreview = true;
                                               });
                                             }
+                                            VideoPlayerController? c;
                                             try {
-                                              final c = VideoPlayerController.networkUrl(Uri.parse(audioUrl));
+                                              c = VideoPlayerController.networkUrl(Uri.parse(audioUrl));
                                               previewCtrl = c;
                                               await c.initialize();
+                                              if (sheetClosed || !ctx.mounted || token != previewToken || previewCtrl != c) {
+                                                try {
+                                                  await c.pause();
+                                                  await c.dispose();
+                                                } catch (_) {}
+                                                return;
+                                              }
                                               await c.setLooping(true);
                                               await c.setVolume(1.0);
+                                              if (sheetClosed || !ctx.mounted || token != previewToken || previewCtrl != c) {
+                                                await stopPreview();
+                                                return;
+                                              }
                                               await c.play();
                                               if (ctx.mounted) setSheet(() => loadingPreview = false);
                                             } catch (_) {
+                                              if (c != null && previewCtrl != c) {
+                                                try {
+                                                  await c.pause();
+                                                  await c.dispose();
+                                                } catch (_) {}
+                                              }
                                               await stopPreview();
                                               if (ctx.mounted) {
                                                 setSheet(() {
@@ -969,6 +991,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
         );
       },
     );
+    sheetClosed = true;
     await stopPreview();
   }
 

@@ -1,8 +1,6 @@
 {
-  "version": "1.0.122",
-  "build_number": 102,
-  "released_at": "2026-12-02T08:15:37Z",
-  "changelog": [
-    "Naik taraf penuh Feed Studio: pratonton video automatik serasi Web/PWA + pil Tambah Muzik terapung, pemotong lagu visual interaktif (gelombang audio + dengar terus + auto-kesan tempoh sebenar) & suis bisukan bunyi asal video."
-  ]
+  "version": "1.0.123",
+  "build_number": "103",
+  "released_at": "2026-12-02T09:51:31Z",
+  "changelog": "Baiki preview lagu & pemotong audio supaya berhenti serta-merta bila tutup sheet, tukar lagu, atau keluar aplikasi."
 }
