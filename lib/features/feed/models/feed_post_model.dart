@@ -78,6 +78,14 @@ class FeedPostModel {
   final int commentsCount;
   final int sharesCount;
   final int viewsCount;
+  final String? shortCode;
+  final String? musicTrackId;
+  final String? musicTitle;
+  final String? musicArtist;
+  final String? musicAudioUrl;
+  final int musicStartSeconds;
+  final int? musicDurationSeconds;
+  final bool musicMuteOriginal;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -98,6 +106,14 @@ class FeedPostModel {
     this.commentsCount = 0,
     this.sharesCount = 0,
     this.viewsCount = 0,
+    this.shortCode,
+    this.musicTrackId,
+    this.musicTitle,
+    this.musicArtist,
+    this.musicAudioUrl,
+    this.musicStartSeconds = 0,
+    this.musicDurationSeconds,
+    this.musicMuteOriginal = false,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -244,6 +260,14 @@ class FeedPostModel {
       commentsCount: (json['comments_count'] as num?)?.toInt() ?? 0,
       sharesCount: (json['shares_count'] as num?)?.toInt() ?? 0,
       viewsCount: (json['views_count'] as num?)?.toInt() ?? 0,
+      shortCode: json['short_code']?.toString(),
+      musicTrackId: json['music_track_id']?.toString(),
+      musicTitle: json['music_title']?.toString(),
+      musicArtist: json['music_artist']?.toString(),
+      musicAudioUrl: json['music_audio_url']?.toString(),
+      musicStartSeconds: (json['music_start_seconds'] as num?)?.toInt() ?? 0,
+      musicDurationSeconds: (json['music_duration_seconds'] as num?)?.toInt(),
+      musicMuteOriginal: json['music_mute_original'] == true,
       createdAt: _parseDateTime(json['created_at']),
       updatedAt: _parseDateTime(json['updated_at']),
     );

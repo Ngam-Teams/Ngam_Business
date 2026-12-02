@@ -2290,6 +2290,14 @@
     "music_selected_badge": "Selected",
     "music_trim_label": "Clip Part: Start {} · Duration {}",
     "music_trim_start": "Start point",
-    "music_trim_dur": "Clip duration"
+    "music_trim_dur": "Clip duration",
+    "music_drag_hint": "Drag waveform to pick part · Full length {}",
+    "music_preview_unavailable": "Audio preview unavailable",
+    "music_full": "Full",
+    "mute_original_video": "Mute original video audio",
+    "add_sound_pill": "Add Sound",
+    "video_preview_error": "Preview unavailable on this browser — video is still ready to upload.",
+    "preview_sound_on": "Sound On",
+    "preview_sound_off": "Muted"
   }
 }

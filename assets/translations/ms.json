@@ -2290,6 +2290,14 @@
     "music_selected_badge": "Dipilih",
     "music_trim_label": "Bahagian Lagu: Mula {} · Tempoh {}",
     "music_trim_start": "Saat mula",
-    "music_trim_dur": "Tempoh klip"
+    "music_trim_dur": "Tempoh klip",
+    "music_drag_hint": "Seret gelombang untuk pilih bahagian · Penuh {}",
+    "music_preview_unavailable": "Pratonton audio tidak tersedia",
+    "music_full": "Penuh",
+    "mute_original_video": "Bisukan bunyi asal video",
+    "add_sound_pill": "Tambah Muzik",
+    "video_preview_error": "Pratonton tidak disokong pelayar ini — video masih sedia dimuat naik.",
+    "preview_sound_on": "Bunyi Hidup",
+    "preview_sound_off": "Bisu"
   }
 }

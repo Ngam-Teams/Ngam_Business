@@ -11,6 +11,7 @@ import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
 import '../data/feed_service.dart';
 import '../models/feed_post_model.dart';
+import 'widgets/visual_music_trimmer.dart';
 
 /// FeedCreatePage — Halaman Cipta & Muat Naik Video/Post Ala TikTok Studio.
 /// Dilengkapi dengan:
@@ -58,12 +59,9 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
   int _selectedMusicStartSec = 0;
   int _selectedMusicDurationSec = 30;
   int _selectedMusicFullDurationSec = 60;
+  bool _muteOriginalAudio = false;
   bool _musicDirty = false;
 
-  String _fmtSec(int sec) {
-    final s = sec < 0 ? 0 : sec;
-    return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
-  }
 
   // Multi-media Carousel state (supports mixed videos + photos)
   final List<_DraftMediaItem> _mediaItems = [];
@@ -186,6 +184,13 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
         }
       }
       _isPinned = e.isPinned;
+      _selectedMusicTrackId = e.musicTrackId;
+      _selectedMusicTitle = e.musicTitle;
+      _selectedMusicArtist = e.musicArtist;
+      _selectedMusicAudioUrl = e.musicAudioUrl;
+      _selectedMusicStartSec = e.musicStartSeconds;
+      _selectedMusicDurationSec = e.musicDurationSeconds ?? 30;
+      _muteOriginalAudio = e.musicMuteOriginal;
       _mobileStep = 1; // Terus ke halaman butiran jika menyunting
       for (final item in e.mediaItems) {
         final draft = _DraftMediaItem(
@@ -238,10 +243,23 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
               : VideoPlayerController.networkUrl(Uri.file(localFile!.path)));
       await ctrl.initialize();
       await ctrl.setLooping(true);
-      await ctrl.setVolume(_isPreviewMuted ? 0.0 : 1.0);
+      // On Web/PWA mobile browsers, unmuted autoplay is often blocked; try current
+      // volume first, then gracefully fall back to muted autoplay so preview ALWAYS plays!
+      await ctrl.setVolume((_isPreviewMuted || _muteOriginalAudio) ? 0.0 : 1.0);
       if (_mediaItems.indexOf(item) == _activeMediaIndex) {
-        await ctrl.play();
-        item.isPlaying = true;
+        try {
+          await ctrl.play();
+          item.isPlaying = true;
+        } catch (_) {
+          await ctrl.setVolume(0.0);
+          _isPreviewMuted = true;
+          try {
+            await ctrl.play();
+            item.isPlaying = true;
+          } catch (_) {
+            item.isPlaying = false;
+          }
+        }
       } else {
         item.isPlaying = false;
       }
@@ -249,12 +267,19 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
         setState(() {
           item.videoController = ctrl;
           item.videoInitialized = true;
+          item.videoFailed = false;
         });
       } else {
         ctrl.dispose();
       }
     } catch (e) {
       debugPrint('[FeedCreatePage] Video preview error: $e');
+      if (mounted) {
+        setState(() {
+          item.videoFailed = true;
+          item.videoInitialized = false;
+        });
+      }
     }
   }
 
@@ -633,6 +658,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
           musicAudioUrl: _selectedMusicAudioUrl,
           musicStartSeconds: _selectedMusicStartSec,
           musicDurationSeconds: _selectedMusicDurationSec,
+          musicMuteOriginal: _muteOriginalAudio,
           updateMusic: _musicDirty,
         );
       } else {
@@ -653,6 +679,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
           musicAudioUrl: _selectedMusicAudioUrl,
           musicStartSeconds: _selectedMusicStartSec,
           musicDurationSeconds: _selectedMusicDurationSec,
+          musicMuteOriginal: _muteOriginalAudio,
         );
       }
 
@@ -1441,6 +1468,25 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                   ),
                 );
               }
+              if (item.videoFailed) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const HugeIcon(icon: HugeIcons.strokeRoundedVideo01, color: Color(0xFFEC4899), size: 38),
+                        const SizedBox(height: 10),
+                        Text(
+                          'feed_studio.video_preview_error'.tr(),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white70, fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
               return const Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -1461,6 +1507,84 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
             }
             return const SizedBox.shrink();
           },
+        ),
+
+        // TikTok-style Top Floating Sound Pill & Mute Toggle on Video Preview
+        Positioned(
+          top: 12,
+          left: 12,
+          right: _mediaItems.length > 1 ? 66 : 12,
+          child: Row(
+            children: [
+              Flexible(
+                child: GestureDetector(
+                  onTap: _showMusicPickerSheet,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.62),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: _selectedMusicTitle != null
+                            ? const Color(0xFFED0058).withValues(alpha: 0.75)
+                            : Colors.white24,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const HugeIcon(
+                          icon: HugeIcons.strokeRoundedMusicNote03,
+                          color: Color(0xFFF472B6),
+                          size: 14,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            _selectedMusicTitle ?? 'feed_studio.add_sound_pill'.tr(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              if (_mediaItems.isNotEmpty && _mediaItems[_activeMediaIndex].type == 'video') ...[
+                const SizedBox(width: 8),
+                GestureDetector(
+                  onTap: () {
+                    setState(() => _isPreviewMuted = !_isPreviewMuted);
+                    final vc = _mediaItems[_activeMediaIndex].videoController;
+                    vc?.setVolume(_isPreviewMuted ? 0.0 : 1.0);
+                  },
+                  child: Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.62),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white24),
+                    ),
+                    alignment: Alignment.center,
+                    child: HugeIcon(
+                      icon: _isPreviewMuted
+                          ? HugeIcons.strokeRoundedVolumeOff
+                          : HugeIcons.strokeRoundedVolumeHigh,
+                      color: Colors.white,
+                      size: 15,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
 
         // Badge Carousel Counter (1 / N)
@@ -1850,7 +1974,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
             crossAxisCount: MediaQuery.sizeOf(context).width >= 600 ? 3 : 2,
             crossAxisSpacing: 10,
             mainAxisSpacing: 10,
-            mainAxisExtent: 74,
+            mainAxisExtent: 64,
           ),
           itemBuilder: (context, idx) {
             final opt = _ngamCtaOptions[idx];
@@ -2030,82 +2154,40 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
           ),
         ),
 
-        if (_selectedMusicTitle != null) ...[
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.04),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'feed_studio.music_trim_label'.tr(
-                    args: [_fmtSec(_selectedMusicStartSec), _fmtSec(_selectedMusicDurationSec)],
-                  ),
-                  style: const TextStyle(
-                    color: Color(0xFFF472B6),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                SliderTheme(
-                  data: SliderTheme.of(context).copyWith(
-                    activeTrackColor: const Color(0xFFED0058),
-                    inactiveTrackColor: Colors.white12,
-                    thumbColor: const Color(0xFFED0058),
-                    trackHeight: 3,
-                  ),
-                  child: Slider(
-                    value: _selectedMusicStartSec.toDouble().clamp(0, _selectedMusicFullDurationSec.toDouble()),
-                    min: 0,
-                    max: _selectedMusicFullDurationSec.toDouble(),
-                    divisions: _selectedMusicFullDurationSec > 0 ? _selectedMusicFullDurationSec : 60,
-                    onChanged: (v) {
-                      setState(() {
-                        _selectedMusicStartSec = v.round();
-                        _musicDirty = true;
-                      });
-                    },
-                  ),
-                ),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [15, 30, 45, 60].map((sec) {
-                    final active = _selectedMusicDurationSec == sec;
-                    return GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _selectedMusicDurationSec = sec;
-                          _musicDirty = true;
-                        });
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: active
-                              ? const Color(0xFFED0058)
-                              : Colors.white.withValues(alpha: 0.07),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          '${sec}s',
-                          style: TextStyle(
-                            color: active ? Colors.white : Colors.white70,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ],
-            ),
+        if (_selectedMusicTitle != null && (_selectedMusicAudioUrl ?? '').isNotEmpty) ...[
+          const SizedBox(height: 10),
+          VisualMusicTrimmer(
+            audioUrl: _selectedMusicAudioUrl!,
+            title: _selectedMusicTitle!,
+            artist: _selectedMusicArtist ?? 'Ngam Audio',
+            initialStartSeconds: _selectedMusicStartSec,
+            initialDurationSeconds: _selectedMusicDurationSec,
+            showMuteOriginalToggle: _mediaItems.any((m) => m.type == 'video'),
+            muteOriginalAudio: _muteOriginalAudio,
+            onMuteOriginalChanged: (v) {
+              setState(() {
+                _muteOriginalAudio = v;
+                _musicDirty = true;
+              });
+              for (final m in _mediaItems) {
+                if (m.type == 'video' && m.videoController != null) {
+                  m.videoController!.setVolume((v || _isPreviewMuted) ? 0.0 : 1.0);
+                }
+              }
+            },
+            onTrimChanged: (startSec, durSec, totalSec) {
+              if (!mounted) return;
+              if (_selectedMusicStartSec != startSec ||
+                  _selectedMusicDurationSec != durSec ||
+                  _selectedMusicFullDurationSec != totalSec) {
+                setState(() {
+                  _selectedMusicStartSec = startSec;
+                  _selectedMusicDurationSec = durSec;
+                  _selectedMusicFullDurationSec = totalSec;
+                  _musicDirty = true;
+                });
+              }
+            },
           ),
         ],
 
@@ -2316,6 +2398,7 @@ class _DraftMediaItem {
   String? uploadedUrl;
   VideoPlayerController? videoController;
   bool videoInitialized = false;
+  bool videoFailed = false;
   bool isPlaying = true;
 
   _DraftMediaItem({
