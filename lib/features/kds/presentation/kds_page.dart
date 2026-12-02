@@ -18,7 +18,8 @@ import '../../../widgets/glass_nav_button.dart';
 enum KdsStage { incoming, cooking, ready, served }
 
 class KdsPage extends StatefulWidget {
-  const KdsPage({super.key});
+  final bool isEmbedded;
+  const KdsPage({super.key, this.isEmbedded = false});
 
   @override
   State<KdsPage> createState() => _KdsPageState();
@@ -442,6 +443,157 @@ class _KdsPageState extends State<KdsPage> {
     final cookingTickets = filteredTickets.where((t) => t['stage'] == KdsStage.cooking).toList();
     final readyTickets = filteredTickets.where((t) => t['stage'] == KdsStage.ready).toList();
 
+    final Widget boardBody = _isLoading
+        ? const Center(
+            child: CircularProgressIndicator(color: Color(0xFFF9C80E)),
+          )
+        : LayoutBuilder(
+            builder: (context, constraints) {
+              final isLandscape = constraints.maxWidth > constraints.maxHeight;
+              final isMultiColumn = constraints.maxWidth >= 800 || isLandscape;
+
+              if (activeSource.isEmpty) {
+                return _buildEmptyState();
+              }
+
+              if (isMultiColumn) {
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: _buildColumn('NEW ORDERS', incomingTickets, const Color(0xFF42A5F5), KdsStage.incoming)),
+                    const VerticalDivider(width: 1, color: Colors.white12),
+                    Expanded(child: _buildColumn('IN PREPARATION', cookingTickets, const Color(0xFFF9C80E), KdsStage.cooking)),
+                    const VerticalDivider(width: 1, color: Colors.white12),
+                    Expanded(child: _buildColumn('READY FOR PICKUP', readyTickets, const Color(0xFF10B981), KdsStage.ready)),
+                  ],
+                );
+              } else {
+                return DefaultTabController(
+                  length: 3,
+                  child: Column(
+                    children: [
+                      TabBar(
+                        indicatorColor: const Color(0xFFF9C80E),
+                        labelColor: Colors.white,
+                        unselectedLabelColor: Colors.white54,
+                        tabs: [
+                          Tab(text: 'New (${incomingTickets.length})'),
+                          Tab(text: 'Preparing (${cookingTickets.length})'),
+                          Tab(text: 'Ready (${readyTickets.length})'),
+                        ],
+                      ),
+                      Expanded(
+                        child: TabBarView(
+                          children: [
+                            _buildColumn('NEW ORDERS', incomingTickets, const Color(0xFF42A5F5), KdsStage.incoming),
+                            _buildColumn('IN PREPARATION', cookingTickets, const Color(0xFFF9C80E), KdsStage.cooking),
+                            _buildColumn('READY', readyTickets, const Color(0xFF10B981), KdsStage.ready),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }
+            },
+          );
+
+    if (widget.isEmbedded) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: Row(
+              children: [
+                GestureDetector(
+                  onTap: () {
+                    const filters = ['All', 'Dine In', 'Takeaway', 'Delivery'];
+                    final next = filters[(filters.indexOf(_filterType) + 1) % filters.length];
+                    setState(() => _filterType = next);
+                    showGlassToast(context, 'store_hub.kds_filter_prefix'.tr(args: [_filterDisplayLabel(next)]));
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.06),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.filter_list_rounded, color: Color(0xFFF9C80E), size: 15),
+                        const SizedBox(width: 6),
+                        Text(
+                          'store_hub.kds_filter_prefix'.tr(args: [_filterDisplayLabel(_filterType)]),
+                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                GestureDetector(
+                  onTap: () {
+                    setState(() => _soundEnabled = !_soundEnabled);
+                    if (_soundEnabled) {
+                      SoundService.instance.playOrderChime();
+                    }
+                    showGlassToast(
+                      context,
+                      _soundEnabled ? 'store_hub.kds_sound_on'.tr() : 'store_hub.kds_sound_off'.tr(),
+                    );
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: _soundEnabled
+                          ? const Color(0xFF10B981).withValues(alpha: 0.14)
+                          : Colors.white.withValues(alpha: 0.05),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: _soundEnabled
+                            ? const Color(0xFF10B981).withValues(alpha: 0.35)
+                            : Colors.white.withValues(alpha: 0.12),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          _soundEnabled ? Icons.notifications_active_rounded : Icons.notifications_off_rounded,
+                          color: _soundEnabled ? const Color(0xFF10B981) : Colors.white54,
+                          size: 15,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          _soundEnabled ? 'store_hub.kds_sound_on'.tr() : 'store_hub.kds_sound_off'.tr(),
+                          style: TextStyle(
+                            color: _soundEnabled ? const Color(0xFF10B981) : Colors.white70,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 84),
+              child: boardBody,
+            ),
+          ),
+        ],
+      );
+    }
+
     return GlassScaffold(
       backgroundColor: const Color(0xFF09090F),
       title: 'Live Order Board',
@@ -469,63 +621,10 @@ class _KdsPageState extends State<KdsPage> {
           },
         ),
       ],
-      body: _isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: Color(0xFFF9C80E)),
-            )
-          : Padding(
-              padding: const EdgeInsets.only(top: 68),
-              child: LayoutBuilder(
-              builder: (context, constraints) {
-                final isLandscape = constraints.maxWidth > constraints.maxHeight;
-                final isMultiColumn = constraints.maxWidth >= 800 || isLandscape;
-
-                if (activeSource.isEmpty) {
-                  return _buildEmptyState();
-                }
-
-                if (isMultiColumn) {
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(child: _buildColumn('NEW ORDERS', incomingTickets, const Color(0xFF42A5F5), KdsStage.incoming)),
-                      const VerticalDivider(width: 1, color: Colors.white12),
-                      Expanded(child: _buildColumn('IN PREPARATION', cookingTickets, const Color(0xFFF9C80E), KdsStage.cooking)),
-                      const VerticalDivider(width: 1, color: Colors.white12),
-                      Expanded(child: _buildColumn('READY FOR PICKUP', readyTickets, const Color(0xFF10B981), KdsStage.ready)),
-                    ],
-                  );
-                } else {
-                  return DefaultTabController(
-                    length: 3,
-                    child: Column(
-                      children: [
-                        TabBar(
-                          indicatorColor: const Color(0xFFF9C80E),
-                          labelColor: Colors.white,
-                          unselectedLabelColor: Colors.white54,
-                          tabs: [
-                            Tab(text: 'New (${incomingTickets.length})'),
-                            Tab(text: 'Preparing (${cookingTickets.length})'),
-                            Tab(text: 'Ready (${readyTickets.length})'),
-                          ],
-                        ),
-                        Expanded(
-                          child: TabBarView(
-                            children: [
-                              _buildColumn('NEW ORDERS', incomingTickets, const Color(0xFF42A5F5), KdsStage.incoming),
-                              _buildColumn('IN PREPARATION', cookingTickets, const Color(0xFFF9C80E), KdsStage.cooking),
-                              _buildColumn('READY', readyTickets, const Color(0xFF10B981), KdsStage.ready),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-              },
-            ),
-            ),
+      body: Padding(
+        padding: const EdgeInsets.only(top: 68),
+        child: boardBody,
+      ),
     );
   }
 

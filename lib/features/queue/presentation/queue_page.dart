@@ -12,7 +12,8 @@ import '../../../widgets/glass_toast.dart';
 import '../../../widgets/glass_nav_button.dart';
 
 class QueuePage extends StatefulWidget {
-  const QueuePage({super.key});
+  final bool isEmbedded;
+  const QueuePage({super.key, this.isEmbedded = false});
 
   @override
   State<QueuePage> createState() => _QueuePageState();
@@ -160,6 +161,81 @@ class _QueuePageState extends State<QueuePage> {
 
   @override
   Widget build(BuildContext context) {
+    final content = _loading
+        ? const Center(child: CircularProgressIndicator(color: Color(0xFF42A5F5)))
+        : RefreshIndicator(
+            onRefresh: () async {
+              final t = await _queueService.fetchQueueTickets();
+              if (mounted) setState(() => _tickets = t);
+            },
+            color: const Color(0xFF42A5F5),
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: widget.isEmbedded
+                  ? const EdgeInsets.fromLTRB(0, 4, 0, 112)
+                  : const EdgeInsets.fromLTRB(16, 68, 16, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (widget.isEmbedded) ...[
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      child: Row(
+                        children: [
+                          _buildEmbeddedActionPill(
+                            icon: HugeIcons.strokeRoundedTicket01,
+                            label: 'queue.issue_ticket'.tr(),
+                            isPrimary: true,
+                            onTap: () => IssueTicketModal.show(
+                              context: context,
+                              queueService: _queueService,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          _buildEmbeddedActionPill(
+                            icon: HugeIcons.strokeRoundedTv01,
+                            label: 'store_hub.tool_tv'.tr(),
+                            onTap: () => context.push('/queue/tv'),
+                          ),
+                          const SizedBox(width: 8),
+                          _buildEmbeddedActionPill(
+                            icon: HugeIcons.strokeRoundedQrCode,
+                            label: 'store_hub.tool_qr'.tr(),
+                            onTap: () => context.push('/qr-generator'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+
+                  // Metrics Row
+                  _buildMetricsGrid(),
+                  const SizedBox(height: 14),
+
+                  // Call Next Hero Banner
+                  _buildCallNextBanner(),
+                  const SizedBox(height: 16),
+
+                  // Filter Tabs
+                  _buildFilterTabs(),
+                  const SizedBox(height: 14),
+
+                  // Tickets List
+                  if (_filteredTickets.isEmpty)
+                    _buildEmptyState()
+                  else
+                    ..._filteredTickets.map(_buildTicketCard),
+                ],
+              ),
+            ),
+          );
+
+    if (widget.isEmbedded) {
+      return content;
+    }
+
     return GlassScaffold(
       backgroundColor: const Color(0xFF0A0A14),
       title: 'queue.title'.tr(),
@@ -168,7 +244,7 @@ class _QueuePageState extends State<QueuePage> {
         GlassNavPillItem(
           icon: HugeIcons.strokeRoundedQrCode,
           tooltip: 'queue.qr_standee'.tr(),
-          onTap: () => context.push('/qr'),
+          onTap: () => context.push('/qr-generator'),
         ),
         GlassNavPillItem(
           icon: HugeIcons.strokeRoundedTv01,
@@ -181,48 +257,61 @@ class _QueuePageState extends State<QueuePage> {
           onTap: () => IssueTicketModal.show(context: context, queueService: _queueService),
         ),
       ],
-      body: _loading
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFF42A5F5)))
-          : RefreshIndicator(
-              onRefresh: () async {
-                final t = await _queueService.fetchQueueTickets();
-                setState(() => _tickets = t);
-              },
-              color: const Color(0xFF42A5F5),
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 68, 16, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Metrics Row
-                    _buildMetricsGrid(),
-                    const SizedBox(height: 16),
-
-                    // Call Next Hero Banner
-                    _buildCallNextBanner(),
-                    const SizedBox(height: 18),
-
-                    // Filter Tabs
-                    _buildFilterTabs(),
-                    const SizedBox(height: 14),
-
-                    // Tickets List
-                    if (_filteredTickets.isEmpty)
-                      _buildEmptyState()
-                    else
-                      ..._filteredTickets.map(_buildTicketCard),
-                  ],
-                ),
-              ),
-            ),
+      body: content,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => IssueTicketModal.show(context: context, queueService: _queueService),
         backgroundColor: const Color(0xFF42A5F5),
         icon: const Icon(Icons.confirmation_number_outlined, color: Colors.white),
         label: Text(
           'queue.issue_ticket'.tr(),
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmbeddedActionPill({
+    required dynamic icon,
+    required String label,
+    required VoidCallback onTap,
+    bool isPrimary = false,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            gradient: isPrimary
+                ? const LinearGradient(
+                    colors: [Color(0xFF42A5F5), Color(0xFF2563EB)],
+                  )
+                : null,
+            color: isPrimary ? null : Colors.white.withValues(alpha: 0.06),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: isPrimary
+                  ? Colors.white.withValues(alpha: 0.25)
+                  : Colors.white.withValues(alpha: 0.12),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              HugeIcon(icon: icon, color: Colors.white, size: 15),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

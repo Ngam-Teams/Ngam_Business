@@ -11,7 +11,7 @@ import '../../features/auth/presentation/signup_page.dart';
 import '../../features/auth/presentation/reset_password_page.dart';
 import '../../features/home/presentation/home_dashboard.dart';
 import '../../features/orders/presentation/orders_page.dart';
-import '../../features/pos/presentation/pos_page.dart';
+import '../../features/store/presentation/store_hub_page.dart';
 import '../../features/analytics/data/analytics_service.dart';
 import '../../features/analytics/presentation/analytics_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
@@ -226,7 +226,7 @@ class _AppShellState extends State<_AppShell> {
   List<({dynamic icon, String label})> _getNavItems(BuildContext context) => [
     (icon: HugeIcons.strokeRoundedHome11, label: 'nav.overview'.tr()),
     (icon: HugeIcons.strokeRoundedInvoice01, label: 'nav.orders'.tr()),
-    (icon: HugeIcons.strokeRoundedShoppingCart02, label: 'nav.pos'.tr()),
+    (icon: HugeIcons.strokeRoundedStore01, label: 'nav.store'.tr()),
     (icon: HugeIcons.strokeRoundedAnalytics01, label: 'nav.analytics'.tr()),
     (icon: HugeIcons.strokeRoundedSettings01, label: 'nav.settings'.tr()),
   ];
@@ -234,7 +234,7 @@ class _AppShellState extends State<_AppShell> {
   List<String> _getTitles(BuildContext context) => [
     'nav.overview'.tr(),
     'nav.orders'.tr(),
-    'nav.pos'.tr(),
+    'nav.store'.tr(),
     'nav.analytics'.tr(),
     'nav.settings'.tr(),
   ];
@@ -242,7 +242,7 @@ class _AppShellState extends State<_AppShell> {
   List<String> _getSubtitles(BuildContext context) => [
     'nav.tagline_overview'.tr(),
     'nav.tagline_orders'.tr(),
-    'nav.tagline_pos'.tr(),
+    'nav.tagline_store'.tr(),
     'nav.tagline_analytics'.tr(),
     'nav.tagline_settings'.tr(),
   ];
@@ -257,7 +257,7 @@ class _AppShellState extends State<_AppShell> {
       case 1:
         return const OrdersPage();
       case 2:
-        return const PosPage();
+        return const StoreHubPage();
       case 3:
         return const AnalyticsPage();
       case 4:
@@ -412,6 +412,13 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/pos',
+      pageBuilder: (context, state) => const NoTransitionPage(
+        key: ValueKey('app-shell'),
+        child: _AppShell(initialTab: 2),
+      ),
+    ),
+    GoRoute(
+      path: '/store',
       pageBuilder: (context, state) => const NoTransitionPage(
         key: ValueKey('app-shell'),
         child: _AppShell(initialTab: 2),
