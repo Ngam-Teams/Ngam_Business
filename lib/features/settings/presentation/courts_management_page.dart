@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:image_picker/image_picker.dart';
+import '../../../core/services/r2_storage_service.dart';
+import '../../../widgets/ngam_network_image.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../widgets/glass_nav_button.dart';
@@ -398,6 +401,25 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
     bool isIndoor = existing?['is_indoor'] ?? defaultIndoor;
     bool hasLed = existing?['has_led'] ?? true;
     bool isActive = existing?['is_active'] ?? true;
+    String imageUrl = (existing?['image_url'] ?? '').toString().trim();
+    bool isUploadingImg = false;
+    final descCtrl = TextEditingController(
+      text: (existing?['description'] ?? '').toString(),
+    );
+    final Set<String> selectedFeatures = {
+      if (existing?['features'] is List)
+        ...(existing!['features'] as List).map((e) => e.toString()),
+    };
+    const featureKeys = [
+      'feat_aircond',
+      'feat_parking',
+      'feat_surau',
+      'feat_shower',
+      'feat_rental',
+      'feat_cafe',
+      'feat_wifi',
+      'feat_locker',
+    ];
 
     final saved = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
@@ -470,6 +492,125 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            _fieldLabel('courts.photo_label'.tr()),
+                            const SizedBox(height: 8),
+                            GestureDetector(
+                              onTap: isUploadingImg
+                                  ? null
+                                  : () async {
+                                      try {
+                                        final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+                                        if (picked == null) return;
+                                        final bytes = await picked.readAsBytes();
+                                        setModalState(() => isUploadingImg = true);
+                                        final lower = picked.name.toLowerCase();
+                                        final mime = lower.endsWith('.png')
+                                            ? 'image/png'
+                                            : (lower.endsWith('.webp') ? 'image/webp' : 'image/jpeg');
+                                        final url = await R2StorageService().uploadMedia(
+                                          bytes: bytes,
+                                          fileName: picked.name,
+                                          folder: 'courts',
+                                          mimeType: mime,
+                                        );
+                                        setModalState(() {
+                                          imageUrl = url;
+                                          isUploadingImg = false;
+                                        });
+                                      } catch (_) {
+                                        setModalState(() => isUploadingImg = false);
+                                        if (ctx.mounted) {
+                                          showGlassToast(ctx, 'courts.photo_upload_failed'.tr(), isError: true);
+                                        }
+                                      }
+                                    },
+                              child: Container(
+                                width: double.infinity,
+                                height: 140,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.04),
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: imageUrl.isNotEmpty
+                                        ? _emerald.withValues(alpha: 0.5)
+                                        : Colors.white.withValues(alpha: 0.12),
+                                  ),
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    if (imageUrl.isNotEmpty)
+                                      NgamNetworkImage(
+                                        imageUrl: imageUrl,
+                                        cacheWidth: 600,
+                                        fit: BoxFit.cover,
+                                      )
+                                    else
+                                      Column(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          const HugeIcon(
+                                            icon: HugeIcons.strokeRoundedImageAdd01,
+                                            color: _emerald,
+                                            size: 28,
+                                          ),
+                                          const SizedBox(height: 8),
+                                          Text(
+                                            'courts.photo_upload_btn'.tr(),
+                                            style: const TextStyle(
+                                              color: Colors.white70,
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    if (isUploadingImg)
+                                      Container(
+                                        color: Colors.black.withValues(alpha: 0.6),
+                                        alignment: Alignment.center,
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const SizedBox(
+                                              width: 22,
+                                              height: 22,
+                                              child: CircularProgressIndicator(strokeWidth: 2, color: _emerald),
+                                            ),
+                                            const SizedBox(height: 8),
+                                            Text(
+                                              'courts.photo_uploading'.tr(),
+                                              style: const TextStyle(color: Colors.white, fontSize: 12),
+                                            ),
+                                          ],
+                                        ),
+                                      )
+                                    else if (imageUrl.isNotEmpty)
+                                      Positioned(
+                                        right: 8,
+                                        bottom: 8,
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                          decoration: BoxDecoration(
+                                            color: Colors.black.withValues(alpha: 0.65),
+                                            borderRadius: BorderRadius.circular(10),
+                                          ),
+                                          child: Text(
+                                            'courts.photo_change_btn'.tr(),
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
                             _fieldLabel('courts.field_name'.tr()),
                             const SizedBox(height: 6),
                             _buildDarkInput(
@@ -657,6 +798,54 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                             ),
                             const SizedBox(height: 22),
 
+                            _fieldLabel('courts.features_label'.tr()),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: featureKeys.map((fk) {
+                                final active = selectedFeatures.contains(fk);
+                                return GestureDetector(
+                                  onTap: () {
+                                    setModalState(() {
+                                      if (active) {
+                                        selectedFeatures.remove(fk);
+                                      } else {
+                                        selectedFeatures.add(fk);
+                                      }
+                                    });
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                                    decoration: BoxDecoration(
+                                      color: active
+                                          ? _emerald.withValues(alpha: 0.18)
+                                          : Colors.white.withValues(alpha: 0.05),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: active ? _emerald : Colors.white.withValues(alpha: 0.12),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      'courts.$fk'.tr(),
+                                      style: TextStyle(
+                                        color: active ? _emerald : Colors.white70,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                            const SizedBox(height: 14),
+                            _fieldLabel('courts.desc_label'.tr()),
+                            const SizedBox(height: 6),
+                            _buildDarkInput(
+                              controller: descCtrl,
+                              hint: 'courts.desc_hint'.tr(),
+                            ),
+                            const SizedBox(height: 18),
                             SizedBox(
                               width: double.infinity,
                               height: 50,
@@ -690,6 +879,9 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                                     'is_indoor': isIndoor,
                                     'has_led': hasLed,
                                     'is_active': isActive,
+                                    if (imageUrl.isNotEmpty) 'image_url': imageUrl,
+                                    'features': selectedFeatures.toList(),
+                                    if (descCtrl.text.trim().isNotEmpty) 'description': descCtrl.text.trim(),
                                   });
                                 },
                                 child: Text(
@@ -715,6 +907,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
     surfaceCtrl.dispose();
     dayRateCtrl.dispose();
     nightRateCtrl.dispose();
+    descCtrl.dispose();
 
     if (saved == null) return;
     final updated = _courts.map((c) => Map<String, dynamic>.from(c)).toList();

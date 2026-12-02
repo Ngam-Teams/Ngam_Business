@@ -1,8 +1,8 @@
 {
-  "version": "1.0.119",
-  "build_number": 99,
-  "released_at": "2026-12-01T16:48:07Z",
+  "version": "1.0.120",
+  "build_number": 100,
+  "released_at": "2026-12-02T05:34:43Z",
   "changelog": [
-    "Tambah pilihan 'Muzik Latar (Pilihan)' dalam Feed Studio (Sunting/Cipta Siaran) supaya peniaga boleh pilih lagu dari Pustaka Muzik Ngam dengan pratonton audio."
+    "Tambah muat naik Gambar Gelanggang (R2), pilihan Kemudahan & Ciri Gelanggang serta Penerangan Tambahan dalam Pengurusan Gelanggang sukan."
   ]
 }
