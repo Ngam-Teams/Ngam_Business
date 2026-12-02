@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../widgets/glass_toast.dart';
@@ -32,6 +33,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
 
   Map<String, dynamic>? _businessProfile;
   bool _loadingBusiness = true;
+  bool _walkInEnabled = false;
   late Future<Map<String, dynamic>> _overviewFuture;
   String? _lastLoadedBusinessId;
   Timer? _autoRefreshTimer;
@@ -43,6 +45,9 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
     _businessProfile = BusinessService.cachedProfile;
     _loadingBusiness = _businessProfile == null;
     _lastLoadedBusinessId = _businessProfile?['id']?.toString();
+    if (_lastLoadedBusinessId != null && _lastLoadedBusinessId!.isNotEmpty) {
+      _loadWalkInMode(_lastLoadedBusinessId!);
+    }
     _overviewFuture = _analytics.fetchOverviewStats(forceRefresh: true);
 
     BusinessService.profileNotifier.addListener(_onProfileUpdated);
@@ -85,10 +90,14 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
           _loadingBusiness = false;
         }
         if (idChanged) {
+          _walkInEnabled = false;
           _lastLoadedBusinessId = newId;
           _overviewFuture = _analytics.fetchOverviewStats(forceRefresh: true);
         }
       });
+      if (newId != null && newId.isNotEmpty) {
+        _loadWalkInMode(newId);
+      }
     }
   }
 
@@ -110,13 +119,43 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
         _businessProfile = profile;
         _loadingBusiness = false;
         if (idChanged) {
+          _walkInEnabled = false;
           _lastLoadedBusinessId = newId;
           _overviewFuture = _analytics.fetchOverviewStats(forceRefresh: true);
         }
       });
       if (newId != null && newId.isNotEmpty) {
         MerchantChatService.refreshUnreadCount(newId);
+        _loadWalkInMode(newId);
       }
+    }
+  }
+
+  Future<void> _loadWalkInMode(String businessId) async {
+    try {
+      final row = await Supabase.instance.client
+          .from('business_settings')
+          .select('operating_hours')
+          .eq('business_id', businessId)
+          .maybeSingle();
+
+      bool enabled = false;
+      final op = row?['operating_hours'];
+      if (op is Map) {
+        final modes = op['service_modes'];
+        if (modes is List) {
+          enabled = modes.map((e) => e.toString().toLowerCase()).contains('walkin');
+        } else if (op.containsKey('enable_walkin')) {
+          enabled = op['enable_walkin'] == true;
+        }
+      }
+
+      if (!mounted || _lastLoadedBusinessId != businessId) return;
+      if (_walkInEnabled != enabled) {
+        setState(() => _walkInEnabled = enabled);
+      }
+    } catch (e) {
+      debugPrint('[HomeDashboard] Load walk-in mode failed: $e');
     }
   }
 
@@ -296,8 +335,10 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                     if (showBanner) _buildProfileIncompleteBanner(context),
                     _buildStatCards(cards, width, isLandscape: false),
                     const SizedBox(height: 16),
-                    _buildQueueHeroCard(context),
-                    const SizedBox(height: 16),
+                    if (_walkInEnabled) ...[
+                      _buildQueueHeroCard(context),
+                      const SizedBox(height: 16),
+                    ],
                     _buildRecentActivity(isDesktop: false, liveRaw: data?['recentActivities'] as List?),
                     const SizedBox(height: 16),
                     _buildQuickActions(context, isDesktop: false),
@@ -364,41 +405,13 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              const Text(
-                                'Giliran Walk-In (Smart Queue)',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 15.5,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF10B981).withValues(alpha: 0.2),
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
-                                ),
-                                child: const Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    CircleAvatar(radius: 3, backgroundColor: Color(0xFF10B981)),
-                                    SizedBox(width: 4),
-                                    Text(
-                                      'LIVE',
-                                      style: TextStyle(
-                                        color: Color(0xFF10B981),
-                                        fontSize: 9.5,
-                                        fontWeight: FontWeight.w900,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
+                          const Text(
+                            'Giliran Walk-In (Smart Queue)',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                           const SizedBox(height: 3),
                           Text(

@@ -1,6 +1,6 @@
 {
-  "version": "1.0.124",
-  "build_number": 104,
-  "released_at": "2026-12-02T10:45:08Z",
-  "changelog": "Selaraskan reka bentuk Resit PDF Ngam Business 1:1 kepada gaya Minimalist Fintech / Apple-Style (putih bersih, aksen Biru Ngam #2563EB, kad & lencana status berbucu lembut, dan susunan angka selaras kanan)."
+  "version": "1.0.125",
+  "build_number": 105,
+  "released_at": "2026-12-02T12:01:10Z",
+  "changelog": "Kad Giliran Walk-In di Dashboard: buang label LIVE & hanya papar untuk kedai yang aktifkan mod Walk-In (tiada flicker)"
 }
