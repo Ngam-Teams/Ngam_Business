@@ -1,6 +1,6 @@
 {
-  "version": "1.0.125",
-  "build_number": 105,
-  "released_at": "2026-12-02T12:01:10Z",
-  "changelog": "Kad Giliran Walk-In di Dashboard: buang label LIVE & hanya papar untuk kedai yang aktifkan mod Walk-In (tiada flicker)"
+  "version": "1.0.126",
+  "build_number": 106,
+  "released_at": "2026-12-02T12:05:02Z",
+  "changelog": "Rapatkan jarak antara bar troli biru POS dengan navbar bawah (~75% lebih rapat)"
 }

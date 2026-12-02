@@ -1280,7 +1280,7 @@ class _PosPageState extends State<PosPage> {
 
         final safeBottom = MediaQuery.paddingOf(context).bottom.clamp(0.0, 60.0);
         final bottomClearance =
-            (safeBottom > 0 ? safeBottom * 0.5 : 10.0) + 86.0;
+            (safeBottom > 0 ? safeBottom * 0.35 : 4.0) + 64.0;
         return SizedBox(
           width: constraints.maxWidth,
           height: constraints.maxHeight,
