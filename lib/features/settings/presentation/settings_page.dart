@@ -405,13 +405,14 @@ class _SettingsPageState extends State<SettingsPage> {
                 children: items.map((item) {
                   return SizedBox(
                     width: tileWidth,
+                    height: 102.0,
                     child: Material(
                       color: Colors.transparent,
                       child: InkWell(
                         borderRadius: BorderRadius.circular(14),
                         onTap: item.onTap,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                           decoration: BoxDecoration(
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.04)
@@ -424,7 +425,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             ),
                           ),
                           child: Column(
-                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Container(
                                 width: 36,
@@ -437,16 +438,21 @@ class _SettingsPageState extends State<SettingsPage> {
                                 child: HugeIcon(icon: item.icon, color: item.color, size: 19),
                               ),
                               const SizedBox(height: 8),
-                              Text(
-                                item.label,
-                                textAlign: TextAlign.center,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: isDark ? Colors.white.withValues(alpha: 0.92) : const Color(0xFF0F172A),
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  height: 1.25,
+                              SizedBox(
+                                height: 28,
+                                child: Center(
+                                  child: Text(
+                                    item.label,
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: isDark ? Colors.white.withValues(alpha: 0.92) : const Color(0xFF0F172A),
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      height: 1.22,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ],
@@ -470,48 +476,70 @@ class _SettingsPageState extends State<SettingsPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Quick Search Bar
-          TextField(
-            controller: _searchCtrl,
-            onChanged: (v) => setState(() => _searchQuery = v),
-            style: TextStyle(
-              color: isDark ? Colors.white : const Color(0xFF0F172A),
-              fontSize: 13,
-            ),
-            decoration: InputDecoration(
-              hintText: 'settings.search_hint'.tr(),
-              hintStyle: TextStyle(
-                color: isDark ? Colors.white38 : const Color(0xFF94A3B8),
-                fontSize: 12.5,
+          SizedBox(
+            height: 44,
+            child: TextField(
+              controller: _searchCtrl,
+              onChanged: (v) => setState(() => _searchQuery = v),
+              textAlignVertical: TextAlignVertical.center,
+              style: TextStyle(
+                color: isDark ? Colors.white : const Color(0xFF0F172A),
+                fontSize: 13,
               ),
-              prefixIcon: Padding(
-                padding: const EdgeInsets.all(11),
-                child: HugeIcon(
-                  icon: HugeIcons.strokeRoundedSearch01,
-                  color: isDark ? Colors.white54 : const Color(0xFF64748B),
-                  size: 17,
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: 'settings.search_hint'.tr(),
+                hintStyle: TextStyle(
+                  color: isDark ? Colors.white38 : const Color(0xFF94A3B8),
+                  fontSize: 12.5,
                 ),
-              ),
-              suffixIcon: _searchQuery.isNotEmpty
-                  ? IconButton(
-                      icon: Icon(
-                        Icons.close_rounded,
-                        size: 16,
-                        color: isDark ? Colors.white54 : const Color(0xFF64748B),
-                      ),
-                      onPressed: () {
-                        _searchCtrl.clear();
-                        setState(() => _searchQuery = '');
-                      },
-                    )
-                  : null,
-              filled: true,
-              fillColor: isDark
-                  ? Colors.white.withValues(alpha: 0.05)
-                  : const Color(0xFFF1F5F9),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none,
+                prefixIconConstraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+                prefixIcon: Center(
+                  widthFactor: 1.0,
+                  child: HugeIcon(
+                    icon: HugeIcons.strokeRoundedSearch01,
+                    color: isDark ? Colors.white54 : const Color(0xFF64748B),
+                    size: 17,
+                  ),
+                ),
+                suffixIconConstraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                suffixIcon: _searchQuery.isNotEmpty
+                    ? IconButton(
+                        padding: EdgeInsets.zero,
+                        icon: Icon(
+                          Icons.close_rounded,
+                          size: 16,
+                          color: isDark ? Colors.white54 : const Color(0xFF64748B),
+                        ),
+                        onPressed: () {
+                          _searchCtrl.clear();
+                          setState(() => _searchQuery = '');
+                        },
+                      )
+                    : null,
+                filled: true,
+                fillColor: isDark
+                    ? Colors.white.withValues(alpha: 0.05)
+                    : const Color(0xFFF1F5F9),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(
+                    color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
+                  ),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(
+                    color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(
+                    color: const Color(0xFF42A5F5).withValues(alpha: 0.65),
+                  ),
+                ),
               ),
             ),
           ),

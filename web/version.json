@@ -1,6 +1,6 @@
 {
-  "version": "1.0.127",
-  "build_number": 107,
-  "released_at": "2026-12-02T16:20:55Z",
-  "changelog": "Tab POS kini dinaik taraf menjadi ruang kerja Kedai (Store) pintar dengan penukar mod aktif (POS, Giliran, Tempahan, Dapur/Papan Live), lencana kiraan masa nyata, serta panel kawalan Mod Kedai & Pintasan Pantas."
+  "version": "1.0.128",
+  "build_number": 108,
+  "released_at": "2026-12-02T23:33:46Z",
+  "changelog": "Tetapan Perniagaan: samakan ketinggian semua kad grid (102px, maks 2 baris teks) & baiki susun atur bar carian"
 }
