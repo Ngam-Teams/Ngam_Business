@@ -105,6 +105,8 @@ class FeedService {
     String? musicTitle,
     String? musicArtist,
     String? musicAudioUrl,
+    int musicStartSeconds = 0,
+    int? musicDurationSeconds,
   }) async {
     final businessId = await _getBusinessId();
     if (businessId == null) {
@@ -132,6 +134,8 @@ class FeedService {
       if (musicTitle != null && musicTitle.isNotEmpty) 'music_title': musicTitle,
       if (musicArtist != null && musicArtist.isNotEmpty) 'music_artist': musicArtist,
       if (musicAudioUrl != null && musicAudioUrl.isNotEmpty) 'music_audio_url': musicAudioUrl,
+      if (musicStartSeconds > 0) 'music_start_seconds': musicStartSeconds,
+      if (musicDurationSeconds != null && musicDurationSeconds > 0) 'music_duration_seconds': musicDurationSeconds,
       'created_at': DateTime.now().toUtc().toIso8601String(),
       'updated_at': DateTime.now().toUtc().toIso8601String(),
     };
@@ -177,6 +181,8 @@ class FeedService {
     String? musicTitle,
     String? musicArtist,
     String? musicAudioUrl,
+    int musicStartSeconds = 0,
+    int? musicDurationSeconds,
     bool updateMusic = false,
   }) async {
     final parsed = FeedPostModel.parseMediaItems(mediaUrl, mediaType);
@@ -205,6 +211,8 @@ class FeedService {
       payload['music_title'] = (musicTitle != null && musicTitle.isNotEmpty) ? musicTitle : null;
       payload['music_artist'] = (musicArtist != null && musicArtist.isNotEmpty) ? musicArtist : null;
       payload['music_audio_url'] = (musicAudioUrl != null && musicAudioUrl.isNotEmpty) ? musicAudioUrl : null;
+      payload['music_start_seconds'] = (musicAudioUrl != null && musicAudioUrl.isNotEmpty) ? musicStartSeconds : 0;
+      payload['music_duration_seconds'] = (musicAudioUrl != null && musicAudioUrl.isNotEmpty) ? musicDurationSeconds : null;
     }
 
     Map<String, dynamic>? before;

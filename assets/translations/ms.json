@@ -2287,6 +2287,9 @@
     "music_search_hint": "Cari lagu atau artis...",
     "music_empty": "Belum ada lagu dalam pustaka. Muat naik fail MP3 dari Ngam Admin.",
     "music_clear": "Buang",
-    "music_selected_badge": "Dipilih"
+    "music_selected_badge": "Dipilih",
+    "music_trim_label": "Bahagian Lagu: Mula {} · Tempoh {}",
+    "music_trim_start": "Saat mula",
+    "music_trim_dur": "Tempoh klip"
   }
 }

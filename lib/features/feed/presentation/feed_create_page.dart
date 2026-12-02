@@ -55,7 +55,15 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
   String? _selectedMusicTitle;
   String? _selectedMusicArtist;
   String? _selectedMusicAudioUrl;
+  int _selectedMusicStartSec = 0;
+  int _selectedMusicDurationSec = 30;
+  int _selectedMusicFullDurationSec = 60;
   bool _musicDirty = false;
+
+  String _fmtSec(int sec) {
+    final s = sec < 0 ? 0 : sec;
+    return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+  }
 
   // Multi-media Carousel state (supports mixed videos + photos)
   final List<_DraftMediaItem> _mediaItems = [];
@@ -623,6 +631,8 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
           musicTitle: _selectedMusicTitle,
           musicArtist: _selectedMusicArtist,
           musicAudioUrl: _selectedMusicAudioUrl,
+          musicStartSeconds: _selectedMusicStartSec,
+          musicDurationSeconds: _selectedMusicDurationSec,
           updateMusic: _musicDirty,
         );
       } else {
@@ -641,6 +651,8 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
           musicTitle: _selectedMusicTitle,
           musicArtist: _selectedMusicArtist,
           musicAudioUrl: _selectedMusicAudioUrl,
+          musicStartSeconds: _selectedMusicStartSec,
+          musicDurationSeconds: _selectedMusicDurationSec,
         );
       }
 
@@ -898,6 +910,9 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                                               _selectedMusicTitle = title;
                                               _selectedMusicArtist = artist;
                                               _selectedMusicAudioUrl = audioUrl;
+                                              _selectedMusicStartSec = (t['clip_start_seconds'] as num?)?.toInt() ?? 0;
+                                              _selectedMusicDurationSec = dur > 0 ? dur : 30;
+                                              _selectedMusicFullDurationSec = dur > 60 ? dur : 90;
                                               _musicDirty = true;
                                             });
                                             Navigator.pop(sheetCtx);
@@ -2014,6 +2029,85 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
             ),
           ),
         ),
+
+        if (_selectedMusicTitle != null) ...[
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.04),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'feed_studio.music_trim_label'.tr(
+                    args: [_fmtSec(_selectedMusicStartSec), _fmtSec(_selectedMusicDurationSec)],
+                  ),
+                  style: const TextStyle(
+                    color: Color(0xFFF472B6),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                SliderTheme(
+                  data: SliderTheme.of(context).copyWith(
+                    activeTrackColor: const Color(0xFFED0058),
+                    inactiveTrackColor: Colors.white12,
+                    thumbColor: const Color(0xFFED0058),
+                    trackHeight: 3,
+                  ),
+                  child: Slider(
+                    value: _selectedMusicStartSec.toDouble().clamp(0, _selectedMusicFullDurationSec.toDouble()),
+                    min: 0,
+                    max: _selectedMusicFullDurationSec.toDouble(),
+                    divisions: _selectedMusicFullDurationSec > 0 ? _selectedMusicFullDurationSec : 60,
+                    onChanged: (v) {
+                      setState(() {
+                        _selectedMusicStartSec = v.round();
+                        _musicDirty = true;
+                      });
+                    },
+                  ),
+                ),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [15, 30, 45, 60].map((sec) {
+                    final active = _selectedMusicDurationSec == sec;
+                    return GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _selectedMusicDurationSec = sec;
+                          _musicDirty = true;
+                        });
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: active
+                              ? const Color(0xFFED0058)
+                              : Colors.white.withValues(alpha: 0.07),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          '${sec}s',
+                          style: TextStyle(
+                            color: active ? Colors.white : Colors.white70,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ],
+            ),
+          ),
+        ],
 
         const SizedBox(height: 14),
 

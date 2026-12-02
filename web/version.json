@@ -1,8 +1,8 @@
 {
-  "version": "1.0.120",
-  "build_number": 100,
-  "released_at": "2026-12-02T05:34:43Z",
+  "version": "1.0.121",
+  "build_number": 101,
+  "released_at": "2026-12-02T07:32:56Z",
   "changelog": [
-    "Tambah muat naik Gambar Gelanggang (R2), pilihan Kemudahan & Ciri Gelanggang serta Penerangan Tambahan dalam Pengurusan Gelanggang sukan."
+    "Tambah slider potong bahagian lagu (saat mula & tempoh klip 15s/30s/45s/60s) dalam Feed Studio (Ngam Business)."
   ]
 }
