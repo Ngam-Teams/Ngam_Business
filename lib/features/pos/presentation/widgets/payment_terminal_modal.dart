@@ -10,9 +10,122 @@ import 'package:easy_localization/easy_localization.dart';
 import '../../../../core/utils/file_saver/file_saver.dart';
 
 import '../../../../core/services/chip_payment_service.dart';
+import '../../../../core/services/receipt_pdf_service.dart';
 import '../../../../core/services/sound_service.dart';
 import '../../../settings/data/business_service.dart';
 import '../../../../widgets/glass_toast.dart';
+
+List<Map<String, dynamic>> _parsePosReceiptItems(
+  List<String>? rawLines,
+  double fallbackTotal,
+) {
+  final parsed = <Map<String, dynamic>>[];
+  for (final raw in rawLines ?? const <String>[]) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) continue;
+
+    String left = trimmed;
+    double? lineTotal;
+    if (trimmed.contains('|')) {
+      final idx = trimmed.lastIndexOf('|');
+      left = trimmed.substring(0, idx).trim();
+      final right = trimmed.substring(idx + 1).replaceAll(',', '');
+      final match = RegExp(r'\d+(?:\.\d+)?').firstMatch(right);
+      if (match != null) {
+        lineTotal = double.tryParse(match.group(0)!);
+      }
+    } else if (trimmed.contains('•')) {
+      final idx = trimmed.lastIndexOf('•');
+      final rightRaw = trimmed.substring(idx + 1).trim();
+      if (RegExp(r'\d').hasMatch(rightRaw)) {
+        left = trimmed.substring(0, idx).trim();
+        final match = RegExp(r'\d+(?:\.\d+)?').firstMatch(rightRaw.replaceAll(',', ''));
+        if (match != null) {
+          lineTotal = double.tryParse(match.group(0)!);
+        }
+      }
+    }
+
+    int qty = 1;
+    String name = left;
+    final qtyMatch = RegExp(r'^(\d+)\s*[xX×]\s+(.+)$').firstMatch(left);
+    if (qtyMatch != null) {
+      qty = int.tryParse(qtyMatch.group(1) ?? '1') ?? 1;
+      if (qty < 1) qty = 1;
+      name = (qtyMatch.group(2) ?? left).trim();
+    }
+
+    final total = lineTotal ?? 0.0;
+    final unitPrice = qty > 0 ? total / qty : total;
+    parsed.add({
+      'name': name.isNotEmpty ? name : trimmed,
+      'qty': qty,
+      'unit_price': unitPrice,
+      'price': total,
+    });
+  }
+
+  if (parsed.isEmpty) {
+    parsed.add({
+      'name': 'Jualan POS',
+      'qty': 1,
+      'unit_price': fallbackTotal,
+      'price': fallbackTotal,
+    });
+  }
+  return parsed;
+}
+
+Future<void> _downloadTerminalReceiptPdfOrFallback({
+  required String orderId,
+  required String? customerName,
+  required String methodLabel,
+  required List<String>? itemLines,
+  required double amount,
+  required String fallbackText,
+  required String fallbackFileName,
+}) async {
+  try {
+    final profile = BusinessService.cachedProfile;
+    final shopName = (profile?['business_name']?.toString().trim().isNotEmpty ?? false)
+        ? profile!['business_name'].toString().trim()
+        : 'Peniaga Ngam';
+    final shopPhone = profile?['business_phone']?.toString().trim();
+    final addressLine = profile?['address_line']?.toString().trim();
+    final shopAddress = (addressLine != null && addressLine.isNotEmpty)
+        ? addressLine
+        : profile?['address']?.toString().trim();
+
+    final parsedItems = _parsePosReceiptItems(itemLines, amount);
+    final itemsSum = parsedItems.fold<double>(
+      0.0,
+      (sum, item) => sum + ((item['price'] as num?)?.toDouble() ?? 0.0),
+    );
+    final subtotal = itemsSum > 0 ? itemsSum : amount;
+    final now = DateTime.now();
+
+    await ReceiptPdfService.downloadReceiptPdf(
+      orderId: orderId,
+      shopName: shopName,
+      shopPhone: (shopPhone != null && shopPhone.isNotEmpty) ? shopPhone : null,
+      shopAddress: (shopAddress != null && shopAddress.isNotEmpty) ? shopAddress : null,
+      customerName: customerName,
+      orderCreatedAt: now,
+      paymentTime: now,
+      paymentMethod: methodLabel,
+      paymentStatus: 'Berjaya',
+      fulfillmentType: 'Kaunter POS',
+      items: parsedItems,
+      subtotal: subtotal,
+      totalAmount: amount,
+    );
+  } catch (_) {
+    await saveAndDownloadText(
+      textContent: fallbackText,
+      fileName: fallbackFileName,
+    );
+  }
+}
 
 enum TerminalStep {
   chooseMethod, // Step 2 in flow
@@ -1454,9 +1567,18 @@ Dijana oleh Sistem POS Ngam Business
                         onPressed: () async {
                           final text = _buildReceiptPlainText(fmt, methodLabel);
                           final shortRef = widget.orderTitle.replaceAll('#', '').replaceAll(' ', '_');
-                          await saveAndDownloadText(
-                            textContent: text,
-                            fileName: 'Resit_POS_$shortRef.txt',
+                          final resolvedOrderId =
+                              (widget.reference != null && widget.reference!.trim().isNotEmpty)
+                                  ? widget.reference!.trim()
+                                  : widget.orderTitle.split(' ').first;
+                          await _downloadTerminalReceiptPdfOrFallback(
+                            orderId: resolvedOrderId,
+                            customerName: widget.customerName,
+                            methodLabel: methodLabel,
+                            itemLines: widget.itemLines,
+                            amount: widget.amount,
+                            fallbackText: text,
+                            fallbackFileName: 'Resit_POS_$shortRef.txt',
                           );
                           if (context.mounted) {
                             Navigator.of(ctx).pop();
@@ -1479,9 +1601,18 @@ Dijana oleh Sistem POS Ngam Business
                         onPressed: () async {
                           final text = _buildReceiptPlainText(fmt, methodLabel);
                           final shortRef = widget.orderTitle.replaceAll('#', '').replaceAll(' ', '_');
-                          await saveAndDownloadText(
-                            textContent: text,
-                            fileName: 'Resit_POS_$shortRef.txt',
+                          final resolvedOrderId =
+                              (widget.reference != null && widget.reference!.trim().isNotEmpty)
+                                  ? widget.reference!.trim()
+                                  : widget.orderTitle.split(' ').first;
+                          await _downloadTerminalReceiptPdfOrFallback(
+                            orderId: resolvedOrderId,
+                            customerName: widget.customerName,
+                            methodLabel: methodLabel,
+                            itemLines: widget.itemLines,
+                            amount: widget.amount,
+                            fallbackText: text,
+                            fallbackFileName: 'Resit_POS_$shortRef.txt',
                           );
                           if (context.mounted) {
                             Navigator.of(ctx).pop();

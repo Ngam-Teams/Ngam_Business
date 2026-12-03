@@ -1394,7 +1394,8 @@
     "align_left": "Kiri",
     "align_center": "Tengah",
     "align_right": "Kanan",
-    "open_in_external_app": "Buka Dalam Aplikasi Luaran"
+    "open_in_external_app": "Buka Dalam Aplikasi Luaran",
+    "powered_by_ngam": "Dikuasakan oleh Ngam"
   },
   "qr": {
     "title": "Penjana QR dan Standee",

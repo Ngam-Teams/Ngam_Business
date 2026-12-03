@@ -2222,6 +2222,38 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
 
                   // Dynamic Bottom Interactive Code
                   _buildBottomCodeSection(),
+
+                  const SizedBox(height: 10),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: Image.asset(
+                          'assets/app.png',
+                          width: 15,
+                          height: 15,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Image.asset(
+                            'assets/splash.png',
+                            width: 15,
+                            height: 15,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'receipt.powered_by_ngam'.tr(),
+                        style: _getReceiptFont(
+                          color: Colors.black54,
+                          fontSize: 8.0,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),

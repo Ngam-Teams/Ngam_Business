@@ -1,6 +1,6 @@
 {
-  "version": "1.0.141",
-  "build_number": 121,
-  "released_at": "2026-12-03T17:43:38Z",
-  "changelog": "Betulkan tab Janji Temu dalam Pesanan Ngam Business yang kosong/hilang pada Web PWA dengan membuang nested Scaffold/Stack apabila AppointmentsPage dibenamkan dalam IndexedStack."
+  "version": "1.0.142",
+  "build_number": 122,
+  "released_at": "2026-12-03T18:15:09Z",
+  "changelog": "Tukar semua logo janaan PDF resit (ReceiptPdfService), QR Standee boleh muat turun, pratinjau resit termal & resit POS kepada logo rasmi Ngam (assets/app.png) termasuk eksport resit PDF POS."
 }

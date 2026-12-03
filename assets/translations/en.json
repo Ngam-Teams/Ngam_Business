@@ -1394,7 +1394,8 @@
     "align_left": "Left",
     "align_center": "Center",
     "align_right": "Right",
-    "open_in_external_app": "Open In External App"
+    "open_in_external_app": "Open In External App",
+    "powered_by_ngam": "Powered by Ngam"
   },
   "qr": {
     "title": "QR and Standee Generator",

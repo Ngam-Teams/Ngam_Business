@@ -11,7 +11,70 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../data/pos_service.dart';
 import '../../models/order_model.dart';
 import '../../models/product_model.dart';
+import '../../../../core/services/receipt_pdf_service.dart';
+import '../../../settings/data/business_service.dart';
 import '../../../../widgets/glass_toast.dart';
+
+List<Map<String, dynamic>> _parseEnterprisePosReceiptItems(
+  List<String> rawLines,
+  double fallbackTotal,
+) {
+  final parsed = <Map<String, dynamic>>[];
+  for (final raw in rawLines) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) continue;
+
+    String left = trimmed;
+    double? lineTotal;
+    if (trimmed.contains('|')) {
+      final idx = trimmed.lastIndexOf('|');
+      left = trimmed.substring(0, idx).trim();
+      final right = trimmed.substring(idx + 1).replaceAll(',', '');
+      final match = RegExp(r'\d+(?:\.\d+)?').firstMatch(right);
+      if (match != null) {
+        lineTotal = double.tryParse(match.group(0)!);
+      }
+    } else if (trimmed.contains('•')) {
+      final idx = trimmed.lastIndexOf('•');
+      final rightRaw = trimmed.substring(idx + 1).trim();
+      if (RegExp(r'\d').hasMatch(rightRaw)) {
+        left = trimmed.substring(0, idx).trim();
+        final match = RegExp(r'\d+(?:\.\d+)?').firstMatch(rightRaw.replaceAll(',', ''));
+        if (match != null) {
+          lineTotal = double.tryParse(match.group(0)!);
+        }
+      }
+    }
+
+    int qty = 1;
+    String name = left;
+    final qtyMatch = RegExp(r'^(\d+)\s*[xX×]\s+(.+)$').firstMatch(left);
+    if (qtyMatch != null) {
+      qty = int.tryParse(qtyMatch.group(1) ?? '1') ?? 1;
+      if (qty < 1) qty = 1;
+      name = (qtyMatch.group(2) ?? left).trim();
+    }
+
+    final total = lineTotal ?? 0.0;
+    final unitPrice = qty > 0 ? total / qty : total;
+    parsed.add({
+      'name': name.isNotEmpty ? name : trimmed,
+      'qty': qty,
+      'unit_price': unitPrice,
+      'price': total,
+    });
+  }
+
+  if (parsed.isEmpty) {
+    parsed.add({
+      'name': 'Jualan POS',
+      'qty': 1,
+      'unit_price': fallbackTotal,
+      'price': fallbackTotal,
+    });
+  }
+  return parsed;
+}
 
 // =============================================================================
 // 1. ITEM MODIFIERS, VARIANTS & KITCHEN NOTE MODAL
@@ -1566,10 +1629,44 @@ Terima kasih! Sila datang lagi.
                       final text = _buildPlainTextReceipt();
                       await Clipboard.setData(ClipboardData(text: text));
                       final safeId = ref.replaceAll('#', '').replaceAll(' ', '_');
-                      await saveAndDownloadText(
-                        textContent: text,
-                        fileName: 'Resit_POS_$safeId.txt',
-                      );
+                      try {
+                        final profile = BusinessService.cachedProfile;
+                        final shopName = (profile?['business_name']?.toString().trim().isNotEmpty ?? false)
+                            ? profile!['business_name'].toString().trim()
+                            : 'Peniaga Ngam';
+                        final shopPhone = profile?['business_phone']?.toString().trim();
+                        final addressLine = profile?['address_line']?.toString().trim();
+                        final shopAddress = (addressLine != null && addressLine.isNotEmpty)
+                            ? addressLine
+                            : profile?['address']?.toString().trim();
+                        final parsedItems = _parseEnterprisePosReceiptItems(lines, total);
+                        final itemsSum = parsedItems.fold<double>(
+                          0.0,
+                          (sum, item) => sum + ((item['price'] as num?)?.toDouble() ?? 0.0),
+                        );
+                        final subtotal = itemsSum > 0 ? itemsSum : total;
+                        final now = DateTime.now();
+                        await ReceiptPdfService.downloadReceiptPdf(
+                          orderId: ref,
+                          shopName: shopName,
+                          shopPhone: (shopPhone != null && shopPhone.isNotEmpty) ? shopPhone : null,
+                          shopAddress: (shopAddress != null && shopAddress.isNotEmpty) ? shopAddress : null,
+                          customerName: customer,
+                          orderCreatedAt: now,
+                          paymentTime: now,
+                          paymentMethod: method,
+                          paymentStatus: 'Berjaya',
+                          fulfillmentType: mode,
+                          items: parsedItems,
+                          subtotal: subtotal,
+                          totalAmount: total,
+                        );
+                      } catch (_) {
+                        await saveAndDownloadText(
+                          textContent: text,
+                          fileName: 'Resit_POS_$safeId.txt',
+                        );
+                      }
                       if (context.mounted) {
                         Navigator.pop(context);
                         showGlassToast(

@@ -1170,34 +1170,22 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                           ),
                         const SizedBox(height: 14),
 
-                        // ─── Footer: Powered by Ngam with Splash Icon (Bucu Lembut) ───
+                        // ─── Footer: Powered by Ngam with Original Ngam Logo Asset ───
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             ClipRRect(
-                              borderRadius: BorderRadius.circular(5.5),
+                              borderRadius: BorderRadius.circular(6),
                               child: Image.asset(
-                                'assets/splash.png',
-                                width: 19,
-                                height: 19,
+                                'assets/app.png',
+                                width: 22,
+                                height: 22,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => Container(
-                                  width: 19,
-                                  height: 19,
-                                  decoration: BoxDecoration(
-                                    color: _accentColor,
-                                    borderRadius: BorderRadius.circular(5.5),
-                                  ),
-                                  child: const Center(
-                                    child: Text(
-                                      'N',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
+                                errorBuilder: (_, __, ___) => Image.asset(
+                                  'assets/splash.png',
+                                  width: 22,
+                                  height: 22,
+                                  fit: BoxFit.cover,
                                 ),
                               ),
                             ),
