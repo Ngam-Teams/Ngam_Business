@@ -1,7 +1,7 @@
-/// Formats raw database / gateway payment method codes (including legacy CHIP /
-/// Razer Merchant Services tokens like `razer`, `razer_tng`, `chip_online`,
-/// `CHIP DuitNow QR / FPX`) into clean merchant-facing labels with NO raw
-/// processor names or ugly slashes.
+/// Formats raw database / CHIP-in-Asia / gateway payment method codes (including
+/// sandbox & future connectors like `mpgs_apple_pay`, `mpgs_google_pay`,
+/// `razer_tng`, `fpx_b2b1`, `spaylater`, `crypto`, etc.) into clean
+/// merchant-facing labels with NO internal gateway prefixes and NO underscores.
 class PaymentMethodFormatter {
   PaymentMethodFormatter._();
 
@@ -21,7 +21,56 @@ class PaymentMethodFormatter {
       return 'Bayaran Dalam Talian';
     }
 
-    if (lower == 'razer_tng' || lower == 'tng' || lower.contains('touch') || lower.contains('tng')) {
+    // Digital Wallets
+    if (lower == 'mpgs_apple_pay' ||
+        lower == 'apple_pay' ||
+        lower == 'applepay' ||
+        lower.contains('apple_pay') ||
+        lower.contains('apple pay')) {
+      return 'Apple Pay';
+    }
+    if (lower == 'mpgs_google_pay' ||
+        lower == 'google_pay' ||
+        lower == 'googlepay' ||
+        lower == 'gpay' ||
+        lower.contains('google_pay') ||
+        lower.contains('google pay')) {
+      return 'Google Pay';
+    }
+    if (lower.contains('samsung_pay') || lower.contains('samsung pay')) {
+      return 'Samsung Pay';
+    }
+
+    // BNPL / Pay Later
+    if (lower == 'spaylater' ||
+        lower == 'razer_spaylater' ||
+        lower == 'shopee_paylater' ||
+        lower.contains('spaylater')) {
+      return 'SPayLater';
+    }
+    if (lower == 'grab_paylater' ||
+        lower == 'grabpaylater' ||
+        lower == 'paylater_grab' ||
+        (lower.contains('grab') && lower.contains('later'))) {
+      return 'Grab PayLater';
+    }
+    if (lower == 'razer_atome' || lower == 'atome' || lower.contains('atome')) {
+      return 'Atome';
+    }
+    if (lower == 'pay_later' ||
+        lower == 'paylater' ||
+        lower == 'bnpl' ||
+        lower.contains('pay_later') ||
+        lower.contains('pay later')) {
+      return 'Pay Later';
+    }
+
+    // E-Wallets
+    if (lower == 'razer_tng' ||
+        lower == 'tng' ||
+        lower == 'tng_ewallet' ||
+        lower.contains('touch') ||
+        lower.contains('tng')) {
       return "Touch 'n Go eWallet";
     }
     if (lower == 'razer_grabpay' || lower == 'grabpay' || lower.contains('grab')) {
@@ -33,10 +82,20 @@ class PaymentMethodFormatter {
     if (lower == 'razer_boost' || lower == 'boost' || lower.contains('boost')) {
       return 'Boost';
     }
-    if (lower == 'razer_atome' || lower == 'atome' || lower.contains('atome')) {
-      return 'Atome';
+    if (lower == 'razer_mcash' || lower == 'mcash' || lower.contains('mcash')) {
+      return 'MCash';
+    }
+    if (lower == 'razer_setel' || lower == 'setel' || lower.contains('setel')) {
+      return 'Setel';
+    }
+    if (lower == 'wechat_pay' || lower == 'wechatpay' || lower.contains('wechat')) {
+      return 'WeChat Pay';
+    }
+    if (lower == 'alipay' || lower == 'alipay_plus' || lower.contains('alipay')) {
+      return 'Alipay';
     }
 
+    // DuitNow QR
     if (lower == 'duitnow' ||
         lower == 'duitnow_qr' ||
         lower == 'duitnowqr' ||
@@ -45,6 +104,8 @@ class PaymentMethodFormatter {
         lower == 'razer_maybankqr' ||
         lower == 'maybankqr' ||
         lower == 'maybank_qr' ||
+        lower == 'maybank_qrpay' ||
+        lower == 'mae' ||
         lower == 'qr' ||
         lower.contains('dnqr') ||
         (lower.contains('duitnow') &&
@@ -55,12 +116,18 @@ class PaymentMethodFormatter {
       return 'DuitNow QR';
     }
 
+    // FPX B2B Corporate
+    if (lower == 'fpx_b2b1' || lower == 'fpx_b2b' || lower.contains('b2b')) {
+      return 'FPX B2B';
+    }
+
+    // DuitNow Online Banking / FPX B2C
     if (lower == 'duitnow_obw' ||
         lower == 'dnobw' ||
         lower == 'obw' ||
         lower == 'duitnow_transfer' ||
         lower == 'fpx' ||
-        lower == 'fpx_b2b1' ||
+        lower == 'fpx_b2c' ||
         lower == 'fpx_card' ||
         lower == 'online_banking' ||
         lower.contains('duitnow online') ||
@@ -69,9 +136,17 @@ class PaymentMethodFormatter {
       return 'DuitNow Online Banking';
     }
 
+    // Cards
     if (lower == 'visa') return 'Visa';
     if (lower == 'mastercard') return 'Mastercard';
+    if (lower == 'maestro') return 'Maestro';
+    if (lower == 'amex' || lower == 'american_express') return 'American Express';
+    if (lower == 'unionpay' || lower == 'union_pay') return 'UnionPay';
+    if (lower == 'jcb') return 'JCB';
     if (lower == 'card' ||
+        lower == 'mpgs_card' ||
+        lower == 'credit_card' ||
+        lower == 'debit_card' ||
         lower.contains('credit') ||
         lower.contains('debit') ||
         lower.contains('visa') ||
@@ -80,10 +155,23 @@ class PaymentMethodFormatter {
       return 'Kad Kredit / Debit';
     }
 
+    // Crypto
+    if (lower == 'crypto' ||
+        lower == 'cryptocurrency' ||
+        lower.contains('crypto')) {
+      return 'Crypto';
+    }
+
+    // NgamPay / Wallet
     if (lower == 'ngampay' || lower == 'wallet' || lower.contains('ngampay')) {
       return 'NgamPay';
     }
 
+    if (lower == 'ewallet' || lower == 'e-wallet' || lower == 'e_wallets' || lower.contains('ewallet')) {
+      return 'e-Dompet';
+    }
+
+    // Cash / Counter / COD
     if (lower == 'cash' ||
         lower == 'tunai' ||
         lower == 'counter' ||
@@ -93,9 +181,20 @@ class PaymentMethodFormatter {
       return 'Tunai';
     }
 
-    final cleaned = trimmed
+    // Future-proof fallback: strip gateway prefixes & convert any snake_case to clean Title Case
+    final stripped = trimmed
         .replaceAll(RegExp(r'\s*\(?chip(\s+asia)?\)?', caseSensitive: false), '')
+        .replaceAll(RegExp(r'^(mpgs|razer|chip|rms|molpay)_+', caseSensitive: false), '')
         .trim();
-    return cleaned.isNotEmpty ? cleaned : 'Bayaran Dalam Talian';
+    if (stripped.isEmpty) return 'Bayaran Dalam Talian';
+    if (stripped.contains('_')) {
+      final words = stripped
+          .split(RegExp(r'[_\s]+'))
+          .where((w) => w.isNotEmpty)
+          .map((w) => w.length == 1 ? w.toUpperCase() : '${w[0].toUpperCase()}${w.substring(1).toLowerCase()}')
+          .join(' ');
+      return words.isNotEmpty ? words : 'Bayaran Dalam Talian';
+    }
+    return stripped;
   }
 }
