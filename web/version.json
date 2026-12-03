@@ -1,6 +1,6 @@
 {
-  "version": "1.0.129",
-  "build_number": "109",
-  "released_at": "2026-12-03T02:10:02Z",
-  "changelog": "Sekat menu tekan-lama muat turun video/PiP, klik kanan & pintasan Inspect pelayar pada semua paparan video."
+  "version": "1.0.130",
+  "build_number": 110,
+  "released_at": "2026-12-03T04:10:31Z",
+  "changelog": "Baiki bug bar carian Tetapan melompat/tutup keyboard berulang kali di telefon (buang syarat maxWidth > maxHeight)"
 }

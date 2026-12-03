@@ -195,8 +195,9 @@ class _SettingsPageState extends State<SettingsPage> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isLandscape = constraints.maxWidth > constraints.maxHeight;
-        final isWide = constraints.maxWidth >= 850 || isLandscape;
+        // Jangan bandingkan maxWidth > maxHeight kerana papan kekunci mudah alih
+        // mengecilkan maxHeight dan menyebabkan susun atur melompat ke mod 2-kolum (unmount TextField).
+        final isWide = constraints.maxWidth >= 850;
 
         if (isWide) {
           final leftWidth = (constraints.maxWidth * 0.32).clamp(280.0, 440.0);
