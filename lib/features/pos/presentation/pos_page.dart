@@ -411,7 +411,7 @@ class _PosPageState extends State<PosPage> {
     if (_cart.isEmpty) return;
     final held = HeldOrderModel(
       id: 'HOLD-${DateTime.now().millisecondsSinceEpoch}',
-      ticketNumber: '#$_activeTicketRef',
+      ticketNumber: _activeTicketRef,
       orderType: _orderType,
       tableNumber: _tableNumber,
       customerName: _customerController.text.trim().isNotEmpty
@@ -520,7 +520,7 @@ class _PosPageState extends State<PosPage> {
                   .toList()
               : ['1x Jualan POS | RM ${((orderData['total'] as num?)?.toDouble() ?? 0.0).toStringAsFixed(2)}'];
           PosQuickThermalReceiptModal.show(context, {
-            'ref': '#${NgamRef.pos(orderData['id']?.toString())}',
+            'ref': NgamRef.pos(orderData['id']?.toString()),
             'mode': 'CETAK SEMULA',
             'customer': orderData['customer_name']?.toString() ?? 'Pelanggan Kaunter',
             'items': lines,
@@ -544,7 +544,7 @@ class _PosPageState extends State<PosPage> {
         : _orderTypeLabel(_orderType);
 
     final receiptPayload = {
-      'ref': '#$_activeTicketRef',
+      'ref': _activeTicketRef,
       'mode': modeDisplay,
       'customer': (customerName != null && customerName.isNotEmpty) ? customerName : 'Pelanggan Kaunter',
       'items': itemsSnapshot
@@ -2354,7 +2354,7 @@ class _PosPageState extends State<PosPage> {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  '#$_activeTicketRef',
+                  _activeTicketRef,
                   style: const TextStyle(
                     color: Colors.white70,
                     fontSize: 10.5,

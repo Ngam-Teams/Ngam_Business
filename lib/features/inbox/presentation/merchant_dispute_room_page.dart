@@ -173,7 +173,7 @@ class MerchantDisputesListPage extends StatelessWidget {
                           ),
                           const SizedBox(height: 10),
                           Text(
-                            '#${d.caseNumber} • ${d.customerName}',
+                            '${d.caseNumber} • ${d.customerName}',
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 14.5,

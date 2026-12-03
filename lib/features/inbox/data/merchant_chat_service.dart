@@ -367,7 +367,7 @@ class MerchantChatService {
               : NgamRef.order(contextId, createdAt: createdDt);
           final totalStr = ((res['total'] as num?)?.toDouble() ?? 0.0).toStringAsFixed(2);
           final data = {
-            'ref': '#$orderRef • RM $totalStr',
+            'ref': '$orderRef • RM $totalStr',
             'status': (res['status'] ?? 'pending').toString().toLowerCase(),
           };
           _contextCache[key] = data;
@@ -391,7 +391,7 @@ class MerchantChatService {
           final svc = (res['service_name'] ?? '').toString().trim();
           final dateStr = (res['booking_date'] ?? '').toString();
           final data = {
-            'ref': '#$ref${svc.isNotEmpty ? ' • $svc' : ''}${dateStr.isNotEmpty ? ' ($dateStr)' : ''}',
+            'ref': '$ref${svc.isNotEmpty ? ' • $svc' : ''}${dateStr.isNotEmpty ? ' ($dateStr)' : ''}',
             'status': (res['status'] ?? 'pending').toString().toLowerCase(),
           };
           _contextCache[key] = data;

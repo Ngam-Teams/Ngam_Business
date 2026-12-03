@@ -488,7 +488,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
                 : 'info',
             targetType: 'booking',
             targetId: dbId.toString(),
-            description: 'Tempahan #$bookingRef: ${AuditService.summarizeChanges(changes)}.',
+            description: 'Tempahan $bookingRef: ${AuditService.summarizeChanges(changes)}.',
             metadata: {
               'target_label': bookingRef,
               'booking_ref': bookingRef,
@@ -525,7 +525,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
     final result = await PaymentTerminalModal.show(
       context: context,
       amount: amount,
-      orderTitle: 'Tempahan #${appt['id']} (${appt['service']})',
+      orderTitle: 'Tempahan ${appt['id']} (${appt['service']})',
       customerName: appt['customerName'],
       itemLines: ['1x ${appt['service']} | RM ${amount.toStringAsFixed(2)}'],
       initialStep: TerminalStep.chooseMethod,
@@ -586,7 +586,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
             severity: 'info',
             targetType: 'booking',
             targetId: dbId.toString(),
-            description: 'Tempahan #$bookingRef selesai dibayar (RM ${amount.toStringAsFixed(2)}): ${AuditService.summarizeChanges(changes)}.',
+            description: 'Tempahan $bookingRef selesai dibayar (RM ${amount.toStringAsFixed(2)}): ${AuditService.summarizeChanges(changes)}.',
             metadata: {
               'target_label': bookingRef,
               'booking_ref': bookingRef,
@@ -603,7 +603,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
       if (!mounted) return;
       showGlassToast(
         context,
-        'Bayaran Tempahan #${appt['id']} Selesai (RM ${amount.toStringAsFixed(2)})!',
+        'Bayaran Tempahan ${appt['id']} Selesai (RM ${amount.toStringAsFixed(2)})!',
         customColor: const Color(0xFF44CF6C),
       );
     } catch (e) {
@@ -766,7 +766,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
             severity: 'info',
             targetType: 'booking',
             targetId: dbId.toString(),
-            description: 'Tempahan #$bookingRef: ${AuditService.summarizeChanges(changes)}.',
+            description: 'Tempahan $bookingRef: ${AuditService.summarizeChanges(changes)}.',
             metadata: {
               'target_label': bookingRef,
               'booking_ref': bookingRef,
@@ -781,7 +781,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
               'user_id': assignedUserId,
               'business_id': _businessId,
               'title': 'Tugasan Tempahan Baharu',
-              'message': 'Anda telah ditugaskan untuk tempahan #${appt['id']} (${appt['service']}) pada ${appt['dateTime']}.',
+              'message': 'Anda telah ditugaskan untuk tempahan ${appt['id']} (${appt['service']}) pada ${appt['dateTime']}.',
               'type': 'tempahan',
             });
           } catch (_) {}
@@ -908,7 +908,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
           severity: isPaid ? 'critical' : 'warning',
           targetType: 'booking',
           targetId: dbId.toString(),
-          description: 'Tempahan #$bookingRef dibatalkan oleh peniaga ($selectedReason).',
+          description: 'Tempahan $bookingRef dibatalkan oleh peniaga ($selectedReason).',
           metadata: {
             'target_label': bookingRef,
             'booking_ref': bookingRef,
@@ -1753,7 +1753,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                             Navigator.pop(ctx);
                           }
                           if (mounted) {
-                            showGlassToast(context, 'Tempahan #$bookingId berjaya didaftarkan!', customColor: const Color(0xFF10B981));
+                            showGlassToast(context, 'Tempahan $bookingId berjaya didaftarkan!', customColor: const Color(0xFF10B981));
                           }
                         } catch (e) {
                           if (mounted) {

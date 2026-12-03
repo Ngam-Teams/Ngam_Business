@@ -1,6 +1,6 @@
 {
-  "version": "1.0.137",
-  "build_number": 117,
-  "released_at": "2026-12-03T13:57:00Z",
-  "changelog": "Baiki pepijat kritikal tab Tempahan (Bookings) kosong di halaman Pesanan: tambah HTTP REST fallback + Postgres Changes Realtime + pull-to-refresh + lencana bilangan tempahan aktif pada tab Tempahan, dan pastikan semua tempahan yang telah dibayar (paid) sentiasa dipaparkan walaupun status masih holding."
+  "version": "1.0.138",
+  "build_number": 118,
+  "released_at": "2026-12-03T14:23:04Z",
+  "changelog": "Buang simbol '#' daripada semua paparan No. Rujukan (NO/NB/NP/ND/dll) di seluruh Ngam Business (Pesanan, Temujanji, POS, KDS, Giliran, Chat, Pertikaian & Resit PDF) supaya sepadan 1:1 dengan kod dalam Supabase."
 }

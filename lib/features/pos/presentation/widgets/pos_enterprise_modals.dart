@@ -1299,7 +1299,7 @@ class _PosRecentOrdersVoidModalState extends State<PosRecentOrdersVoidModal> {
                                       ),
                                       const SizedBox(width: 8),
                                       Text(
-                                        '#${NgamRef.pos(o['id']?.toString(), DateTime.tryParse((o['created_at'] ?? '').toString()))}',
+                                        NgamRef.pos(o['id']?.toString(), DateTime.tryParse((o['created_at'] ?? '').toString())),
                                         style: const TextStyle(color: Colors.white70, fontFamily: 'monospace', fontWeight: FontWeight.bold, fontSize: 12),
                                       ),
                                       const SizedBox(width: 8),
@@ -1412,10 +1412,10 @@ class PosQuickThermalReceiptModal extends StatelessWidget {
 
   String _resolvePosRef() {
     final raw = (receipt['ref'] ?? '').toString().trim().replaceAll('#', '');
-    if (NgamRef.isValid(raw)) return '#${raw.toUpperCase()}';
+    if (NgamRef.isValid(raw)) return raw.toUpperCase();
     final rawId = (receipt['order_id'] ?? receipt['id'] ?? '').toString().trim();
-    if (rawId.isNotEmpty) return '#${NgamRef.pos(rawId)}';
-    return '#${NgamRef.pos(raw.isNotEmpty && raw.toUpperCase() != 'POS' ? raw : null)}';
+    if (rawId.isNotEmpty) return NgamRef.pos(rawId);
+    return NgamRef.pos(raw.isNotEmpty && raw.toUpperCase() != 'POS' ? raw : null);
   }
 
   String _buildPlainTextReceipt() {

@@ -192,7 +192,7 @@ class _OrdersPageState extends State<OrdersPage> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Pesanan #$shortId (${order.customerName ?? "Pelanggan"}) telah berjaya diambil dan ditandakan SELESAI.',
+                  'Pesanan $shortId (${order.customerName ?? "Pelanggan"}) telah berjaya diambil dan ditandakan SELESAI.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 13, height: 1.4),
                 ),
@@ -696,7 +696,7 @@ class _OrdersPageState extends State<OrdersPage> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      '#$shortId',
+                                      shortId,
                                       style: const TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
@@ -2355,7 +2355,7 @@ class _OrdersPageState extends State<OrdersPage> {
 
     final shortId = order.refCode;
     final message = Uri.encodeComponent(
-      'Hai ${order.customerName ?? 'Pelanggan'}, pesanan anda (#$shortId) bernilai RM ${order.total.toStringAsFixed(2)} di kedai kami sedang disiapkan/diproses. Terima kasih!'
+      'Hai ${order.customerName ?? 'Pelanggan'}, pesanan anda ($shortId) bernilai RM ${order.total.toStringAsFixed(2)} di kedai kami sedang disiapkan/diproses. Terima kasih!'
     );
 
     final url = Uri.parse('https://wa.me/$phone?text=$message');
@@ -3519,7 +3519,7 @@ class _OrdersPageState extends State<OrdersPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Pesanan #${order.refCode}',
+                    'Pesanan ${order.refCode}',
                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 2),

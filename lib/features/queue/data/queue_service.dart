@@ -52,11 +52,11 @@ class QueueService {
       final rawOrderNum = r['order_number'];
       final String ticketNumber;
       if (rawOrderNum != null && rawOrderNum.toString().trim().isNotEmpty) {
-        ticketNumber = '#${rawOrderNum.toString().trim()}';
+        ticketNumber = rawOrderNum.toString().trim();
       } else {
         final clean = id.replaceAll('-', '').toUpperCase();
         final short = clean.length >= 4 ? clean.substring(clean.length - 4) : clean;
-        ticketNumber = '#$short';
+        ticketNumber = short;
       }
 
       final customerName = (r['customer_name'] != null && r['customer_name'].toString().trim().isNotEmpty)

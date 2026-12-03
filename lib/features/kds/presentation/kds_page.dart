@@ -234,7 +234,7 @@ class _KdsPageState extends State<KdsPage> {
     final List<Map<String, dynamic>> transformed = [];
     for (final r in activeRows) {
       final id = r['id'].toString();
-      final shortId = '#${id.substring(max(0, id.length - 4)).toUpperCase()}';
+      final shortId = id.substring(max(0, id.length - 4)).toUpperCase();
       final status = (r['status'] ?? 'pending').toString().toLowerCase();
       final source = (r['source'] ?? 'pos').toString().toLowerCase();
       final createdAt = DateTime.tryParse(r['created_at']?.toString() ?? '') ?? DateTime.now();
