@@ -1,5 +1,7 @@
 import 'dart:ui';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import '../../../../core/utils/web_qr_decoder/web_qr_decoder.dart';
 import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:image_picker/image_picker.dart';
@@ -251,13 +253,22 @@ class _OrderPickupQrScannerScreenState extends State<OrderPickupQrScannerScreen>
 
       setState(() => _isProcessingImage = true);
 
-      final BarcodeCapture? capture = await _controller.analyzeImage(image.path);
-      if (capture != null && capture.barcodes.isNotEmpty) {
-        for (final barcode in capture.barcodes) {
-          final code = barcode.rawValue;
-          if (code != null && code.trim().isNotEmpty) {
-            await _processScannedCode(code);
-            return;
+      if (kIsWeb) {
+        final bytes = await image.readAsBytes();
+        final String? decoded = await decodeQrFromImageBytesWeb(bytes);
+        if (decoded != null && decoded.trim().isNotEmpty) {
+          await _processScannedCode(decoded);
+          return;
+        }
+      } else {
+        final BarcodeCapture? capture = await _controller.analyzeImage(image.path);
+        if (capture != null && capture.barcodes.isNotEmpty) {
+          for (final barcode in capture.barcodes) {
+            final code = barcode.rawValue;
+            if (code != null && code.trim().isNotEmpty) {
+              await _processScannedCode(code);
+              return;
+            }
           }
         }
       }

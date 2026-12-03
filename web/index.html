@@ -654,6 +654,58 @@
       }
     };
   </script>
+  <script>
+    // Web/PWA QR image decoder (native BarcodeDetector + jsQR fallback)
+    window._ngamLoadJsQr = function() {
+      if (window.jsQR) return Promise.resolve(window.jsQR);
+      return new Promise(function(resolve) {
+        var s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+        s.onload = function() { resolve(window.jsQR || null); };
+        s.onerror = function() { resolve(null); };
+        document.head.appendChild(s);
+      });
+    };
+    window.ngamDecodeQrFromBytes = async function(uint8Array) {
+      try {
+        var blob = new Blob([uint8Array]);
+        var bitmap = await createImageBitmap(blob);
+        if ('BarcodeDetector' in window) {
+          try {
+            var detector = new BarcodeDetector({ formats: ['qr_code', 'code_128', 'ean_13', 'ean_8'] });
+            var codes = await detector.detect(bitmap);
+            if (codes && codes.length > 0 && codes[0].rawValue) {
+              return String(codes[0].rawValue);
+            }
+          } catch (_) {}
+        }
+        var jsQR = await window._ngamLoadJsQr();
+        if (!jsQR) return null;
+        var scales = [1.0, 0.5];
+        for (var i = 0; i < scales.length; i++) {
+          var maxDim = Math.round(1200 * scales[i]);
+          var w = bitmap.width;
+          var h = bitmap.height;
+          if (w > maxDim || h > maxDim) {
+            var r = Math.min(maxDim / w, maxDim / h);
+            w = Math.max(1, Math.round(w * r));
+            h = Math.max(1, Math.round(h * r));
+          }
+          var canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          var ctx = canvas.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(bitmap, 0, 0, w, h);
+          var imgData = ctx.getImageData(0, 0, w, h);
+          var decoded = jsQR(imgData.data, w, h, { inversionAttempts: 'attemptBoth' });
+          if (decoded && decoded.data) return String(decoded.data);
+        }
+        return null;
+      } catch (e) {
+        return null;
+      }
+    };
+  </script>
   <script src="flutter_bootstrap.js?v=1.0.62" async=""></script>
 </body>
 </html>

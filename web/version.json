@@ -1,6 +1,6 @@
 {
-  "version": "1.0.138",
-  "build_number": 118,
-  "released_at": "2026-12-03T14:23:04Z",
-  "changelog": "Buang simbol '#' daripada semua paparan No. Rujukan (NO/NB/NP/ND/dll) di seluruh Ngam Business (Pesanan, Temujanji, POS, KDS, Giliran, Chat, Pertikaian & Resit PDF) supaya sepadan 1:1 dengan kod dalam Supabase."
+  "version": "1.0.139",
+  "build_number": 119,
+  "released_at": "2026-12-03T15:32:10Z",
+  "changelog": "Baiki imbasan QR daripada galeri di Web/PWA (BarcodeDetector + jsQR fallback) & tambah butang pengimbas QR terus pada bar carian POS"
 }
