@@ -2572,7 +2572,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                           height: _videoPreviewCtrl!.value.size.height > 0
                               ? _videoPreviewCtrl!.value.size.height
                               : 180,
-                          child: VideoPlayer(_videoPreviewCtrl!),
+                          child: IgnorePointer(child: VideoPlayer(_videoPreviewCtrl!)),
                         ),
                       )
                     else

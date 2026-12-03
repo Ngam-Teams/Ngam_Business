@@ -1189,7 +1189,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                                                     height: item.videoController!.value.size.height > 0
                                                         ? item.videoController!.value.size.height
                                                         : 54,
-                                                    child: VideoPlayer(item.videoController!),
+                                                    child: IgnorePointer(child: VideoPlayer(item.videoController!)),
                                                   ),
                                                 )
                                               : const Center(
@@ -1472,7 +1472,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                           child: SizedBox(
                             width: vc.value.size.width > 0 ? vc.value.size.width : 720,
                             height: vc.value.size.height > 0 ? vc.value.size.height : 1280,
-                            child: VideoPlayer(vc),
+                            child: IgnorePointer(child: VideoPlayer(vc)),
                           ),
                         ),
                       ),
@@ -1853,7 +1853,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                           child: SizedBox(
                             width: _mediaItems.first.videoController!.value.size.width,
                             height: _mediaItems.first.videoController!.value.size.height,
-                            child: VideoPlayer(_mediaItems.first.videoController!),
+                            child: IgnorePointer(child: VideoPlayer(_mediaItems.first.videoController!)),
                           ),
                         )
                       else

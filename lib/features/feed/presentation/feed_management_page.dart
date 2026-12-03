@@ -1098,7 +1098,7 @@ class _FeedPostCardThumbnailState extends State<_FeedPostCardThumbnail> {
                   child: SizedBox(
                     width: _controller!.value.size.width > 0 ? _controller!.value.size.width : 16,
                     height: _controller!.value.size.height > 0 ? _controller!.value.size.height : 9,
-                    child: VideoPlayer(_controller!),
+                    child: IgnorePointer(child: VideoPlayer(_controller!)),
                   ),
                 ),
               )
@@ -2128,7 +2128,7 @@ class _CreateEditPostDialogState extends State<_CreateEditPostDialog> {
                           });
                         },
                         child: SizedBox.expand(
-                          child: VideoPlayer(_videoPreviewController!),
+                          child: IgnorePointer(child: VideoPlayer(_videoPreviewController!)),
                         ),
                       ),
 
@@ -2550,7 +2550,7 @@ class _PhoneMockupPreviewDialogState extends State<_PhoneMockupPreviewDialog> {
                                     child: SizedBox(
                                       width: vc.value.size.width > 0 ? vc.value.size.width : 16,
                                       height: vc.value.size.height > 0 ? vc.value.size.height : 9,
-                                      child: VideoPlayer(vc),
+                                      child: IgnorePointer(child: VideoPlayer(vc)),
                                     ),
                                   ),
                                 ),

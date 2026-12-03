@@ -1,6 +1,6 @@
 {
-  "version": "1.0.128",
-  "build_number": 108,
-  "released_at": "2026-12-02T23:33:46Z",
-  "changelog": "Tetapan Perniagaan: samakan ketinggian semua kad grid (102px, maks 2 baris teks) & baiki susun atur bar carian"
+  "version": "1.0.129",
+  "build_number": "109",
+  "released_at": "2026-12-03T02:10:02Z",
+  "changelog": "Sekat menu tekan-lama muat turun video/PiP, klik kanan & pintasan Inspect pelayar pada semua paparan video."
 }
