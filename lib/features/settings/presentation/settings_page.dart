@@ -1074,12 +1074,14 @@ class _SettingsPageState extends State<SettingsPage> {
     final isEnterprise = tierRaw == 'enterprise';
 
     final planTitle = isEnterprise
-        ? 'Enterprise Multi-Outlet'
-        : (isPro ? 'Ngam Pro' : 'Free Starter');
+        ? 'subscription.plan_enterprise'.tr()
+        : (isPro ? 'subscription.plan_pro'.tr() : 'subscription.plan_free'.tr());
     final planPrice = isEnterprise
-        ? 'RM 129 / mo'
-        : (isPro ? 'RM 49 / mo' : 'RM 0.00 / month');
-    final planStatus = isEnterprise || isPro ? 'ACTIVE' : 'FREE TIER';
+        ? 'subscription.price_enterprise'.tr()
+        : (isPro ? 'subscription.price_pro'.tr() : 'subscription.price_free'.tr());
+    final planStatus = isEnterprise || isPro
+        ? 'subscription.status_active'.tr()
+        : 'subscription.status_free'.tr();
 
     return Material(
       color: Colors.transparent,
@@ -1110,11 +1112,12 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(18),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Container(
                             padding: const EdgeInsets.all(10),
@@ -1142,23 +1145,31 @@ class _SettingsPageState extends State<SettingsPage> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
+                                Text(
+                                  planTitle,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15.5,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 4),
+                                Wrap(
+                                  spacing: 6,
+                                  runSpacing: 4,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
-                                    Flexible(
-                                      child: Text(
-                                        planTitle,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 16,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
+                                    Text(
+                                      planPrice,
+                                      style: const TextStyle(
+                                        color: Colors.white60,
+                                        fontSize: 12,
                                       ),
                                     ),
-                                    const SizedBox(width: 8),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                       decoration: BoxDecoration(
                                         color: const Color(0xFF44CF6C).withValues(alpha: 0.18),
                                         borderRadius: BorderRadius.circular(6),
@@ -1170,27 +1181,20 @@ class _SettingsPageState extends State<SettingsPage> {
                                         planStatus,
                                         style: const TextStyle(
                                           color: Color(0xFF44CF6C),
-                                          fontSize: 9.5,
+                                          fontSize: 9,
                                           fontWeight: FontWeight.w900,
-                                          letterSpacing: 0.5,
+                                          letterSpacing: 0.4,
                                         ),
                                       ),
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  planPrice,
-                                  style: const TextStyle(
-                                    color: Colors.white60,
-                                    fontSize: 12.5,
-                                  ),
-                                ),
                               ],
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
                                 colors: [Color(0xFF42A5F5), Color(0xFF6C5CE7)],
@@ -1204,33 +1208,33 @@ class _SettingsPageState extends State<SettingsPage> {
                                 ),
                               ],
                             ),
-                            child: const Row(
+                            child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  'Upgrade',
-                                  style: TextStyle(
+                                  'subscription.upgrade'.tr(),
+                                  style: const TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.w700,
                                     fontSize: 12,
                                   ),
                                 ),
-                                SizedBox(width: 4),
-                                Icon(Icons.arrow_forward_ios_rounded, size: 10, color: Colors.white),
+                                const SizedBox(width: 4),
+                                const Icon(Icons.arrow_forward_ios_rounded, size: 10, color: Colors.white),
                               ],
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 14),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
                         children: [
-                          _buildFeaturePill('1 POS Register'),
-                          _buildFeaturePill('50 Menu Items'),
-                          _buildFeaturePill('2 Staff Logins'),
-                          _buildFeaturePill('DuitNow QR Pay'),
+                          _buildFeaturePill('subscription.feat_pos'.tr()),
+                          _buildFeaturePill('subscription.feat_menu'.tr()),
+                          _buildFeaturePill('subscription.feat_staff'.tr()),
+                          _buildFeaturePill('subscription.feat_duitnow'.tr()),
                         ],
                       ),
                     ],
@@ -1238,7 +1242,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.03),
                     border: const Border(
@@ -1247,14 +1251,18 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                   child: Row(
                     children: [
-                      Text(
-                        'View all plans, Live Order Board, & feature comparison',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.6),
-                          fontSize: 12,
+                      Expanded(
+                        child: Text(
+                          'subscription.compare_footer'.tr(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.6),
+                            fontSize: 12,
+                          ),
                         ),
                       ),
-                      const Spacer(),
+                      const SizedBox(width: 8),
                       HugeIcon(
                         icon: HugeIcons.strokeRoundedArrowRight01,
                         color: Colors.white.withValues(alpha: 0.5),

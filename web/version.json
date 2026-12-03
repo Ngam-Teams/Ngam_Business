@@ -1,6 +1,6 @@
 {
-  "version": "1.0.130",
-  "build_number": 110,
-  "released_at": "2026-12-03T04:10:31Z",
-  "changelog": "Baiki bug bar carian Tetapan melompat/tutup keyboard berulang kali di telefon (buang syarat maxWidth > maxHeight)"
+  "version": "1.0.131",
+  "build_number": 111,
+  "released_at": "2026-12-03T07:16:56Z",
+  "changelog": "Baiki overflow kad Pelan Langganan di Tetapan & tambah terjemahan penuh EN/MS"
 }
