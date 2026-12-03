@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import '../../../widgets/glass_toast.dart';
@@ -26,14 +27,16 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
 
   void _confirmPlanChange(SubscriptionTier newTier) {
     if (newTier == _currentTier) {
-      showGlassToast(context, 'This is already your active plan.');
+      showGlassToast(context, 'subscription.already_active'.tr());
       return;
     }
 
     final isUpgrade = newTier.index > _currentTier.index;
     final planName = _getPlanName(newTier);
     final price = _isAnnual ? _getAnnualMonthlyPrice(newTier) : _getMonthlyPrice(newTier);
-    final totalBilled = _isAnnual ? (newTier == SubscriptionTier.pro ? 'RM 468.00 / year' : 'RM 1,236.00 / year') : '$price / month';
+    final totalBilled = _isAnnual
+        ? 'subscription.per_year'.tr(args: [newTier == SubscriptionTier.pro ? 'RM 468.00' : 'RM 1,236.00'])
+        : 'subscription.per_month'.tr(args: [price]);
 
     showModalBottomSheet(
       context: context,
@@ -79,11 +82,15 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                isUpgrade ? 'Upgrade to $planName' : 'Switch to $planName',
+                                isUpgrade
+                                    ? 'subscription.upgrade_to'.tr(args: [planName])
+                                    : 'subscription.switch_to'.tr(args: [planName]),
                                 style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                               ),
                               Text(
-                                _isAnnual ? 'Billed annually ($totalBilled)' : 'Billed monthly ($totalBilled)',
+                                _isAnnual
+                                    ? 'subscription.billed_annually'.tr(args: [totalBilled])
+                                    : 'subscription.billed_monthly'.tr(args: [totalBilled]),
                                 style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13),
                               ),
                             ],
@@ -94,12 +101,15 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                     const SizedBox(height: 24),
 
                     // Payment Method selector
-                    const Text('Select Payment Method', style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600)),
+                    Text(
+                      'subscription.select_payment_method'.tr(),
+                      style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600),
+                    ),
                     const SizedBox(height: 12),
                     _buildPaymentOption(
                       id: 'fpx',
-                      title: 'FPX Online Banking',
-                      subtitle: 'Maybank2u, CIMB Clicks, Bank Islam, RHB, etc.',
+                      title: 'subscription.pay_fpx_title'.tr(),
+                      subtitle: 'subscription.pay_fpx_sub'.tr(),
                       icon: HugeIcons.strokeRoundedBuilding03,
                       selected: paymentMethod == 'fpx',
                       onTap: () => setModalState(() => paymentMethod = 'fpx'),
@@ -107,8 +117,8 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                     const SizedBox(height: 8),
                     _buildPaymentOption(
                       id: 'duitnow',
-                      title: 'DuitNow QR / E-Wallets',
-                      subtitle: 'Touch n Go, GrabPay, ShopeePay, MAE',
+                      title: 'subscription.pay_duitnow_title'.tr(),
+                      subtitle: 'subscription.pay_duitnow_sub'.tr(),
                       icon: HugeIcons.strokeRoundedQrCode,
                       selected: paymentMethod == 'duitnow',
                       onTap: () => setModalState(() => paymentMethod = 'duitnow'),
@@ -116,8 +126,8 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                     const SizedBox(height: 8),
                     _buildPaymentOption(
                       id: 'card',
-                      title: 'Credit / Debit Card',
-                      subtitle: 'Visa & MasterCard auto-debit',
+                      title: 'subscription.pay_card_title'.tr(),
+                      subtitle: 'subscription.pay_card_sub'.tr(),
                       icon: HugeIcons.strokeRoundedCreditCard,
                       selected: paymentMethod == 'card',
                       onTap: () => setModalState(() => paymentMethod = 'card'),
@@ -142,13 +152,15 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                           showGlassToast(
                             context,
                             isUpgrade
-                                ? 'Congratulations! You are now subscribed to $planName!'
-                                : 'Switched to $planName successfully.',
+                                ? 'subscription.subscribed_success'.tr(args: [planName])
+                                : 'subscription.switched_success'.tr(args: [planName]),
                             customColor: const Color(0xFF44CF6C),
                           );
                         },
                         child: Text(
-                          isUpgrade ? 'Confirm & Upgrade Now' : 'Confirm Plan Switch',
+                          isUpgrade
+                              ? 'subscription.confirm_upgrade_btn'.tr()
+                              : 'subscription.confirm_switch_btn'.tr(),
                           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                         ),
                       ),
@@ -156,7 +168,8 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                     const SizedBox(height: 8),
                     Center(
                       child: Text(
-                        'Cancel or change your subscription anytime with zero penalty.',
+                        'subscription.cancel_anytime_note'.tr(),
+                        textAlign: TextAlign.center,
                         style: TextStyle(color: Colors.white.withValues(alpha: 0.45), fontSize: 11),
                       ),
                     ),
@@ -210,11 +223,11 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
   String _getPlanName(SubscriptionTier tier) {
     switch (tier) {
       case SubscriptionTier.starter:
-        return 'Ngam Starter Free';
+        return 'subscription.plan_starter_name'.tr();
       case SubscriptionTier.pro:
-        return 'Ngam Pro';
+        return 'subscription.plan_pro'.tr();
       case SubscriptionTier.enterprise:
-        return 'Ngam Enterprise';
+        return 'subscription.plan_enterprise_name'.tr();
     }
   }
 
@@ -234,9 +247,9 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
       case SubscriptionTier.starter:
         return 'RM 0';
       case SubscriptionTier.pro:
-        return 'RM 39'; // Save 20%
+        return 'RM 39';
       case SubscriptionTier.enterprise:
-        return 'RM 103'; // Save 20%
+        return 'RM 103';
     }
   }
 
@@ -244,8 +257,8 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
   Widget build(BuildContext context) {
     return GlassScaffold(
       backgroundColor: const Color(0xFF0A0A14),
-      title: 'Subscription & Plans',
-      subtitle: 'Pelan langganan & keupayaan',
+      title: 'subscription.page_title'.tr(),
+      subtitle: 'subscription.page_subtitle'.tr(),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 68, 20, 40),
         child: Column(
@@ -270,17 +283,17 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                     GestureDetector(
                       onTap: () => setState(() => _isAnnual = false),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
                           color: !_isAnnual ? const Color(0xFF42A5F5) : Colors.transparent,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
-                          'Monthly Billing',
+                          'subscription.billing_monthly'.tr(),
                           style: TextStyle(
                             color: !_isAnnual ? Colors.white : Colors.white60,
                             fontWeight: FontWeight.bold,
-                            fontSize: 13,
+                            fontSize: 12.5,
                           ),
                         ),
                       ),
@@ -288,7 +301,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                     GestureDetector(
                       onTap: () => setState(() => _isAnnual = true),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
                           color: _isAnnual ? const Color(0xFF42A5F5) : Colors.transparent,
                           borderRadius: BorderRadius.circular(12),
@@ -297,11 +310,11 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'Annual Billing',
+                              'subscription.billing_annual'.tr(),
                               style: TextStyle(
                                 color: _isAnnual ? Colors.white : Colors.white60,
                                 fontWeight: FontWeight.bold,
-                                fontSize: 13,
+                                fontSize: 12.5,
                               ),
                             ),
                             const SizedBox(width: 6),
@@ -311,9 +324,9 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                                 color: const Color(0xFF44CF6C),
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: const Text(
-                                'SAVE 20%',
-                                style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 9),
+                              child: Text(
+                                'subscription.save_20'.tr(),
+                                style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 9),
                               ),
                             ),
                           ],
@@ -329,92 +342,96 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
             // 3 Subscription Cards
             _buildPlanCard(
               tier: SubscriptionTier.starter,
-              badge: 'FREE FOREVER',
+              badge: 'subscription.badge_free_forever'.tr(),
               badgeColor: Colors.white54,
               price: 'RM 0',
-              billingNote: 'Free starter tier',
-              tagline: 'Ideal for small stalls, kiosks & solo hawkers',
+              billingNote: 'subscription.starter_billing_note'.tr(),
+              tagline: 'subscription.starter_tagline'.tr(),
               features: [
-                '1 POS Terminal & Register',
-                'Up to 50 Menu Items',
-                'Standard DuitNow QR Generator',
-                'Basic Sales Overview',
-                '2 Staff Login Accounts',
-                'Standard Thermal Receipt Printing',
+                'subscription.f_starter_1'.tr(),
+                'subscription.f_starter_2'.tr(),
+                'subscription.f_starter_3'.tr(),
+                'subscription.f_starter_4'.tr(),
+                'subscription.f_starter_5'.tr(),
+                'subscription.f_starter_6'.tr(),
               ],
               lockedFeatures: [
-                'Live Order Board Display',
-                'Automated Z-Report & Cash Drawer Shift Logs',
-                'Custom QR Standee Colors & PDF',
-                'Multi-Outlet & Branch Aggregator',
+                'subscription.f_lock_1'.tr(),
+                'subscription.f_lock_2'.tr(),
+                'subscription.f_lock_3'.tr(),
+                'subscription.f_lock_4'.tr(),
               ],
             ),
             const SizedBox(height: 18),
 
             _buildPlanCard(
               tier: SubscriptionTier.pro,
-              badge: 'MOST POPULAR • RECOMMENDED',
+              badge: 'subscription.badge_popular'.tr(),
               badgeColor: const Color(0xFF42A5F5),
               price: _isAnnual ? 'RM 39' : 'RM 49',
-              billingNote: _isAnnual ? '/ month Billed Annually RM 468' : '/ month',
-              tagline: 'For fast-growing cafes, restaurants & retail shops',
+              billingNote: _isAnnual
+                  ? 'subscription.pro_billing_annual'.tr()
+                  : 'subscription.pro_billing_monthly'.tr(),
+              tagline: 'subscription.pro_tagline'.tr(),
               isHighlighted: true,
               features: [
-                'Unlimited Menu Items & Categories',
-                'Live Order Board Integration',
-                'Full Cash Drawer Audits & Shift Z-Reports',
-                'Custom QR Standee Branding & Color Picker',
-                'Thermal Printer Bluetooth/LAN Integration',
-                'Hourly Sales Analytics & Peak Heatmap',
-                'Unlimited Staff Accounts with Role PINs',
-                'Priority Cloud Data Sync',
+                'subscription.f_pro_1'.tr(),
+                'subscription.f_pro_2'.tr(),
+                'subscription.f_pro_3'.tr(),
+                'subscription.f_pro_4'.tr(),
+                'subscription.f_pro_5'.tr(),
+                'subscription.f_pro_6'.tr(),
+                'subscription.f_pro_7'.tr(),
+                'subscription.f_pro_8'.tr(),
               ],
               lockedFeatures: [
-                'Multi-Outlet & Branch Aggregator',
-                'Automated WhatsApp Marketing Blasts',
+                'subscription.f_lock_4'.tr(),
+                'subscription.f_lock_pro_2'.tr(),
               ],
             ),
             const SizedBox(height: 18),
 
             _buildPlanCard(
               tier: SubscriptionTier.enterprise,
-              badge: 'MULTI-OUTLET & CHAIN',
+              badge: 'subscription.badge_enterprise'.tr(),
               badgeColor: const Color(0xFFAB47BC),
               price: _isAnnual ? 'RM 103' : 'RM 129',
-              billingNote: _isAnnual ? '/ month (Billed RM 1,236 / year)' : '/ month',
-              tagline: 'For franchises, multi-branch outlets & food courts',
+              billingNote: _isAnnual
+                  ? 'subscription.ent_billing_annual'.tr()
+                  : 'subscription.ent_billing_monthly'.tr(),
+              tagline: 'subscription.ent_tagline'.tr(),
               features: [
-                'Everything in Ngam Pro included',
-                'Multi-Branch Consolidated Dashboard',
-                'Centralized Warehouse & Stock Transfers',
-                'Automated Customer WhatsApp/SMS Marketing',
-                '0% Platform Fee on Customer App Orders',
-                'Dedicated 24/7 Account Manager & WhatsApp VIP',
-                'Custom Data Export API Excel Accounting',
+                'subscription.f_ent_1'.tr(),
+                'subscription.f_ent_2'.tr(),
+                'subscription.f_ent_3'.tr(),
+                'subscription.f_ent_4'.tr(),
+                'subscription.f_ent_5'.tr(),
+                'subscription.f_ent_6'.tr(),
+                'subscription.f_ent_7'.tr(),
               ],
               lockedFeatures: [],
             ),
             const SizedBox(height: 32),
 
             // FAQ Accordion Section
-            const Text(
-              'Frequently Asked Questions',
-              style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+            Text(
+              'subscription.faq_title'.tr(),
+              style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
             _buildFaqTile(
-              question: 'Can I cancel or switch my plan anytime?',
-              answer: 'Yes! There are no lock-in contracts. You can upgrade, downgrade, or cancel your subscription at any moment directly from this page.',
+              question: 'subscription.faq_q1'.tr(),
+              answer: 'subscription.faq_a1'.tr(),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             _buildFaqTile(
-              question: 'What happens to my transaction data if I change plans?',
-              answer: 'All your past orders, customer records, and financial receipts are permanently stored and safe. You will never lose historical data.',
+              question: 'subscription.faq_q2'.tr(),
+              answer: 'subscription.faq_a2'.tr(),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             _buildFaqTile(
-              question: 'What payment methods are supported for subscriptions?',
-              answer: 'We support FPX online banking all Malaysian banks, DuitNow QR, e-wallets, and Visa / MasterCard debit and credit cards.',
+              question: 'subscription.faq_q3'.tr(),
+              answer: 'subscription.faq_a3'.tr(),
             ),
             const SizedBox(height: 40),
           ],
@@ -472,13 +489,18 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                             color: const Color(0xFF44CF6C),
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Text('ACTIVE', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 10)),
+                          child: Text(
+                            'subscription.status_active'.tr(),
+                            style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 10),
+                          ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      _currentTier == SubscriptionTier.starter ? 'Free Plan • Zero monthly charges' : 'Active billing • Renews automatically',
+                      _currentTier == SubscriptionTier.starter
+                          ? 'subscription.hero_free_desc'.tr()
+                          : 'subscription.hero_paid_desc'.tr(),
                       style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12),
                     ),
                   ],
@@ -489,13 +511,31 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
           const Divider(height: 28, color: Colors.white12),
 
           // Quota & Resource Usage
-          const Text('Plan Quota & Resource Usage:', style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+          Text(
+            'subscription.quota_title'.tr(),
+            style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
+          ),
           const SizedBox(height: 12),
-          _buildUsageBar('Menu Items', 15, _currentTier == SubscriptionTier.starter ? 50 : 999, '15 / 50 items'),
+          _buildUsageBar(
+            'subscription.quota_menu'.tr(),
+            15,
+            _currentTier == SubscriptionTier.starter ? 50 : 999,
+            'subscription.quota_items_fmt'.tr(args: ['15', '50']),
+          ),
           const SizedBox(height: 8),
-          _buildUsageBar('Staff Logins', 2, _currentTier == SubscriptionTier.starter ? 2 : 999, '2 / 2 accounts'),
+          _buildUsageBar(
+            'subscription.quota_staff'.tr(),
+            2,
+            _currentTier == SubscriptionTier.starter ? 2 : 999,
+            'subscription.quota_accounts_fmt'.tr(args: ['2', '2']),
+          ),
           const SizedBox(height: 8),
-          _buildUsageBar('Monthly Orders', 480, _currentTier == SubscriptionTier.starter ? 1000 : 9999, '480 / 1,000 orders'),
+          _buildUsageBar(
+            'subscription.quota_orders'.tr(),
+            480,
+            _currentTier == SubscriptionTier.starter ? 1000 : 9999,
+            'subscription.quota_orders_fmt'.tr(args: ['480', '1,000']),
+          ),
         ],
       ),
     );
@@ -512,7 +552,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
           children: [
             Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12)),
             Text(
-              limit >= 999 ? '$used Unlimited' : display,
+              limit >= 999 ? 'subscription.quota_unlimited'.tr(args: ['$used']) : display,
               style: TextStyle(color: isFull ? const Color(0xFFEF4444) : Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
             ),
           ],
@@ -565,51 +605,63 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: badgeColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: badgeColor.withValues(alpha: 0.4)),
-                ),
-                child: Text(
-                  badge,
-                  style: TextStyle(color: badgeColor, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.5),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: badgeColor.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: badgeColor.withValues(alpha: 0.4)),
+                  ),
+                  child: Text(
+                    badge,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: badgeColor, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.5),
+                  ),
                 ),
               ),
-              if (isCurrent)
+              if (isCurrent) ...[
+                const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: const Color(0xFF44CF6C),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.check, size: 12, color: Colors.black),
-                      SizedBox(width: 4),
-                      Text('CURRENT', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 10)),
+                      const Icon(Icons.check, size: 12, color: Colors.black),
+                      const SizedBox(width: 4),
+                      Text(
+                        'subscription.badge_current'.tr(),
+                        style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 10),
+                      ),
                     ],
                   ),
                 ),
+              ],
             ],
           ),
           const SizedBox(height: 14),
 
           // Price row
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: 6,
+            runSpacing: 2,
             children: [
               Text(
                 price,
                 style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900),
               ),
-              const SizedBox(width: 6),
-              Text(
-                billingNote,
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 5),
+                child: Text(
+                  billingNote,
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13),
+                ),
               ),
             ],
           ),
@@ -673,8 +725,10 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
               onPressed: isCurrent ? null : () => _confirmPlanChange(tier),
               child: Text(
                 isCurrent
-                    ? 'Current Active Plan'
-                    : (tier.index > _currentTier.index ? 'Upgrade to ${_getPlanName(tier)}' : 'Switch to ${_getPlanName(tier)}'),
+                    ? 'subscription.btn_current_active'.tr()
+                    : (tier.index > _currentTier.index
+                        ? 'subscription.upgrade_to'.tr(args: [_getPlanName(tier)])
+                        : 'subscription.switch_to'.tr(args: [_getPlanName(tier)])),
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
               ),
             ),
@@ -689,23 +743,34 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
       decoration: BoxDecoration(
         color: const Color(0xFF141424),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
-      child: ExpansionTile(
-        tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-        childrenPadding: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
-        iconColor: const Color(0xFF42A5F5),
-        collapsedIconColor: Colors.white54,
-        title: Text(
-          question,
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
-        ),
-        children: [
-          Text(
-            answer,
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12, height: 1.4),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: Theme(
+          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            shape: const Border(),
+            collapsedShape: const Border(),
+            tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            childrenPadding: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
+            iconColor: const Color(0xFF42A5F5),
+            collapsedIconColor: Colors.white54,
+            title: Text(
+              question,
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
+            ),
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  answer,
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 12, height: 1.45),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

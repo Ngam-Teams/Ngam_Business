@@ -1,6 +1,6 @@
 {
-  "version": "1.0.131",
-  "build_number": 111,
-  "released_at": "2026-12-03T07:16:56Z",
-  "changelog": "Baiki overflow kad Pelan Langganan di Tetapan & tambah terjemahan penuh EN/MS"
+  "version": "1.0.132",
+  "build_number": 112,
+  "released_at": "2026-12-03T11:16:34Z",
+  "changelog": "Halaman Pelan Langganan: l10n penuh EN/MS & baiki kotak FAQ (buang garisan divider putih pada ExpansionTile)"
 }
