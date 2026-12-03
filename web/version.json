@@ -1,6 +1,6 @@
 {
-  "version": "1.0.140",
-  "build_number": 120,
-  "released_at": "2026-12-03T17:05:56Z",
-  "changelog": "Gantikan pengimbas POS sedia ada dengan pengimbas penuh skrin futuristik 1:1 (sokong imbas galeri Web/PWA + sheet glass Manual/Ahli/Baucar)"
+  "version": "1.0.141",
+  "build_number": 121,
+  "released_at": "2026-12-03T17:43:38Z",
+  "changelog": "Betulkan tab Janji Temu dalam Pesanan Ngam Business yang kosong/hilang pada Web PWA dengan membuang nested Scaffold/Stack apabila AppointmentsPage dibenamkan dalam IndexedStack."
 }

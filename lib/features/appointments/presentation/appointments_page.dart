@@ -1824,20 +1824,12 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
 
   @override
   Widget build(BuildContext context) {
-    final scaffold = Scaffold(
-      backgroundColor: widget.isEmbedded ? Colors.transparent : const Color(0xFF0A0A14),
-      body: SafeArea(
-        top: !widget.isEmbedded,
-        child: Stack(
-          children: [
-            Padding(
-              padding: EdgeInsets.only(top: widget.isEmbedded ? 0 : 68),
-              child: Column(
-                children: [
-                  // QR Check-In Bar & Manual New Appointment Button
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(widget.isEmbedded ? 0 : 20, 4, widget.isEmbedded ? 0 : 20, 10),
-                    child: Row(
+    final contentColumn = Column(
+      children: [
+        // QR Check-In Bar & Manual New Appointment Button
+        Padding(
+          padding: EdgeInsets.fromLTRB(widget.isEmbedded ? 0 : 20, 4, widget.isEmbedded ? 0 : 20, 10),
+          child: Row(
                       children: [
                         Expanded(
                           child: InkWell(
@@ -2084,21 +2076,29 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                                 children: [
                                   const Icon(Icons.access_time_rounded, size: 14, color: Colors.white54),
                                   const SizedBox(width: 6),
-                                  Text(
-                                    appt['dateTime'],
-                                    style: const TextStyle(color: Colors.white70, fontSize: 13),
+                                  Flexible(
+                                    child: Text(
+                                      (appt['dateTime'] ?? '').toString(),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(color: Colors.white70, fontSize: 13),
+                                    ),
                                   ),
-                                  const SizedBox(width: 16),
+                                  const SizedBox(width: 12),
                                   const Icon(Icons.person_outline_rounded, size: 14, color: Colors.white54),
                                   const SizedBox(width: 4),
-                                  Text(
-                                    appt['staff'],
-                                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                                  Flexible(
+                                    child: Text(
+                                      (appt['staff'] ?? '').toString(),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(color: Colors.white54, fontSize: 12),
+                                    ),
                                   ),
                                 ],
                               ),
 
-                              if ((appt['notes'] ?? '').isNotEmpty) ...[
+                              if ((appt['notes'] ?? '').toString().isNotEmpty) ...[
                                 const SizedBox(height: 8),
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -2153,11 +2153,11 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        'Deposit: RM ${(appt['deposit'] as double).toStringAsFixed(2)}',
+                                        'Deposit: RM ${((appt['deposit'] as num?)?.toDouble() ?? 0.0).toStringAsFixed(2)}',
                                         style: const TextStyle(color: Color(0xFF44CF6C), fontSize: 12, fontWeight: FontWeight.bold),
                                       ),
                                       Text(
-                                        'Jumlah: RM ${(appt['price'] as double).toStringAsFixed(2)}',
+                                        'Jumlah: RM ${((appt['price'] as num?)?.toDouble() ?? 0.0).toStringAsFixed(2)}',
                                         style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900),
                                       ),
                                     ],
@@ -2240,21 +2240,35 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                   ),
                 ),
             ),
-                ],
-              ),
+      ],
+    );
+
+    if (widget.isEmbedded) {
+      return Material(
+        type: MaterialType.transparency,
+        child: contentColumn,
+      );
+    }
+
+    final scaffold = Scaffold(
+      backgroundColor: const Color(0xFF0A0A14),
+      body: SafeArea(
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 68),
+              child: contentColumn,
             ),
-            if (!widget.isEmbedded)
-              const FloatingTopBar(
-                title: 'Tempahan & Temu Janji',
-                subtitle: 'Slot temu janji & servis',
-                fallbackRoute: '/home',
-              ),
+            const FloatingTopBar(
+              title: 'Tempahan & Temu Janji',
+              subtitle: 'Slot temu janji & servis',
+              fallbackRoute: '/home',
+            ),
           ],
         ),
       ),
     );
 
-    if (widget.isEmbedded) return scaffold;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
