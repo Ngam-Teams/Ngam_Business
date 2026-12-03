@@ -371,7 +371,15 @@
     "choose_payment_method": "Pilih Kaedah Bayaran",
     "quick_cash": "Tunai",
     "quick_card": "Kad/EDC",
-    "quick_split": "Pecah Bil"
+    "quick_split": "Pecah Bil",
+    "scanner_point_title": "Halakan kamera ke QR Ahli, Baucar atau Ganjaran",
+    "scanner_point_sub": "Kesan automatik QR ahli, kod promosi & penebusan ganjaran",
+    "scanner_gallery_btn": "Galeri",
+    "scanner_manual_hub_btn": "Manual / Ahli / Baucar",
+    "scanner_resolving": "Mengesahkan kod...",
+    "scanner_gallery_no_qr": "Tiada kod QR dikesan dalam gambar ini.",
+    "scanner_manual_hint": "Taip no. telefon, kod baucar atau QR...",
+    "scanner_process_btn": "Proses"
   },
   "queue": {
     "title": "Pengurusan Giliran",
@@ -2426,5 +2434,10 @@
     "kds_sound_on": "Bunyi Aktif",
     "kds_sound_off": "Bisu",
     "kds_filter_prefix": "Tapis: {}"
+  },
+  "scanner": {
+    "tab_select_member": "Pilih Ahli",
+    "tab_register": "+ Daftar",
+    "tab_vouchers": "Baucar"
   }
 }

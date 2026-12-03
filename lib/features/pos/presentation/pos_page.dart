@@ -13,7 +13,6 @@ import '../../customers/data/membership_service.dart';
 import 'widgets/split_payment_sheet.dart';
 import 'widgets/payment_terminal_modal.dart';
 import 'widgets/dynamic_pos_scanner_modal.dart';
-import '../../orders/presentation/widgets/order_pickup_qr_scanner_screen.dart';
 import 'widgets/pos_enterprise_modals.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../../widgets/modal_sheet.dart';
@@ -1350,38 +1349,6 @@ class _PosPageState extends State<PosPage> {
                     errorBorder: InputBorder.none,
                     disabledBorder: InputBorder.none,
                     focusedErrorBorder: InputBorder.none,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              GestureDetector(
-                onTap: () async {
-                  final confirmed = await Navigator.push<bool>(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const OrderPickupQrScannerScreen(allOrders: []),
-                    ),
-                  );
-                  if (confirmed == true && mounted) {
-                    _loadMenu();
-                  }
-                },
-                child: Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF00E5FF).withValues(alpha: 0.14),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: const Color(0xFF00E5FF).withValues(alpha: 0.35),
-                    ),
-                  ),
-                  child: const Center(
-                    child: HugeIcon(
-                      icon: HugeIcons.strokeRoundedQrCode,
-                      color: Color(0xFF00E5FF),
-                      size: 17,
-                    ),
                   ),
                 ),
               ),

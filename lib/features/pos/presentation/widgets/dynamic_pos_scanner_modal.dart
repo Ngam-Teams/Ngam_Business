@@ -1,12 +1,18 @@
+import 'dart:ui';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:hugeicons/hugeicons.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/services/sound_service.dart';
 import '../../../../core/utils/camera_cleanup.dart';
 import '../../../../core/utils/ngam_ref.dart';
+import '../../../../core/utils/web_qr_decoder/web_qr_decoder.dart';
+import '../../../../widgets/glass_nav_button.dart';
+import '../../../../widgets/glass_toast.dart';
 import '../../../customers/data/membership_service.dart';
 import '../../../promotions/data/voucher_service.dart';
 import '../../../promotions/models/voucher_model.dart';
@@ -95,13 +101,14 @@ class DynamicPosScannerModal extends StatefulWidget {
     List<ProductModel> availableProducts = const [],
     CustomerMember? currentMember,
   }) async {
-    return await showDialog<DynamicScanResult>(
-      context: context,
-      barrierDismissible: true,
-      builder: (ctx) => DynamicPosScannerModal(
-        currentSubtotal: currentSubtotal,
-        availableProducts: availableProducts,
-        currentMember: currentMember,
+    return await Navigator.of(context).push<DynamicScanResult>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (ctx) => DynamicPosScannerModal(
+          currentSubtotal: currentSubtotal,
+          availableProducts: availableProducts,
+          currentMember: currentMember,
+        ),
       ),
     );
   }
@@ -118,8 +125,10 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
   final VoucherService _voucherService = VoucherService();
 
   late AnimationController _laserAnim;
-  int _activeTab = 0; // 0: Auto Scanner HUD, 1: Pilih Ahli, 2: Daftar Baru, 3: Baucar & Reward
+  int _activeTab = 1; // 1: Pilih Ahli, 2: Daftar Baru, 3: Baucar & Reward (in bottom tools sheet)
+  bool _showToolsSheet = false;
   bool _isResolving = false;
+  bool _isProcessingImage = false;
   String? _statusError;
 
   // Camera Scanner on Tablet / Phone
@@ -159,11 +168,6 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
     }
 
     _loadActiveVouchers();
-
-    // Auto-focus the input field so physical scanner guns immediately work!
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _inputFocus.requestFocus();
-    });
   }
 
   @override
@@ -474,47 +478,556 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
     return false;
   }
 
+  Future<void> _pickFromGallery() async {
+    if (_isProcessingImage || _isResolving) return;
+    try {
+      final ImagePicker picker = ImagePicker();
+      final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+      if (image == null || !mounted) return;
+
+      setState(() => _isProcessingImage = true);
+
+      if (kIsWeb) {
+        final bytes = await image.readAsBytes();
+        final String? decoded = await decodeQrFromImageBytesWeb(bytes);
+        if (decoded != null && decoded.trim().isNotEmpty) {
+          await _resolveCode(decoded);
+          return;
+        }
+      } else if (_cameraController != null) {
+        final BarcodeCapture? capture = await _cameraController!.analyzeImage(image.path);
+        if (capture != null && capture.barcodes.isNotEmpty) {
+          for (final barcode in capture.barcodes) {
+            final code = barcode.rawValue;
+            if (code != null && code.trim().isNotEmpty) {
+              await _resolveCode(code);
+              return;
+            }
+          }
+        }
+      }
+
+      if (mounted) {
+        showGlassToast(context, 'pos.scanner_gallery_no_qr'.tr(), isError: true);
+      }
+    } catch (e) {
+      if (mounted) {
+        showGlassToast(context, e.toString(), isError: true);
+      }
+    } finally {
+      if (mounted) setState(() => _isProcessingImage = false);
+    }
+  }
+
   // ---------------------------------------------------------------------------
-  // Build UI
+  // Build UI — 1:1 Full-Screen Futuristic Scanner (OrderPickupQrScannerScreen)
   // ---------------------------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-      child: Container(
-        width: 580,
-        constraints: const BoxConstraints(maxHeight: 680),
-        decoration: BoxDecoration(
-          color: const Color(0xFF10131E),
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(
-            color: const Color(0xFF00C853).withValues(alpha: 0.35),
-            width: 1.5,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF00C853).withValues(alpha: 0.15),
-              blurRadius: 40,
-              offset: const Offset(0, 16),
+    return Scaffold(
+      backgroundColor: Colors.black,
+      resizeToAvoidBottomInset: true,
+      body: Stack(
+        children: [
+          // 1. Live Full-Screen Camera Viewfinder
+          if (_isCameraSupported && _cameraController != null && _isCameraActive)
+            MobileScanner(
+              controller: _cameraController!,
+              onDetect: _onBarcodeDetected,
+              errorBuilder: (context, error) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(32.0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const HugeIcon(
+                          icon: HugeIcons.strokeRoundedCameraOff01,
+                          color: Colors.white54,
+                          size: 56,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'pos.scanner_manual_hub_btn'.tr(),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white70, fontSize: 13.5),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            )
+          else
+            Container(color: const Color(0xFF0A0E1A)),
+
+          // 2. Dark Punch-Hole Reticle & Animated Cyan Laser
+          _buildScannerOverlay(context),
+
+          // 3. Top Floating Glass Action Bar (1:1 OrderPickupQrScannerScreen)
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  GlassNavButton.close(
+                    context: context,
+                    isDark: true,
+                    size: 42,
+                    iconSize: 22,
+                  ),
+                  GlassNavPill(
+                    isDark: true,
+                    items: [
+                      GlassNavPillItem(
+                        icon: HugeIcons.strokeRoundedImage01,
+                        tooltip: 'pos.scanner_gallery_btn'.tr(),
+                        onTap: _pickFromGallery,
+                      ),
+                      GlassNavPillItem(
+                        icon: _torchOn ? HugeIcons.strokeRoundedFlash : HugeIcons.strokeRoundedFlashOff,
+                        iconColor: _torchOn ? Colors.amber : Colors.white,
+                        onTap: _toggleTorch,
+                      ),
+                      GlassNavPillItem(
+                        icon: Icons.cameraswitch_rounded,
+                        onTap: _switchCamera,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+          ),
+
+          // 4. Bottom Glass Instructions Banner
+          if (!_showToolsSheet)
+            Positioned(
+              bottom: 112,
+              left: 24,
+              right: 24,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(22),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.65),
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(color: const Color(0xFF00E5FF).withValues(alpha: 0.3), width: 1.2),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF00E5FF).withValues(alpha: 0.12),
+                          blurRadius: 18,
+                          spreadRadius: 1,
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          children: [
+                            const HugeIcon(
+                              icon: HugeIcons.strokeRoundedQrCode,
+                              color: Color(0xFF00E5FF),
+                              size: 22,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'pos.scanner_point_title'.tr(),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'pos.scanner_point_sub'.tr(),
+                                    style: const TextStyle(
+                                      color: Colors.white60,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (_statusError != null) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            _statusError!,
+                            style: const TextStyle(
+                              color: Color(0xFFFF6B6B),
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+          // 5. Bottom Actions Row (Gallery + Manual / Member / Voucher Hub)
+          if (!_showToolsSheet)
+            Positioned(
+              bottom: 38,
+              left: 20,
+              right: 20,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      backgroundColor: Colors.black.withValues(alpha: 0.65),
+                      side: const BorderSide(color: Colors.white30),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    ),
+                    onPressed: _pickFromGallery,
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedImage01, size: 18, color: Color(0xFF42A5F5)),
+                    label: Text(
+                      'pos.scanner_gallery_btn'.tr(),
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        foregroundColor: const Color(0xFF0A0E1A),
+                        backgroundColor: const Color(0xFF00E5FF),
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _showToolsSheet = true;
+                          if (_activeTab == 0) _activeTab = 1;
+                        });
+                      },
+                      icon: const HugeIcon(icon: HugeIcons.strokeRoundedKeyboard, size: 18, color: Color(0xFF0A0E1A)),
+                      label: Text(
+                        'pos.scanner_manual_hub_btn'.tr(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12.5),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+          // 6. Slide-Up Glass POS Tools Sheet (Manual Code + Pilih Ahli + Daftar Ahli + Baucar & Ganjaran)
+          if (_showToolsSheet) _buildPosToolsSheet(context),
+
+          // 7. Loading Overlay
+          if (_isResolving || _isProcessingImage)
+            Container(
+              color: Colors.black54,
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const CircularProgressIndicator(color: Color(0xFF00E5FF)),
+                    const SizedBox(height: 16),
+                    Text(
+                      'pos.scanner_resolving'.tr(),
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildScannerOverlay(BuildContext context) {
+    return Stack(
+      children: [
+        ColorFiltered(
+          colorFilter: ColorFilter.mode(
+            Colors.black.withValues(alpha: 0.55),
+            BlendMode.srcOut,
+          ),
+          child: Stack(
             children: [
-              _buildHeader(),
-              _buildTabBar(),
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-                  child: _buildCurrentTabContent(),
+              Container(
+                decoration: const BoxDecoration(
+                  color: Colors.black,
+                  backgroundBlendMode: BlendMode.dstOut,
+                ),
+              ),
+              Align(
+                alignment: Alignment.center,
+                child: Container(
+                  width: 250,
+                  height: 250,
+                  decoration: BoxDecoration(
+                    color: Colors.red,
+                    borderRadius: BorderRadius.circular(36),
+                  ),
                 ),
               ),
             ],
+          ),
+        ),
+        Align(
+          alignment: Alignment.center,
+          child: SizedBox(
+            width: 250,
+            height: 250,
+            child: Stack(
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(36),
+                    border: Border.all(
+                      color: const Color(0xFF00E5FF).withValues(alpha: 0.85),
+                      width: 2.2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF00E5FF).withValues(alpha: 0.22),
+                        blurRadius: 18,
+                      ),
+                    ],
+                  ),
+                ),
+                AnimatedBuilder(
+                  animation: _laserAnim,
+                  builder: (_, __) {
+                    return Positioned(
+                      top: 24 + (_laserAnim.value * 200),
+                      left: 18,
+                      right: 18,
+                      child: Container(
+                        height: 2.5,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(4),
+                          gradient: const LinearGradient(
+                            colors: [
+                              Colors.transparent,
+                              Color(0xFF00E5FF),
+                              Colors.transparent,
+                            ],
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF00E5FF).withValues(alpha: 0.8),
+                              blurRadius: 10,
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPosToolsSheet(BuildContext context) {
+    final maxH = MediaQuery.sizeOf(context).height * 0.78;
+    return Positioned.fill(
+      child: Stack(
+        children: [
+          GestureDetector(
+            onTap: () => setState(() => _showToolsSheet = false),
+            child: Container(color: Colors.black.withValues(alpha: 0.55)),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                child: Container(
+                  constraints: BoxConstraints(maxHeight: maxH),
+                  padding: EdgeInsets.fromLTRB(18, 12, 18, MediaQuery.viewInsetsOf(context).bottom + 20),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF10131E).withValues(alpha: 0.92),
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+                    border: Border(
+                      top: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Drag handle + close
+                      Row(
+                        children: [
+                          const Spacer(),
+                          Container(
+                            width: 40,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: Colors.white24,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                          Expanded(
+                            child: Align(
+                              alignment: Alignment.centerRight,
+                              child: IconButton(
+                                visualDensity: VisualDensity.compact,
+                                onPressed: () => setState(() => _showToolsSheet = false),
+                                icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 20),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      // Manual code input bar
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _inputCtrl,
+                              focusNode: _inputFocus,
+                              onSubmitted: _resolveCode,
+                              style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                              decoration: InputDecoration(
+                                hintText: 'pos.scanner_manual_hint'.tr(),
+                                hintStyle: const TextStyle(color: Colors.white38, fontSize: 12.5),
+                                prefixIcon: const Padding(
+                                  padding: EdgeInsets.all(11),
+                                  child: HugeIcon(
+                                    icon: HugeIcons.strokeRoundedSearch01,
+                                    color: Color(0xFF00E5FF),
+                                    size: 17,
+                                  ),
+                                ),
+                                filled: true,
+                                fillColor: Colors.white.withValues(alpha: 0.06),
+                                isDense: true,
+                                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: const BorderSide(color: Color(0xFF00E5FF)),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF00E5FF),
+                              foregroundColor: const Color(0xFF0A0E1A),
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                              elevation: 0,
+                            ),
+                            onPressed: () => _resolveCode(_inputCtrl.text),
+                            child: Text(
+                              'pos.scanner_process_btn'.tr(),
+                              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12.5),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (_statusError != null) ...[
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            _statusError!,
+                            style: const TextStyle(color: Color(0xFFFF6B6B), fontSize: 11.5, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+                      // Clean 3-tab selector (Pilih Ahli, Daftar Baru, Baucar & Ganjaran)
+                      Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.05),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Row(
+                          children: [
+                            _buildSheetTab(1, 'scanner.tab_select_member'.tr()),
+                            _buildSheetTab(2, 'scanner.tab_register'.tr()),
+                            _buildSheetTab(3, 'scanner.tab_vouchers'.tr()),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Flexible(
+                        child: SingleChildScrollView(
+                          child: _activeTab == 2
+                              ? _buildRegisterWalkInTab()
+                              : (_activeTab == 3
+                                  ? _buildVouchersAndRewardsTab()
+                                  : _buildSelectMemberTab()),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSheetTab(int idx, String label) {
+    final active = _activeTab == idx;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => setState(() => _activeTab = idx),
+        behavior: HitTestBehavior.opaque,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
+          decoration: BoxDecoration(
+            color: active ? const Color(0xFF00E5FF).withValues(alpha: 0.16) : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+            border: active ? Border.all(color: const Color(0xFF00E5FF).withValues(alpha: 0.45)) : null,
+          ),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: active ? const Color(0xFF00E5FF) : Colors.white60,
+              fontSize: 11.5,
+              fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+            ),
           ),
         ),
       ),

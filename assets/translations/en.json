@@ -371,7 +371,15 @@
     "choose_payment_method": "Choose Payment Method",
     "quick_cash": "Cash",
     "quick_card": "Card/EDC",
-    "quick_split": "Split Bill"
+    "quick_split": "Split Bill",
+    "scanner_point_title": "Point camera at Member, Voucher or Reward QR",
+    "scanner_point_sub": "Auto-detects member phone/QR, promo codes & reward redemptions",
+    "scanner_gallery_btn": "Gallery",
+    "scanner_manual_hub_btn": "Manual / Member / Voucher",
+    "scanner_resolving": "Verifying code...",
+    "scanner_gallery_no_qr": "No QR code detected in this image.",
+    "scanner_manual_hint": "Enter phone number, voucher code, or QR...",
+    "scanner_process_btn": "Apply"
   },
   "queue": {
     "title": "Queue Management",
@@ -2426,5 +2434,10 @@
     "kds_sound_on": "Alert On",
     "kds_sound_off": "Muted",
     "kds_filter_prefix": "Filter: {}"
+  },
+  "scanner": {
+    "tab_select_member": "Members",
+    "tab_register": "+ Register",
+    "tab_vouchers": "Vouchers"
   }
 }

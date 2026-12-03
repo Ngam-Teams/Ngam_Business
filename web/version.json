@@ -1,6 +1,6 @@
 {
-  "version": "1.0.139",
-  "build_number": 119,
-  "released_at": "2026-12-03T15:32:10Z",
-  "changelog": "Baiki imbasan QR daripada galeri di Web/PWA (BarcodeDetector + jsQR fallback) & tambah butang pengimbas QR terus pada bar carian POS"
+  "version": "1.0.140",
+  "build_number": 120,
+  "released_at": "2026-12-03T17:05:56Z",
+  "changelog": "Gantikan pengimbas POS sedia ada dengan pengimbas penuh skrin futuristik 1:1 (sokong imbas galeri Web/PWA + sheet glass Manual/Ahli/Baucar)"
 }
