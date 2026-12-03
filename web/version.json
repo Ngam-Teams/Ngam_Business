@@ -1,6 +1,6 @@
 {
-  "version": "1.0.136",
-  "build_number": 116,
-  "released_at": "2026-12-03T13:25:59Z",
-  "changelog": "Selaraskan PaymentMethodFormatter tepat mengikut saluran rasmi CHIP-in-Asia Online Payments sahaja (FPX, FPX B2B, Visa/Mastercard/Maestro, Google Pay, Apple Pay, DuitNow QR, TnG, GrabPay, ShopeePay/shopee_pay, Maybank QRPay, Boost, Atome, SPayLater, Crypto) dan buang saluran yang tidak disokong CHIP."
+  "version": "1.0.137",
+  "build_number": 117,
+  "released_at": "2026-12-03T13:57:00Z",
+  "changelog": "Baiki pepijat kritikal tab Tempahan (Bookings) kosong di halaman Pesanan: tambah HTTP REST fallback + Postgres Changes Realtime + pull-to-refresh + lencana bilangan tempahan aktif pada tab Tempahan, dan pastikan semua tempahan yang telah dibayar (paid) sentiasa dipaparkan walaupun status masih holding."
 }

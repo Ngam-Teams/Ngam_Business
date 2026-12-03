@@ -177,7 +177,32 @@ class _StoreHubPageState extends State<StoreHubPage> {
       }, onError: (_) {});
     } catch (_) {}
 
-    // 2. Live Pending Bookings count
+    // 2. Live Pending Bookings count (HTTP fallback + Realtime stream + sertakan holding yang sudah paid!)
+    int countActiveBookings(List<dynamic> rows) {
+      return rows.where((b) {
+        if (b is! Map) return false;
+        final st = (b['status'] ?? '').toString().toLowerCase();
+        final meta = b['booking_metadata'] is Map ? b['booking_metadata'] as Map : const {};
+        final paySt = (meta['payment_status'] ?? '').toString().toLowerCase();
+        if (paySt == 'paid' && st != 'completed' && st != 'cancelled') return true;
+        if (st != 'pending' && st != 'confirmed' && st != 'in_progress') return false;
+        return paySt != 'pending';
+      }).length;
+    }
+
+    db
+        .from('bookings')
+        .select('id, status, booking_metadata')
+        .eq('business_id', businessId)
+        .limit(120)
+        .then((rows) {
+      if (!mounted) return;
+      final count = countActiveBookings(rows as List);
+      if (count != _pendingBookingsCount) {
+        setState(() => _pendingBookingsCount = count);
+      }
+    }).catchError((_) {});
+
     _bookingSub?.cancel();
     try {
       _bookingSub = db
@@ -186,13 +211,7 @@ class _StoreHubPageState extends State<StoreHubPage> {
           .eq('business_id', businessId)
           .listen((rows) {
         if (!mounted) return;
-        final count = rows.where((b) {
-          final st = (b['status'] ?? '').toString().toLowerCase();
-          if (st != 'pending' && st != 'confirmed') return false;
-          final meta = b['booking_metadata'] is Map ? b['booking_metadata'] as Map : const {};
-          final paySt = (meta['payment_status'] ?? '').toString().toLowerCase();
-          return paySt != 'pending';
-        }).length;
+        final count = countActiveBookings(rows);
         if (count != _pendingBookingsCount) {
           setState(() => _pendingBookingsCount = count);
         }

@@ -164,8 +164,11 @@ class AnalyticsService {
       }
       for (final rb in recentBookings) {
         final row = Map<String, dynamic>.from(rb as Map);
-        final st = (row['status'] ?? 'pending').toString().toLowerCase();
-        if (st == 'holding') continue;
+        final rawSt = (row['status'] ?? 'pending').toString().toLowerCase();
+        final meta = row['booking_metadata'] is Map ? row['booking_metadata'] as Map : const {};
+        final paySt = (meta['payment_status'] ?? '').toString().toLowerCase();
+        if (rawSt == 'holding' && paySt != 'paid') continue;
+        final st = (rawSt == 'holding' && paySt == 'paid') ? 'pending' : rawSt;
         final svc = (row['service_name'] ?? '').toString().trim();
         final cust = (row['customer_name'] ?? '').toString().trim();
         recentActivities.add({

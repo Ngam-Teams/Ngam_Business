@@ -25,156 +25,299 @@ enum AppointmentStatus { pending, confirmed, inProgress, completed, cancelled, d
 
 class AppointmentsPage extends StatefulWidget {
   final bool isEmbedded;
-  const AppointmentsPage({super.key, this.isEmbedded = false});
+  final ValueChanged<int>? onActiveCountChanged;
+  const AppointmentsPage({
+    super.key,
+    this.isEmbedded = false,
+    this.onActiveCountChanged,
+  });
 
   @override
   State<AppointmentsPage> createState() => _AppointmentsPageState();
 }
 
-class _AppointmentsPageState extends State<AppointmentsPage> {
+class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBindingObserver {
   int _selectedFilterIndex = 0;
   final List<String> _filters = ['Semua', 'Menunggu', 'Disahkan', 'Selesai'];
 
   late List<Map<String, dynamic>> _appointments;
   StreamSubscription<List<Map<String, dynamic>>>? _bookingsSub;
+  RealtimeChannel? _bookingsChannel;
+  Timer? _periodicRefreshTimer;
+  Timer? _debounceRefreshTimer;
   String? _businessId;
   Set<String> _knownBookingIds = {};
   bool _isFirstLoad = true;
+  bool _isInitialLoading = true;
+  int _lastReportedActiveCount = -1;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    BusinessService.profileNotifier.addListener(_onProfileUpdated);
     _appointments = [];
     _subscribeToLiveBookings();
+    _periodicRefreshTimer = Timer.periodic(const Duration(seconds: 20), (_) {
+      if (mounted && _businessId != null && _businessId!.isNotEmpty) {
+        _fetchBookingsHttp(silent: true);
+      }
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      _fetchBookingsHttp(silent: true);
+    }
+  }
+
+  void _onProfileUpdated() {
+    if (!mounted) return;
+    final nextBizId = BusinessService.profileNotifier.value?['id']?.toString();
+    if (nextBizId != null && nextBizId.isNotEmpty && nextBizId != _businessId) {
+      _subscribeToLiveBookings();
+    }
+  }
+
+  void _scheduleSilentHttpRefresh() {
+    _debounceRefreshTimer?.cancel();
+    _debounceRefreshTimer = Timer(const Duration(milliseconds: 350), () {
+      if (mounted) _fetchBookingsHttp(silent: true);
+    });
+  }
+
+  static bool _isBookingVisibleToMerchant(Map<String, dynamic> b, String bizId) {
+    if ((b['business_id']?.toString() ?? '') != bizId) return false;
+    final status = (b['status'] ?? '').toString().toLowerCase().trim();
+    final meta = b['booking_metadata'] is Map ? b['booking_metadata'] as Map : const {};
+    final payStatus = (meta['payment_status'] ?? '').toString().toLowerCase().trim();
+
+    // PENTING: Jika tempahan sudah DIBAYAR (paid), SENTIASA paparkan kepada peniaga
+    // walaupun status masih 'holding' (cth: webhook CHIP baru sahkan bayaran).
+    if (payStatus == 'paid') return true;
+
+    // Sembunyikan draf 'holding' yang belum selesai bayar
+    if (status == 'holding') return false;
+    if (payStatus == 'pending' && status == 'cancelled') return false;
+    if (payStatus == 'pending') return false;
+    return true;
+  }
+
+  void _applyRawBookings(List<Map<String, dynamic>> rawRows) {
+    final bizId = _businessId;
+    if (!mounted || bizId == null || bizId.isEmpty) return;
+
+    final relevantBookings = rawRows
+        .where((b) => _isBookingVisibleToMerchant(b, bizId))
+        .toList();
+
+    final liveList = relevantBookings.map((b) {
+      final meta = b['booking_metadata'] is Map
+          ? Map<String, dynamic>.from(b['booking_metadata'] as Map)
+          : <String, dynamic>{};
+      final rawStatus = (b['status'] as String? ?? 'pending').toLowerCase().trim();
+      final String payStatus = (meta['payment_status']?.toString() ?? 'unpaid').toLowerCase().trim();
+      final bool isPaidOnline = payStatus == 'paid';
+
+      AppointmentStatus apptStatus;
+      switch (rawStatus) {
+        case 'confirmed':
+          apptStatus = AppointmentStatus.confirmed;
+          break;
+        case 'in_progress':
+        case 'preparing':
+          apptStatus = AppointmentStatus.inProgress;
+          break;
+        case 'completed':
+          apptStatus = AppointmentStatus.completed;
+          break;
+        case 'cancelled':
+          apptStatus = AppointmentStatus.cancelled;
+          break;
+        case 'disputed':
+          apptStatus = AppointmentStatus.disputed;
+          break;
+        case 'holding':
+        case 'pending':
+        default:
+          apptStatus = AppointmentStatus.pending;
+          break;
+      }
+
+      double price = 0.0;
+      final rawPrice = (b['total_price'] ?? meta['total_price'] ?? '0').toString();
+      price = double.tryParse(rawPrice.replaceAll(RegExp(r'[^0-9.]'), '')) ?? 0.0;
+
+      String serviceLabel = b['service_name']?.toString() ?? meta['category']?.toString() ?? 'Perkhidmatan';
+      final rawAddons = meta['addons_list'];
+      if (rawAddons is List && rawAddons.isNotEmpty) {
+        final addonsStr = rawAddons.map((a) => a.toString()).join(', ');
+        if (!serviceLabel.contains(addonsStr)) {
+          serviceLabel = '$serviceLabel + $addonsStr';
+        }
+      }
+
+      final List<String> noteParts = [];
+      final String rawNotes = meta['notes']?.toString().trim() ?? '';
+      if (rawNotes.isNotEmpty) {
+        noteParts.add(rawNotes);
+      }
+      if (meta['estimated_duration_mins'] != null) {
+        noteParts.add('Tempoh: ~${meta['estimated_duration_mins']} min');
+      }
+      if (meta['payment_method'] != null) {
+        noteParts.add('Bayaran: ${meta['payment_method']}');
+      }
+      if (meta['cancellation_reason'] != null) {
+        noteParts.add('Sebab Batal: ${meta['cancellation_reason']}');
+      }
+
+      final rawMetaBookingRef = (meta['booking_id'] ?? meta['short_ref'])?.toString().trim();
+      final bookingCreatedDt = DateTime.tryParse((b['created_at'] ?? '').toString());
+      final formattedBookingRef = (rawMetaBookingRef != null && NgamRef.isValid(rawMetaBookingRef))
+          ? rawMetaBookingRef.toUpperCase()
+          : NgamRef.booking(b['id']?.toString(), bookingCreatedDt);
+
+      return {
+        'db_id': b['id'],
+        'customer_id': (b['customer_id'] ?? b['user_id'] ?? meta['customer_id'] ?? meta['user_id'] ?? '').toString(),
+        'id': formattedBookingRef,
+        'customerName': b['customer_name'] ?? meta['customer_name'] ?? 'Pelanggan Ngam',
+        'phone': (meta['phone'] != null && meta['phone'].toString().trim().isNotEmpty)
+            ? meta['phone'].toString().trim()
+            : '-',
+        'service': serviceLabel,
+        'dateTime': (meta['time_range'] != null && meta['time_range'].toString().trim().isNotEmpty)
+            ? '${b['booking_date'] ?? 'Hari Ini'}, ${meta['time_range']}'
+            : '${b['booking_date'] ?? 'Hari Ini'}, ${b['booking_time'] ?? ''}',
+        'staff': meta['court_name'] ?? meta['provider_name'] ?? 'Staff',
+        'price': price,
+        'deposit': isPaidOnline ? price : 0.0,
+        'payment_status': payStatus,
+        'payment_method': meta['payment_method']?.toString() ?? 'Bayar Tunai di Kedai',
+        'pax': b['pax'] ?? meta['pax'] ?? 1,
+        'raw_meta': meta,
+        'status': apptStatus,
+        'notes': noteParts.isNotEmpty ? noteParts.join(' • ') : 'Tempahan melalui Aplikasi Ngam',
+      };
+    }).toList();
+
+    final activeCount = liveList.where((a) {
+      final st = a['status'] as AppointmentStatus;
+      return st == AppointmentStatus.pending ||
+          st == AppointmentStatus.confirmed ||
+          st == AppointmentStatus.inProgress;
+    }).length;
+
+    setState(() {
+      _appointments = liveList;
+      _isInitialLoading = false;
+    });
+
+    if (widget.onActiveCountChanged != null && activeCount != _lastReportedActiveCount) {
+      _lastReportedActiveCount = activeCount;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onActiveCountChanged?.call(activeCount);
+      });
+    }
+
+    _checkForNewBookings(relevantBookings);
+  }
+
+  Future<void> _fetchBookingsHttp({bool silent = false}) async {
+    try {
+      String? bizId = _businessId;
+      if (bizId == null || bizId.isEmpty) {
+        final profile = BusinessService.cachedProfile ?? await BusinessService().getBusinessProfile();
+        bizId = profile?['id']?.toString();
+        _businessId = bizId;
+      }
+      if (bizId == null || bizId.isEmpty) {
+        if (mounted && !silent) setState(() => _isInitialLoading = false);
+        return;
+      }
+
+      final rows = await Supabase.instance.client
+          .from('bookings')
+          .select('*')
+          .eq('business_id', bizId)
+          .order('created_at', ascending: false)
+          .limit(150);
+
+      final parsed = (rows as List)
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
+      _applyRawBookings(parsed);
+    } catch (e) {
+      debugPrint('[AppointmentsPage] HTTP bookings fetch error: $e');
+      if (mounted && _isInitialLoading) {
+        setState(() => _isInitialLoading = false);
+      }
+    }
   }
 
   void _subscribeToLiveBookings() async {
     try {
-      final profile = await BusinessService().getBusinessProfile();
+      final profile = BusinessService.cachedProfile ?? await BusinessService().getBusinessProfile();
       _businessId = profile?['id']?.toString();
-      if (_businessId == null || _businessId!.isEmpty) return;
+      if (_businessId == null || _businessId!.isEmpty) {
+        final liveProfile = await BusinessService().getBusinessProfile(forceRefresh: true);
+        _businessId = liveProfile?['id']?.toString();
+      }
+      if (_businessId == null || _businessId!.isEmpty) {
+        if (mounted) setState(() => _isInitialLoading = false);
+        return;
+      }
 
+      // 1. Segera tarik data melalui HTTP REST API (dijamin muncul walaupun WebSocket tersekat!)
+      await _fetchBookingsHttp(silent: false);
+      if (!mounted) return;
+
+      final bizId = _businessId!;
+
+      // 2. Pasang saluran Postgres Changes Realtime (INSERT / UPDATE / DELETE)
+      try {
+        await _bookingsChannel?.unsubscribe();
+        _bookingsChannel = Supabase.instance.client
+            .channel('appointments_page_bookings_$bizId')
+            .onPostgresChanges(
+              event: PostgresChangeEvent.all,
+              schema: 'public',
+              table: 'bookings',
+              filter: PostgresChangeFilter(
+                type: PostgresChangeFilterType.eq,
+                column: 'business_id',
+                value: bizId,
+              ),
+              callback: (_) => _scheduleSilentHttpRefresh(),
+            )
+            .subscribe();
+      } catch (e) {
+        debugPrint('[AppointmentsPage] Realtime channel warning: $e');
+      }
+
+      // 3. Pasang Supabase Stream sebagai lapisan pendengar tambahan
       _bookingsSub?.cancel();
       _bookingsSub = Supabase.instance.client
           .from('bookings')
           .stream(primaryKey: ['id'])
-          .eq('business_id', _businessId!)
+          .eq('business_id', bizId)
           .order('created_at', ascending: false)
           .listen((data) {
         if (!mounted) return;
-
-        final relevantBookings = data.where((b) {
-          final status = (b['status'] ?? '').toString().toLowerCase();
-          if (status == 'holding') return false;
-          final meta = b['booking_metadata'] is Map ? b['booking_metadata'] as Map : const {};
-          final payStatus = (meta['payment_status'] ?? '').toString().toLowerCase();
-          if (payStatus == 'pending') return false;
-          return b['business_id'] == _businessId;
-        }).toList();
-
-        if (relevantBookings.isNotEmpty || (_businessId != null && _businessId!.isNotEmpty)) {
-          setState(() {
-            final liveList = relevantBookings.map((b) {
-              final meta = b['booking_metadata'] as Map<String, dynamic>? ?? {};
-              AppointmentStatus apptStatus;
-              switch ((b['status'] as String? ?? 'pending').toLowerCase()) {
-                case 'confirmed':
-                  apptStatus = AppointmentStatus.confirmed;
-                  break;
-                case 'in_progress':
-                case 'preparing':
-                  apptStatus = AppointmentStatus.inProgress;
-                  break;
-                case 'completed':
-                  apptStatus = AppointmentStatus.completed;
-                  break;
-                case 'cancelled':
-                  apptStatus = AppointmentStatus.cancelled;
-                  break;
-                case 'disputed':
-                  apptStatus = AppointmentStatus.disputed;
-                  break;
-                case 'pending':
-                default:
-                  apptStatus = AppointmentStatus.pending;
-                  break;
-              }
-
-              double price = 0.0;
-              final rawPrice = (b['total_price'] ?? meta['total_price'] ?? '0').toString();
-              price = double.tryParse(rawPrice.replaceAll(RegExp(r'[^0-9.]'), '')) ?? 0.0;
-
-              String serviceLabel = b['service_name']?.toString() ?? meta['category']?.toString() ?? 'Perkhidmatan';
-              final rawAddons = meta['addons_list'];
-              if (rawAddons is List && rawAddons.isNotEmpty) {
-                final addonsStr = rawAddons.map((a) => a.toString()).join(', ');
-                if (!serviceLabel.contains(addonsStr)) {
-                  serviceLabel = '$serviceLabel + $addonsStr';
-                }
-              }
-
-              final List<String> noteParts = [];
-              final String rawNotes = meta['notes']?.toString().trim() ?? '';
-              if (rawNotes.isNotEmpty) {
-                noteParts.add(rawNotes);
-              }
-              if (meta['estimated_duration_mins'] != null) {
-                noteParts.add('Tempoh: ~${meta['estimated_duration_mins']} min');
-              }
-              if (meta['payment_method'] != null) {
-                noteParts.add('Bayaran: ${meta['payment_method']}');
-              }
-              if (meta['cancellation_reason'] != null) {
-                noteParts.add('Sebab Batal: ${meta['cancellation_reason']}');
-              }
-
-              final String payStatus = (meta['payment_status']?.toString() ?? 'unpaid').toLowerCase();
-              final bool isPaidOnline = payStatus == 'paid';
-
-              final rawMetaBookingRef = (meta['booking_id'] ?? meta['short_ref'])?.toString().trim();
-              final bookingCreatedDt = DateTime.tryParse((b['created_at'] ?? '').toString());
-              final formattedBookingRef = (rawMetaBookingRef != null && NgamRef.isValid(rawMetaBookingRef))
-                  ? rawMetaBookingRef.toUpperCase()
-                  : NgamRef.booking(b['id']?.toString(), bookingCreatedDt);
-
-              return {
-                'db_id': b['id'],
-                'customer_id': (b['customer_id'] ?? b['user_id'] ?? meta['customer_id'] ?? meta['user_id'] ?? '').toString(),
-                'id': formattedBookingRef,
-                'customerName': b['customer_name'] ?? meta['customer_name'] ?? 'Pelanggan Ngam',
-                'phone': (meta['phone'] != null && meta['phone'].toString().trim().isNotEmpty)
-                    ? meta['phone'].toString().trim()
-                    : '-',
-                'service': serviceLabel,
-                'dateTime': (meta['time_range'] != null && meta['time_range'].toString().trim().isNotEmpty)
-                    ? '${b['booking_date'] ?? 'Hari Ini'}, ${meta['time_range']}'
-                    : '${b['booking_date'] ?? 'Hari Ini'}, ${b['booking_time'] ?? ''}',
-                'staff': meta['court_name'] ?? meta['provider_name'] ?? 'Staff',
-                'price': price,
-                'deposit': isPaidOnline ? price : 0.0,
-                'payment_status': payStatus,
-                'payment_method': meta['payment_method']?.toString() ?? 'Bayar Tunai di Kedai',
-                'pax': b['pax'] ?? meta['pax'] ?? 1,
-                'raw_meta': meta,
-                'status': apptStatus,
-                'notes': noteParts.isNotEmpty ? noteParts.join(' • ') : 'Tempahan melalui Aplikasi Ngam',
-              };
-            }).toList();
-
-            _appointments = liveList;
-          });
-          _checkForNewBookings(relevantBookings);
-        }
+        _applyRawBookings(data);
       }, onError: (e) {
-        debugPrint('Error in bookings subscription: $e');
+        debugPrint('[AppointmentsPage] Stream warning (HTTP fallback active): $e');
         if (mounted) {
-          Future.delayed(const Duration(seconds: 5), () {
-            if (mounted) _subscribeToLiveBookings();
+          Future.delayed(const Duration(seconds: 6), () {
+            if (mounted) _fetchBookingsHttp(silent: true);
           });
         }
       });
     } catch (e) {
-      debugPrint('Error subscribing to bookings: $e');
+      debugPrint('[AppointmentsPage] Error subscribing to bookings: $e');
+      if (mounted) setState(() => _isInitialLoading = false);
     }
   }
 
@@ -188,14 +331,18 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
 
     final newlyAdded = currentIds.difference(_knownBookingIds);
     if (newlyAdded.isNotEmpty) {
-      final hasNewPending = rawBookings.any((b) =>
-          newlyAdded.contains(b['id'].toString()) &&
-          (b['status'] == null ||
-              b['status'] == 'pending' ||
-              b['status'] == 'confirmed'));
+      final hasNewPending = rawBookings.any((b) {
+        final st = (b['status'] ?? '').toString().toLowerCase();
+        final meta = b['booking_metadata'] is Map ? b['booking_metadata'] as Map : const {};
+        final paySt = (meta['payment_status'] ?? '').toString().toLowerCase();
+        return newlyAdded.contains(b['id'].toString()) &&
+            (st.isEmpty || st == 'pending' || st == 'confirmed' || (st == 'holding' && paySt == 'paid'));
+      });
 
       if (hasNewPending) {
-        FlutterRingtonePlayer().playNotification();
+        try {
+          FlutterRingtonePlayer().playNotification();
+        } catch (_) {}
 
         if (mounted) {
           showGlassToast(
@@ -212,6 +359,11 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    BusinessService.profileNotifier.removeListener(_onProfileUpdated);
+    _periodicRefreshTimer?.cancel();
+    _debounceRefreshTimer?.cancel();
+    _bookingsChannel?.unsubscribe();
     _bookingsSub?.cancel();
     super.dispose();
   }
@@ -1807,30 +1959,47 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
 
             // Appointments List
             Expanded(
-              child: _filteredAppointments.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.calendar_today_outlined, size: 48, color: Colors.white.withValues(alpha: 0.3)),
-                          const SizedBox(height: 14),
-                          const Text(
-                            'Tiada tempahan dijumpai',
-                            style: TextStyle(color: Colors.white70, fontSize: 16, fontWeight: FontWeight.bold),
-                          ),
-                          const SizedBox(height: 6),
-                          const Text(
-                            'Tempahan pelanggan baharu akan dipaparkan di sini.',
-                            style: TextStyle(color: Colors.white38, fontSize: 13),
-                          ),
-                        ],
-                      ),
+              child: _isInitialLoading && _appointments.isEmpty
+                  ? const Center(
+                      child: CircularProgressIndicator(color: Color(0xFF42A5F5)),
                     )
-                  : ListView.builder(
-                      physics: const BouncingScrollPhysics(),
-                      padding: EdgeInsets.fromLTRB(widget.isEmbedded ? 0 : 20, 0, widget.isEmbedded ? 0 : 20, 80),
-                      itemCount: _filteredAppointments.length,
-                      itemBuilder: (context, index) {
+                  : RefreshIndicator(
+                      color: const Color(0xFF42A5F5),
+                      displacement: 20,
+                      triggerMode: RefreshIndicatorTriggerMode.anywhere,
+                      onRefresh: () => _fetchBookingsHttp(silent: true),
+                      child: _filteredAppointments.isEmpty
+                          ? LayoutBuilder(
+                              builder: (context, constraints) => SingleChildScrollView(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                child: SizedBox(
+                                  height: constraints.maxHeight,
+                                  child: Center(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(Icons.calendar_today_outlined, size: 48, color: Colors.white.withValues(alpha: 0.3)),
+                                        const SizedBox(height: 14),
+                                        const Text(
+                                          'Tiada tempahan dijumpai',
+                                          style: TextStyle(color: Colors.white70, fontSize: 16, fontWeight: FontWeight.bold),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        const Text(
+                                          'Tempahan pelanggan baharu akan dipaparkan di sini.',
+                                          style: TextStyle(color: Colors.white38, fontSize: 13),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            )
+                          : ListView.builder(
+                              physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+                              padding: EdgeInsets.fromLTRB(widget.isEmbedded ? 0 : 20, 0, widget.isEmbedded ? 0 : 20, 110),
+                              itemCount: _filteredAppointments.length,
+                              itemBuilder: (context, index) {
                         final appt = _filteredAppointments[index];
                         final status = appt['status'] as AppointmentStatus;
                         final color = _statusColor(status);
@@ -2069,6 +2238,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                       );
                     },
                   ),
+                ),
             ),
                 ],
               ),

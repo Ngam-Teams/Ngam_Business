@@ -85,7 +85,8 @@ class MerchantNotificationService {
         final status = (b['status'] ?? '').toString().toLowerCase();
         final meta = b['booking_metadata'] is Map ? b['booking_metadata'] as Map : const {};
         final payStatus = (meta['payment_status'] ?? '').toString().toLowerCase();
-        if (b['id'] != null && status != 'holding' && payStatus != 'pending') {
+        if (b['id'] != null &&
+            (payStatus == 'paid' || (status != 'holding' && payStatus != 'pending'))) {
           _knownBookingIds.add(b['id'].toString());
         }
       }
@@ -179,8 +180,10 @@ class MerchantNotificationService {
         : const {};
     final payStatus = (meta['payment_status'] ?? '').toString().toLowerCase();
 
-    // JANGAN beri alert jika pelanggan baru berada di Step 1 ('holding') atau masih di skrin bayaran online ('pending')!
-    if (status == 'holding' || status == 'cancelled' || payStatus == 'pending') {
+    // JANGAN beri alert jika pelanggan baru berada di Step 1 ('holding' belum bayar) atau masih di skrin bayaran online ('pending')!
+    // TETAPI jika payStatus == 'paid', SENTIASA beri alert walaupun status masih 'holding'!
+    if (status == 'cancelled') return;
+    if (payStatus != 'paid' && (status == 'holding' || payStatus == 'pending')) {
       return;
     }
 
@@ -224,10 +227,16 @@ class MerchantNotificationService {
 
   void _onBookingUpdated(Map<String, dynamic> booking) {
     final id = booking['id']?.toString() ?? '';
-    final status = booking['status']?.toString().toLowerCase();
+    final status = (booking['status'] ?? '').toString().toLowerCase();
+    final meta = booking['booking_metadata'] is Map
+        ? booking['booking_metadata'] as Map
+        : const {};
+    final payStatus = (meta['payment_status'] ?? '').toString().toLowerCase();
 
-    // Apabila tempahan bertukar daripada 'holding' kepada 'pending' selepas pelanggan sahkan & selesai bayar:
-    if (status == 'pending' && id.isNotEmpty && !_knownBookingIds.contains(id)) {
+    // Apabila tempahan bertukar daripada 'holding' kepada 'pending' ATAU bayaran online selesai ('paid'):
+    if ((status == 'pending' || payStatus == 'paid') &&
+        id.isNotEmpty &&
+        !_knownBookingIds.contains(id)) {
       _onNewBookingReceived(booking);
       return;
     }

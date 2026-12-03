@@ -41,6 +41,7 @@ class _OrdersPageState extends State<OrdersPage> {
   Set<String> _knownOrderIds = {};
   bool _isFirstLoad = true;
   int _selectedMainTab = 0; // 0: Pesanan Kedai, 1: Tempahan & Slots
+  int _activeBookingsCount = 0;
   final Map<String, List<Map<String, dynamic>>> _orderItemsCache = {};
 
   // Offline cache & resilience state
@@ -2463,6 +2464,26 @@ class _OrdersPageState extends State<OrdersPage> {
                             fontSize: 13,
                           ),
                         ),
+                        if (_activeBookingsCount > 0) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                            decoration: BoxDecoration(
+                              color: _selectedMainTab == 1
+                                  ? Colors.white.withValues(alpha: 0.25)
+                                  : const Color(0xFFEF4444),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                            child: Text(
+                              _activeBookingsCount > 99 ? '99+' : '$_activeBookingsCount',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -2639,7 +2660,14 @@ class _OrdersPageState extends State<OrdersPage> {
                     );
                   },
                 ),
-              const AppointmentsPage(isEmbedded: true),
+              AppointmentsPage(
+                isEmbedded: true,
+                onActiveCountChanged: (count) {
+                  if (mounted && count != _activeBookingsCount) {
+                    setState(() => _activeBookingsCount = count);
+                  }
+                },
+              ),
             ],
           ),
         ),
