@@ -794,20 +794,16 @@ class _StoreHubPageState extends State<StoreHubPage> {
 
   Widget _buildModeSwitcherBar(List<_StoreMode> modes) {
     return Container(
-      padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.045),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.22),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+        border: Border(
+          bottom: BorderSide(
+            color: Colors.white.withValues(alpha: 0.10),
+            width: 1.0,
           ),
-        ],
+        ),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
             child: SingleChildScrollView(
@@ -816,89 +812,52 @@ class _StoreHubPageState extends State<StoreHubPage> {
               child: Row(
                 children: modes.map((mode) {
                   final isSelected = mode == _activeMode;
-                  final grad = _modeGradient(mode);
                   final badge = _modeBadgeCount(mode);
 
                   return Padding(
-                    padding: const EdgeInsets.only(right: 4),
+                    padding: const EdgeInsets.only(right: 20),
                     child: GestureDetector(
                       onTap: () => _selectMode(mode),
                       behavior: HitTestBehavior.opaque,
                       child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 220),
+                        duration: const Duration(milliseconds: 200),
                         curve: Curves.easeOutCubic,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 13,
-                          vertical: 9,
-                        ),
+                        padding: const EdgeInsets.only(top: 6, bottom: 10),
                         decoration: BoxDecoration(
-                          gradient: isSelected
-                              ? LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: grad,
-                                )
-                              : null,
-                          color: isSelected ? null : Colors.transparent,
-                          borderRadius: BorderRadius.circular(15),
-                          border: Border.all(
-                            color: isSelected
-                                ? Colors.white.withValues(alpha: 0.28)
-                                : Colors.transparent,
+                          border: Border(
+                            bottom: BorderSide(
+                              color: isSelected
+                                  ? const Color(0xFF42A5F5)
+                                  : Colors.transparent,
+                              width: 2.5,
+                            ),
                           ),
-                          boxShadow: isSelected
-                              ? [
-                                  BoxShadow(
-                                    color: grad.first.withValues(alpha: 0.32),
-                                    blurRadius: 12,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ]
-                              : null,
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            HugeIcon(
-                              icon: _modeIcon(mode),
-                              color: isSelected
-                                  ? Colors.white
-                                  : Colors.white.withValues(alpha: 0.62),
-                              size: 16,
-                            ),
-                            const SizedBox(width: 6),
                             Text(
                               _modeLabel(mode),
                               style: TextStyle(
                                 color: isSelected
-                                    ? Colors.white
-                                    : Colors.white.withValues(alpha: 0.68),
-                                fontSize: 12.5,
+                                    ? const Color(0xFF42A5F5)
+                                    : Colors.white.withValues(alpha: 0.65),
+                                fontSize: 13.5,
                                 fontWeight: isSelected
-                                    ? FontWeight.w800
-                                    : FontWeight.w600,
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
                               ),
                             ),
                             if (badge > 0) ...[
-                              const SizedBox(width: 6),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 1.5,
-                                ),
-                                decoration: BoxDecoration(
+                              const SizedBox(width: 5),
+                              Text(
+                                badge > 99 ? '99+' : '$badge',
+                                style: TextStyle(
                                   color: isSelected
-                                      ? Colors.white.withValues(alpha: 0.25)
-                                      : grad.first.withValues(alpha: 0.22),
-                                  borderRadius: BorderRadius.circular(99),
-                                ),
-                                child: Text(
-                                  badge > 99 ? '99+' : '$badge',
-                                  style: TextStyle(
-                                    color: isSelected ? Colors.white : grad.first,
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w800,
-                                  ),
+                                      ? const Color(0xFF42A5F5).withValues(alpha: 0.85)
+                                      : Colors.white.withValues(alpha: 0.42),
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ],
@@ -911,29 +870,20 @@ class _StoreHubPageState extends State<StoreHubPage> {
               ),
             ),
           ),
-          const SizedBox(width: 4),
-          // Store Modes & Quick Tools trigger button
+          const SizedBox(width: 6),
+          // Compact Store Modes & Quick Tools trigger button
           Tooltip(
             message: 'store_hub.configure_modes'.tr(),
             child: Material(
               color: Colors.transparent,
               child: InkWell(
                 onTap: _openStoreModesSheet,
-                borderRadius: BorderRadius.circular(14),
-                child: Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.14),
-                    ),
-                  ),
-                  alignment: Alignment.center,
-                  child: const HugeIcon(
+                borderRadius: BorderRadius.circular(10),
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: HugeIcon(
                     icon: HugeIcons.strokeRoundedSlidersHorizontal,
-                    color: Colors.white,
+                    color: Colors.white.withValues(alpha: 0.72),
                     size: 16,
                   ),
                 ),

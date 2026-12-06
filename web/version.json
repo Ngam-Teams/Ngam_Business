@@ -1,6 +1,6 @@
 {
-  "version": "1.0.144",
-  "build_number": 124,
-  "released_at": "2026-12-06T05:41:05Z",
-  "changelog": "Seragamkan enjin penginapan bermalam (homestay, hotel, resort, chalet, roomstay, glamping & hotel kucing / pet_hotel) di bawah satu model modular StayProfileConfig dengan tema, label, kemudahan, mod unit/kabin tersuai dan medan sambungan modul masa hadapan."
+  "version": "1.0.145",
+  "build_number": 125,
+  "released_at": "2026-12-06T06:11:27Z",
+  "changelog": "Halaman Kedai (Store Hub): tukar tab switcher kepada gaya garis bawah minimalis dengan kiraan sebaris supaya lebih kemas & jimat ruang"
 }
