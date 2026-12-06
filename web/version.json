@@ -1,6 +1,6 @@
 {
-  "version": "1.0.146",
-  "build_number": 126,
-  "released_at": "2026-12-06T06:24:01Z",
-  "changelog": "Mod TERAS Kedai kini dinamik ikut kategori induk perniagaan (Tempahan & Temujanji jadi TERAS untuk Sukan/Penginapan/Salun/Klinik/Bengkel/Servis; POS jadi TERAS untuk F&B/Runcit)"
+  "version": "1.0.147",
+  "build_number": 127,
+  "released_at": "2026-12-06T15:20:41Z",
+  "changelog": "Tetapkan gaya kaca muktamad Butiran Pesanan (blur=2.0, tint=0.40, sheen=0.06, border=0.20, card=0.20 dark, cardBorder=0.12, radius=28, shadow=0.30) & buang panel Tetapan Kaca sementara"
 }
