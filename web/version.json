@@ -1,6 +1,6 @@
 {
-  "version": "1.0.143",
-  "build_number": 123,
-  "released_at": "2026-12-06T03:39:03Z",
-  "changelog": "Tambah pengurus Bilik & Unit Penginapan khas (StayRoomsManagementPage) untuk Homestay, Hotel, Resort & Chalet dalam hab Perkhidmatan dengan sokongan unit penuh/bilik, kadar hujung minggu, muat naik foto R2 & bilangan unit."
+  "version": "1.0.144",
+  "build_number": 124,
+  "released_at": "2026-12-06T05:41:05Z",
+  "changelog": "Seragamkan enjin penginapan bermalam (homestay, hotel, resort, chalet, roomstay, glamping & hotel kucing / pet_hotel) di bawah satu model modular StayProfileConfig dengan tema, label, kemudahan, mod unit/kabin tersuai dan medan sambungan modul masa hadapan."
 }

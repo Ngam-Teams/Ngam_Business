@@ -11,6 +11,7 @@ import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../../widgets/ngam_network_image.dart';
 import '../data/business_service.dart';
+import '../models/stay_profile_config.dart';
 
 /// Standalone route wrapper for `/stay-rooms-management`.
 class StayRoomsManagementPage extends StatefulWidget {
@@ -23,18 +24,19 @@ class StayRoomsManagementPage extends StatefulWidget {
 
 class _StayRoomsManagementPageState extends State<StayRoomsManagementPage> {
   final _bodyKey = GlobalKey<StayRoomsManagementBodyState>();
+  StayProfileConfig _profile = StayProfileConfig.homestay;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF0A0A14),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: const Color(0xFF8B5CF6),
+        backgroundColor: _profile.accentColor,
         foregroundColor: Colors.white,
         onPressed: () => _bodyKey.currentState?.openRoomEditor(),
         icon: const Icon(Icons.add_rounded),
         label: Text(
-          'stay_rooms.add_btn'.tr(),
+          _profile.addBtnKey.tr(),
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
@@ -55,7 +57,7 @@ class _StayRoomsManagementPageState extends State<StayRoomsManagementPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'stay_rooms.page_title'.tr(),
+                          _profile.pageTitleKey.tr(),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -65,7 +67,7 @@ class _StayRoomsManagementPageState extends State<StayRoomsManagementPage> {
                           ),
                         ),
                         Text(
-                          'stay_rooms.page_subtitle'.tr(),
+                          _profile.pageSubtitleKey.tr(),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -80,7 +82,14 @@ class _StayRoomsManagementPageState extends State<StayRoomsManagementPage> {
               ),
             ),
             Expanded(
-              child: StayRoomsManagementBody(key: _bodyKey),
+              child: StayRoomsManagementBody(
+                key: _bodyKey,
+                onProfileLoaded: (p) {
+                  if (mounted && p.kind != _profile.kind) {
+                    setState(() => _profile = p);
+                  }
+                },
+              ),
             ),
           ],
         ),
@@ -89,17 +98,21 @@ class _StayRoomsManagementPageState extends State<StayRoomsManagementPage> {
   }
 }
 
-/// Reusable Stay Rooms & Units manager — embedded inside `ServicesManagementPage`
-/// for hospitality / accommodation businesses (`hotel`, `homestay`, `chalet`,
-/// `roomstay`, `resort`, `glamping`).
+/// Unified Stay Units / Rooms / Cabins manager — embedded inside `ServicesManagementPage`
+/// for all overnight accommodation businesses (`homestay`, `hotel`, `resort`,
+/// `chalet`, `roomstay`, `glamping`, `pet_hotel`).
 class StayRoomsManagementBody extends StatefulWidget {
   final ValueChanged<int>? onRoomsCountChanged;
+  final ValueChanged<StayProfileConfig>? onProfileLoaded;
+  final StayProfileConfig? initialProfile;
   final EdgeInsetsGeometry padding;
   final Widget? footer;
 
   const StayRoomsManagementBody({
     super.key,
     this.onRoomsCountChanged,
+    this.onProfileLoaded,
+    this.initialProfile,
     this.padding = const EdgeInsets.fromLTRB(16, 8, 16, 96),
     this.footer,
   });
@@ -111,21 +124,6 @@ class StayRoomsManagementBody extends StatefulWidget {
 
 class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
   static const Color _cardDark = Color(0xFF141422);
-  static const Color _purple = Color(0xFF8B5CF6);
-  static const Color _purpleDark = Color(0xFF7C3AED);
-
-  static const List<String> _amenityKeys = [
-    'wifi',
-    'ac',
-    'parking',
-    'pool',
-    'breakfast',
-    'kitchen',
-    'bbq',
-    'tv',
-    'water_heater',
-    'balcony',
-  ];
 
   static const List<String> _checkInOptions = [
     '13:00',
@@ -147,13 +145,19 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
   bool _isLoading = true;
   bool _isSaving = false;
   String? _businessId;
-  String _businessType = 'homestay';
+  late StayProfileConfig _profile;
   Map<String, dynamic> _operatingHours = {};
   List<Map<String, dynamic>> _rooms = [];
+
+  Color get _accent => _profile.accentColor;
+  Color get _accentDark => _profile.accentSecondary;
+  Color get _accentSoft =>
+      _profile.isPetHotel ? const Color(0xFFFDE68A) : const Color(0xFFC4B5FD);
 
   @override
   void initState() {
     super.initState();
+    _profile = widget.initialProfile ?? StayProfileConfig.homestay;
     loadRooms();
   }
 
@@ -166,8 +170,6 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
         return;
       }
       _businessId = profile['id']?.toString();
-      _businessType =
-          (profile['business_type'] ?? 'homestay').toString().toLowerCase();
 
       if (_businessId != null) {
         final row = await _client
@@ -192,6 +194,28 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
           _operatingHours = {};
           _rooms = [];
         }
+
+        final resolved = StayProfileConfig.resolve(
+              businessType: (_operatingHours['business_type'] ??
+                      profile['business_type'])
+                  ?.toString(),
+              categoryGroup: (_operatingHours['category_group'] ??
+                      profile['category_group'])
+                  ?.toString(),
+              bookingMode: (_operatingHours['booking_mode'] ??
+                      profile['booking_mode'])
+                  ?.toString(),
+              category:
+                  (profile['category'] ?? profile['business_category'])
+                      ?.toString(),
+              industry: profile['industry']?.toString(),
+              hasRooms: _rooms.isNotEmpty,
+            ) ??
+            widget.initialProfile ??
+            StayProfileConfig.homestay;
+
+        _profile = resolved;
+        widget.onProfileLoaded?.call(resolved);
         widget.onRoomsCountChanged?.call(_rooms.length);
       }
     } catch (e) {
@@ -237,7 +261,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     } catch (e) {
       debugPrint('[StayRoomsManagementBody] save error: $e');
       if (mounted) {
-        showGlassToast(context, 'stay_rooms.save_failed'.tr(), isError: true);
+        showGlassToast(context, _profile.saveFailedKey.tr(), isError: true);
       }
       return false;
     } finally {
@@ -256,8 +280,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
       showGlassToast(
         context,
         value
-            ? 'stay_rooms.status_active_toast'.tr()
-            : 'stay_rooms.status_inactive_toast'.tr(),
+            ? _profile.statusActiveToastKey.tr()
+            : _profile.statusInactiveToastKey.tr(),
       );
     }
   }
@@ -273,14 +297,14 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
           side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
         ),
         title: Text(
-          'stay_rooms.delete_title'.tr(),
+          _profile.deleteTitleKey.tr(),
           style: const TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.w800,
           ),
         ),
         content: Text(
-          'stay_rooms.delete_confirm'.tr(args: [roomName]),
+          _profile.deleteConfirmKey.tr(args: [roomName]),
           style: const TextStyle(color: Colors.white70, fontSize: 14),
         ),
         actions: [
@@ -310,7 +334,46 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
       ..removeAt(index);
     final ok = await _persistRooms(updated);
     if (ok && mounted) {
-      showGlassToast(context, 'stay_rooms.deleted_toast'.tr());
+      showGlassToast(context, _profile.deletedToastKey.tr());
+    }
+  }
+
+  String _defaultRateText(String mode) {
+    switch (mode) {
+      case 'whole_unit':
+        return '280';
+      case 'pet_suite':
+        return '120';
+      case 'pet_cabin':
+        return '55';
+      default:
+        return '150';
+    }
+  }
+
+  int _defaultCapacity(String mode) {
+    switch (mode) {
+      case 'whole_unit':
+        return 8;
+      case 'pet_suite':
+        return 4;
+      case 'pet_cabin':
+        return 2;
+      default:
+        return 2;
+    }
+  }
+
+  int _defaultUnitsCount(String mode) {
+    switch (mode) {
+      case 'whole_unit':
+        return 1;
+      case 'pet_suite':
+        return 2;
+      case 'pet_cabin':
+        return 4;
+      default:
+        return 4;
     }
   }
 
@@ -320,31 +383,27 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     String? unitPreset,
   }) async {
     if (_isSaving) return;
-    final Map<String, dynamic>? target =
-        existing ?? (editIndex != null && editIndex < _rooms.length ? _rooms[editIndex] : null);
+    final Map<String, dynamic>? target = existing ??
+        (editIndex != null && editIndex < _rooms.length
+            ? _rooms[editIndex]
+            : null);
     final bool isEdit = target != null && editIndex != null;
 
-    final bool defaultWhole = _businessType == 'homestay' ||
-        _businessType == 'chalet' ||
-        _businessType == 'glamping';
-    String unitMode = (unitPreset ??
-            target?['unit_mode']?.toString() ??
-            (defaultWhole ? 'whole_unit' : 'room')) ==
-        'whole_unit'
-        ? 'whole_unit'
-        : 'room';
+    final resolvedMode = _profile.modeForId(
+      unitPreset ?? target?['unit_mode']?.toString() ?? _profile.defaultUnitMode,
+    );
+    String unitMode = resolvedMode.id;
 
     final nameCtrl = TextEditingController(
       text: target?['name']?.toString() ?? '',
     );
     final bedCtrl = TextEditingController(
-      text: target?['bed_type']?.toString() ??
-          (unitMode == 'whole_unit' ? '2 Queen, 2 Single' : '1 Queen Bed'),
+      text: target?['bed_type']?.toString() ?? '',
     );
     final nightRateCtrl = TextEditingController(
       text: target != null && target['night_rate'] != null
           ? _fmtMoney((target['night_rate'] as num?) ?? 150)
-          : (unitMode == 'whole_unit' ? '280' : '150'),
+          : _defaultRateText(unitMode),
     );
     final weekendRateCtrl = TextEditingController(
       text: target != null &&
@@ -357,30 +416,37 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
       text: (target?['description'] ?? '').toString(),
     );
 
-    int maxGuests = (target?['max_guests'] as num?)?.toInt() ??
-        (unitMode == 'whole_unit' ? 8 : 2);
-    int bedrooms = (target?['bedrooms'] as num?)?.toInt() ??
-        (unitMode == 'whole_unit' ? 3 : 1);
-    int bathrooms = (target?['bathrooms'] as num?)?.toInt() ??
-        (unitMode == 'whole_unit' ? 2 : 1);
-    int unitsCount = (target?['units_count'] as num?)?.toInt() ??
-        (unitMode == 'whole_unit' ? 1 : 4);
+    int maxGuests =
+        (target?['max_guests'] as num?)?.toInt() ?? _defaultCapacity(unitMode);
+    int bedrooms = _profile.showBedroomsAndBathrooms
+        ? ((target?['bedrooms'] as num?)?.toInt() ??
+            (unitMode == 'whole_unit' ? 3 : 1))
+        : 0;
+    int bathrooms = _profile.showBedroomsAndBathrooms
+        ? ((target?['bathrooms'] as num?)?.toInt() ??
+            (unitMode == 'whole_unit' ? 2 : 1))
+        : 0;
+    int unitsCount =
+        (target?['units_count'] as num?)?.toInt() ?? _defaultUnitsCount(unitMode);
     String checkInTime =
         (target?['check_in_time'] ?? '15:00').toString().trim();
     String checkOutTime =
         (target?['check_out_time'] ?? '12:00').toString().trim();
-    bool isActive = target?['is_active'] ?? true;
+    final bool isActive = target?['is_active'] ?? true;
     String imageUrl = (target?['image_url'] ?? '').toString().trim();
     bool isUploadingImg = false;
 
     final Set<String> selectedAmenities = {
       if (target?['amenities'] is List)
         ...(target!['amenities'] as List).map((e) => e.toString())
-      else ...['wifi', 'ac', 'parking'],
+      else if (_profile.isPetHotel)
+        ...['ac', 'pet_litter', 'pet_filtered_water']
+      else
+        ...['wifi', 'ac', 'parking'],
     };
 
     final String modalTitle =
-        isEdit ? 'stay_rooms.edit_title'.tr() : 'stay_rooms.add_title'.tr();
+        isEdit ? _profile.editTitleKey.tr() : _profile.addTitleKey.tr();
 
     final saved = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
@@ -389,6 +455,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
+            final activeModeOption = _profile.modeForId(unitMode);
             return Padding(
               padding: EdgeInsets.only(
                 bottom: MediaQuery.of(ctx).viewInsets.bottom,
@@ -425,14 +492,12 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                           Container(
                             padding: const EdgeInsets.all(9),
                             decoration: BoxDecoration(
-                              color: _purple.withValues(alpha: 0.16),
+                              color: _accent.withValues(alpha: 0.16),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: HugeIcon(
-                              icon: unitMode == 'whole_unit'
-                                  ? HugeIcons.strokeRoundedHome11
-                                  : HugeIcons.strokeRoundedBedDouble,
-                              color: _purple,
+                              icon: activeModeOption.icon,
+                              color: _accent,
                               size: 20,
                             ),
                           ),
@@ -464,48 +529,48 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _fieldLabel('stay_rooms.mode_label'.tr()),
+                            _fieldLabel(_profile.modeLabelKey.tr()),
                             const SizedBox(height: 8),
                             Row(
                               children: [
-                                Expanded(
-                                  child: _buildModeChip(
-                                    title: 'stay_rooms.mode_whole_unit'.tr(),
-                                    subtitle:
-                                        'stay_rooms.mode_whole_unit_sub'.tr(),
-                                    icon: HugeIcons.strokeRoundedHome11,
-                                    selected: unitMode == 'whole_unit',
-                                    onTap: () => setModalState(() {
-                                      unitMode = 'whole_unit';
-                                      if (!isEdit && target == null) {
-                                        if (bedrooms < 2) bedrooms = 3;
-                                        if (maxGuests < 4) maxGuests = 8;
-                                        unitsCount = 1;
-                                      }
-                                    }),
+                                for (int i = 0;
+                                    i < _profile.unitModes.length;
+                                    i++) ...[
+                                  if (i > 0) const SizedBox(width: 10),
+                                  Expanded(
+                                    child: _buildModeChip(
+                                      title: _profile.unitModes[i].labelKey.tr(),
+                                      subtitle:
+                                          _profile.unitModes[i].subtitleKey.tr(),
+                                      icon: _profile.unitModes[i].icon,
+                                      selected:
+                                          unitMode == _profile.unitModes[i].id,
+                                      onTap: () => setModalState(() {
+                                        final newMode =
+                                            _profile.unitModes[i].id;
+                                        unitMode = newMode;
+                                        if (!isEdit && target == null) {
+                                          maxGuests = _defaultCapacity(newMode);
+                                          unitsCount =
+                                              _defaultUnitsCount(newMode);
+                                          if (_profile.showBedroomsAndBathrooms) {
+                                            bedrooms =
+                                                newMode == 'whole_unit' ? 3 : 1;
+                                            bathrooms =
+                                                newMode == 'whole_unit' ? 2 : 1;
+                                          }
+                                          nightRateCtrl.text =
+                                              _defaultRateText(newMode);
+                                        }
+                                      }),
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: _buildModeChip(
-                                    title: 'stay_rooms.mode_room'.tr(),
-                                    subtitle: 'stay_rooms.mode_room_sub'.tr(),
-                                    icon: HugeIcons.strokeRoundedBedDouble,
-                                    selected: unitMode == 'room',
-                                    onTap: () => setModalState(() {
-                                      unitMode = 'room';
-                                      if (!isEdit && target == null) {
-                                        bedrooms = 1;
-                                        maxGuests = 2;
-                                      }
-                                    }),
-                                  ),
-                                ),
+                                ],
                               ],
                             ),
                             const SizedBox(height: 16),
 
-                            _fieldLabel('stay_rooms.photo_label'.tr()),
+                            _fieldLabel(_profile.photoLabelKey.tr()),
                             const SizedBox(height: 8),
                             GestureDetector(
                               onTap: isUploadingImg
@@ -560,7 +625,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
                                     color: imageUrl.isNotEmpty
-                                        ? _purple.withValues(alpha: 0.55)
+                                        ? _accent.withValues(alpha: 0.55)
                                         : Colors.white.withValues(alpha: 0.12),
                                   ),
                                 ),
@@ -579,10 +644,10 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                         mainAxisAlignment:
                                             MainAxisAlignment.center,
                                         children: [
-                                          const HugeIcon(
+                                          HugeIcon(
                                             icon: HugeIcons
                                                 .strokeRoundedImageAdd01,
-                                            color: _purple,
+                                            color: _accent,
                                             size: 28,
                                           ),
                                           const SizedBox(height: 8),
@@ -604,12 +669,12 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                         child: Column(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            const SizedBox(
+                                            SizedBox(
                                               width: 22,
                                               height: 22,
                                               child: CircularProgressIndicator(
                                                 strokeWidth: 2,
-                                                color: _purple,
+                                                color: _accent,
                                               ),
                                             ),
                                             const SizedBox(height: 8),
@@ -654,21 +719,19 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                             ),
                             const SizedBox(height: 16),
 
-                            _fieldLabel('stay_rooms.field_name'.tr()),
+                            _fieldLabel(_profile.fieldNameKey.tr()),
                             const SizedBox(height: 6),
                             _buildDarkInput(
                               controller: nameCtrl,
-                              hint: unitMode == 'whole_unit'
-                                  ? 'stay_rooms.field_name_hint_unit'.tr()
-                                  : 'stay_rooms.field_name_hint_room'.tr(),
+                              hint: activeModeOption.nameHintKey.tr(),
                             ),
                             const SizedBox(height: 14),
 
-                            _fieldLabel('stay_rooms.field_bed_type'.tr()),
+                            _fieldLabel(_profile.fieldLayoutKey.tr()),
                             const SizedBox(height: 6),
                             _buildDarkInput(
                               controller: bedCtrl,
-                              hint: 'stay_rooms.field_bed_hint'.tr(),
+                              hint: _profile.fieldLayoutHintKey.tr(),
                             ),
                             const SizedBox(height: 16),
 
@@ -684,7 +747,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                       const SizedBox(height: 6),
                                       _buildDarkInput(
                                         controller: nightRateCtrl,
-                                        hint: '180',
+                                        hint: _defaultRateText(unitMode),
                                         prefixText: 'RM ',
                                         keyboardType: const TextInputType
                                             .numberWithOptions(decimal: true),
@@ -703,7 +766,9 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                       const SizedBox(height: 6),
                                       _buildDarkInput(
                                         controller: weekendRateCtrl,
-                                        hint: '220',
+                                        hint: _profile.isPetHotel
+                                            ? '80'
+                                            : '220',
                                         prefixText: 'RM ',
                                         keyboardType: const TextInputType
                                             .numberWithOptions(decimal: true),
@@ -732,14 +797,14 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                         height: 36,
                                         decoration: BoxDecoration(
                                           color: active
-                                              ? _purple.withValues(alpha: 0.22)
+                                              ? _accent.withValues(alpha: 0.22)
                                               : Colors.white
                                                   .withValues(alpha: 0.05),
                                           borderRadius:
                                               BorderRadius.circular(11),
                                           border: Border.all(
                                             color: active
-                                                ? _purple
+                                                ? _accent
                                                 : Colors.white
                                                     .withValues(alpha: 0.1),
                                           ),
@@ -749,7 +814,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                             t,
                                             style: TextStyle(
                                               color: active
-                                                  ? const Color(0xFFC4B5FD)
+                                                  ? _accentSoft
                                                   : Colors.white70,
                                               fontSize: 12,
                                               fontWeight: FontWeight.w700,
@@ -781,14 +846,14 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                         height: 36,
                                         decoration: BoxDecoration(
                                           color: active
-                                              ? _purple.withValues(alpha: 0.22)
+                                              ? _accent.withValues(alpha: 0.22)
                                               : Colors.white
                                                   .withValues(alpha: 0.05),
                                           borderRadius:
                                               BorderRadius.circular(11),
                                           border: Border.all(
                                             color: active
-                                                ? _purple
+                                                ? _accent
                                                 : Colors.white
                                                     .withValues(alpha: 0.1),
                                           ),
@@ -798,7 +863,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                             t,
                                             style: TextStyle(
                                               color: active
-                                                  ? const Color(0xFFC4B5FD)
+                                                  ? _accentSoft
                                                   : Colors.white70,
                                               fontSize: 12,
                                               fontWeight: FontWeight.w700,
@@ -814,34 +879,36 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                             const SizedBox(height: 16),
 
                             _buildStepperTile(
-                              label: 'stay_rooms.field_max_guests'.tr(),
+                              label: _profile.fieldMaxCapacityKey.tr(),
                               value: maxGuests,
                               min: 1,
                               max: 30,
                               onChanged: (v) =>
                                   setModalState(() => maxGuests = v),
                             ),
+                            if (_profile.showBedroomsAndBathrooms) ...[
+                              const SizedBox(height: 8),
+                              _buildStepperTile(
+                                label: 'stay_rooms.field_bedrooms'.tr(),
+                                value: bedrooms,
+                                min: 1,
+                                max: 15,
+                                onChanged: (v) =>
+                                    setModalState(() => bedrooms = v),
+                              ),
+                              const SizedBox(height: 8),
+                              _buildStepperTile(
+                                label: 'stay_rooms.field_bathrooms'.tr(),
+                                value: bathrooms,
+                                min: 1,
+                                max: 15,
+                                onChanged: (v) =>
+                                    setModalState(() => bathrooms = v),
+                              ),
+                            ],
                             const SizedBox(height: 8),
                             _buildStepperTile(
-                              label: 'stay_rooms.field_bedrooms'.tr(),
-                              value: bedrooms,
-                              min: 1,
-                              max: 15,
-                              onChanged: (v) =>
-                                  setModalState(() => bedrooms = v),
-                            ),
-                            const SizedBox(height: 8),
-                            _buildStepperTile(
-                              label: 'stay_rooms.field_bathrooms'.tr(),
-                              value: bathrooms,
-                              min: 1,
-                              max: 15,
-                              onChanged: (v) =>
-                                  setModalState(() => bathrooms = v),
-                            ),
-                            const SizedBox(height: 8),
-                            _buildStepperTile(
-                              label: 'stay_rooms.field_units_count'.tr(),
+                              label: _profile.fieldUnitsCountKey.tr(),
                               value: unitsCount,
                               min: 1,
                               max: 99,
@@ -850,12 +917,12 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                             ),
                             const SizedBox(height: 18),
 
-                            _fieldLabel('stay_rooms.field_amenities'.tr()),
+                            _fieldLabel(_profile.fieldAmenitiesKey.tr()),
                             const SizedBox(height: 8),
                             Wrap(
                               spacing: 8,
                               runSpacing: 8,
-                              children: _amenityKeys.map((ak) {
+                              children: _profile.amenityKeys.map((ak) {
                                 final active = selectedAmenities.contains(ak);
                                 return GestureDetector(
                                   onTap: () {
@@ -874,21 +941,22 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                     ),
                                     decoration: BoxDecoration(
                                       color: active
-                                          ? _purple.withValues(alpha: 0.18)
-                                          : Colors.white.withValues(alpha: 0.05),
+                                          ? _accent.withValues(alpha: 0.18)
+                                          : Colors.white
+                                              .withValues(alpha: 0.05),
                                       borderRadius: BorderRadius.circular(100),
                                       border: Border.all(
                                         color: active
-                                            ? _purple
+                                            ? _accent
                                             : Colors.white
                                                 .withValues(alpha: 0.1),
                                       ),
                                     ),
                                     child: Text(
-                                      'stay_rooms.amenity_$ak'.tr(),
+                                      _profile.amenityLabelKey(ak).tr(),
                                       style: TextStyle(
                                         color: active
-                                            ? const Color(0xFFC4B5FD)
+                                            ? _accentSoft
                                             : Colors.white70,
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.w700,
@@ -904,7 +972,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                             const SizedBox(height: 6),
                             _buildDarkInput(
                               controller: descCtrl,
-                              hint: 'stay_rooms.field_desc_hint'.tr(),
+                              hint: _profile.fieldDescHintKey.tr(),
                             ),
                             const SizedBox(height: 20),
 
@@ -913,7 +981,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                               height: 50,
                               child: ElevatedButton(
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: _purple,
+                                  backgroundColor: _accent,
                                   foregroundColor: Colors.white,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(16),
@@ -925,7 +993,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                   if (cleanName.isEmpty) {
                                     showGlassToast(
                                       ctx,
-                                      'stay_rooms.name_required'.tr(),
+                                      _profile.nameRequiredKey.tr(),
                                       isError: true,
                                     );
                                     return;
@@ -936,9 +1004,16 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                   final weekendRate = double.tryParse(
                                           weekendRateCtrl.text.trim()) ??
                                       0.0;
+                                  final existingModules =
+                                      target?['modules'] is Map
+                                          ? Map<String, dynamic>.from(
+                                              target!['modules'] as Map,
+                                            )
+                                          : <String, dynamic>{};
                                   Navigator.pop(ctx, {
                                     'id': target?['id']?.toString() ??
                                         'room_${DateTime.now().millisecondsSinceEpoch}',
+                                    'stay_kind': _profile.id,
                                     'unit_mode': unitMode,
                                     'name': cleanName,
                                     'bed_type': bedCtrl.text.trim(),
@@ -946,12 +1021,18 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                     'weekend_rate':
                                         weekendRate > 0 ? weekendRate : 0.0,
                                     'max_guests': maxGuests,
-                                    'bedrooms': bedrooms,
-                                    'bathrooms': bathrooms,
+                                    'bedrooms': _profile.showBedroomsAndBathrooms
+                                        ? bedrooms
+                                        : 0,
+                                    'bathrooms':
+                                        _profile.showBedroomsAndBathrooms
+                                            ? bathrooms
+                                            : 0,
                                     'units_count': unitsCount,
                                     'check_in_time': checkInTime,
                                     'check_out_time': checkOutTime,
                                     'amenities': selectedAmenities.toList(),
+                                    'modules': existingModules,
                                     if (imageUrl.isNotEmpty)
                                       'image_url': imageUrl,
                                     if (descCtrl.text.trim().isNotEmpty)
@@ -962,7 +1043,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                 child: Text(
                                   isEdit
                                       ? 'stay_rooms.save_changes_btn'.tr()
-                                      : 'stay_rooms.create_btn'.tr(),
+                                      : _profile.createBtnKey.tr(),
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w800,
                                     fontSize: 15,
@@ -1002,8 +1083,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
       showGlassToast(
         context,
         isEdit
-            ? 'stay_rooms.updated_toast'.tr()
-            : 'stay_rooms.created_toast'.tr(),
+            ? _profile.updatedToastKey.tr()
+            : _profile.createdToastKey.tr(),
       );
     }
   }
@@ -1011,7 +1092,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
   Widget _buildModeChip({
     required String title,
     required String subtitle,
-    required dynamic icon,
+    required List<List<dynamic>> icon,
     required bool selected,
     required VoidCallback onTap,
   }) {
@@ -1021,12 +1102,12 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
         padding: const EdgeInsets.all(11),
         decoration: BoxDecoration(
           color: selected
-              ? _purple.withValues(alpha: 0.18)
+              ? _accent.withValues(alpha: 0.18)
               : Colors.white.withValues(alpha: 0.04),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: selected
-                ? _purple
+                ? _accent
                 : Colors.white.withValues(alpha: 0.1),
           ),
         ),
@@ -1034,7 +1115,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
           children: [
             HugeIcon(
               icon: icon,
-              color: selected ? _purple : Colors.white54,
+              color: selected ? _accent : Colors.white54,
               size: 18,
             ),
             const SizedBox(width: 9),
@@ -1114,7 +1195,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
               ),
               IconButton(
                 onPressed: value < max ? () => onChanged(value + 1) : null,
-                icon: const Icon(Icons.add_circle_rounded, color: _purple),
+                icon: Icon(Icons.add_circle_rounded, color: _accent),
               ),
             ],
           ),
@@ -1150,8 +1231,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
         hintText: hint,
         hintStyle: const TextStyle(color: Colors.white30, fontSize: 13.5),
         prefixText: prefixText,
-        prefixStyle: const TextStyle(
-          color: _purple,
+        prefixStyle: TextStyle(
+          color: _accent,
           fontWeight: FontWeight.w800,
           fontSize: 14,
         ),
@@ -1171,7 +1252,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: _purple, width: 1.4),
+          borderSide: BorderSide(color: _accent, width: 1.4),
         ),
       ),
     );
@@ -1180,7 +1261,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator(color: _purple));
+      return Center(child: CircularProgressIndicator(color: _accent));
     }
 
     int totalUnits = 0;
@@ -1196,7 +1277,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     }
 
     return RefreshIndicator(
-      color: _purple,
+      color: _accent,
       backgroundColor: _cardDark,
       onRefresh: loadRooms,
       child: ListView(
@@ -1210,24 +1291,24 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  _purple.withValues(alpha: 0.18),
-                  _purpleDark.withValues(alpha: 0.06),
+                  _accent.withValues(alpha: 0.18),
+                  _accentDark.withValues(alpha: 0.06),
                 ],
               ),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: _purple.withValues(alpha: 0.34)),
+              border: Border.all(color: _accent.withValues(alpha: 0.34)),
             ),
             child: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: _purple.withValues(alpha: 0.22),
+                    color: _accent.withValues(alpha: 0.22),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const HugeIcon(
-                    icon: HugeIcons.strokeRoundedHotel01,
-                    color: _purple,
+                  child: HugeIcon(
+                    icon: _profile.primaryIcon,
+                    color: _accent,
                     size: 22,
                   ),
                 ),
@@ -1251,7 +1332,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                         lowestRate > 0
                             ? 'stay_rooms.summary_from_night'
                                 .tr(args: [_fmtMoney(lowestRate)])
-                            : 'stay_rooms.page_subtitle'.tr(),
+                            : _profile.pageSubtitleKey.tr(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -1263,12 +1344,12 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                   ),
                 ),
                 if (_isSaving)
-                  const SizedBox(
+                  SizedBox(
                     width: 18,
                     height: 18,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: _purple,
+                      color: _accent,
                     ),
                   ),
               ],
@@ -1290,19 +1371,19 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                     height: 64,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: _purple.withValues(alpha: 0.14),
+                      color: _accent.withValues(alpha: 0.14),
                     ),
-                    child: const Center(
+                    child: Center(
                       child: HugeIcon(
-                        icon: HugeIcons.strokeRoundedBedDouble,
-                        color: _purple,
+                        icon: _profile.primaryIcon,
+                        color: _accent,
                         size: 30,
                       ),
                     ),
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'stay_rooms.empty_title'.tr(),
+                    _profile.emptyTitleKey.tr(),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: Colors.white,
@@ -1312,7 +1393,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'stay_rooms.empty_desc'.tr(),
+                    _profile.emptyDescKey.tr(),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: Colors.white54,
@@ -1333,14 +1414,14 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
 
   Widget _buildRoomCard(int index) {
     final r = _rooms[index];
-    final String unitMode = (r['unit_mode'] ?? 'room').toString();
+    final modeOption = _profile.modeForId(r['unit_mode']?.toString());
     final String name = (r['name'] ?? '').toString();
     final String bedType = (r['bed_type'] ?? '').toString();
     final double nightRate = (r['night_rate'] as num?)?.toDouble() ?? 0.0;
     final double weekendRate = (r['weekend_rate'] as num?)?.toDouble() ?? 0.0;
     final int maxGuests = (r['max_guests'] as num?)?.toInt() ?? 2;
-    final int bedrooms = (r['bedrooms'] as num?)?.toInt() ?? 1;
-    final int bathrooms = (r['bathrooms'] as num?)?.toInt() ?? 1;
+    final int bedrooms = (r['bedrooms'] as num?)?.toInt() ?? 0;
+    final int bathrooms = (r['bathrooms'] as num?)?.toInt() ?? 0;
     final int unitsCount = (r['units_count'] as num?)?.toInt() ?? 1;
     final String imageUrl = (r['image_url'] ?? '').toString().trim();
     final bool isActive = r['is_active'] != false;
@@ -1376,7 +1457,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isActive
-              ? _purple.withValues(alpha: 0.28)
+              ? _accent.withValues(alpha: 0.28)
               : Colors.white.withValues(alpha: 0.08),
         ),
       ),
@@ -1389,7 +1470,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                 width: 50,
                 height: 50,
                 decoration: BoxDecoration(
-                  color: (isActive ? _purple : Colors.white38)
+                  color: (isActive ? _accent : Colors.white38)
                       .withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(13),
                 ),
@@ -1403,20 +1484,16 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                         fit: BoxFit.cover,
                         errorBuilder: (_) => Center(
                           child: HugeIcon(
-                            icon: unitMode == 'whole_unit'
-                                ? HugeIcons.strokeRoundedHome11
-                                : HugeIcons.strokeRoundedBedDouble,
-                            color: isActive ? _purple : Colors.white38,
+                            icon: modeOption.icon,
+                            color: isActive ? _accent : Colors.white38,
                             size: 22,
                           ),
                         ),
                       )
                     : Center(
                         child: HugeIcon(
-                          icon: unitMode == 'whole_unit'
-                              ? HugeIcons.strokeRoundedHome11
-                              : HugeIcons.strokeRoundedBedDouble,
-                          color: isActive ? _purple : Colors.white38,
+                          icon: modeOption.icon,
+                          color: isActive ? _accent : Colors.white38,
                           size: 22,
                         ),
                       ),
@@ -1452,7 +1529,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
               Switch(
                 value: isActive,
                 activeThumbColor: Colors.white,
-                activeTrackColor: _purple,
+                activeTrackColor: _accent,
                 onChanged: (v) => _toggleRoomActive(index, v),
               ),
             ],
@@ -1462,40 +1539,39 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
             spacing: 6,
             runSpacing: 6,
             children: [
-              chip(
-                unitMode == 'whole_unit'
-                    ? 'stay_rooms.mode_whole_unit'.tr()
-                    : 'stay_rooms.mode_room'.tr(),
-                const Color(0xFFC4B5FD),
-              ),
+              chip(modeOption.labelKey.tr(), _accentSoft),
               chip(
                 'RM${_fmtMoney(nightRate)} ${'stay_rooms.per_night'.tr()}',
-                _purple,
+                _accent,
               ),
               if (weekendRate > 0)
                 chip(
                   'stay_rooms.weekend_badge'.tr(args: [_fmtMoney(weekendRate)]),
-                  const Color(0xFFF59E0B),
+                  _profile.isPetHotel
+                      ? const Color(0xFFFB7185)
+                      : const Color(0xFFF59E0B),
                 ),
               chip(
-                'stay_rooms.guests_badge'.tr(args: ['$maxGuests']),
+                _profile.capacityBadgeKey.tr(args: ['$maxGuests']),
                 const Color(0xFF38BDF8),
               ),
-              chip(
-                'stay_rooms.bedrooms_badge'.tr(args: ['$bedrooms']),
-                const Color(0xFF34D399),
-              ),
-              chip(
-                'stay_rooms.bathrooms_badge'.tr(args: ['$bathrooms']),
-                const Color(0xFF60A5FA),
-              ),
+              if (_profile.showBedroomsAndBathrooms && bedrooms > 0)
+                chip(
+                  'stay_rooms.bedrooms_badge'.tr(args: ['$bedrooms']),
+                  const Color(0xFF34D399),
+                ),
+              if (_profile.showBedroomsAndBathrooms && bathrooms > 0)
+                chip(
+                  'stay_rooms.bathrooms_badge'.tr(args: ['$bathrooms']),
+                  const Color(0xFF60A5FA),
+                ),
               if (unitsCount > 1)
                 chip(
-                  'stay_rooms.units_badge'.tr(args: ['$unitsCount']),
+                  _profile.unitsBadgeKey.tr(args: ['$unitsCount']),
                   const Color(0xFFF472B6),
                 ),
               for (final ak in amenities.take(3))
-                chip('stay_rooms.amenity_$ak'.tr(), Colors.white70),
+                chip(_profile.amenityLabelKey(ak).tr(), Colors.white70),
               if (!isActive)
                 chip('stay_rooms.badge_maintenance'.tr(), Colors.redAccent),
             ],
@@ -1509,7 +1585,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                 icon: const Icon(Icons.edit_rounded, size: 16),
                 label: Text('common.edit'.tr()),
                 style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFFC4B5FD),
+                  foregroundColor: _accentSoft,
                 ),
               ),
               const SizedBox(width: 4),
