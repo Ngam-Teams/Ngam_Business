@@ -11,11 +11,12 @@ import '../../products/presentation/product_catalogue_page.dart';
 import '../../settings/data/business_service.dart';
 import '../../settings/models/business_type_catalog.dart';
 import '../../settings/presentation/courts_management_page.dart';
+import '../../settings/presentation/stay_rooms_management_page.dart';
 
 /// Unified, industry-adaptive Services Hub (`/services-management`).
 /// Keeps a consistent header ("Services" / "Perkhidmatan") across all industries
 /// while rendering a tailored UI inside (e.g. Courts UI for sports/futsal venues,
-/// bookable service packages for barber/spa/clinic/hotel/etc.).
+/// Stay Rooms UI for homestay/hotel/resort, or bookable service packages for barber/spa/clinic).
 class ServicesManagementPage extends StatefulWidget {
   const ServicesManagementPage({super.key});
 
@@ -28,15 +29,18 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
   static const Color _cardDark = Color(0xFF141422);
   static const Color _emerald = Color(0xFF10B981);
   static const Color _blue = Color(0xFF42A5F5);
+  static const Color _purple = Color(0xFF8B5CF6);
 
   final _businessService = BusinessService();
   final _productService = ProductService();
   final _courtsBodyKey = GlobalKey<CourtsManagementBodyState>();
+  final _stayRoomsBodyKey = GlobalKey<StayRoomsManagementBodyState>();
   final _searchController = TextEditingController();
 
   bool _isCheckingType = true;
   bool _isSportsCourtBusiness = false;
   bool _isMultiSportComplex = false;
+  bool _isStayBusiness = false;
   String _businessType = '';
   String _categoryGroup = '';
   bool _isLoadingServices = true;
@@ -109,6 +113,18 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                     name.contains('gelanggang') ||
                     ind.contains('futsal') ||
                     ind.contains('sports')));
+
+        _isStayBusiness = !_isSportsCourtBusiness &&
+            bType != 'pet_hotel' &&
+            (cGroup == 'stay' ||
+                const {
+                  'hotel',
+                  'homestay',
+                  'chalet',
+                  'roomstay',
+                  'resort',
+                  'glamping',
+                }.contains(bType));
       }
     } catch (e) {
       debugPrint('[ServicesManagementPage] detect error: $e');
@@ -417,9 +433,36 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
           onTap: () => _courtsBodyKey.currentState?.openCourtEditor(facilityPreset: preset),
         ),
       );
+    } else if (_isStayBusiness) {
+      final bool preferWholeUnit = _businessType == 'homestay' ||
+          _businessType == 'chalet' ||
+          _businessType == 'glamping';
+      final wholeOption = _AddOption(
+        title: 'services_hub.opt_stay_whole_unit_title'.tr(),
+        subtitle: 'services_hub.opt_stay_whole_unit_desc'.tr(),
+        icon: HugeIcons.strokeRoundedHome11,
+        color: _purple,
+        isPrimary: preferWholeUnit,
+        onTap: () => _stayRoomsBodyKey.currentState?.openRoomEditor(
+          unitPreset: 'whole_unit',
+        ),
+      );
+      final roomOption = _AddOption(
+        title: 'services_hub.opt_stay_room_type_title'.tr(),
+        subtitle: 'services_hub.opt_stay_room_type_desc'.tr(),
+        icon: HugeIcons.strokeRoundedHotel01,
+        color: _purple,
+        isPrimary: !preferWholeUnit,
+        onTap: () => _stayRoomsBodyKey.currentState?.openRoomEditor(
+          unitPreset: 'room',
+        ),
+      );
+      primaryOptions.addAll(
+        preferWholeUnit ? [wholeOption, roomOption] : [roomOption, wholeOption],
+      );
     } else if (currentItem != null &&
         (currentItem.bookingMode == 'overnight' || currentItem.id == 'pet_hotel')) {
-      // 3. Genuine Stay / Overnight / Pet Hotel businesses ONLY (never Pet Shop!)
+      // 3. Pet Hotel / Overnight non-stay businesses ONLY (never Pet Shop!)
       primaryOptions.add(
         _AddOption(
           title: 'services_hub.opt_stay_room_title'.tr(),
@@ -482,6 +525,12 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
           : (sib.id == 'pickleball_court'
               ? 'pickleball'
               : (sib.id == 'futsal_court' ? 'futsal' : null));
+      final bool isStaySibling = _isStayBusiness && sib.categoryGroup == 'stay';
+      final String stayPreset = (sib.id == 'homestay' ||
+              sib.id == 'chalet' ||
+              sib.id == 'glamping')
+          ? 'whole_unit'
+          : 'room';
 
       return _AddOption(
         title: sib.nameKey.tr(),
@@ -491,6 +540,8 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
         onTap: () {
           if (isCourtSibling && courtPreset != null) {
             _courtsBodyKey.currentState?.openCourtEditor(facilityPreset: courtPreset);
+          } else if (isStaySibling) {
+            _stayRoomsBodyKey.currentState?.openRoomEditor(unitPreset: stayPreset);
           } else {
             _openAddOrEditService(
               initialCategory: parentLabel,
@@ -502,10 +553,14 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
     }).toList();
 
     final _AddOption escapeOption = _AddOption(
-      title: 'services_hub.opt_other_service_title'.tr(),
-      subtitle: 'services_hub.opt_other_service_desc'.tr(),
+      title: _isStayBusiness
+          ? 'services_hub.opt_stay_addon_title'.tr()
+          : 'services_hub.opt_other_service_title'.tr(),
+      subtitle: _isStayBusiness
+          ? 'services_hub.opt_stay_addon_desc'.tr()
+          : 'services_hub.opt_other_service_desc'.tr(),
       icon: HugeIcons.strokeRoundedSparkles,
-      color: _blue,
+      color: _isStayBusiness ? _purple : _blue,
       onTap: () => _openAddOrEditService(initialCategory: parentLabel),
     );
 
@@ -744,7 +799,9 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
 
   @override
   Widget build(BuildContext context) {
-    final accent = _isSportsCourtBusiness ? _emerald : _blue;
+    final accent = _isSportsCourtBusiness
+        ? _emerald
+        : (_isStayBusiness ? _purple : _blue);
     final filtered = _filteredServices;
 
     return GlassScaffold(
@@ -756,7 +813,9 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
           icon: HugeIcons.strokeRoundedAdd01,
           tooltip: _isSportsCourtBusiness
               ? 'courts.add_court_btn'.tr()
-              : 'services_hub.add_btn'.tr(),
+              : (_isStayBusiness
+                  ? 'stay_rooms.add_btn'.tr()
+                  : 'services_hub.add_btn'.tr()),
           onTap: _onAddPressed,
         ),
       ],
@@ -768,7 +827,13 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                   padding: const EdgeInsets.fromLTRB(16, 76, 16, 48),
                   footer: _buildOtherServicesFooter(),
                 )
-              : _isLoadingServices
+              : _isStayBusiness
+                  ? StayRoomsManagementBody(
+                      key: _stayRoomsBodyKey,
+                      padding: const EdgeInsets.fromLTRB(16, 76, 16, 48),
+                      footer: _buildOtherServicesFooter(),
+                    )
+                  : _isLoadingServices
                   ? Center(child: CircularProgressIndicator(color: accent))
                   : RefreshIndicator(
                       color: accent,
