@@ -1,6 +1,6 @@
 {
-  "version": "1.0.145",
-  "build_number": 125,
-  "released_at": "2026-12-06T06:11:27Z",
-  "changelog": "Halaman Kedai (Store Hub): tukar tab switcher kepada gaya garis bawah minimalis dengan kiraan sebaris supaya lebih kemas & jimat ruang"
+  "version": "1.0.146",
+  "build_number": 126,
+  "released_at": "2026-12-06T06:24:01Z",
+  "changelog": "Mod TERAS Kedai kini dinamik ikut kategori induk perniagaan (Tempahan & Temujanji jadi TERAS untuk Sukan/Penginapan/Salun/Klinik/Bengkel/Servis; POS jadi TERAS untuk F&B/Runcit)"
 }

@@ -33,12 +33,14 @@ class StoreHubPage extends StatefulWidget {
 class _StoreHubPageState extends State<StoreHubPage> {
   final BusinessService _businessService = BusinessService();
 
+  bool _enablePos = true;
   bool _enableWalkIn = false;
   bool _enableBooking = false;
   bool _enableOrder = true;
   bool _isFnb = false;
   String? _businessId;
 
+  _StoreMode _coreMode = _StoreMode.pos;
   _StoreMode _activeMode = _StoreMode.pos;
   final Set<_StoreMode> _activatedModes = {_StoreMode.pos};
 
@@ -124,12 +126,26 @@ class _StoreHubPageState extends State<StoreHubPage> {
       order = rec.order;
     }
 
+    final coreMode = _resolveCoreMode(profile, granularType);
+    bool pos = true;
+    final rawSettings = profile['settings'];
+    if (rawSettings is Map && rawSettings['operating_hours'] is Map) {
+      final opMap = rawSettings['operating_hours'] as Map;
+      if (opMap.containsKey('enable_pos')) {
+        pos = opMap['enable_pos'] == true;
+      }
+    }
+    if (coreMode == _StoreMode.pos) pos = true;
+    if (coreMode == _StoreMode.booking) booking = true;
+
     final isFnb = BusinessIndustryHelper.isFnbFromProfile(profile);
     final bizId = profile['id']?.toString();
 
     final needsResub = bizId != null && bizId.isNotEmpty && bizId != _businessId;
 
     setState(() {
+      _coreMode = coreMode;
+      _enablePos = pos;
       _enableWalkIn = walkIn;
       _enableBooking = booking;
       _enableOrder = order;
@@ -137,7 +153,7 @@ class _StoreHubPageState extends State<StoreHubPage> {
       _businessId = bizId;
 
       final available = _availableModes;
-      if (!available.contains(_activeMode)) {
+      if (!available.contains(_activeMode) || needsResub) {
         _activeMode = available.first;
         _activatedModes.add(_activeMode);
       }
@@ -148,12 +164,51 @@ class _StoreHubPageState extends State<StoreHubPage> {
     }
   }
 
-  List<_StoreMode> get _availableModes => [
-        _StoreMode.pos,
-        if (_enableWalkIn) _StoreMode.queue,
-        if (_enableBooking) _StoreMode.booking,
-        if (_enableOrder) _StoreMode.kds,
-      ];
+  /// Tentukan mod TERAS berdasarkan kategori induk (parent category) perniagaan.
+  /// Perniagaan berasaskan tempahan/servis (Sukan, Penginapan, Salun/Spa, Klinik, Bengkel, Haiwan, Studio, dll.)
+  /// menjadikan Tempahan & Temujanji sebagai TERAS; F&B dan Runcit mengekalkan POS sebagai TERAS.
+  _StoreMode _resolveCoreMode(Map<String, dynamic> profile, String? granularType) {
+    final blob = [
+      profile['business_industry'],
+      profile['category'],
+      profile['business_type'],
+      granularType,
+    ].where((e) => e != null).map((e) => e.toString().toLowerCase()).join(' ');
+
+    if (BusinessIndustryHelper.isFnbFromProfile(profile)) {
+      return _StoreMode.pos;
+    }
+
+    const bookingParentKeywords = [
+      'sport', 'futsal', 'badminton', 'court', 'gym', 'fitness', 'pickleball',
+      'stay', 'hotel', 'homestay', 'resort', 'chalet', 'hospitality', 'penginapan',
+      'salon', 'salun', 'spa', 'beauty', 'barber', 'gunting', 'wellness', 'kecantikan',
+      'clinic', 'klinik', 'dental', 'pergigian', 'medical', 'health', 'kesihatan', 'physio',
+      'auto', 'workshop', 'bengkel', 'carwash', 'cuci kereta', 'detailing', 'tayar',
+      'pet', 'haiwan', 'groom', 'vet', 'kucing',
+      'studio', 'photo', 'fotografi', 'event', 'acara', 'dewan',
+      'education', 'pendidikan', 'tuition', 'tuisyen', 'kelas', 'academy',
+      'service', 'servis', 'perkhidmatan', 'repair', 'baiki', 'cleaning', 'cuci',
+    ];
+    for (final kw in bookingParentKeywords) {
+      if (blob.contains(kw)) return _StoreMode.booking;
+    }
+    return _StoreMode.pos;
+  }
+
+  List<_StoreMode> get _availableModes {
+    final ordered = <_StoreMode>[
+      if (_enablePos) _StoreMode.pos,
+      if (_enableWalkIn) _StoreMode.queue,
+      if (_enableBooking) _StoreMode.booking,
+      if (_enableOrder) _StoreMode.kds,
+    ];
+    if (ordered.contains(_coreMode)) {
+      ordered.remove(_coreMode);
+      ordered.insert(0, _coreMode);
+    }
+    return ordered.isEmpty ? [_coreMode] : ordered;
+  }
 
   void _subscribeLiveBadges(String businessId) {
     final db = Supabase.instance.client;
@@ -252,6 +307,7 @@ class _StoreHubPageState extends State<StoreHubPage> {
   }
 
   Future<bool> _persistModes({
+    required bool pos,
     required bool walkIn,
     required bool booking,
     required bool order,
@@ -276,8 +332,9 @@ class _StoreHubPageState extends State<StoreHubPage> {
     final updatedOp = <String, dynamic>{
       ...existingOp,
       'service_modes': modesList,
+      'enable_pos': _coreMode == _StoreMode.pos ? true : pos,
       'enable_walkin': walkIn,
-      'enable_booking': booking,
+      'enable_booking': _coreMode == _StoreMode.booking ? true : booking,
       'enable_order': order,
     };
 
@@ -295,6 +352,7 @@ class _StoreHubPageState extends State<StoreHubPage> {
 
   void _openStoreModesSheet() {
     HapticFeedback.lightImpact();
+    bool pos = _enablePos;
     bool walkIn = _enableWalkIn;
     bool booking = _enableBooking;
     bool order = _enableOrder;
@@ -308,12 +366,14 @@ class _StoreHubPageState extends State<StoreHubPage> {
         return StatefulBuilder(
           builder: (ctx, setSheet) {
             Future<void> toggleMode({
+              bool? nextPos,
               bool? nextWalkIn,
               bool? nextBooking,
               bool? nextOrder,
             }) async {
               if (saving) return;
               setSheet(() {
+                if (nextPos != null) pos = nextPos;
                 if (nextWalkIn != null) walkIn = nextWalkIn;
                 if (nextBooking != null) booking = nextBooking;
                 if (nextOrder != null) order = nextOrder;
@@ -321,6 +381,7 @@ class _StoreHubPageState extends State<StoreHubPage> {
               });
 
               final ok = await _persistModes(
+                pos: pos,
                 walkIn: walkIn,
                 booking: booking,
                 order: order,
@@ -462,15 +523,19 @@ class _StoreHubPageState extends State<StoreHubPage> {
                       ),
                       const SizedBox(height: 10),
 
-                      // Core POS Card (Always ON)
+                      // POS Card (TERAS for F&B/Retail; toggleable for Booking-core businesses)
                       _buildModeToggleCard(
                         icon: HugeIcons.strokeRoundedShoppingBag01,
                         accent: const Color(0xFF42A5F5),
                         title: 'store_hub.pos_always_on_title'.tr(),
                         subtitle: 'store_hub.pos_always_on_desc'.tr(),
-                        value: true,
-                        lockedBadge: 'store_hub.always_on_badge'.tr(),
-                        onChanged: null,
+                        value: _coreMode == _StoreMode.pos ? true : pos,
+                        lockedBadge: _coreMode == _StoreMode.pos
+                            ? 'store_hub.always_on_badge'.tr()
+                            : null,
+                        onChanged: _coreMode == _StoreMode.pos
+                            ? null
+                            : (v) => toggleMode(nextPos: v),
                       ),
                       const SizedBox(height: 8),
 
@@ -485,14 +550,19 @@ class _StoreHubPageState extends State<StoreHubPage> {
                       ),
                       const SizedBox(height: 8),
 
-                      // Bookings Toggle
+                      // Bookings Card (TERAS for Sports/Stay/Salon/Clinic/Workshop/Services; toggleable for F&B/Retail)
                       _buildModeToggleCard(
                         icon: HugeIcons.strokeRoundedCalendar03,
                         accent: const Color(0xFF10B981),
                         title: 'store_hub.booking_mode_title'.tr(),
                         subtitle: 'store_hub.booking_mode_desc'.tr(),
-                        value: booking,
-                        onChanged: (v) => toggleMode(nextBooking: v),
+                        value: _coreMode == _StoreMode.booking ? true : booking,
+                        lockedBadge: _coreMode == _StoreMode.booking
+                            ? 'store_hub.always_on_badge'.tr()
+                            : null,
+                        onChanged: _coreMode == _StoreMode.booking
+                            ? null
+                            : (v) => toggleMode(nextBooking: v),
                       ),
                       const SizedBox(height: 8),
 
