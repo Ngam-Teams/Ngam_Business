@@ -418,6 +418,34 @@ class VoucherService {
         );
       }
 
+      // Semak kelayakan sasaran pelanggan (Pelanggan Baru / Ahli Sahaja)
+      if (voucher.customerEligibility == 'members_only') {
+        if (customerId == null || customerId.trim().isEmpty) {
+          return VoucherValidationResult(
+            isValid: false,
+            message: 'Baucar ini khas untuk ahli berdaftar sahaja. Sila imbas ID ahli pelanggan.',
+          );
+        }
+      } else if (voucher.customerEligibility == 'new_customers') {
+        if (customerId != null && customerId.trim().isNotEmpty) {
+          try {
+            final priorOrders = await _client
+                .from('orders')
+                .select('id')
+                .eq('business_id', bId)
+                .eq('user_id', customerId)
+                .neq('status', 'cancelled')
+                .limit(1);
+            if ((priorOrders as List).isNotEmpty) {
+              return VoucherValidationResult(
+                isValid: false,
+                message: 'Baucar ini khas untuk pelanggan baru kedai ini sahaja.',
+              );
+            }
+          } catch (_) {}
+        }
+      }
+
       if (voucher.isFreeItem) {
         return VoucherValidationResult(
           isValid: true,
