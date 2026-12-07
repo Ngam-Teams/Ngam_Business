@@ -1,6 +1,6 @@
 {
-  "version": "1.0.148",
-  "build_number": 128,
-  "released_at": "2026-12-07T02:22:53Z",
-  "changelog": "Tambah pilihan Jenis Label (Meja, Kerusi, Bilik, Gelanggang, Bay, Kaunter, Stesen, Tersuai) & smart prefix dalam QR & Standee Generator supaya tak lagi paksa label MEJA"
+  "version": "1.0.149",
+  "build_number": 129,
+  "released_at": "2026-12-07T11:48:07Z",
+  "changelog": "Pindah tukar bahasa Standee ke butang ikon Terjemah (Translate) sebelah Muat Turun dalam pil kaca atas & buang dua pemilih bahasa bertindih pada skrin"
 }

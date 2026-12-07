@@ -725,6 +725,21 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
       subtitle: 'Menu, Meja, WiFi & Baucar',
       actionItems: [
         GlassNavPillItem(
+          icon: HugeIcons.strokeRoundedTranslate,
+          tooltip: _standeeLanguage == 'ms' ? 'Switch to English' : 'Tukar ke Bahasa Melayu',
+          onTap: () {
+            setState(() {
+              _standeeLanguage = _standeeLanguage == 'ms' ? 'en' : 'ms';
+            });
+            showGlassToast(
+              context,
+              _standeeLanguage == 'en'
+                  ? 'Standee Language: English'
+                  : 'Bahasa Standee: Bahasa Melayu',
+            );
+          },
+        ),
+        GlassNavPillItem(
           icon: HugeIcons.strokeRoundedDownload04,
           tooltip: 'Muat Turun Standee',
           onTap: _captureAndSaveStandee,
@@ -764,8 +779,6 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                         ],
                         _buildModularTogglesCard(),
                         const SizedBox(height: 16),
-                        _buildLanguageCustomizerCard(),
-                        const SizedBox(height: 16),
                         _buildBrandingAndColorsCard(),
                       ],
                     ),
@@ -789,8 +802,6 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                       children: [
                         _buildPreviewHeader(),
                         const SizedBox(height: 14),
-                        _buildStandeeLanguageToggle(),
-                        const SizedBox(height: 12),
                         _buildStandeePreview(),
                         const SizedBox(height: 24),
                         ConstrainedBox(
@@ -812,8 +823,6 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                 children: [
                   _buildModeSelector(),
                   const SizedBox(height: 16),
-                  Center(child: _buildStandeeLanguageToggle()),
-                  const SizedBox(height: 12),
                   Center(child: _buildStandeePreview()),
                   const SizedBox(height: 16),
                   _buildActionButtons(),
@@ -831,8 +840,6 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                     const SizedBox(height: 16),
                   ],
                   _buildModularTogglesCard(),
-                  const SizedBox(height: 16),
-                  _buildLanguageCustomizerCard(),
                   const SizedBox(height: 16),
                   _buildBrandingAndColorsCard(),
                   const SizedBox(height: 32),
