@@ -115,13 +115,13 @@ class VoucherModel {
     } else if (isFixedAmount) {
       return '${currencyFmt.format(discountValue)} OFF';
     } else if (isFreeItem) {
-      return '🎁 Percuma: ${rewardItemName ?? title}';
+      return 'Percuma: ${rewardItemName ?? title}';
     } else if (isBuyXGetY) {
-      return '🛍️ Beli 2 Percuma 1 (BOGO)';
+      return 'Beli 1 Percuma 1 (B1F1)';
     } else if (isPointsMultiplier) {
-      return '⭐ ${discountValue % 1 == 0 ? discountValue.toInt() : discountValue.toStringAsFixed(1)}x Poin Ganjaran';
+      return '${discountValue % 1 == 0 ? discountValue.toInt() : discountValue.toStringAsFixed(1)}x Poin Ganjaran';
     } else if (isFreeShipping) {
-      return '🚚 Percuma Caj Servis';
+      return 'Percuma Caj Servis';
     } else {
       return '${currencyFmt.format(discountValue)} OFF';
     }
@@ -137,7 +137,7 @@ class VoucherModel {
     } else if (isFreeItem) {
       return 'HADIAH';
     } else if (isBuyXGetY) {
-      return 'BOGO';
+      return 'B1F1';
     } else if (isPointsMultiplier) {
       return '${discountValue.toInt()}X POIN';
     } else if (isFreeShipping) {

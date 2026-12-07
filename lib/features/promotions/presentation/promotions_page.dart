@@ -1,10 +1,13 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
-import '../../../widgets/glass_nav_button.dart';
 import 'package:flutter/services.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:intl/intl.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
+import '../../settings/data/business_service.dart';
 import '../models/voucher_model.dart';
 import '../data/voucher_service.dart';
 
@@ -618,7 +621,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
                           ? 'HADIAH'
                           : (voucher.isPointsMultiplier
                               ? 'POIN'
-                              : (voucher.isBuyXGetY ? 'BOGO' : 'POTONGAN')),
+                              : (voucher.isBuyXGetY ? 'B1F1' : 'POTONGAN')),
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.4),
                         fontSize: 9,
@@ -921,6 +924,26 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
   bool _isActive = true;
 
   bool _isSaving = false;
+  List<String> _storeProductNames = [];
+
+  Future<void> _loadStoreProducts() async {
+    try {
+      final profile = BusinessService.cachedProfile ?? await BusinessService().getBusinessProfile();
+      final bizId = profile?['id']?.toString();
+      if (bizId == null || bizId.isEmpty) return;
+      final res = await Supabase.instance.client
+          .from('products')
+          .select('name')
+          .eq('business_id', bizId)
+          .order('name')
+          .limit(20);
+      final names = (res as List)
+          .map((r) => (r['name'] ?? '').toString().trim())
+          .where((n) => n.isNotEmpty)
+          .toList();
+      if (mounted) setState(() => _storeProductNames = names);
+    } catch (_) {}
+  }
 
   @override
   void initState() {
@@ -960,6 +983,7 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
     _discountValCtrl.addListener(() => setState(() {}));
     _codeCtrl.addListener(() => setState(() {}));
     _titleCtrl.addListener(() => setState(() {}));
+    _loadStoreProducts();
     _minSpendCtrl.addListener(() => setState(() {}));
     _maxCapCtrl.addListener(() => setState(() {}));
     _rewardItemCtrl.addListener(() => setState(() {}));
@@ -1254,11 +1278,11 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        _buildTypeChip('percentage', 'Diskaun %', Icons.percent_rounded, const Color(0xFF42A5F5)),
-                        _buildTypeChip('fixed_amount', 'Potongan Tunai (RM)', Icons.monetization_on_outlined, const Color(0xFF44CF6C)),
-                        _buildTypeChip('free_item', '🎁 Item / Servis Percuma', Icons.card_giftcard_rounded, const Color(0xFFFF9800)),
-                        _buildTypeChip('buy_x_get_y', '🛍️ Beli 2 Percuma 1 (BOGO)', Icons.shopping_cart_outlined, const Color(0xFFAB47BC)),
-                        _buildTypeChip('points_multiplier', '⭐ Poin Ahli (2x / 3x)', Icons.stars_rounded, Colors.amber),
+                        _buildTypeChip('percentage', 'Diskaun %', HugeIcons.strokeRoundedPercent, const Color(0xFF42A5F5)),
+                        _buildTypeChip('fixed_amount', 'Potongan Tunai (RM)', HugeIcons.strokeRoundedMoney03, const Color(0xFF44CF6C)),
+                        _buildTypeChip('free_item', 'Item / Servis Percuma', HugeIcons.strokeRoundedGift, const Color(0xFFFF9800)),
+                        _buildTypeChip('buy_x_get_y', 'Beli 1 Percuma 1 (B1F1)', HugeIcons.strokeRoundedShoppingCart01, const Color(0xFFAB47BC)),
+                        _buildTypeChip('points_multiplier', 'Poin Ahli (2x / 3x)', HugeIcons.strokeRoundedStar, Colors.amber),
                       ],
                     ),
 
@@ -1272,9 +1296,12 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                         decoration: InputDecoration(
                           labelText: 'Nama Item / Servis Ganjaran *',
                           labelStyle: const TextStyle(color: Color(0xFFFF9800), fontSize: 12),
-                          hintText: 'Cth: Kopi Latte Percuma / Potong Rambut Percuma',
+                          hintText: 'Pilih dari produk kedai atau taip ganjaran tersuai',
                           hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3)),
-                          prefixIcon: const Icon(Icons.card_giftcard_rounded, color: Color(0xFFFF9800), size: 18),
+                          prefixIcon: const Padding(
+                            padding: EdgeInsets.all(12),
+                            child: HugeIcon(icon: HugeIcons.strokeRoundedGift, color: Color(0xFFFF9800), size: 18),
+                          ),
                           filled: true,
                           fillColor: const Color(0xFFFF9800).withValues(alpha: 0.08),
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
@@ -1286,31 +1313,32 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                           return null;
                         },
                       ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          'Kopi Latte',
-                          'Dessert / Kek',
-                          'Minuman Percuma',
-                          'Servis Cuci Kereta',
-                          'Servis Potong Rambut',
-                        ].map((sample) => GestureDetector(
-                          onTap: () => setState(() => _rewardItemCtrl.text = sample),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.05),
-                              borderRadius: BorderRadius.circular(8),
+                      if (_storeProductNames.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: _storeProductNames.map((prodName) => GestureDetector(
+                            onTap: () => setState(() => _rewardItemCtrl.text = prodName),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.05),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: _rewardItemCtrl.text.trim() == prodName
+                                      ? const Color(0xFFFF9800)
+                                      : Colors.transparent,
+                                ),
+                              ),
+                              child: Text(
+                                '+ $prodName',
+                                style: const TextStyle(color: Color(0xFFFFB74D), fontSize: 10.5, fontWeight: FontWeight.w500),
+                              ),
                             ),
-                            child: Text(
-                              '+ $sample',
-                              style: const TextStyle(color: Color(0xFFFFB74D), fontSize: 10.5, fontWeight: FontWeight.w500),
-                            ),
-                          ),
-                        )).toList(),
-                      ),
+                          )).toList(),
+                        ),
+                      ],
                       const SizedBox(height: 14),
                     ],
 
@@ -1715,7 +1743,7 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
     );
   }
 
-  Widget _buildTypeChip(String type, String label, IconData icon, Color color) {
+  Widget _buildTypeChip(String type, String label, dynamic icon, Color color) {
     final isSel = _discountType == type;
     return GestureDetector(
       onTap: () {
@@ -1740,7 +1768,7 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 15, color: isSel ? color : Colors.white60),
+            HugeIcon(icon: icon, size: 15, color: isSel ? color : Colors.white60),
             const SizedBox(width: 6),
             Text(
               label,
@@ -1780,15 +1808,15 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
       badgeColor = const Color(0xFF44CF6C);
     } else if (_discountType == 'free_item') {
       final reward = _rewardItemCtrl.text.trim().isEmpty ? 'Item Ganjaran' : _rewardItemCtrl.text.trim();
-      discountText = '🎁 Percuma: $reward';
+      discountText = 'Percuma: $reward';
       badgeText = 'HADIAH';
       badgeColor = const Color(0xFFFF9800);
     } else if (_discountType == 'buy_x_get_y') {
-      discountText = '🛍️ Beli 2 Percuma 1 (BOGO)';
-      badgeText = 'BOGO';
+      discountText = 'Beli 1 Percuma 1 (B1F1)';
+      badgeText = 'B1F1';
       badgeColor = const Color(0xFFAB47BC);
     } else if (_discountType == 'points_multiplier') {
-      discountText = '⭐ ${discountVal.toInt()}x Poin Ganjaran Ahli';
+      discountText = '${discountVal.toInt()}x Poin Ganjaran Ahli';
       badgeText = '${discountVal.toInt()}X POIN';
       badgeColor = Colors.amber;
     } else {

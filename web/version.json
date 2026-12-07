@@ -1,6 +1,6 @@
 {
-  "version": "1.0.161",
-  "build_number": 141,
-  "released_at": "2026-12-07T15:41:24Z",
-  "changelog": "Letakkan Kod Bar paling bawah sebelum Dikuasakan oleh Ngam, buang garisan pemisah atas QR Baucar (tinggal jarak kemas), & tukar gaya Garis Berganda kepada Garis Lurus nipis"
+  "version": "1.0.162",
+  "build_number": 142,
+  "released_at": "2026-12-07T15:50:54Z",
+  "changelog": "Gantikan item percuma contoh keras kepada senarai produk sebenar kedai dari pangkalan data (dengan pilihan taip tersuai), guna HugeIcons sepenuhnya tanpa emoji, & tukar istilah BOGO kepada Beli 1 Percuma 1 (B1F1)"
 }
