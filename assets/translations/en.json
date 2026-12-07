@@ -1390,7 +1390,7 @@
     "divider_solid": "Solid Line",
     "divider_dashed": "Dashed Line",
     "divider_dots": "Dotted Line",
-    "divider_double": "Double Line",
+    "divider_double": "Solid Line",
     "align_left": "Left",
     "align_center": "Center",
     "align_right": "Right",

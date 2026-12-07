@@ -1,6 +1,6 @@
 {
-  "version": "1.0.159",
-  "build_number": 139,
-  "released_at": "2026-12-07T15:34:27Z",
-  "changelog": "Integrasi penuh Pencetak Terma (3 mod sebenar: Cetakan Sistem/USB/WiFi/Sunmi, Web Bluetooth BLE ESC/POS dengan Imbas & Sambung, serta RawBT Android) + butang Uji Cetak Resit sebenar"
+  "version": "1.0.160",
+  "build_number": 140,
+  "released_at": "2026-12-07T15:40:20Z",
+  "changelog": "Letakkan Kod Bar paling bawah sebelum Dikuasakan oleh Ngam, buang garisan pemisah atas QR Baucar (tinggal jarak kemas), & tukar gaya Garis Berganda kepada Garis Lurus nipis"
 }

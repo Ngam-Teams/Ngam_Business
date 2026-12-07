@@ -1624,7 +1624,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
             children: [
               _buildDividerOptionChip(DividerStyle.dashed, '- - - - Putus-putus'),
               _buildDividerOptionChip(DividerStyle.dotted, '. . . . Titik Dot'),
-              _buildDividerOptionChip(DividerStyle.solidDouble, '════ Garis Berganda'),
+              _buildDividerOptionChip(DividerStyle.solidDouble, '─── Garis Lurus'),
               _buildDividerOptionChip(DividerStyle.stars, '* * * * Bintang'),
             ],
           ),
@@ -2570,10 +2570,10 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
             : '. . . . . . . . . . . . . . . . . . . . . . .';
         break;
       case DividerStyle.solidDouble:
-        pattern = _paperWidth == 58
-            ? '════════════════════════════════'
-            : '══════════════════════════════════════════════';
-        break;
+        return const Padding(
+          padding: EdgeInsets.symmetric(vertical: 6),
+          child: Divider(color: Colors.black26, height: 1, thickness: 1),
+        );
       case DividerStyle.stars:
         pattern = _paperWidth == 58
             ? '* * * * * * * * * * * * * * * *'
@@ -2822,8 +2822,8 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
     final orderedTypes = [
       BottomCodeType.qrReceipt,
       BottomCodeType.qrWifi,
-      BottomCodeType.barcode,
-      BottomCodeType.qrPromo, // Sentiasa paling bawah berdekatan Terma & Syarat
+      BottomCodeType.qrPromo,
+      BottomCodeType.barcode, // Sentiasa paling bawah sebelum Dikuasakan oleh Ngam
     ].where(_selectedBottomCodes.contains).toList();
 
     return Column(
@@ -2900,9 +2900,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
         return Center(
           child: Column(
             children: [
-              const SizedBox(height: 12),
-              const Divider(color: Colors.black26, height: 1),
-              const SizedBox(height: 8),
+              const SizedBox(height: 14),
               Text(
                 _formatVoucherDiscount(voucher),
                 style: _getReceiptFont(color: Colors.black, fontSize: 9.0, fontWeight: FontWeight.w800),
