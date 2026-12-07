@@ -11,6 +11,8 @@ import '../../../core/utils/business_industry_helper.dart';
 import '../../../core/utils/file_saver/file_saver.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../settings/data/business_service.dart';
+import '../../promotions/data/voucher_service.dart';
+import '../../promotions/models/voucher_model.dart';
 import '../../../widgets/glass_nav_button.dart';
 
 // ============================================================
@@ -125,11 +127,81 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
     return 'stesen';
   }
 
+  // Active Vouchers from Promotions (so QR Promo only uses real active vouchers)
+  List<VoucherModel> _activeVouchers = [];
+  bool _loadingVouchers = false;
+
+  VoucherModel? get _selectedPromoVoucher {
+    if (_activeVouchers.isEmpty) return null;
+    final code = _promoCodeCtrl.text.trim().toUpperCase();
+    if (code.isNotEmpty) {
+      for (final v in _activeVouchers) {
+        if (v.code.trim().toUpperCase() == code) return v;
+      }
+    }
+    return _activeVouchers.first;
+  }
+
+  String _formatVoucherDiscount(VoucherModel v) {
+    if (v.isPercentage) {
+      final val = v.discountValue == v.discountValue.roundToDouble()
+          ? v.discountValue.toInt().toString()
+          : v.discountValue.toStringAsFixed(1);
+      return _standeeLanguage == 'en' ? '$val% OFF' : 'DISKAUN $val%';
+    }
+    if (v.isFixedAmount) {
+      return _standeeLanguage == 'en'
+          ? 'RM ${v.discountValue.toStringAsFixed(2)} OFF'
+          : 'DISKAUN RM ${v.discountValue.toStringAsFixed(2)}';
+    }
+    if (v.isFreeItem && (v.rewardItemName ?? '').trim().isNotEmpty) {
+      return _standeeLanguage == 'en'
+          ? 'FREE ${v.rewardItemName!.trim()}'
+          : 'PERCUMA ${v.rewardItemName!.trim()}';
+    }
+    if (v.title.trim().isNotEmpty) return v.title.trim().toUpperCase();
+    return _standeeLanguage == 'en' ? 'SPECIAL VOUCHER' : 'BAUCAR KHAS';
+  }
+
+  String _formatVoucherExpiry(VoucherModel v) {
+    if (v.endDate == null) {
+      return _standeeLanguage == 'en' ? 'Valid while stocks last' : 'Sah sementara stok masih ada';
+    }
+    final formatted = DateFormat('dd MMM yyyy').format(v.endDate!.toLocal());
+    return _standeeLanguage == 'en' ? 'Valid until $formatted' : 'Sah sehingga $formatted';
+  }
+
+  Future<void> _loadActiveVouchers() async {
+    if (mounted) setState(() => _loadingVouchers = true);
+    try {
+      final all = await VoucherService().fetchVouchers(
+        businessId: _businessId.isNotEmpty && _businessId != 'store' ? _businessId : null,
+      );
+      final active = all.where((v) => v.isActive && !v.isExpired).toList();
+      if (!mounted) return;
+      setState(() {
+        _activeVouchers = active;
+        _loadingVouchers = false;
+        if (active.isNotEmpty) {
+          final current = _promoCodeCtrl.text.trim().toUpperCase();
+          final exists = active.any((v) => v.code.trim().toUpperCase() == current);
+          if (!exists) {
+            _promoCodeCtrl.text = active.first.code.trim().toUpperCase();
+            _promoDiscountCtrl.text = _formatVoucherDiscount(active.first);
+          }
+        }
+      });
+    } catch (_) {
+      if (mounted) setState(() => _loadingVouchers = false);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     _stationLabelType = _defaultStationLabelType();
     _loadBusinessProfile();
+    _loadActiveVouchers();
   }
 
   @override
@@ -769,11 +841,11 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                           _buildTableCustomizerCard(),
                           const SizedBox(height: 16),
                         ],
-                        if (_selectedMode == QrMode.wifi || _includeWifi) ...[
+                        if (_selectedMode == QrMode.wifi) ...[
                           _buildWifiCustomizerCard(),
                           const SizedBox(height: 16),
                         ],
-                        if (_selectedMode == QrMode.promo || _includePromoBadge) ...[
+                        if (_selectedMode == QrMode.promo) ...[
                           _buildPromoCustomizerCard(),
                           const SizedBox(height: 16),
                         ],
@@ -831,11 +903,11 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                     _buildTableCustomizerCard(),
                     const SizedBox(height: 16),
                   ],
-                  if (_selectedMode == QrMode.wifi || _includeWifi) ...[
+                  if (_selectedMode == QrMode.wifi) ...[
                     _buildWifiCustomizerCard(),
                     const SizedBox(height: 16),
                   ],
-                  if (_selectedMode == QrMode.promo || _includePromoBadge) ...[
+                  if (_selectedMode == QrMode.promo) ...[
                     _buildPromoCustomizerCard(),
                     const SizedBox(height: 16),
                   ],
@@ -1780,13 +1852,108 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
   }
 
   String _getPromoBadgeText() {
-    final code = _promoCodeCtrl.text.trim().toUpperCase();
-    final discount = _promoDiscountCtrl.text.trim();
-    final prefix = _standeeLanguage == 'en' ? 'CODE' : 'KOD';
-    if (discount.isNotEmpty) {
-      return '$prefix: $code ($discount)';
+    final voucher = _selectedPromoVoucher;
+    if (voucher == null) {
+      final code = _promoCodeCtrl.text.trim().toUpperCase();
+      final prefix = _standeeLanguage == 'en' ? 'CODE' : 'KOD';
+      return code.isEmpty ? '' : '$prefix: $code';
     }
-    return '$prefix: $code';
+    final code = voucher.code.trim().toUpperCase();
+    final discount = _formatVoucherDiscount(voucher);
+    final expiry = _formatVoucherExpiry(voucher);
+    final prefix = _standeeLanguage == 'en' ? 'CODE' : 'KOD';
+    return '$prefix: $code ($discount) · $expiry';
+  }
+
+  Widget _buildPromoVoucherSelector() {
+    if (_loadingVouchers) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 14,
+              height: 14,
+              child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFF59E0B)),
+            ),
+            SizedBox(width: 8),
+            Text('Memuatkan baucar aktif dari Promosi...', style: TextStyle(color: Colors.white54, fontSize: 12)),
+          ],
+        ),
+      );
+    }
+
+    if (_activeVouchers.isEmpty) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: Colors.amber.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: Colors.amber.withValues(alpha: 0.28)),
+        ),
+        child: const Text(
+          'Tiada baucar aktif dalam modul Promosi. Sila cipta baucar di bahagian Promosi terlebih dahulu untuk dipaparkan pada standee.',
+          style: TextStyle(color: Colors.amberAccent, fontSize: 11.5, height: 1.35),
+        ),
+      );
+    }
+
+    final selected = _selectedPromoVoucher ?? _activeVouchers.first;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        DropdownButtonFormField<String>(
+          initialValue: selected.code.trim().toUpperCase(),
+          dropdownColor: const Color(0xFF141829),
+          isExpanded: true,
+          style: const TextStyle(color: Colors.white, fontSize: 12.5),
+          decoration: InputDecoration(
+            labelText: 'Pilih Baucar Aktif (Promosi)',
+            labelStyle: const TextStyle(color: Colors.white60, fontSize: 12),
+            filled: true,
+            fillColor: Colors.white.withValues(alpha: 0.05),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Colors.white12),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Color(0xFFF59E0B)),
+            ),
+          ),
+          items: _activeVouchers.map((v) {
+            final code = v.code.trim().toUpperCase();
+            final disc = _formatVoucherDiscount(v);
+            return DropdownMenuItem<String>(
+              value: code,
+              child: Text(
+                '$code · $disc',
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
+              ),
+            );
+          }).toList(),
+          onChanged: (val) {
+            if (val == null) return;
+            final match = _activeVouchers.firstWhere(
+              (v) => v.code.trim().toUpperCase() == val,
+              orElse: () => _activeVouchers.first,
+            );
+            setState(() {
+              _promoCodeCtrl.text = val;
+              _promoDiscountCtrl.text = _formatVoucherDiscount(match);
+            });
+          },
+        ),
+        const SizedBox(height: 6),
+        Text(
+          '${_formatVoucherDiscount(selected)} • ${_formatVoucherExpiry(selected)}${selected.minSpend > 0 ? ' • Min. RM ${selected.minSpend.toStringAsFixed(2)}' : ''}',
+          style: const TextStyle(color: Colors.white54, fontSize: 11),
+        ),
+      ],
+    );
   }
 
   String _getWifiBadgeText() {
@@ -1896,23 +2063,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
             ],
           ),
           const SizedBox(height: 16),
-
-          _buildInputField(
-            label: 'Kod Promosi',
-            controller: _promoCodeCtrl,
-            icon: Icons.qr_code_rounded,
-            hint: 'Contoh: NGAM10 / RAYA26',
-            focusColor: const Color(0xFFF59E0B),
-          ),
-          const SizedBox(height: 14),
-
-          _buildInputField(
-            label: 'Keterangan Diskaun',
-            controller: _promoDiscountCtrl,
-            icon: Icons.info_outline_rounded,
-            hint: 'Contoh: 10% OFF Semua Item',
-            focusColor: const Color(0xFFF59E0B),
-          ),
+          _buildPromoVoucherSelector(),
         ],
       ),
     );
@@ -2151,13 +2302,44 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
             onChanged: (val) => setState(() => _includeWifi = val),
           ),
 
+          if (_includeWifi) ...[
+            const SizedBox(height: 8),
+            _buildInputField(
+              label: 'Nama Rangkaian SSID',
+              controller: _wifiSsidCtrl,
+              icon: Icons.router_rounded,
+              hint: 'Contoh: Cafe_Guest_WiFi',
+            ),
+            const SizedBox(height: 10),
+            _buildInputField(
+              label: 'Kata Laluan WiFi',
+              controller: _wifiPasswordCtrl,
+              icon: Icons.lock_outline_rounded,
+              hint: 'Masukkan kata laluan WiFi',
+              obscureText: _obscureWifiPassword,
+              suffixIcon: IconButton(
+                icon: Icon(_obscureWifiPassword ? Icons.visibility_off : Icons.visibility, color: Colors.white38, size: 20),
+                onPressed: () => setState(() => _obscureWifiPassword = !_obscureWifiPassword),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+
           _buildModernSwitchTile(
             title: 'Papar Banner Promosi Khas',
-            subtitle: 'Kod: ${_promoCodeCtrl.text.isEmpty ? "Tiada kod" : _promoCodeCtrl.text}',
+            subtitle: _selectedPromoVoucher == null
+                ? 'Pilih baucar aktif dari Promosi'
+                : 'Kod: ${_selectedPromoVoucher!.code.toUpperCase()}',
             icon: HugeIcons.strokeRoundedCoupon02,
             value: _includePromoBadge,
             onChanged: (val) => setState(() => _includePromoBadge = val),
           ),
+
+          if (_includePromoBadge) ...[
+            const SizedBox(height: 8),
+            _buildPromoVoucherSelector(),
+            const SizedBox(height: 12),
+          ],
 
           _buildModernSwitchTile(
             title: 'Papar Tagline / Mesej Khas',

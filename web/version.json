@@ -1,6 +1,6 @@
 {
-  "version": "1.0.155",
-  "build_number": 135,
-  "released_at": "2026-12-07T14:54:28Z",
-  "changelog": "Baiki GoRouter redirect supaya kekalkan pengguna di halaman log masuk sementara sesi menunggu pengesahan 2FA (AAL2) agar dialog kod 6-digit dipaparkan dengan stabil"
+  "version": "1.0.156",
+  "build_number": 136,
+  "released_at": "2026-12-07T15:18:50Z",
+  "changelog": "Guna susunan medan inline dalam container yang sama bagi WiFi/Promosi/Tagline dalam QR & Standee Generator serta pautkan kod promosi kepada baucar aktif dari Promosi sahaja (lengkap dengan diskaun & tarikh sah)"
 }
