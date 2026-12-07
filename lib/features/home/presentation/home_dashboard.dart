@@ -335,10 +335,6 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                     if (showBanner) _buildProfileIncompleteBanner(context),
                     _buildStatCards(cards, width, isLandscape: false),
                     const SizedBox(height: 16),
-                    if (_walkInEnabled) ...[
-                      _buildQueueHeroCard(context),
-                      const SizedBox(height: 16),
-                    ],
                     _buildRecentActivity(isDesktop: false, liveRaw: data?['recentActivities'] as List?),
                     const SizedBox(height: 16),
                     _buildQuickActions(context, isDesktop: false),
@@ -722,7 +718,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
   Widget _buildRecentActivity({bool isDesktop = false, List<dynamic>? liveRaw}) {
     final List<({Color color, String event, dynamic icon, String time, VoidCallback? onTap})> displayActivities;
     if (liveRaw != null && liveRaw.isNotEmpty) {
-      displayActivities = liveRaw.map((item) {
+      displayActivities = liveRaw.take(isDesktop ? 5 : 3).map((item) {
         final map = Map<String, dynamic>.from(item as Map);
         final isBooking = map['type'] == 'booking';
         final st = (map['status'] ?? '').toString();

@@ -1,6 +1,6 @@
 {
-  "version": "1.0.163",
-  "build_number": 143,
-  "released_at": "2026-12-07T16:14:33Z",
-  "changelog": "Gunakan gaya glassmorphism Liquid Glass 1:1 (sama seperti popup Kemaskini App) pada popup Log Keluar di Tetapan"
+  "version": "1.0.164",
+  "build_number": 144,
+  "released_at": "2026-12-07T16:19:24Z",
+  "changelog": "Buang kad Giliran Walk-In besar pada Ringkasan & hadkan Aktiviti Terkini kepada 3 item paling baharu di mobile supaya papan pemuka lebih kemas dan jimat ruang"
 }
