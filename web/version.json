@@ -1,6 +1,6 @@
 {
-  "version": "1.0.150",
-  "build_number": 130,
-  "released_at": "2026-12-07T13:58:38Z",
-  "changelog": "Kemaskan tetapan QR Resit supaya field muncul terus dalam container sama di bawah setiap toggle, pautkan QR Baucar kepada baucar aktif dari Promosi sahaja (dengan butiran diskaun, min. belanja & tarikh sah), serta letakkan QR Baucar di bahagian paling bawah resit"
+  "version": "1.0.151",
+  "build_number": 131,
+  "released_at": "2026-12-07T14:00:17Z",
+  "changelog": "Buang kad integrasi EasyParcel (sudah terbina terus dalam sistem Penghantaran) & jadikan Custom Webhooks paparkan popup Akan Datang"
 }
