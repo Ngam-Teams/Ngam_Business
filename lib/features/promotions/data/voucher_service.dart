@@ -172,7 +172,13 @@ class VoucherService {
       'title': title.trim(),
       'description': effectiveDesc,
       'discount_type': discountType,
-      'discount_value': discountValue,
+      'discount_value': (discountValue <= 0 &&
+              (discountType == 'free_item' ||
+                  discountType == 'free_shipping' ||
+                  discountType == 'buy_x_get_y' ||
+                  discountType == 'points_multiplier'))
+          ? 1.0
+          : discountValue,
       'max_discount_amount': maxDiscountAmount,
       'min_spend': minSpend,
       'total_usage_limit': totalUsageLimit,
@@ -418,14 +424,28 @@ class VoucherService {
         );
       }
 
-      // Semak kelayakan sasaran pelanggan (Pelanggan Baru / Ahli Sahaja)
+      // Semak kelayakan sasaran pelanggan (Pelanggan Baru / Ahli Kedai Sahaja)
       if (voucher.customerEligibility == 'members_only') {
         if (customerId == null || customerId.trim().isEmpty) {
           return VoucherValidationResult(
             isValid: false,
-            message: 'Baucar ini khas untuk ahli berdaftar sahaja. Sila imbas ID ahli pelanggan.',
+            message: 'Baucar ini khas untuk ahli (membership) kedai ini sahaja. Sila imbas ID ahli pelanggan.',
           );
         }
+        try {
+          final memberCard = await _client
+              .from('customer_loyalty_cards')
+              .select('id')
+              .eq('business_id', bId)
+              .eq('user_id', customerId)
+              .limit(1);
+          if ((memberCard as List).isEmpty) {
+            return VoucherValidationResult(
+              isValid: false,
+              message: 'Pelanggan ini bukan ahli (membership) kedai ini.',
+            );
+          }
+        } catch (_) {}
       } else if (voucher.customerEligibility == 'new_customers') {
         if (customerId != null && customerId.trim().isNotEmpty) {
           try {
