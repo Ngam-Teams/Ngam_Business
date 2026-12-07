@@ -1,6 +1,6 @@
 {
-  "version": "1.0.152",
-  "build_number": 132,
-  "released_at": "2026-12-07T14:08:18Z",
-  "changelog": "Baiki ralat AAL2 semasa mematikan 2FA dengan meminta pengesahan kod TOTP 6-digit terlebih dahulu sebelum nyahaktifkan faktor"
+  "version": "1.0.153",
+  "build_number": 133,
+  "released_at": "2026-12-07T14:42:00Z",
+  "changelog": "Kuatkuasakan pengesahan kod 2FA (TOTP 6-digit / AAL2) semasa log masuk bagi akaun yang telah mengaktifkan 2FA sebelum dibenarkan masuk ke kedai"
 }

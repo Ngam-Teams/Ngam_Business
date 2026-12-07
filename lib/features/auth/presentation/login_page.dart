@@ -212,6 +212,142 @@ class _LoginPageState extends State<LoginPage>
     );
   }
 
+  Future<bool> _promptMfaVerification() async {
+    final client = Supabase.instance.client;
+    final factors = await client.auth.mfa.listFactors();
+    final verifiedTotp = factors.totp
+        .where((f) => f.status == FactorStatus.verified)
+        .toList();
+    if (verifiedTotp.isEmpty) return true;
+    final factorId = verifiedTotp.first.id;
+
+    if (!mounted) return false;
+    final codeCtrl = TextEditingController();
+    String? dialogError;
+    bool verifying = false;
+
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          backgroundColor: const Color(0xFF161626),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+          ),
+          title: const Row(
+            children: [
+              Icon(Icons.verified_user_rounded, color: Color(0xFF00B0FF)),
+              SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Pengesahan 2FA',
+                  style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Masukkan kod 6-digit daripada aplikasi Google Authenticator / TOTP anda untuk meneruskan log masuk.',
+                style: TextStyle(color: Colors.white70, fontSize: 13.5, height: 1.4),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: codeCtrl,
+                keyboardType: TextInputType.number,
+                maxLength: 6,
+                autofocus: true,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 8,
+                ),
+                decoration: InputDecoration(
+                  counterText: '',
+                  hintText: '000000',
+                  hintStyle: const TextStyle(color: Colors.white24, letterSpacing: 8),
+                  filled: true,
+                  fillColor: Colors.white.withValues(alpha: 0.06),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: Colors.white12),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: Color(0xFF00B0FF)),
+                  ),
+                ),
+              ),
+              if (dialogError != null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  dialogError!,
+                  style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+                ),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: verifying ? null : () => Navigator.pop(ctx, false),
+              child: const Text('Batal', style: TextStyle(color: Colors.white54)),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF00B0FF),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              onPressed: verifying
+                  ? null
+                  : () async {
+                      final code = codeCtrl.text.trim();
+                      if (code.length != 6) {
+                        setDialogState(() => dialogError = 'Sila masukkan 6 digit kod pengesahan.');
+                        return;
+                      }
+                      setDialogState(() {
+                        verifying = true;
+                        dialogError = null;
+                      });
+                      try {
+                        await client.auth.mfa.challengeAndVerify(
+                          factorId: factorId,
+                          code: code,
+                        );
+                        if (ctx.mounted) Navigator.pop(ctx, true);
+                      } catch (_) {
+                        if (ctx.mounted) {
+                          setDialogState(() {
+                            verifying = false;
+                            dialogError = 'Kod tidak sah atau telah tamat tempoh. Sila cuba lagi.';
+                          });
+                        }
+                      }
+                    },
+              child: verifying
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    )
+                  : const Text('Sahkan', style: TextStyle(fontWeight: FontWeight.bold)),
+            ),
+          ],
+        ),
+      ),
+    );
+    codeCtrl.dispose();
+    return result == true;
+  }
+
   Future<void> _handleLogin() async {
     if (!_loginFormKey.currentState!.validate()) return;
     setState(() {
@@ -224,6 +360,20 @@ class _LoginPageState extends State<LoginPage>
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
+
+      // Wajib semak tahap AAL2 jika akaun telah mengaktifkan 2FA (TOTP)
+      final client = Supabase.instance.client;
+      final aal = client.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (aal.nextLevel == AuthenticatorAssuranceLevels.aal2 &&
+          aal.currentLevel != AuthenticatorAssuranceLevels.aal2) {
+        final verified = await _promptMfaVerification();
+        if (!verified) {
+          await client.auth.signOut();
+          if (mounted) setState(() => _loading = false);
+          return;
+        }
+      }
+
       if (mounted) context.go('/home');
     } catch (e) {
       if (mounted) {
