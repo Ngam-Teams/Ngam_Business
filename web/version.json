@@ -1,6 +1,6 @@
 {
-  "version": "1.0.162",
-  "build_number": 142,
-  "released_at": "2026-12-07T15:50:54Z",
-  "changelog": "Gantikan item percuma contoh keras kepada senarai produk sebenar kedai dari pangkalan data (dengan pilihan taip tersuai), guna HugeIcons sepenuhnya tanpa emoji, & tukar istilah BOGO kepada Beli 1 Percuma 1 (B1F1)"
+  "version": "1.0.163",
+  "build_number": 143,
+  "released_at": "2026-12-07T16:14:33Z",
+  "changelog": "Gunakan gaya glassmorphism Liquid Glass 1:1 (sama seperti popup Kemaskini App) pada popup Log Keluar di Tetapan"
 }
