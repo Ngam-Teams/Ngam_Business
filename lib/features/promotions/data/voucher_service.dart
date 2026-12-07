@@ -426,7 +426,7 @@ class VoucherService {
 
       // Semak kelayakan sasaran pelanggan (Pelanggan Baru / Ahli Kedai Sahaja)
       if (voucher.customerEligibility == 'members_only') {
-        if (customerId == null || customerId.trim().isEmpty) {
+        if (userId == null || userId.trim().isEmpty) {
           return VoucherValidationResult(
             isValid: false,
             message: 'Baucar ini khas untuk ahli (membership) kedai ini sahaja. Sila imbas ID ahli pelanggan.',
@@ -437,7 +437,7 @@ class VoucherService {
               .from('customer_loyalty_cards')
               .select('id')
               .eq('business_id', bId)
-              .eq('user_id', customerId)
+              .eq('user_id', userId)
               .limit(1);
           if ((memberCard as List).isEmpty) {
             return VoucherValidationResult(
@@ -447,13 +447,13 @@ class VoucherService {
           }
         } catch (_) {}
       } else if (voucher.customerEligibility == 'new_customers') {
-        if (customerId != null && customerId.trim().isNotEmpty) {
+        if (userId != null && userId.trim().isNotEmpty) {
           try {
             final priorOrders = await _client
                 .from('orders')
                 .select('id')
                 .eq('business_id', bId)
-                .eq('user_id', customerId)
+                .eq('user_id', userId)
                 .neq('status', 'cancelled')
                 .limit(1);
             if ((priorOrders as List).isNotEmpty) {

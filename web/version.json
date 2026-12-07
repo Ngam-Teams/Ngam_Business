@@ -1,6 +1,6 @@
 {
-  "version": "1.0.160",
-  "build_number": 140,
-  "released_at": "2026-12-07T15:40:20Z",
+  "version": "1.0.161",
+  "build_number": 141,
+  "released_at": "2026-12-07T15:41:24Z",
   "changelog": "Letakkan Kod Bar paling bawah sebelum Dikuasakan oleh Ngam, buang garisan pemisah atas QR Baucar (tinggal jarak kemas), & tukar gaya Garis Berganda kepada Garis Lurus nipis"
 }
