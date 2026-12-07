@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
@@ -9,6 +10,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/utils/file_saver/file_saver.dart';
+import '../../../core/utils/thermal_printer/thermal_printer.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../settings/data/business_service.dart';
 import '../../promotions/data/voucher_service.dart';
@@ -67,7 +69,10 @@ class ReceiptSettingsPage extends StatefulWidget {
 
 class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
   // Printer connection state
-  final String _selectedPrinter = 'Sunmi V2 Built-in Thermal';
+  String _printerConnectionMode = 'system'; // 'system' | 'ble' | 'rawbt'
+  String _connectedBleName = '';
+  bool _isConnectingPrinter = false;
+  bool _isPrintingTest = false;
   bool _isConnected = true;
   bool _autoPrintOnOrder = true;
   bool _autoCutPaper = true;
@@ -395,8 +400,111 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
     super.dispose();
   }
 
-  void _printTestReceipt() {
-    showGlassToast(context, 'receipt.test_print_sending'.tr(args: [_selectedPrinter, _paperWidth.toString()]));
+  String _buildEscPosTestBase64() {
+    final store = _storeNameCtrl.text.trim().isEmpty
+        ? 'NGAM BUSINESS'
+        : _storeNameCtrl.text.trim().toUpperCase();
+    final divider = _paperWidth == 58 ? '--------------------------------' : '------------------------------------------------';
+    final bytes = <int>[
+      0x1B, 0x40, // ESC @ (Init printer)
+      0x1B, 0x61, 0x01, // Center align
+      0x1B, 0x45, 0x01, // Bold ON
+      ...utf8.encode('$store\n'),
+      0x1B, 0x45, 0x00, // Bold OFF
+      ...utf8.encode('UJIAN CETAKAN RESIT (${_paperWidth}mm)\n'),
+      ...utf8.encode('$divider\n'),
+      0x1B, 0x61, 0x00, // Left align
+      ...utf8.encode('1x Kopi Latte Ais        RM 12.00\n'),
+      ...utf8.encode('1x Croissant Mentega     RM  8.50\n'),
+      ...utf8.encode('$divider\n'),
+      0x1B, 0x45, 0x01,
+      ...utf8.encode('JUMLAH                   RM 20.50\n'),
+      0x1B, 0x45, 0x00,
+      ...utf8.encode('$divider\n'),
+      0x1B, 0x61, 0x01, // Center align
+      ...utf8.encode('${_footerMsgCtrl.text.trim().isEmpty ? "Terima kasih, sila datang lagi!" : _footerMsgCtrl.text.trim()}\n'),
+      ...utf8.encode('Dikuasakan oleh Ngam\n\n\n\n'),
+      if (_autoCutPaper) ...[0x1D, 0x56, 0x42, 0x00], // GS V 66 0 (Partial auto-cut)
+    ];
+    return base64Encode(bytes);
+  }
+
+  Future<void> _connectBlePrinter() async {
+    if (_isConnectingPrinter) return;
+    setState(() => _isConnectingPrinter = true);
+    final res = await ThermalPrinterBridge.connectBluetooth();
+    if (!mounted) return;
+    setState(() {
+      _isConnectingPrinter = false;
+      if (res.startsWith('ok:')) {
+        _connectedBleName = res.substring(3).trim();
+        _isConnected = true;
+      }
+    });
+    if (res.startsWith('ok:')) {
+      showGlassToast(context, 'Berjaya disambungkan ke $_connectedBleName!');
+    } else {
+      final msg = res.startsWith('error:') ? res.substring(6) : res;
+      showGlassToast(context, msg, isError: true);
+    }
+  }
+
+  Future<void> _printTestReceipt() async {
+    if (_isPrintingTest) return;
+    setState(() => _isPrintingTest = true);
+    try {
+      if (_printerConnectionMode == 'ble') {
+        final escPosB64 = _buildEscPosTestBase64();
+        final res = await ThermalPrinterBridge.printBluetooth(escPosB64);
+        if (!mounted) return;
+        if (res == 'ok') {
+          showGlassToast(context, 'Resit ujian berjaya dihantar ke $_connectedBleName!');
+        } else {
+          showGlassToast(context, res.replaceFirst('error:', ''), isError: true);
+        }
+        return;
+      }
+
+      if (_printerConnectionMode == 'rawbt') {
+        final escPosB64 = _buildEscPosTestBase64();
+        final res = await ThermalPrinterBridge.printRawBt(escPosB64);
+        if (!mounted) return;
+        if (res == 'ok') {
+          showGlassToast(context, 'Membuka aplikasi RawBT untuk mencetak resit...');
+        } else {
+          showGlassToast(context, res.replaceFirst('error:', ''), isError: true);
+        }
+        return;
+      }
+
+      // Mod default: Cetakan Sistem / USB / WiFi / Sunmi / PDF (tangkap pratonton resit sebenar)
+      final boundary = _receiptKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+      if (boundary == null) {
+        if (mounted) showGlassToast(context, 'Pratonton resit belum sedia. Sila cuba lagi.', isError: true);
+        return;
+      }
+      final image = await boundary.toImage(pixelRatio: 2.5);
+      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      if (byteData == null) {
+        if (mounted) showGlassToast(context, 'Gagal menjana imej resit.', isError: true);
+        return;
+      }
+      final res = await ThermalPrinterBridge.printReceiptImage(
+        pngBytes: byteData.buffer.asUint8List(),
+        paperWidthMm: _paperWidth,
+        title: 'Resit ${_storeNameCtrl.text.trim()}',
+      );
+      if (!mounted) return;
+      if (res == 'ok') {
+        showGlassToast(context, 'Dialog cetakan dibuka (${_paperWidth}mm). Pilih pencetak terma anda.');
+      } else {
+        showGlassToast(context, res.replaceFirst('error:', ''), isError: true);
+      }
+    } catch (e) {
+      if (mounted) showGlassToast(context, 'Gagal mencetak: $e', isError: true);
+    } finally {
+      if (mounted) setState(() => _isPrintingTest = false);
+    }
   }
 
   Future<void> _captureAndSaveReceipt() async {
@@ -1970,21 +2078,29 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                       runSpacing: 4,
                       children: [
                         Text(
-                          _selectedPrinter,
+                          _printerConnectionMode == 'ble'
+                              ? (_connectedBleName.isNotEmpty ? _connectedBleName : 'Pencetak Bluetooth BLE')
+                              : (_printerConnectionMode == 'rawbt'
+                                  ? 'RawBT (Android Bluetooth)'
+                                  : 'Cetakan Sistem / USB / WiFi'),
                           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: _isConnected
+                            color: (_printerConnectionMode != 'ble' || _connectedBleName.isNotEmpty)
                                 ? const Color(0xFF10B981).withValues(alpha: 0.2)
-                                : Colors.redAccent.withValues(alpha: 0.2),
+                                : Colors.amber.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
-                            _isConnected ? 'receipt.printer_status_connected'.tr() : 'receipt.printer_status_offline'.tr(),
+                            _printerConnectionMode == 'ble'
+                                ? (_connectedBleName.isNotEmpty ? 'BERSAMBUNG' : 'BELUM DISAMBUNG')
+                                : 'SEDIA',
                             style: TextStyle(
-                              color: _isConnected ? const Color(0xFF10B981) : Colors.redAccent,
+                              color: (_printerConnectionMode != 'ble' || _connectedBleName.isNotEmpty)
+                                  ? const Color(0xFF10B981)
+                                  : Colors.amberAccent,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),
@@ -1994,21 +2110,115 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      kIsWeb
-                          ? 'Mod Web: Boleh terus cetak ke USB/WiFi Thermal Printer & PDF'
-                          : 'Bluetooth Serial (SPP) / USB ESC-POS Protocol',
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 11),
+                      _printerConnectionMode == 'ble'
+                          ? 'Sambung terus pencetak terma Bluetooth BLE (Chrome Android/Desktop).'
+                          : (_printerConnectionMode == 'rawbt'
+                              ? 'Pasang app percuma "RawBT" di Android & pair pencetak Bluetooth (Xprinter/Gprinter) anda.'
+                              : 'Cetak terus melalui dialog pencetak peranti (USB, WiFi, Sunmi, iMin, AirPrint & PDF).'),
+                      style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 11, height: 1.3),
                     ),
                   ],
                 ),
               ),
-              Switch(
-                value: _isConnected,
-                activeColor: const Color(0xFF10B981),
-                onChanged: (val) {
-                  setState(() => _isConnected = val);
-                  showGlassToast(context, val ? 'receipt.printer_toast_connected'.tr() : 'receipt.printer_toast_disconnected'.tr());
-                },
+            ],
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              ChoiceChip(
+                label: const Text('Sistem / USB / WiFi', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
+                selected: _printerConnectionMode == 'system',
+                selectedColor: const Color(0xFF00B0FF).withValues(alpha: 0.22),
+                backgroundColor: Colors.white.withValues(alpha: 0.05),
+                labelStyle: TextStyle(
+                  color: _printerConnectionMode == 'system' ? const Color(0xFF00B0FF) : Colors.white70,
+                ),
+                side: BorderSide(
+                  color: _printerConnectionMode == 'system' ? const Color(0xFF00B0FF) : Colors.white12,
+                ),
+                onSelected: (_) => setState(() => _printerConnectionMode = 'system'),
+              ),
+              ChoiceChip(
+                label: const Text('Bluetooth BLE', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
+                selected: _printerConnectionMode == 'ble',
+                selectedColor: const Color(0xFF00B0FF).withValues(alpha: 0.22),
+                backgroundColor: Colors.white.withValues(alpha: 0.05),
+                labelStyle: TextStyle(
+                  color: _printerConnectionMode == 'ble' ? const Color(0xFF00B0FF) : Colors.white70,
+                ),
+                side: BorderSide(
+                  color: _printerConnectionMode == 'ble' ? const Color(0xFF00B0FF) : Colors.white12,
+                ),
+                onSelected: (_) => setState(() {
+                  _printerConnectionMode = 'ble';
+                  _connectedBleName = ThermalPrinterBridge.getConnectedBluetoothName();
+                }),
+              ),
+              ChoiceChip(
+                label: const Text('RawBT (Android)', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
+                selected: _printerConnectionMode == 'rawbt',
+                selectedColor: const Color(0xFF00B0FF).withValues(alpha: 0.22),
+                backgroundColor: Colors.white.withValues(alpha: 0.05),
+                labelStyle: TextStyle(
+                  color: _printerConnectionMode == 'rawbt' ? const Color(0xFF00B0FF) : Colors.white70,
+                ),
+                side: BorderSide(
+                  color: _printerConnectionMode == 'rawbt' ? const Color(0xFF00B0FF) : Colors.white12,
+                ),
+                onSelected: (_) => setState(() => _printerConnectionMode = 'rawbt'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              if (_printerConnectionMode == 'ble') ...[
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _isConnectingPrinter ? null : _connectBlePrinter,
+                    icon: _isConnectingPrinter
+                        ? const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF00B0FF)),
+                          )
+                        : const Icon(Icons.bluetooth_searching_rounded, size: 16, color: Color(0xFF00B0FF)),
+                    label: Text(
+                      _connectedBleName.isNotEmpty ? 'Tukar Pencetak' : 'Imbas & Sambung',
+                      style: const TextStyle(color: Color(0xFF00B0FF), fontSize: 12, fontWeight: FontWeight.bold),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: Color(0xFF00B0FF)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: _isPrintingTest ? null : _printTestReceipt,
+                  icon: _isPrintingTest
+                      ? const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        )
+                      : const Icon(Icons.print_rounded, size: 16),
+                  label: Text(
+                    _isPrintingTest ? 'Mencetak...' : 'Uji Cetak Resit',
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF10B981),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                  ),
+                ),
               ),
             ],
           ),

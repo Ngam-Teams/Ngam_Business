@@ -706,6 +706,144 @@
       }
     };
   </script>
+  <script>
+    // Ngam Thermal Printer Universal Bridge (Browser/OS Print, Web Bluetooth BLE ESC/POS, Android RawBT)
+    (function() {
+      var bleDevice = null;
+      var bleChar = null;
+
+      window.ngamThermalPrinter = {
+        printImage: function(base64Png, paperWidthMm, title) {
+          return new Promise(function(resolve) {
+            try {
+              var iframe = document.createElement('iframe');
+              iframe.style.position = 'fixed';
+              iframe.style.right = '0';
+              iframe.style.bottom = '0';
+              iframe.style.width = '0';
+              iframe.style.height = '0';
+              iframe.style.border = '0';
+              document.body.appendChild(iframe);
+              var doc = iframe.contentWindow.document;
+              doc.open();
+              doc.write(
+                '<!DOCTYPE html><html><head><title>' + (title || 'Resit Ngam') + '</title>' +
+                '<style>@page{size:' + paperWidthMm + 'mm auto;margin:0;}' +
+                'html,body{margin:0;padding:0;background:#fff;width:' + paperWidthMm + 'mm;}' +
+                'img{display:block;width:100%;height:auto;}</style></head>' +
+                '<body><img id="r" src="data:image/png;base64,' + base64Png + '" /></body></html>'
+              );
+              doc.close();
+              var img = doc.getElementById('r');
+              var trigger = function() {
+                try {
+                  iframe.contentWindow.focus();
+                  iframe.contentWindow.print();
+                } catch (_) {}
+                setTimeout(function() {
+                  try { document.body.removeChild(iframe); } catch (_) {}
+                }, 1500);
+                resolve('ok');
+              };
+              if (img && img.complete) {
+                setTimeout(trigger, 120);
+              } else if (img) {
+                img.onload = function() { setTimeout(trigger, 120); };
+                img.onerror = function() { resolve('error:Gagal memuatkan imej resit'); };
+              } else {
+                trigger();
+              }
+            } catch (e) {
+              resolve('error:' + String(e));
+            }
+          });
+        },
+
+        printRawBt: function(escPosBase64) {
+          try {
+            window.location.href = 'rawbt:base64,' + escPosBase64;
+            return 'ok';
+          } catch (e) {
+            return 'error:' + String(e);
+          }
+        },
+
+        isBluetoothSupported: function() {
+          return !!(navigator.bluetooth && typeof navigator.bluetooth.requestDevice === 'function');
+        },
+
+        getConnectedBluetoothName: function() {
+          if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected && bleChar) {
+            return bleDevice.name || 'Pencetak Bluetooth BLE';
+          }
+          return '';
+        },
+
+        connectBluetooth: async function() {
+          if (!navigator.bluetooth) {
+            return 'error:Pelayar ini tidak menyokong Web Bluetooth. Guna Chrome (Android/Desktop) atau mod Cetakan Sistem.';
+          }
+          try {
+            var knownServices = [
+              '000018f0-0000-1000-8000-00805f9b34fb',
+              '0000ff00-0000-1000-8000-00805f9b34fb',
+              '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+              'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+              '0000ffe0-0000-1000-8000-00805f9b34fb'
+            ];
+            var device = await navigator.bluetooth.requestDevice({
+              acceptAllDevices: true,
+              optionalServices: knownServices
+            });
+            var server = await device.gatt.connect();
+            var services = await server.getPrimaryServices();
+            var foundChar = null;
+            for (var i = 0; i < services.length && !foundChar; i++) {
+              var chars = await services[i].getCharacteristics();
+              for (var j = 0; j < chars.length; j++) {
+                if (chars[j].properties.write || chars[j].properties.writeWithoutResponse) {
+                  foundChar = chars[j];
+                  break;
+                }
+              }
+            }
+            if (!foundChar) {
+              return 'error:Peranti Bluetooth ini tidak mempunyai ciri cetakan (write characteristic) BLE.';
+            }
+            bleDevice = device;
+            bleChar = foundChar;
+            return 'ok:' + (device.name || 'Pencetak Bluetooth BLE');
+          } catch (e) {
+            return 'error:' + (e && e.message ? e.message : String(e));
+          }
+        },
+
+        printBluetooth: async function(escPosBase64) {
+          try {
+            if (!bleDevice || !bleDevice.gatt || !bleDevice.gatt.connected || !bleChar) {
+              return 'error:Tiada pencetak Bluetooth BLE disambungkan. Sila tekan Imbas & Sambung dahulu.';
+            }
+            var bin = atob(escPosBase64);
+            var bytes = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            var chunkSize = 100;
+            for (var offset = 0; offset < bytes.length; offset += chunkSize) {
+              var slice = bytes.slice(offset, Math.min(offset + chunkSize, bytes.length));
+              if (bleChar.properties.writeWithoutResponse) {
+                await bleChar.writeValueWithoutResponse(slice);
+              } else {
+                await bleChar.writeValue(slice);
+              }
+              await new Promise(function(r) { setTimeout(r, 25); });
+            }
+            return 'ok';
+          } catch (e) {
+            return 'error:' + (e && e.message ? e.message : String(e));
+          }
+        }
+      };
+    })();
+  </script>
   <script src="flutter_bootstrap.js?v=1.0.62" async=""></script>
 </body>
 </html>

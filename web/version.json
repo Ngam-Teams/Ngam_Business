@@ -1,6 +1,6 @@
 {
-  "version": "1.0.158",
-  "build_number": 138,
-  "released_at": "2026-12-07T15:26:52Z",
-  "changelog": "Baiki ralat vouchers_discount_value_check semasa cipta baucar Hadiah Percuma/Penghantaran Percuma & semak keahlian kedai (customer_loyalty_cards) bagi sasaran Ahli Sahaja"
+  "version": "1.0.159",
+  "build_number": 139,
+  "released_at": "2026-12-07T15:34:27Z",
+  "changelog": "Integrasi penuh Pencetak Terma (3 mod sebenar: Cetakan Sistem/USB/WiFi/Sunmi, Web Bluetooth BLE ESC/POS dengan Imbas & Sambung, serta RawBT Android) + butang Uji Cetak Resit sebenar"
 }
