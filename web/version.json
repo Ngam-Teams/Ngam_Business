@@ -1,6 +1,6 @@
 {
-  "version": "1.0.153",
-  "build_number": 133,
-  "released_at": "2026-12-07T14:42:00Z",
+  "version": "1.0.154",
+  "build_number": 134,
+  "released_at": "2026-12-07T14:47:12Z",
   "changelog": "Kuatkuasakan pengesahan kod 2FA (TOTP 6-digit / AAL2) semasa log masuk bagi akaun yang telah mengaktifkan 2FA sebelum dibenarkan masuk ke kedai"
 }

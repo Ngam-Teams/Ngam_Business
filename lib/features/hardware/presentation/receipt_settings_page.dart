@@ -2691,7 +2691,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
           child: Column(
             children: [
               const SizedBox(height: 12),
-              _buildReceiptDivider(),
+              const Divider(color: Colors.black26, height: 1),
               const SizedBox(height: 8),
               Text(
                 _formatVoucherDiscount(voucher),
