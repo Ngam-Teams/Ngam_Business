@@ -382,7 +382,15 @@ final appRouter = GoRouter(
       return isGoingToAuth ? null : '/login';
     }
 
-    // Logged in and going to auth screen — redirect to home
+    // Jika akaun mempunyai 2FA aktif tetapi sesi masih AAL1, kekalkan di /login untuk pengesahan TOTP
+    final aal = Supabase.instance.client.auth.mfa.getAuthenticatorAssuranceLevel();
+    final needsMfa = aal.nextLevel == AuthenticatorAssuranceLevels.aal2 &&
+        aal.currentLevel != AuthenticatorAssuranceLevels.aal2;
+    if (needsMfa) {
+      return state.uri.path == '/login' ? null : '/login';
+    }
+
+    // Logged in (AAL2 jika 2FA aktif) and going to auth screen — redirect to home
     if (state.uri.path == '/login' || state.uri.path == '/signup') {
       return '/';
     }

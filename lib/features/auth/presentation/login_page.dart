@@ -54,6 +54,7 @@ class _LoginPageState extends State<LoginPage>
 
   // General state
   bool _loading = false;
+  bool _mfaPromptOpen = false;
   String? _error;
   bool _isDark = true;
   String _locale = 'en';
@@ -91,6 +92,25 @@ class _LoginPageState extends State<LoginPage>
       curve: Curves.easeOutCubic,
     ));
     _fadeController.forward();
+
+    // Jika sesi sudah log masuk pada AAL1 dan menunggu 2FA (cth: selepas refresh / OAuth),
+    // paparkan terus dialog pengesahan 2FA.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted || _mfaPromptOpen) return;
+      final client = Supabase.instance.client;
+      if (client.auth.currentUser == null) return;
+      final aal = client.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (aal.nextLevel == AuthenticatorAssuranceLevels.aal2 &&
+          aal.currentLevel != AuthenticatorAssuranceLevels.aal2) {
+        final verified = await _promptMfaVerification();
+        if (!mounted) return;
+        if (verified) {
+          context.go('/home');
+        } else {
+          await client.auth.signOut();
+        }
+      }
+    });
   }
 
   @override
@@ -214,6 +234,9 @@ class _LoginPageState extends State<LoginPage>
   }
 
   Future<bool> _promptMfaVerification() async {
+    if (_mfaPromptOpen) return false;
+    _mfaPromptOpen = true;
+    try {
     final client = Supabase.instance.client;
     final factors = await client.auth.mfa.listFactors();
     final verifiedTotp = factors.totp
@@ -347,6 +370,9 @@ class _LoginPageState extends State<LoginPage>
     );
     codeCtrl.dispose();
     return result == true;
+    } finally {
+      _mfaPromptOpen = false;
+    }
   }
 
   Future<void> _handleLogin() async {
