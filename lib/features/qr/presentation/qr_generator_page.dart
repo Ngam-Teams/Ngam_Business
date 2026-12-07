@@ -54,6 +54,20 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
   // Standee Language: 'ms' (Bahasa Melayu) or 'en' (English)
   String _standeeLanguage = 'ms';
 
+  // Customizable Table/Station Label Type ('meja', 'kerusi', 'bilik', 'gelanggang', 'bay', 'kaunter', 'stesen', 'custom')
+  String _stationLabelType = 'meja';
+  bool _hasManuallyPickedLabelType = false;
+  static const List<Map<String, String>> _stationLabelOptions = [
+    {'id': 'meja', 'ms': 'Meja', 'en': 'Table'},
+    {'id': 'kerusi', 'ms': 'Kerusi', 'en': 'Chair'},
+    {'id': 'bilik', 'ms': 'Bilik', 'en': 'Room'},
+    {'id': 'gelanggang', 'ms': 'Gelanggang', 'en': 'Court'},
+    {'id': 'bay', 'ms': 'Bay', 'en': 'Bay'},
+    {'id': 'kaunter', 'ms': 'Kaunter', 'en': 'Counter'},
+    {'id': 'stesen', 'ms': 'Stesen', 'en': 'Station'},
+    {'id': 'custom', 'ms': 'Tersuai', 'en': 'Custom'},
+  ];
+
   // Customizable Table Identifier (Supports any number/name e.g. 1, 12, A-01, VIP)
   final _tableCtrl = TextEditingController(text: '1');
 
@@ -104,9 +118,17 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
 
   static const String _pwaBaseUrl = 'https://ngam.dev';
 
+  String _defaultStationLabelType() {
+    if (_isFnb) return 'meja';
+    if (_vertical == BusinessVertical.beauty) return 'kerusi';
+    if (_vertical == BusinessVertical.retail) return 'kaunter';
+    return 'stesen';
+  }
+
   @override
   void initState() {
     super.initState();
+    _stationLabelType = _defaultStationLabelType();
     _loadBusinessProfile();
   }
 
@@ -1482,15 +1504,68 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
+
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 8),
+            child: Text(
+              'Jenis Label:',
+              style: GoogleFonts.inter(color: Colors.white54, fontSize: 11.5, fontWeight: FontWeight.w600),
+            ),
+          ),
+          SizedBox(
+            height: 36,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: _stationLabelOptions.length,
+              itemBuilder: (ctx, idx) {
+                final opt = _stationLabelOptions[idx];
+                final id = opt['id']!;
+                final labelText = _standeeLanguage == 'en' ? opt['en']! : opt['ms']!;
+                final isSelected = _stationLabelType == id;
+                return GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _stationLabelType = id;
+                      _hasManuallyPickedLabelType = true;
+                    });
+                  },
+                  child: Container(
+                    margin: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: isSelected ? _accentColor : Colors.white.withValues(alpha: 0.05),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: isSelected ? _accentColor : Colors.white12,
+                      ),
+                    ),
+                    child: Center(
+                      child: Text(
+                        labelText,
+                        style: GoogleFonts.outfit(
+                          color: isSelected ? Colors.white : Colors.white70,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12.5,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 14),
 
           _buildInputField(
-            label: _isFnb
-                ? 'Nombor / Nama Meja'
-                : (_vertical == BusinessVertical.beauty ? 'Nombor / Nama Kerusi' : 'Nombor / Nama Stesen'),
+            label: _stationLabelType == 'custom'
+                ? 'Nama / Label Penuh'
+                : 'Nombor / Nama ${_stationLabelOptions.firstWhere((e) => e['id'] == _stationLabelType, orElse: () => _stationLabelOptions.first)['ms']}',
             controller: _tableCtrl,
             icon: Icons.tag_rounded,
-            hint: _isFnb ? 'Contoh: 1, 14, A-02, VIP' : 'Contoh: 1, 2, VIP, Bilik A',
+            hint: _stationLabelType == 'custom'
+                ? 'Contoh: Kerusi 1, Bilik VIP, Suite A'
+                : 'Contoh: 1, 14, A-02, VIP',
           ),
           const SizedBox(height: 14),
 
@@ -1551,7 +1626,22 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
         case QrMode.storefront:
           return 'Scan To Browse & Order';
         case QrMode.table:
-          return _isFnb ? 'Dine In Table Order' : 'In-Store Self Order';
+          switch (_stationLabelType) {
+            case 'meja':
+              return 'Dine In Table Order';
+            case 'kerusi':
+              return 'Chair Service & Order';
+            case 'bilik':
+              return 'Room Service & Order';
+            case 'gelanggang':
+              return 'Court Order & Service';
+            case 'bay':
+              return 'Bay Service & Order';
+            case 'kaunter':
+              return 'Counter Self Order';
+            default:
+              return 'In-Store Self Order';
+          }
         case QrMode.promo:
           return 'Special Promo Voucher';
         case QrMode.wifi:
@@ -1564,7 +1654,22 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
         case QrMode.storefront:
           return 'Imbas Untuk Pesan & Katalog';
         case QrMode.table:
-          return _isFnb ? 'Pesanan Meja Dine In' : 'Pesanan Di Premis';
+          switch (_stationLabelType) {
+            case 'meja':
+              return 'Pesanan Meja Dine In';
+            case 'kerusi':
+              return 'Servis & Pesanan Kerusi';
+            case 'bilik':
+              return 'Servis & Pesanan Bilik';
+            case 'gelanggang':
+              return 'Pesanan & Servis Gelanggang';
+            case 'bay':
+              return 'Servis & Pesanan Bay';
+            case 'kaunter':
+              return 'Pesanan Kaunter';
+            default:
+              return 'Pesanan Di Premis';
+          }
         case QrMode.promo:
           return 'Baucar Promosi Khas';
         case QrMode.wifi:
@@ -1585,9 +1690,20 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
         case QrMode.queue:
           return 'Scan with camera to join walk-in queue';
         case QrMode.table:
-          return _isFnb
-              ? 'Scan with camera to order directly to table'
-              : 'Scan with camera to order or request service';
+          switch (_stationLabelType) {
+            case 'meja':
+              return 'Scan with camera to order directly to table';
+            case 'kerusi':
+              return 'Scan with camera to order or request service at chair';
+            case 'bilik':
+              return 'Scan with camera to order directly to room';
+            case 'gelanggang':
+              return 'Scan with camera to order directly to court';
+            case 'bay':
+              return 'Scan with camera to request service at bay';
+            default:
+              return 'Scan with camera to order or request service';
+          }
         case QrMode.storefront:
           return 'Point phone camera to order';
       }
@@ -1600,9 +1716,20 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
         case QrMode.queue:
           return 'Imbas kamera untuk ambil giliran walk-in';
         case QrMode.table:
-          return _isFnb
-              ? 'Imbas kamera untuk pesan terus ke meja'
-              : 'Imbas kamera untuk buat pesanan atau servis';
+          switch (_stationLabelType) {
+            case 'meja':
+              return 'Imbas kamera untuk pesan terus ke meja';
+            case 'kerusi':
+              return 'Imbas kamera untuk pesan atau servis di kerusi';
+            case 'bilik':
+              return 'Imbas kamera untuk pesan terus ke bilik';
+            case 'gelanggang':
+              return 'Imbas kamera untuk pesan terus ke gelanggang';
+            case 'bay':
+              return 'Imbas kamera untuk servis terus ke bay';
+            default:
+              return 'Imbas kamera untuk buat pesanan atau servis';
+          }
         case QrMode.storefront:
           return 'Halakan kamera telefon anda untuk memesan';
       }
@@ -1611,28 +1738,38 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
 
   String _getTableBadgeText() {
     final raw = _tableCtrl.text.trim();
-    final clean = raw
-        .toUpperCase()
-        .replaceAll('TABLE', '')
-        .replaceAll('MEJA', '')
-        .replaceAll('KERUSI', '')
-        .replaceAll('CHAIR', '')
-        .replaceAll('KAUNTER', '')
-        .replaceAll('COUNTER', '')
-        .replaceAll('STESEN', '')
-        .replaceAll('STATION', '')
-        .trim();
-    final tableNum = clean.isEmpty ? '1' : clean;
-    if (_isFnb) {
-      return _standeeLanguage == 'en' ? 'TABLE $tableNum' : 'MEJA $tableNum';
+    if (raw.isEmpty) {
+      if (_stationLabelType == 'custom') return '1';
+      final opt = _stationLabelOptions.firstWhere(
+        (e) => e['id'] == _stationLabelType,
+        orElse: () => _stationLabelOptions.first,
+      );
+      final prefix = (_standeeLanguage == 'en' ? opt['en']! : opt['ms']!).toUpperCase();
+      return '$prefix 1';
     }
-    if (_vertical == BusinessVertical.beauty) {
-      return _standeeLanguage == 'en' ? 'CHAIR $tableNum' : 'KERUSI $tableNum';
+
+    final upper = raw.toUpperCase();
+
+    // Jika user pilih Tersuai (Custom) ATAU sudah taip label penuh (cth: "Kerusi 1", "Bilik VIP", "Suite 2"),
+    // hormati teks yang ditaip tanpa paksa tambah "MEJA" di depan!
+    if (_stationLabelType == 'custom') {
+      return upper;
     }
-    if (_vertical == BusinessVertical.retail) {
-      return _standeeLanguage == 'en' ? 'COUNTER $tableNum' : 'KAUNTER $tableNum';
+    const knownPrefixes = [
+      'MEJA ', 'TABLE ', 'KERUSI ', 'CHAIR ', 'BILIK ', 'ROOM ',
+      'GELANGGANG ', 'COURT ', 'BAY ', 'KAUNTER ', 'COUNTER ',
+      'STESEN ', 'STATION ', 'SUITE ', 'CHALET ', 'KHEMAH ', 'TENT ',
+    ];
+    if (knownPrefixes.any((p) => upper.startsWith(p))) {
+      return upper;
     }
-    return _standeeLanguage == 'en' ? 'STATION $tableNum' : 'STESEN $tableNum';
+
+    final opt = _stationLabelOptions.firstWhere(
+      (e) => e['id'] == _stationLabelType,
+      orElse: () => _stationLabelOptions.first,
+    );
+    final prefix = (_standeeLanguage == 'en' ? opt['en']! : opt['ms']!).toUpperCase();
+    return '$prefix $upper';
   }
 
   String _getPromoBadgeText() {

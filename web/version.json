@@ -1,6 +1,6 @@
 {
-  "version": "1.0.147",
-  "build_number": 127,
-  "released_at": "2026-12-06T15:20:41Z",
-  "changelog": "Tetapkan gaya kaca muktamad Butiran Pesanan (blur=2.0, tint=0.40, sheen=0.06, border=0.20, card=0.20 dark, cardBorder=0.12, radius=28, shadow=0.30) & buang panel Tetapan Kaca sementara"
+  "version": "1.0.148",
+  "build_number": 128,
+  "released_at": "2026-12-07T02:22:53Z",
+  "changelog": "Tambah pilihan Jenis Label (Meja, Kerusi, Bilik, Gelanggang, Bay, Kaunter, Stesen, Tersuai) & smart prefix dalam QR & Standee Generator supaya tak lagi paksa label MEJA"
 }
