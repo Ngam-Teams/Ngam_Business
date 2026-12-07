@@ -1,6 +1,6 @@
 {
-  "version": "1.0.149",
-  "build_number": 129,
-  "released_at": "2026-12-07T11:48:07Z",
-  "changelog": "Pindah tukar bahasa Standee ke butang ikon Terjemah (Translate) sebelah Muat Turun dalam pil kaca atas & buang dua pemilih bahasa bertindih pada skrin"
+  "version": "1.0.150",
+  "build_number": 130,
+  "released_at": "2026-12-07T13:58:38Z",
+  "changelog": "Kemaskan tetapan QR Resit supaya field muncul terus dalam container sama di bawah setiap toggle, pautkan QR Baucar kepada baucar aktif dari Promosi sahaja (dengan butiran diskaun, min. belanja & tarikh sah), serta letakkan QR Baucar di bahagian paling bawah resit"
 }

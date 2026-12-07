@@ -11,6 +11,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/utils/file_saver/file_saver.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../settings/data/business_service.dart';
+import '../../promotions/data/voucher_service.dart';
+import '../../promotions/models/voucher_model.dart';
 import '../../../widgets/glass_nav_button.dart';
 
 // =============================================================================
@@ -136,6 +138,68 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
   final GlobalKey _receiptKey = GlobalKey();
   bool _isDownloadingReceipt = false;
 
+  // Active Vouchers from Promotions (so QR Baucar only uses real promos)
+  List<VoucherModel> _activeVouchers = [];
+  bool _loadingVouchers = false;
+
+  VoucherModel? get _selectedPromoVoucher {
+    if (_activeVouchers.isEmpty) return null;
+    final code = _promoCodeCtrl.text.trim().toUpperCase();
+    if (code.isNotEmpty) {
+      for (final v in _activeVouchers) {
+        if (v.code.trim().toUpperCase() == code) return v;
+      }
+    }
+    return _activeVouchers.first;
+  }
+
+  String _formatVoucherDiscount(VoucherModel v) {
+    if (v.isPercentage) {
+      final val = v.discountValue == v.discountValue.roundToDouble()
+          ? v.discountValue.toInt().toString()
+          : v.discountValue.toStringAsFixed(1);
+      return 'DISKAUN $val%';
+    }
+    if (v.isFixedAmount) {
+      return 'DISKAUN RM ${v.discountValue.toStringAsFixed(2)}';
+    }
+    if (v.isFreeItem && (v.rewardItemName ?? '').trim().isNotEmpty) {
+      return 'PERCUMA ${v.rewardItemName!.trim()}';
+    }
+    if (v.title.trim().isNotEmpty) return v.title.trim().toUpperCase();
+    return 'BAUCAR KHAS';
+  }
+
+  String _formatVoucherExpiry(VoucherModel v) {
+    if (v.endDate == null) return 'Sah sementara stok masih ada';
+    return 'Sah sehingga ${DateFormat('dd MMM yyyy').format(v.endDate!.toLocal())}';
+  }
+
+  Future<void> _loadActiveVouchers() async {
+    if (mounted) setState(() => _loadingVouchers = true);
+    try {
+      final all = await VoucherService().fetchVouchers(
+        businessId: _businessId.isNotEmpty ? _businessId : null,
+      );
+      final active = all.where((v) => v.isActive && !v.isExpired).toList();
+      if (!mounted) return;
+      setState(() {
+        _activeVouchers = active;
+        _loadingVouchers = false;
+        // Jika kod baucar belum dipilih atau tidak lagi aktif, auto-pilih baucar aktif pertama
+        if (active.isNotEmpty) {
+          final current = _promoCodeCtrl.text.trim().toUpperCase();
+          final exists = active.any((v) => v.code.trim().toUpperCase() == current);
+          if (!exists) {
+            _promoCodeCtrl.text = active.first.code.trim().toUpperCase();
+          }
+        }
+      });
+    } catch (_) {
+      if (mounted) setState(() => _loadingVouchers = false);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -145,6 +209,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
   Future<void> _initReceiptSettings() async {
     await _loadBusinessProfile();
     await _loadSavedReceiptSettings();
+    await _loadActiveVouchers();
   }
 
   Future<void> _loadSavedReceiptSettings() async {
@@ -1737,35 +1802,47 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
         children: [
           Text('receipt.bottom_code_title'.tr(), style: const TextStyle(color: Colors.white70, fontSize: 12)),
           const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _buildCodeOptionChip(BottomCodeType.qrReceipt, 'receipt.code_qr_receipt'.tr(), HugeIcons.strokeRoundedQrCode),
-              _buildCodeOptionChip(BottomCodeType.qrPromo, 'receipt.code_qr_promo'.tr(), HugeIcons.strokeRoundedCoupon02),
-              _buildCodeOptionChip(BottomCodeType.qrWifi, 'receipt.code_qr_wifi'.tr(), HugeIcons.strokeRoundedWifi01),
-              _buildCodeOptionChip(BottomCodeType.barcode, 'receipt.code_barcode'.tr(), HugeIcons.strokeRoundedInvoice),
-            ],
+          _buildInlineBottomCodeToggle(
+            type: BottomCodeType.qrReceipt,
+            label: 'receipt.code_qr_receipt'.tr(),
+            icon: HugeIcons.strokeRoundedQrCode,
           ),
-          if (_selectedBottomCodes.contains(BottomCodeType.qrPromo)) ...[
-            const SizedBox(height: 12),
-            _buildTextField(
-              controller: _promoCodeCtrl,
-              label: 'receipt.promo_code_label'.tr(),
+          const Divider(color: Colors.white10, height: 14),
+          _buildInlineBottomCodeToggle(
+            type: BottomCodeType.qrWifi,
+            label: 'receipt.code_qr_wifi'.tr(),
+            icon: HugeIcons.strokeRoundedWifi01,
+            expandedChild: Column(
+              children: [
+                const SizedBox(height: 10),
+                _buildTextField(
+                  controller: _wifiSsidCtrl,
+                  label: 'receipt.wifi_ssid_label'.tr(),
+                ),
+                const SizedBox(height: 8),
+                _buildTextField(
+                  controller: _wifiPassCtrl,
+                  label: 'receipt.wifi_pass_label'.tr(),
+                ),
+              ],
             ),
-          ],
-          if (_selectedBottomCodes.contains(BottomCodeType.qrWifi)) ...[
-            const SizedBox(height: 12),
-            _buildTextField(
-              controller: _wifiSsidCtrl,
-              label: 'receipt.wifi_ssid_label'.tr(),
+          ),
+          const Divider(color: Colors.white10, height: 14),
+          _buildInlineBottomCodeToggle(
+            type: BottomCodeType.barcode,
+            label: 'receipt.code_barcode'.tr(),
+            icon: HugeIcons.strokeRoundedInvoice,
+          ),
+          const Divider(color: Colors.white10, height: 14),
+          _buildInlineBottomCodeToggle(
+            type: BottomCodeType.qrPromo,
+            label: 'receipt.code_qr_promo'.tr(),
+            icon: HugeIcons.strokeRoundedCoupon02,
+            expandedChild: Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: _buildPromoVoucherSelector(),
             ),
-            const SizedBox(height: 8),
-            _buildTextField(
-              controller: _wifiPassCtrl,
-              label: 'receipt.wifi_pass_label'.tr(),
-            ),
-          ],
+          ),
           const SizedBox(height: 12),
           const Divider(color: Colors.white10, height: 1),
           const SizedBox(height: 8),
@@ -2391,8 +2468,142 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
     );
   }
 
+  Widget _buildInlineBottomCodeToggle({
+    required BottomCodeType type,
+    required String label,
+    required dynamic icon,
+    Widget? expandedChild,
+  }) {
+    final isSelected = _selectedBottomCodes.contains(type);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            HugeIcon(
+              icon: icon,
+              color: isSelected ? const Color(0xFF00B0FF) : Colors.white54,
+              size: 18,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: isSelected ? Colors.white : Colors.white70,
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                ),
+              ),
+            ),
+            Switch(
+              value: isSelected,
+              activeThumbColor: const Color(0xFF00B0FF),
+              onChanged: (v) {
+                setState(() {
+                  if (v) {
+                    _selectedBottomCodes.add(type);
+                  } else {
+                    _selectedBottomCodes.remove(type);
+                  }
+                });
+              },
+            ),
+          ],
+        ),
+        if (isSelected && expandedChild != null) expandedChild,
+      ],
+    );
+  }
+
+  Widget _buildPromoVoucherSelector() {
+    if (_loadingVouchers) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 14,
+              height: 14,
+              child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF00B0FF)),
+            ),
+            SizedBox(width: 8),
+            Text('Memuatkan baucar aktif dari Promosi...', style: TextStyle(color: Colors.white54, fontSize: 12)),
+          ],
+        ),
+      );
+    }
+
+    if (_activeVouchers.isEmpty) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: Colors.amber.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: Colors.amber.withValues(alpha: 0.28)),
+        ),
+        child: const Text(
+          'Tiada baucar aktif dalam modul Promosi. Sila cipta baucar di bahagian Promosi terlebih dahulu untuk dipaparkan pada resit.',
+          style: TextStyle(color: Colors.amberAccent, fontSize: 11.5, height: 1.35),
+        ),
+      );
+    }
+
+    final selected = _selectedPromoVoucher ?? _activeVouchers.first;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        DropdownButtonFormField<String>(
+          initialValue: selected.code.trim().toUpperCase(),
+          dropdownColor: const Color(0xFF141829),
+          isExpanded: true,
+          style: const TextStyle(color: Colors.white, fontSize: 12.5),
+          decoration: InputDecoration(
+            labelText: 'Pilih Baucar Aktif (Promosi)',
+            labelStyle: const TextStyle(color: Colors.white60, fontSize: 12),
+            filled: true,
+            fillColor: Colors.white.withValues(alpha: 0.05),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Colors.white12),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Color(0xFF00B0FF)),
+            ),
+          ),
+          items: _activeVouchers.map((v) {
+            final code = v.code.trim().toUpperCase();
+            final disc = _formatVoucherDiscount(v);
+            return DropdownMenuItem<String>(
+              value: code,
+              child: Text(
+                '$code · $disc',
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
+              ),
+            );
+          }).toList(),
+          onChanged: (val) {
+            if (val == null) return;
+            setState(() {
+              _promoCodeCtrl.text = val;
+            });
+          },
+        ),
+        const SizedBox(height: 6),
+        Text(
+          '${_formatVoucherDiscount(selected)} • ${_formatVoucherExpiry(selected)}${selected.minSpend > 0 ? ' • Min. RM ${selected.minSpend.toStringAsFixed(2)}' : ''}',
+          style: const TextStyle(color: Colors.white54, fontSize: 11),
+        ),
+      ],
+    );
+  }
+
   // ===========================================================================
-  // BOTTOM CODE SECTION (QR e-Receipt, Promo, WiFi, Barcode, None)
+  // BOTTOM CODE SECTION (QR e-Receipt, WiFi, Barcode, & QR Baucar di bawah sekali)
   // ===========================================================================
   Widget _buildBottomCodeSection() {
     if (_selectedBottomCodes.isEmpty) {
@@ -2400,9 +2611,9 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
     }
     final orderedTypes = [
       BottomCodeType.qrReceipt,
-      BottomCodeType.qrPromo,
       BottomCodeType.qrWifi,
       BottomCodeType.barcode,
+      BottomCodeType.qrPromo, // Sentiasa paling bawah berdekatan Terma & Syarat
     ].where(_selectedBottomCodes.contains).toList();
 
     return Column(
@@ -2467,9 +2678,9 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
         );
 
       case BottomCodeType.qrPromo:
-        final promoCode = _promoCodeCtrl.text.trim().isEmpty
-            ? 'NGAM10'
-            : _promoCodeCtrl.text.trim().toUpperCase();
+        final voucher = _selectedPromoVoucher;
+        if (voucher == null) return const SizedBox.shrink();
+        final promoCode = voucher.code.trim().toUpperCase();
         final promoUrl = Uri.https(
           'ngam.dev',
           '/promo/$promoCode',
@@ -2479,7 +2690,15 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
         return Center(
           child: Column(
             children: [
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
+              _buildReceiptDivider(),
+              const SizedBox(height: 8),
+              Text(
+                _formatVoucherDiscount(voucher),
+                style: _getReceiptFont(color: Colors.black, fontSize: 9.0, fontWeight: FontWeight.w800),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 4),
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
@@ -2501,8 +2720,19 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
               ),
               const SizedBox(height: 4),
               Text(
-                'receipt.qr_promo_hint'.tr(namedArgs: {'code': promoCode}),
-                style: _getReceiptFont(color: Colors.black87, fontSize: 7.5, fontWeight: FontWeight.bold),
+                'KOD: $promoCode',
+                style: _getReceiptFont(color: Colors.black, fontSize: 8.0, fontWeight: FontWeight.bold),
+                textAlign: TextAlign.center,
+              ),
+              if (voucher.minSpend > 0)
+                Text(
+                  'Min. belanja RM ${voucher.minSpend.toStringAsFixed(2)}',
+                  style: _getReceiptFont(color: Colors.black87, fontSize: 7.0, fontWeight: FontWeight.w600),
+                  textAlign: TextAlign.center,
+                ),
+              Text(
+                _formatVoucherExpiry(voucher),
+                style: _getReceiptFont(color: Colors.black87, fontSize: 7.0, fontWeight: FontWeight.w600),
                 textAlign: TextAlign.center,
               ),
             ],
