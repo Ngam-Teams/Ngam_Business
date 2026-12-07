@@ -1,6 +1,6 @@
 {
-  "version": "1.0.151",
-  "build_number": 131,
-  "released_at": "2026-12-07T14:00:17Z",
-  "changelog": "Buang kad integrasi EasyParcel (sudah terbina terus dalam sistem Penghantaran) & jadikan Custom Webhooks paparkan popup Akan Datang"
+  "version": "1.0.152",
+  "build_number": 132,
+  "released_at": "2026-12-07T14:08:18Z",
+  "changelog": "Baiki ralat AAL2 semasa mematikan 2FA dengan meminta pengesahan kod TOTP 6-digit terlebih dahulu sebelum nyahaktifkan faktor"
 }

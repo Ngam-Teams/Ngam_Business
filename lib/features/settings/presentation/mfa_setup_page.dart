@@ -132,7 +132,8 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
   }
 
   Future<void> _confirmDisableMfa() async {
-    final confirm = await showDialog<bool>(
+    final codeCtrl = TextEditingController();
+    final totpCode = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF161626),
@@ -144,13 +145,48 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
             Text('Matikan 2FA?', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
           ],
         ),
-        content: const Text(
-          'Mematikan Two-Factor Authentication akan mengurangkan tahap perlindungan akaun anda. Adakah anda pasti?',
-          style: TextStyle(color: Colors.white70, fontSize: 14),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Untuk keselamatan, sila masukkan kod 6-digit semasa daripada aplikasi pengesah anda sebelum mematikan 2FA.',
+              style: TextStyle(color: Colors.white70, fontSize: 13.5, height: 1.4),
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: codeCtrl,
+              keyboardType: TextInputType.number,
+              maxLength: 6,
+              autofocus: true,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 6,
+              ),
+              decoration: InputDecoration(
+                counterText: '',
+                hintText: '000000',
+                hintStyle: const TextStyle(color: Colors.white24, letterSpacing: 6),
+                filled: true,
+                fillColor: Colors.white.withValues(alpha: 0.06),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Colors.white12),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Colors.redAccent),
+                ),
+              ),
+            ),
+          ],
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
+            onPressed: () => Navigator.pop(ctx),
             child: const Text('Batal', style: TextStyle(color: Colors.white54)),
           ),
           ElevatedButton(
@@ -159,17 +195,30 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Ya, Matikan 2FA'),
+            onPressed: () {
+              final code = codeCtrl.text.trim();
+              if (code.length != 6) {
+                showGlassToast(context, 'Sila masukkan kod 6-digit yang sah.', isError: true);
+                return;
+              }
+              Navigator.pop(ctx, code);
+            },
+            child: const Text('Sahkan & Matikan'),
           ),
         ],
       ),
     );
+    codeCtrl.dispose();
 
-    if (confirm != true || _factorId == null) return;
+    if (totpCode == null || totpCode.length != 6 || _factorId == null) return;
 
     setState(() => _loading = true);
     try {
+      // Naik taraf sesi kepada AAL2 (wajib oleh Supabase sebelum unenroll faktor yang disahkan)
+      await _client.auth.mfa.challengeAndVerify(
+        factorId: _factorId!,
+        code: totpCode,
+      );
       await _client.auth.mfa.unenroll(_factorId!);
 
       await AuditService.log(
