@@ -150,12 +150,11 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
   VoucherModel? get _selectedPromoVoucher {
     if (_activeVouchers.isEmpty) return null;
     final code = _promoCodeCtrl.text.trim().toUpperCase();
-    if (code.isNotEmpty) {
-      for (final v in _activeVouchers) {
-        if (v.code.trim().toUpperCase() == code) return v;
-      }
+    if (code.isEmpty) return null;
+    for (final v in _activeVouchers) {
+      if (v.code.trim().toUpperCase() == code) return v;
     }
-    return _activeVouchers.first;
+    return null;
   }
 
   String _formatVoucherDiscount(VoucherModel v) {
@@ -2760,12 +2759,16 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
       );
     }
 
-    final selected = _selectedPromoVoucher ?? _activeVouchers.first;
+    final selected = _selectedPromoVoucher;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         DropdownButtonFormField<String>(
-          initialValue: selected.code.trim().toUpperCase(),
+          initialValue: selected?.code.trim().toUpperCase(),
+          hint: const Text(
+            'Pilih baucar...',
+            style: TextStyle(color: Colors.white38, fontSize: 12.5),
+          ),
           dropdownColor: const Color(0xFF141829),
           isExpanded: true,
           style: const TextStyle(color: Colors.white, fontSize: 12.5),
@@ -2803,11 +2806,13 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
             });
           },
         ),
-        const SizedBox(height: 6),
-        Text(
-          '${_formatVoucherDiscount(selected)} • ${_formatVoucherExpiry(selected)}${selected.minSpend > 0 ? ' • Min. RM ${selected.minSpend.toStringAsFixed(2)}' : ''}',
-          style: const TextStyle(color: Colors.white54, fontSize: 11),
-        ),
+        if (selected != null) ...[
+          const SizedBox(height: 6),
+          Text(
+            '${_formatVoucherDiscount(selected)} • ${_formatVoucherExpiry(selected)}${selected.minSpend > 0 ? ' • Min. RM ${selected.minSpend.toStringAsFixed(2)}' : ''}',
+            style: const TextStyle(color: Colors.white54, fontSize: 11),
+          ),
+        ],
       ],
     );
   }
@@ -2867,7 +2872,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                 ),
                 child: QrImageView(
                   data: receiptUrl,
-                  version: QrVersions.auto,
+                  version: receiptUrl.length <= 64 ? 4 : QrVersions.auto,
                   errorCorrectionLevel: QrErrorCorrectLevel.M,
                   backgroundColor: Colors.white,
                   gapless: true,
@@ -2916,7 +2921,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                 ),
                 child: QrImageView(
                   data: promoUrl,
-                  version: QrVersions.auto,
+                  version: promoUrl.length <= 64 ? 4 : QrVersions.auto,
                   errorCorrectionLevel: QrErrorCorrectLevel.M,
                   backgroundColor: Colors.white,
                   gapless: true,
@@ -2948,16 +2953,12 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
         );
 
       case BottomCodeType.qrWifi:
-        final rawSsid = _wifiSsidCtrl.text.trim().isNotEmpty
-            ? _wifiSsidCtrl.text.trim()
-            : ((BusinessService.cachedProfile?['settings'] as Map?)?['wifi_ssid']?.toString().trim() ?? '');
-        final displaySsid = rawSsid.isNotEmpty ? rawSsid : 'WiFi_Kedai';
-        final rawPass = _wifiPassCtrl.text.trim().isNotEmpty
-            ? _wifiPassCtrl.text.trim()
-            : ((BusinessService.cachedProfile?['settings'] as Map?)?['wifi_password']?.toString().trim() ?? '');
-        final wifiPayload = rawPass.isEmpty
-            ? 'WIFI:T:nopass;S:${_escapeWifiQrValue(displaySsid)};;'
-            : 'WIFI:T:WPA;S:${_escapeWifiQrValue(displaySsid)};P:${_escapeWifiQrValue(rawPass)};;';
+        final rawSsid = _wifiSsidCtrl.text.trim();
+        final rawPass = _wifiPassCtrl.text.trim();
+        if (rawSsid.isEmpty || rawPass.isEmpty) {
+          return const SizedBox.shrink();
+        }
+        final wifiPayload = 'WIFI:T:WPA;S:${_escapeWifiQrValue(rawSsid)};P:${_escapeWifiQrValue(rawPass)};;';
 
         return Center(
           child: Column(
@@ -2972,7 +2973,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                 ),
                 child: QrImageView(
                   data: wifiPayload,
-                  version: QrVersions.auto,
+                  version: wifiPayload.length <= 64 ? 4 : QrVersions.auto,
                   errorCorrectionLevel: QrErrorCorrectLevel.M,
                   backgroundColor: Colors.white,
                   gapless: true,
@@ -2988,7 +2989,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                 style: _getReceiptFont(color: Colors.black87, fontSize: 7.5, fontWeight: FontWeight.bold),
               ),
               Text(
-                'SSID: $displaySsid',
+                'SSID: $rawSsid',
                 style: _getReceiptFont(color: Colors.black45, fontSize: 7.0),
               ),
             ],
