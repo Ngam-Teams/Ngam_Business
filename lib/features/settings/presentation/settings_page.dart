@@ -6,7 +6,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../widgets/glass_toast.dart';
-import '../../../widgets/liquid_glass_compat.dart';
 import '../../auth/data/auth_service.dart';
 import '../data/business_service.dart';
 import '../../../core/services/app_update_service.dart';
@@ -84,38 +83,38 @@ class _SettingsPageState extends State<SettingsPage> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 380),
-            child: GlassContainer(
-              useOwnLayer: true,
-              quality: GlassQuality.standard,
-              shape: const LiquidRoundedSuperellipse(borderRadius: 24.0),
-              settings: const LiquidGlassSettings(
-                thickness: 0.1,
-                blur: 16.0,
-                glassColor: Colors.transparent,
-                lightAngle: 45.0,
-                lightIntensity: 0.1,
-                ambientStrength: 1.0,
-                saturation: 1.0,
-                chromaticAberration: 0.0,
-              ),
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.22),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.16),
-                    width: 1.0,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.28),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28.0),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color.alphaBlend(
+                          Colors.white.withValues(alpha: 0.06),
+                          const Color(0xFF0B0E1A).withValues(alpha: 0.40),
+                        ),
+                        const Color(0xFF0B0E1A).withValues(alpha: 0.40),
+                      ],
                     ),
-                  ],
-                ),
-                child: Column(
+                    borderRadius: BorderRadius.circular(28.0),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.20),
+                      width: 1.0,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.30),
+                        blurRadius: 28,
+                        offset: const Offset(0, 12),
+                      ),
+                    ],
+                  ),
+                  child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -203,6 +202,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   ],
                 ),
               ),
+            ),
             ),
           ),
         ),

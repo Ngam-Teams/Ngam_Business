@@ -1,6 +1,6 @@
 {
-  "version": "1.0.164",
-  "build_number": 144,
-  "released_at": "2026-12-07T16:19:24Z",
-  "changelog": "Buang kad Giliran Walk-In besar pada Ringkasan & hadkan Aktiviti Terkini kepada 3 item paling baharu di mobile supaya papan pemuka lebih kemas dan jimat ruang"
+  "version": "1.0.165",
+  "build_number": 145,
+  "released_at": "2026-12-08T00:14:48Z",
+  "changelog": "Gunakan gaya glassmorphism 1:1 dari Order Details bottom sheet (blur 2.0, tint gelap 0.40, sheen 0.06, border 0.20, radius 28) pada popup Log Keluar"
 }
