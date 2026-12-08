@@ -1,6 +1,6 @@
 {
-  "version": "1.0.176",
-  "build_number": 156,
-  "released_at": "2026-12-08T02:57:43Z",
-  "changelog": "Semakan menyeluruh UI Ngam Business: buang semua emoji daripada skrin & terjemahan serta tukar kesemua ikon Material/Cupertino kepada HugeIcons (stroke-rounded) secara seragam."
+  "version": "1.0.177",
+  "build_number": 157,
+  "released_at": "2026-12-08T10:12:06Z",
+  "changelog": "Ganti popup menu 3-titik Promosi kepada popover terapung kecil satu lapisan glassmorphism (edgeless + highlight hover/tekan, tutup bila tekan luar/back), rapatkan butang 3-titik ke kanan, dan padatkan lagi kad baucar"
 }

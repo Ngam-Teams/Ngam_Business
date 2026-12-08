@@ -528,16 +528,43 @@ class _PromotionsPageState extends State<PromotionsPage> {
                 ? const Color(0xFFEF5350)
                 : Colors.white38;
 
+    final accentColor = voucher.isPercentage
+        ? const Color(0xFF42A5F5)
+        : (voucher.isFreeItem
+            ? const Color(0xFFFF9800)
+            : (voucher.isBuyXGetY
+                ? const Color(0xFFAB47BC)
+                : (voucher.isPointsMultiplier
+                    ? Colors.amber
+                    : const Color(0xFF44CF6C))));
+
+    final stubIcon = voucher.isPercentage
+        ? HugeIcons.strokeRoundedPercent
+        : (voucher.isFreeItem
+            ? HugeIcons.strokeRoundedGift
+            : (voucher.isBuyXGetY
+                ? HugeIcons.strokeRoundedShoppingCart01
+                : (voucher.isPointsMultiplier
+                    ? HugeIcons.strokeRoundedStar
+                    : HugeIcons.strokeRoundedMoney03)));
+
+    final subLabel = voucher.isFreeItem
+        ? 'HADIAH'
+        : (voucher.isPointsMultiplier
+            ? 'POIN'
+            : (voucher.isBuyXGetY ? 'B1F1' : 'DISKAUN'));
+    final showSubLabel = voucher.shortDiscountBadge.toUpperCase() != subLabel;
+
     return GestureDetector(
       onTap: () => _openVoucherDetail(voucher),
       child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
+        margin: const EdgeInsets.only(bottom: 8),
         decoration: BoxDecoration(
           color: const Color(0xFF141722),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: voucher.isCurrentlyValid
-                ? const Color(0xFF42A5F5).withValues(alpha: 0.25)
+                ? const Color(0xFF42A5F5).withValues(alpha: 0.22)
                 : Colors.white.withValues(alpha: 0.06),
           ),
         ),
@@ -547,272 +574,235 @@ class _PromotionsPageState extends State<PromotionsPage> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Left Ticket Notch & Discount Stub
+                // Left Compact Discount Stub
                 Container(
-                  width: 78,
-                decoration: BoxDecoration(
-                  color: voucher.isPercentage
-                      ? const Color(0xFF42A5F5).withValues(alpha: 0.12)
-                      : (voucher.isFreeItem
-                          ? const Color(0xFFFF9800).withValues(alpha: 0.15)
-                          : (voucher.isBuyXGetY
-                              ? const Color(0xFFAB47BC).withValues(alpha: 0.15)
-                              : (voucher.isPointsMultiplier
-                                  ? Colors.amber.withValues(alpha: 0.15)
-                                  : const Color(0xFF44CF6C).withValues(alpha: 0.12)))),
-                  border: Border(
-                    right: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.1),
-                      width: 1.5,
-                      style: BorderStyle.solid,
+                  width: 68,
+                  decoration: BoxDecoration(
+                    color: accentColor.withValues(alpha: 0.13),
+                    border: Border(
+                      right: BorderSide(
+                        color: Colors.white.withValues(alpha: 0.08),
+                        width: 1.0,
+                      ),
                     ),
                   ),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 16),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    HugeIcon(
-                      icon: voucher.isPercentage
-                          ? HugeIcons.strokeRoundedPercent
-                          : (voucher.isFreeItem
-                              ? HugeIcons.strokeRoundedGift
-                              : (voucher.isBuyXGetY
-                                  ? HugeIcons.strokeRoundedShoppingCart01
-                                  : (voucher.isPointsMultiplier
-                                      ? HugeIcons.strokeRoundedSparkles
-                                      : (voucher.isFreeShipping
-                                          ? HugeIcons.strokeRoundedDeliveryTruck01
-                                          : HugeIcons.strokeRoundedDollarCircle)))),
-                      size: 22,
-                      color: voucher.isPercentage
-                          ? const Color(0xFF42A5F5)
-                          : (voucher.isFreeItem
-                              ? const Color(0xFFFF9800)
-                              : (voucher.isBuyXGetY
-                                  ? const Color(0xFFAB47BC)
-                                  : (voucher.isPointsMultiplier
-                                      ? Colors.amber
-                                      : const Color(0xFF44CF6C)))),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      voucher.shortDiscountBadge,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: voucher.isPercentage
-                            ? const Color(0xFF42A5F5)
-                            : (voucher.isFreeItem
-                                ? const Color(0xFFFF9800)
-                                : (voucher.isBuyXGetY
-                                    ? const Color(0xFFAB47BC)
-                                    : (voucher.isPointsMultiplier
-                                        ? Colors.amber
-                                        : const Color(0xFF44CF6C)))),
-                        fontSize: voucher.isFreeItem ? 11 : 14,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      voucher.isFreeItem
-                          ? 'HADIAH'
-                          : (voucher.isPointsMultiplier
-                              ? 'POIN'
-                              : (voucher.isBuyXGetY ? 'B1F1' : 'POTONGAN')),
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.4),
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Right Ticket Body
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      // Header Row: Code Chip + Status + Switch + More (Responsive Wrap)
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Wrap(
-                              spacing: 6,
-                              runSpacing: 4,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                // Copyable Code Chip
-                                GestureDetector(
-                                  onTap: () {
-                                    Clipboard.setData(ClipboardData(text: voucher.code));
-                                    showGlassToast(context, 'Kod "${voucher.code}" disalin!');
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
-                                      borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(
-                                        color: const Color(0xFF42A5F5).withValues(alpha: 0.4),
-                                      ),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const HugeIcon(icon: HugeIcons.strokeRoundedCopy01, color: Color(0xFF42A5F5), size: 12),
-                                        const SizedBox(width: 5),
-                                        Text(
-                                          voucher.code,
-                                          style: const TextStyle(
-                                            color: Color(0xFF42A5F5),
-                                            fontWeight: FontWeight.w900,
-                                            letterSpacing: 0.8,
-                                            fontSize: 12,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-
-                                // Status Pill
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                  decoration: BoxDecoration(
-                                    color: statusColor.withValues(alpha: 0.15),
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Text(
-                                    voucher.statusLabel,
-                                    style: TextStyle(
-                                      color: statusColor,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-
-                          // Quick Toggle Switch
-                          Transform.scale(
-                            scale: 0.85,
-                            child: Switch(
-                              value: voucher.isActive,
-                              activeColor: const Color(0xFF42A5F5),
-                              onChanged: (val) => _toggleVoucher(voucher, val),
-                            ),
-                          ),
-
-                          // More Popup (Logout-style glassmorphism)
-                          IconButton(
-                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedMoreVertical, color: Colors.white54, size: 18),
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-                            onPressed: () => _showVoucherActionsPopup(voucher),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 8),
-
-                      // Title
-                      Text(
-                        voucher.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-
+                      HugeIcon(icon: stubIcon, size: 19, color: accentColor),
                       const SizedBox(height: 4),
-
-                      // Full Discount Description & Conditions
-                      Text(
-                        '${voucher.formattedDiscount} · ${voucher.formattedMinSpend}',
-                        style: const TextStyle(
-                          color: Color(0xFF44CF6C),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          voucher.shortDiscountBadge,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: accentColor,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -0.3,
+                          ),
                         ),
                       ),
-
-                      const SizedBox(height: 10),
-
-                      // Tags: Eligibility & Validity
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 4,
-                        children: [
-                          _buildTagChip(
-                            icon: HugeIcons.strokeRoundedUserGroup,
-                            label: voucher.formattedEligibility,
-                          ),
-                          _buildTagChip(
-                            icon: HugeIcons.strokeRoundedCalendar03,
-                            label: voucher.formattedValidity,
-                          ),
-                          if (voucher.usageLimitPerUser > 1)
-                            _buildTagChip(
-                              icon: HugeIcons.strokeRoundedRepeat,
-                              label: 'Maks ${voucher.usageLimitPerUser}x / pelanggan',
-                            ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      // Quota Progress Bar
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            voucher.totalUsageLimit != null
-                                ? 'Ditebus: ${voucher.timesUsed} / ${voucher.totalUsageLimit}'
-                                : 'Ditebus: ${voucher.timesUsed} kali (Tanpa had kuota)',
-                            style: const TextStyle(color: Colors.white54, fontSize: 11),
-                          ),
-                          if (voucher.totalUsageLimit != null)
-                            Text(
-                              '${((voucher.quotaProgress) * 100).toInt()}%',
-                              style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold),
-                            ),
-                        ],
-                      ),
-                      if (voucher.totalUsageLimit != null) ...[
-                        const SizedBox(height: 5),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
-                          child: LinearProgressIndicator(
-                            value: voucher.quotaProgress,
-                            minHeight: 5,
-                            backgroundColor: Colors.white.withValues(alpha: 0.08),
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              voucher.isFullyRedeemed ? const Color(0xFFEF5350) : const Color(0xFF42A5F5),
-                            ),
+                      if (showSubLabel) ...[
+                        const SizedBox(height: 1),
+                        Text(
+                          subLabel,
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.42),
+                            fontSize: 8.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.4,
                           ),
                         ),
                       ],
                     ],
                   ),
                 ),
-              ),
-            ],
+
+                // Right Compact Ticket Body
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 9, 6, 9),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Header Row: Code + Status on left, Switch + 3-dot flush right
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  Flexible(
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        Clipboard.setData(ClipboardData(text: voucher.code));
+                                        showGlassToast(context, 'Kod "${voucher.code}" disalin!');
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF42A5F5).withValues(alpha: 0.14),
+                                          borderRadius: BorderRadius.circular(7),
+                                          border: Border.all(
+                                            color: const Color(0xFF42A5F5).withValues(alpha: 0.35),
+                                          ),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const HugeIcon(icon: HugeIcons.strokeRoundedCopy01, color: Color(0xFF42A5F5), size: 11),
+                                            const SizedBox(width: 4),
+                                            Flexible(
+                                              child: Text(
+                                                voucher.code,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  color: Color(0xFF42A5F5),
+                                                  fontWeight: FontWeight.w800,
+                                                  letterSpacing: 0.5,
+                                                  fontSize: 11,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
+                                    decoration: BoxDecoration(
+                                      color: statusColor.withValues(alpha: 0.15),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Text(
+                                      voucher.statusLabel,
+                                      style: TextStyle(
+                                        color: statusColor,
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(
+                              height: 26,
+                              child: Transform.scale(
+                                scale: 0.76,
+                                child: Switch(
+                                  value: voucher.isActive,
+                                  activeThumbColor: const Color(0xFF42A5F5),
+                                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  onChanged: (val) => _toggleVoucher(voucher, val),
+                                ),
+                              ),
+                            ),
+                            Builder(
+                              builder: (btnCtx) => Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(10),
+                                  onTap: () => _showVoucherActionsPopup(btnCtx, voucher),
+                                  child: const SizedBox(
+                                    width: 28,
+                                    height: 28,
+                                    child: Center(
+                                      child: HugeIcon(icon: HugeIcons.strokeRoundedMoreVertical, color: Colors.white60, size: 18),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: 5),
+
+                        // Title + Discount inline/compact
+                        Padding(
+                          padding: const EdgeInsets.only(right: 6),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                voucher.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${voucher.formattedDiscount} · ${voucher.formattedMinSpend}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Color(0xFF44CF6C),
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                '${voucher.formattedEligibility} · ${voucher.formattedValidity}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.48),
+                                  fontSize: 10,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    voucher.totalUsageLimit != null
+                                        ? 'Ditebus: ${voucher.timesUsed}/${voucher.totalUsageLimit}'
+                                        : 'Ditebus: ${voucher.timesUsed}x (Tanpa had)',
+                                    style: TextStyle(color: Colors.white.withValues(alpha: 0.48), fontSize: 10),
+                                  ),
+                                  if (voucher.totalUsageLimit != null)
+                                    Text(
+                                      '${((voucher.quotaProgress) * 100).toInt()}%',
+                                      style: const TextStyle(color: Colors.white60, fontSize: 10, fontWeight: FontWeight.bold),
+                                    ),
+                                ],
+                              ),
+                              if (voucher.totalUsageLimit != null) ...[
+                                const SizedBox(height: 4),
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(3),
+                                  child: LinearProgressIndicator(
+                                    value: voucher.quotaProgress,
+                                    minHeight: 3.5,
+                                    backgroundColor: Colors.white.withValues(alpha: 0.08),
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      voucher.isFullyRedeemed ? const Color(0xFFEF5350) : const Color(0xFF42A5F5),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
       ),
     );
   }
@@ -831,129 +821,127 @@ class _PromotionsPageState extends State<PromotionsPage> {
     }
   }
 
-  void _showVoucherActionsPopup(VoucherModel voucher) {
-    showDialog<void>(
+  void _showVoucherActionsPopup(BuildContext anchorContext, VoucherModel voucher) {
+    final renderBox = anchorContext.findRenderObject() as RenderBox?;
+    final screenSize = MediaQuery.of(context).size;
+    const double menuWidth = 188.0;
+    const double estimatedHeight = 196.0;
+
+    double left = screenSize.width - menuWidth - 16.0;
+    double top = screenSize.height * 0.3;
+
+    if (renderBox != null) {
+      final offset = renderBox.localToGlobal(Offset.zero);
+      final size = renderBox.size;
+      left = (offset.dx + size.width - menuWidth).clamp(12.0, screenSize.width - menuWidth - 12.0);
+      final belowTop = offset.dy + size.height + 6.0;
+      if (belowTop + estimatedHeight <= screenSize.height - 20.0) {
+        top = belowTop;
+      } else {
+        top = (offset.dy - estimatedHeight - 6.0).clamp(24.0, screenSize.height - estimatedHeight - 20.0);
+      }
+    }
+
+    showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
-      barrierColor: Colors.black.withValues(alpha: 0.25),
-      builder: (ctx) => Dialog(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 340),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(28.0),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF0B0E1A).withValues(alpha: 0.40),
-                    borderRadius: BorderRadius.circular(28.0),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.20),
-                      width: 1.0,
+      barrierLabel: 'Tutup menu',
+      barrierColor: Colors.transparent,
+      transitionDuration: const Duration(milliseconds: 140),
+      pageBuilder: (ctx, _, __) {
+        return Stack(
+          children: [
+            Positioned(
+              left: left,
+              top: top,
+              child: Material(
+                color: Colors.transparent,
+                child: SizedBox(
+                  width: menuWidth,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20.0),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
+                      child: Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0B0E1A).withValues(alpha: 0.40),
+                          borderRadius: BorderRadius.circular(20.0),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.20),
+                            width: 1.0,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.30),
+                              blurRadius: 24,
+                              offset: const Offset(0, 10),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _buildGlassActionTile(
+                              icon: HugeIcons.strokeRoundedQrCode,
+                              label: 'Butiran & QR',
+                              color: Colors.white,
+                              onTap: () {
+                                Navigator.of(ctx).pop();
+                                _openVoucherDetail(voucher);
+                              },
+                            ),
+                            _buildGlassActionTile(
+                              icon: HugeIcons.strokeRoundedCopy01,
+                              label: 'Salin Kod',
+                              color: Colors.white,
+                              onTap: () {
+                                Navigator.of(ctx).pop();
+                                Clipboard.setData(ClipboardData(text: voucher.code));
+                                showGlassToast(context, 'Kod "${voucher.code}" disalin!');
+                              },
+                            ),
+                            _buildGlassActionTile(
+                              icon: HugeIcons.strokeRoundedEdit02,
+                              label: 'Sunting',
+                              color: Colors.white,
+                              onTap: () {
+                                Navigator.of(ctx).pop();
+                                _openVoucherDetail(voucher, startInEditMode: true);
+                              },
+                            ),
+                            _buildGlassActionTile(
+                              icon: HugeIcons.strokeRoundedDelete02,
+                              label: 'Padam',
+                              color: const Color(0xFFEF5350),
+                              onTap: () {
+                                Navigator.of(ctx).pop();
+                                _confirmDelete(voucher);
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.30),
-                        blurRadius: 28,
-                        offset: const Offset(0, 12),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF42A5F5).withValues(alpha: 0.16),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.35)),
-                            ),
-                            child: const HugeIcon(
-                              icon: HugeIcons.strokeRoundedTicket02,
-                              color: Color(0xFF42A5F5),
-                              size: 18,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  voucher.code,
-                                  style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                Text(
-                                  voucher.title,
-                                  style: const TextStyle(color: Colors.white60, fontSize: 11.5),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      _buildGlassActionTile(
-                        icon: HugeIcons.strokeRoundedQrCode,
-                        label: 'Lihat Butiran & QR',
-                        color: Colors.white,
-                        onTap: () {
-                          Navigator.of(ctx).pop();
-                          _openVoucherDetail(voucher);
-                        },
-                      ),
-                      const SizedBox(height: 6),
-                      _buildGlassActionTile(
-                        icon: HugeIcons.strokeRoundedCopy01,
-                        label: 'Salin Kod',
-                        color: Colors.white,
-                        onTap: () {
-                          Navigator.of(ctx).pop();
-                          Clipboard.setData(ClipboardData(text: voucher.code));
-                          showGlassToast(context, 'Kod "${voucher.code}" disalin!');
-                        },
-                      ),
-                      const SizedBox(height: 6),
-                      _buildGlassActionTile(
-                        icon: HugeIcons.strokeRoundedEdit02,
-                        label: 'Sunting Baucar',
-                        color: const Color(0xFF42A5F5),
-                        onTap: () {
-                          Navigator.of(ctx).pop();
-                          _openVoucherDetail(voucher, startInEditMode: true);
-                        },
-                      ),
-                      const SizedBox(height: 6),
-                      _buildGlassActionTile(
-                        icon: HugeIcons.strokeRoundedDelete02,
-                        label: 'Padam Baucar',
-                        color: const Color(0xFFEF5350),
-                        onTap: () {
-                          Navigator.of(ctx).pop();
-                          _confirmDelete(voucher);
-                        },
-                      ),
-                    ],
                   ),
                 ),
               ),
             ),
+          ],
+        );
+      },
+      transitionBuilder: (ctx, anim, _, child) {
+        final curved = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);
+        return FadeTransition(
+          opacity: curved,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.94, end: 1.0).animate(curved),
+            alignment: Alignment.topRight,
+            child: child,
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -963,50 +951,31 @@ class _PromotionsPageState extends State<PromotionsPage> {
     required Color color,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.06),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-        ),
-        child: Row(
-          children: [
-            HugeIcon(icon: icon, color: color, size: 18),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                label,
-                style: TextStyle(color: color, fontSize: 13.5, fontWeight: FontWeight.w600),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(13),
+        hoverColor: Colors.white.withValues(alpha: 0.14),
+        highlightColor: Colors.white.withValues(alpha: 0.16),
+        splashColor: Colors.white.withValues(alpha: 0.12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Row(
+            children: [
+              HugeIcon(icon: icon, color: color, size: 17),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w500),
+                ),
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTagChip({required List<List<dynamic>> icon, required String label}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          HugeIcon(icon: icon, size: 10, color: Colors.white54),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: const TextStyle(color: Colors.white70, fontSize: 10),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
