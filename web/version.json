@@ -1,6 +1,6 @@
 {
-  "version": "1.0.174",
-  "build_number": 154,
-  "released_at": "2026-12-08T02:28:28Z",
-  "changelog": "Tambah timeout & fallback berasingan pada setiap query Wawasan Pelanggan supaya halaman tidak sangkut loading"
+  "version": "1.0.175",
+  "build_number": 155,
+  "released_at": "2026-12-08T02:43:10Z",
+  "changelog": "Kuatkuasakan kod baucar unik secara global (gaya Shopee / TikTok Shop) berserta cadangan prefix nama kedai supaya tiada kod bertindih antara kedai"
 }

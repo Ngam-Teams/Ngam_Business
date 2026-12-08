@@ -144,16 +144,25 @@ class VoucherService {
 
     final cleanCode = code.trim().toUpperCase();
 
-    // Check duplicate code within same business
+    // Semak keunikan kod secara global di seluruh platform (gaya Shopee / TikTok Shop)
     final existing = await _client
         .from('vouchers')
-        .select('id')
-        .eq('business_id', businessId)
+        .select('id, business_id')
         .eq('code', cleanCode)
+        .limit(1)
         .maybeSingle();
 
     if (existing != null) {
-      throw Exception('Kod baucar "$cleanCode" sudah wujud. Sila gunakan kod lain.');
+      final isOwn = existing['business_id']?.toString() == businessId;
+      if (isOwn) {
+        throw Exception('Kod baucar "$cleanCode" sudah wujud di kedai anda. Sila gunakan kod lain.');
+      }
+      final bizName = (BusinessService.cachedProfile?['business_name'] ?? '')
+          .toString()
+          .replaceAll(RegExp(r'[^A-Za-z0-9]'), '')
+          .toUpperCase();
+      final prefix = bizName.length >= 4 ? bizName.substring(0, 4) : (bizName.isNotEmpty ? bizName : 'NGAM');
+      throw Exception('Kod "$cleanCode" sudah digunakan oleh kedai lain. Sila guna kod unik seperti "$prefix$cleanCode".');
     }
 
     String? effectiveDesc = description?.trim();
