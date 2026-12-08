@@ -7,6 +7,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../widgets/glass_toast.dart';
+import '../../widgets/glass_bottom_sheet.dart';
 
 /// NgamTeamsService — Centralized service to coordinate interactions
 /// between Ngam Business (Owner / Manager) and Ngam Teams (Staff / Crew).
@@ -91,13 +92,9 @@ Langkah-langkah Mudah:
 
   /// Displays the interactive "Ngam Teams Hub" Bottom Sheet with Trio Quick Actions.
   static void showTeamsHubModal(BuildContext context, {String? businessName}) {
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF141424),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (ctx) {
         return Padding(
           padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.of(ctx).viewInsets.bottom + 28),
@@ -256,7 +253,6 @@ Langkah-langkah Mudah:
                       style: OutlinedButton.styleFrom(
                         foregroundColor: const Color(0xFF25D366),
                         side: BorderSide(color: const Color(0xFF25D366).withValues(alpha: 0.5)),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
                       icon: const HugeIcon(
@@ -279,7 +275,6 @@ Langkah-langkah Mudah:
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.white70,
                         side: const BorderSide(color: Colors.white24),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
                       icon: const HugeIcon(

@@ -1,6 +1,6 @@
 {
-  "version": "1.0.179",
-  "build_number": 159,
-  "released_at": "2026-12-08T10:36:40Z",
-  "changelog": "Baiki saiz ikon tiket pada input Kod Baucar (elak prefixIcon mengembang) dan lengkapkan semua medan suntingan pada halaman Butiran/Sunting Baucar (Kod, Jenis, Had Maks, Had/Pelanggan, Tarikh Mula & Tamat)"
+  "version": "1.0.180",
+  "build_number": 160,
+  "released_at": "2026-12-08T14:39:30Z",
+  "changelog": "Seragamkan semua bottom sheet di seluruh Ngam Business dengan gaya glassmorphism rata tanpa sheen (blur 2.0, tint #0B0E1A 0.40, border putih 0.20, radius 28, barrier 0.25) melalui showGlassModalBottomSheet"
 }

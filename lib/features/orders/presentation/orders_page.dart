@@ -549,17 +549,7 @@ class _OrdersPageState extends State<OrdersPage> {
             filter: ui.ImageFilter.blur(sigmaX: _glassBlur, sigmaY: _glassBlur),
             child: Container(
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Color.alphaBlend(
-                      Colors.white.withValues(alpha: _glassSheenAlpha),
-                      const Color(0xFF0B0E1A).withValues(alpha: _glassTintAlpha),
-                    ),
-                    const Color(0xFF0B0E1A).withValues(alpha: _glassTintAlpha),
-                  ],
-                ),
+                color: const Color(0xFF0B0E1A).withValues(alpha: _glassTintAlpha),
                 borderRadius: borderRadius,
                 border: Border.all(
                   color: Colors.white.withValues(alpha: _glassBorderAlpha),

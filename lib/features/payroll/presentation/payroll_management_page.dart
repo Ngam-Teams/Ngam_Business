@@ -7,6 +7,7 @@ import '../../../widgets/glass_toast.dart';
 import '../../settings/data/business_service.dart';
 import '../data/payroll_service.dart';
 import '../models/staff_payroll_model.dart';
+import '../../../widgets/glass_bottom_sheet.dart';
 class PayrollManagementPage extends StatefulWidget {
   const PayrollManagementPage({super.key});
 
@@ -112,10 +113,9 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
     final deductCtrl = TextEditingController(text: item.penaltyOrDeduction > 0 ? item.penaltyOrDeduction.toStringAsFixed(2) : '');
     final otCtrl = TextEditingController(text: item.overtimePay.toStringAsFixed(2));
 
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) {
         return Container(
           padding: EdgeInsets.only(
@@ -125,7 +125,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
             bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
           ),
           decoration: const BoxDecoration(
-            color: Color(0xFF141424),
+            color: Colors.transparent,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             border: Border(top: BorderSide(color: Colors.white24)),
           ),
@@ -183,9 +183,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                     showGlassToast(context, 'Pelarasan gaji disimpan');
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF42A5F5),
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   child: const Text('Simpan Pelarasan', style: TextStyle(fontWeight: FontWeight.bold)),
                 ),
@@ -205,10 +203,9 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
     bool socso = setting.socsoEnabled;
     bool eis = setting.eisEnabled;
 
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setMState) {
@@ -220,7 +217,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                 bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
               ),
               decoration: const BoxDecoration(
-                color: Color(0xFF141424),
+                color: Colors.transparent,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
                 border: Border(top: BorderSide(color: Colors.white24)),
               ),
@@ -308,9 +305,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                           if (mounted) showGlassToast(context, 'Tetapan komisen disimpan');
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF10B981),
                           foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
                         child: const Text('Simpan Tetapan', style: TextStyle(fontWeight: FontWeight.bold)),
                       ),

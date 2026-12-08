@@ -12,6 +12,7 @@ import '../../settings/data/business_service.dart';
 import '../models/voucher_model.dart';
 import '../data/voucher_service.dart';
 import 'voucher_detail_page.dart';
+import '../../../widgets/glass_bottom_sheet.dart';
 
 // =============================================================================
 // PromotionsPage — Pusat Kawalan E-Commerce Vouchers & Promotions
@@ -200,10 +201,9 @@ class _PromotionsPageState extends State<PromotionsPage> {
   }
 
   void _openVoucherEditor({VoucherModel? initialVoucher}) {
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) => _VoucherEditorModal(
         initialVoucher: initialVoucher,
         onSaved: () {

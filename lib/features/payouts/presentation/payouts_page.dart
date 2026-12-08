@@ -7,6 +7,7 @@ import '../../../core/utils/ngam_ref.dart';
 import '../../settings/data/business_service.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../../widgets/glass_nav_button.dart';
+import '../../../widgets/glass_bottom_sheet.dart';
 
 // ============================================================
 // PayoutsPage — Merchant Settlement, Bank Accounts & Withdrawals
@@ -220,10 +221,9 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
     final amountController = TextEditingController();
     String selectedBankId = _bankAccounts.firstWhere((b) => b['isDefault'])['id'];
 
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
@@ -235,7 +235,7 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                 bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
               ),
               decoration: const BoxDecoration(
-                color: Color(0xFF141424),
+                color: Colors.transparent,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
                 border: Border(top: BorderSide(color: Color(0x22FFFFFF))),
               ),
@@ -377,7 +377,6 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                                 height: 10,
                                 decoration: BoxDecoration(
                                   color: b['badgeColor'] as Color,
-                                  shape: BoxShape.circle,
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -411,9 +410,6 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                       height: 52,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF44CF6C),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                          elevation: 0,
                         ),
                         onPressed: () {
                           final amt = double.tryParse(amountController.text.trim()) ?? 0;
@@ -466,10 +462,9 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
     final accNoController = TextEditingController();
     final holderController = TextEditingController(text: 'WARUNG NGAM SDN BHD');
 
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) {
         return Container(
           padding: EdgeInsets.only(
@@ -479,7 +474,7 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
             bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
           ),
           decoration: const BoxDecoration(
-            color: Color(0xFF141424),
+            color: Colors.transparent,
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
             border: Border(top: BorderSide(color: Color(0x22FFFFFF))),
           ),
@@ -548,8 +543,6 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                   height: 50,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF42A5F5),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
                     onPressed: () {
                       if (bankNameController.text.trim().isEmpty || accNoController.text.trim().isEmpty) {

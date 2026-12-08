@@ -12,6 +12,7 @@ import '../../../widgets/glass_toast.dart';
 import '../../pos/models/product_model.dart';
 import '../data/product_service.dart';
 import '../../../widgets/glass_nav_button.dart';
+import '../../../widgets/glass_bottom_sheet.dart';
 
 /// Opens the Add/Edit Product or Service bottom sheet with a specified default item type.
 Future<bool?> showAddProductOrServiceModal(
@@ -21,10 +22,9 @@ Future<bool?> showAddProductOrServiceModal(
   String? initialCategory,
   String? initialSubCategory,
 }) {
-  return showModalBottomSheet<bool>(
+  return showGlassModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Colors.transparent,
     builder: (context) => _AddProductSheet(
       existingProduct: product,
       initialItemType: initialItemType,

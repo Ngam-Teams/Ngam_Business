@@ -20,6 +20,7 @@ import '../../../core/services/sound_service.dart';
 import '../../../core/utils/business_industry_helper.dart';
 import '../../../core/utils/ngam_ref.dart';
 import '../../settings/data/business_service.dart';
+import '../../../widgets/glass_bottom_sheet.dart';
 
 class PosPage extends StatefulWidget {
   const PosPage({super.key});
@@ -1684,12 +1685,8 @@ class _PosPageState extends State<PosPage> {
   }
 
   void _showLowStockReviewSheet(List<ProductModel> alertItems) {
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF10131E),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (ctx) {
         return Container(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),

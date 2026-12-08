@@ -19,6 +19,7 @@ import '../../settings/data/business_service.dart';
 import '../../inbox/data/merchant_chat_service.dart';
 import '../../../core/services/app_update_service.dart';
 import '../../../core/services/ngam_teams_service.dart';
+import '../../../widgets/glass_bottom_sheet.dart';
 
 class HomeDashboard extends StatefulWidget {
   const HomeDashboard({super.key});
@@ -1238,13 +1239,9 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
     final handle = (profile?['business_handle'] as String?)?.trim() ?? '';
     final storeLink = handle.isNotEmpty ? 'https://ngam.dev/@$handle' : 'https://ngam.dev';
 
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF141424),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (ctx) => _WhatsAppBroadcastSheet(storeName: storeName, storeLink: storeLink),
     );
   }
@@ -1255,13 +1252,9 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
     final fmt = NumberFormat.currency(locale: 'ms_MY', symbol: 'RM ');
     final dateStr = DateFormat('dd MMMM yyyy').format(DateTime.now());
 
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF141424),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (ctx) {
         return FutureBuilder<List<OrderModel>>(
           future: OrdersService().fetchOrders(),
@@ -1361,7 +1354,6 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                           style: OutlinedButton.styleFrom(
                             foregroundColor: Colors.white,
                             side: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             padding: const EdgeInsets.symmetric(vertical: 12),
                           ),
                           icon: const HugeIcon(icon: HugeIcons.strokeRoundedShare08, size: 18),
@@ -1387,9 +1379,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                       Expanded(
                         child: ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFF9C80E),
                             foregroundColor: Colors.black,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             padding: const EdgeInsets.symmetric(vertical: 12),
                           ),
                           icon: const HugeIcon(icon: HugeIcons.strokeRoundedDownload01, size: 18),
@@ -1685,7 +1675,6 @@ class _WhatsAppBroadcastSheetState extends State<_WhatsAppBroadcastSheet> {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.white70,
                     side: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
                   icon: const HugeIcon(icon: HugeIcons.strokeRoundedCopy01, size: 18),
@@ -1702,9 +1691,7 @@ class _WhatsAppBroadcastSheetState extends State<_WhatsAppBroadcastSheet> {
                 flex: 2,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF25D366),
                     foregroundColor: Colors.black,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
                   icon: const HugeIcon(icon: HugeIcons.strokeRoundedWhatsapp, color: Colors.black, size: 18),
@@ -1726,3 +1713,4 @@ class _WhatsAppBroadcastSheetState extends State<_WhatsAppBroadcastSheet> {
     );
   }
 }
+)

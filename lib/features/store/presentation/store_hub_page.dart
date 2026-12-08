@@ -14,6 +14,7 @@ import '../../pos/presentation/pos_page.dart';
 import '../../queue/presentation/queue_page.dart';
 import '../../settings/data/business_service.dart';
 import '../../settings/models/business_type_catalog.dart';
+import '../../../widgets/glass_bottom_sheet.dart';
 
 /// StoreHubPage ("Kedai" / "Store")
 /// Unified, mode-adaptive operations workspace for Ngam Business.
@@ -358,10 +359,9 @@ class _StoreHubPageState extends State<StoreHubPage> {
     bool order = _enableOrder;
     bool saving = false;
 
-    showModalBottomSheet<void>(
+    showGlassModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (ctx, setSheet) {

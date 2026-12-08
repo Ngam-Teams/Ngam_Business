@@ -6,6 +6,7 @@ import '../../models/order_model.dart';
 import '../../../../widgets/glass_toast.dart';
 import 'dynamic_qr_modal.dart';
 import '../../../promotions/data/voucher_service.dart';
+import '../../../../widgets/glass_bottom_sheet.dart';
 
 class SplitPaymentResult {
   final List<PaymentSplit> splits;
@@ -56,10 +57,9 @@ class SplitPaymentSheet extends StatefulWidget {
     String? initialVoucherId,
     double initialDiscountAmount = 0.0,
   }) {
-    return showModalBottomSheet<SplitPaymentResult>(
+    return showGlassModalBottomSheet<SplitPaymentResult>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (_) => SplitPaymentSheet(
         totalAmount: totalAmount,
         itemCount: itemCount,

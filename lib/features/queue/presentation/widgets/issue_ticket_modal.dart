@@ -6,6 +6,7 @@ import '../../../../widgets/glass_toast.dart';
 import '../../../settings/data/business_service.dart';
 import '../../data/queue_service.dart';
 import '../../models/queue_ticket_model.dart';
+import '../../../../widgets/glass_bottom_sheet.dart';
 
 class IssueTicketModal extends StatefulWidget {
   final QueueService queueService;
@@ -16,10 +17,9 @@ class IssueTicketModal extends StatefulWidget {
     required BuildContext context,
     required QueueService queueService,
   }) {
-    return showModalBottomSheet<QueueTicketModel>(
+    return showGlassModalBottomSheet<QueueTicketModel>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (_) => IssueTicketModal(queueService: queueService),
     );
   }

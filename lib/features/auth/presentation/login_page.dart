@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/services/app_update_service.dart';
 import '../../settings/models/business_type_catalog.dart';
 import '../data/auth_service.dart';
+import '../../../widgets/glass_bottom_sheet.dart';
 
 // =============================================================================
 // Ngam Business — Unified Auth Portal (Static Left Branding + Dynamic Right Card)
@@ -1060,10 +1061,9 @@ class _LoginPageState extends State<LoginPage>
         ? BusinessTypeCatalog.findById(_regBusinessTypeId)
         : null;
 
-    await showModalBottomSheet<void>(
+    await showGlassModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) {
           final bool isSearching = query.trim().isNotEmpty;

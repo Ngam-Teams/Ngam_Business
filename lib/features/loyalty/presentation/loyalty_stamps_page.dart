@@ -7,6 +7,7 @@ import '../data/loyalty_service.dart';
 import '../models/loyalty_model.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../../widgets/glass_nav_button.dart';
+import '../../../widgets/glass_bottom_sheet.dart';
 
 class LoyaltyStampsPage extends StatefulWidget {
   const LoyaltyStampsPage({super.key});
@@ -125,10 +126,9 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
     final minSpendCtrl = TextEditingController(text: _program!.minSpendPerStamp.toStringAsFixed(2));
     int totalStamps = _program!.totalStamps;
 
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setMState) {
@@ -140,7 +140,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                 bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
               ),
               decoration: const BoxDecoration(
-                color: Color(0xFF141424),
+                color: Colors.transparent,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
                 border: Border(top: BorderSide(color: Colors.white24)),
               ),
@@ -184,7 +184,6 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                             label: Text('$count Cop', style: TextStyle(color: isSel ? Colors.white : Colors.white70, fontWeight: FontWeight.bold)),
                             selected: isSel,
                             selectedColor: const Color(0xFF42A5F5),
-                            backgroundColor: const Color(0xFF1A1A2E),
                             side: BorderSide(color: isSel ? const Color(0xFF42A5F5) : Colors.white12),
                             onSelected: (val) {
                               if (val) setMState(() => totalStamps = count);
@@ -218,9 +217,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                           if (mounted) showGlassToast(context, 'Program Kad Cop dikemas kini');
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF42A5F5),
                           foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
                         child: const Text('Simpan Tetapan Program', style: TextStyle(fontWeight: FontWeight.bold)),
                       ),

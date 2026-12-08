@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'liquid_glass_compat.dart';
+import 'glass_bottom_sheet.dart';
 
 /// ModalSheet — standardised expandable glassmorphic bottom sheet.
 class ModalSheet {
@@ -13,12 +14,10 @@ class ModalSheet {
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return showModalBottomSheet<T>(
+    return showGlassModalBottomSheet<T>(
       context: context,
       isScrollControlled: true,
       useSafeArea: false,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.25),
       builder: (context) => DraggableScrollableSheet(
         initialChildSize: initialChildSize,
         minChildSize: minChildSize,
@@ -32,7 +31,6 @@ class ModalSheet {
           return GlassContainer(
             useOwnLayer: true,
             quality: GlassQuality.standard,
-            shape: const LiquidRoundedSuperellipse(borderRadius: 28.0),
             settings: LiquidGlassSettings(
               thickness: 0.1,
               blur: 20.0,

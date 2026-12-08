@@ -15,6 +15,7 @@ import '../../../../widgets/glass_nav_button.dart';
 import '../../../../widgets/glass_toast.dart';
 import '../../../settings/data/business_service.dart';
 import '../../data/orders_service.dart';
+import '../../../../widgets/glass_bottom_sheet.dart';
 
 /// Futuristic Order Pickup QR Scanner Screen for Ngam Business.
 /// Matches the exact cyberpunk / liquid glass design system of Ngam Customer App QR Scanner,
@@ -299,10 +300,9 @@ class _OrderPickupQrScannerScreenState extends State<OrderPickupQrScannerScreen>
   void _openManualInputDialog() {
     final manualCtrl = TextEditingController();
 
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) => BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
         child: Container(
@@ -403,7 +403,6 @@ class _OrderPickupQrScannerScreenState extends State<OrderPickupQrScannerScreen>
                         foregroundColor: Colors.white70,
                         side: const BorderSide(color: Colors.white24),
                         padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       ),
                       onPressed: () => Navigator.pop(ctx),
                       child: const Text('Batal', style: TextStyle(fontWeight: FontWeight.bold)),
@@ -414,11 +413,8 @@ class _OrderPickupQrScannerScreenState extends State<OrderPickupQrScannerScreen>
                     flex: 2,
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF00E5FF),
                         foregroundColor: const Color(0xFF0A0E1A),
                         padding: const EdgeInsets.symmetric(vertical: 14),
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       ),
                       onPressed: () {
                         final val = manualCtrl.text;

@@ -13,6 +13,7 @@ import '../../settings/models/business_type_catalog.dart';
 import '../../settings/models/stay_profile_config.dart';
 import '../../settings/presentation/courts_management_page.dart';
 import '../../settings/presentation/stay_rooms_management_page.dart';
+import '../../../widgets/glass_bottom_sheet.dart';
 
 /// Unified, industry-adaptive Services Hub (`/services-management`).
 /// Keeps a consistent header ("Services" / "Perkhidmatan") across all industries
@@ -666,9 +667,8 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
     required String? parentLabel,
     required _AddOption escapeOption,
   }) async {
-    await showModalBottomSheet<void>(
+    await showGlassModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (ctx) {
         final maxH = MediaQuery.of(ctx).size.height * 0.78;

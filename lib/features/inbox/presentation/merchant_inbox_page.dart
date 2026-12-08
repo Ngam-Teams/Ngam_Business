@@ -16,6 +16,7 @@ import '../../settings/data/business_service.dart';
 import '../data/merchant_chat_service.dart';
 import '../data/merchant_dispute_service.dart';
 import 'merchant_dispute_room_page.dart';
+import '../../../widgets/glass_bottom_sheet.dart';
 
 // ============================================================
 // MerchantInboxPage — Real-Time Two-Way Customer Chat Inbox
@@ -593,12 +594,8 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
   }
 
   void _showAttachmentSheet() {
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF141424),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
@@ -619,7 +616,6 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
                   ),
                   child: const HugeIcon(
                     icon: HugeIcons.strokeRoundedCamera01,
@@ -641,7 +637,6 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: const Color(0xFF10B981).withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
                   ),
                   child: const HugeIcon(
                     icon: HugeIcons.strokeRoundedImage01,
@@ -663,7 +658,6 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
                   ),
                   child: const HugeIcon(
                     icon: HugeIcons.strokeRoundedVideo01,
@@ -685,7 +679,6 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: const Color(0xFF8B5CF6).withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
                   ),
                   child: const HugeIcon(
                     icon: HugeIcons.strokeRoundedVideoReplay,
@@ -711,12 +704,8 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
 
   void _showMessageActions(MerchantMessage msg, bool isMerchant) {
     HapticFeedback.lightImpact();
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF141424),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),

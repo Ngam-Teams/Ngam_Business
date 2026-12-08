@@ -13,6 +13,7 @@ import '../../../core/services/ngam_teams_service.dart';
 import '../../../widgets/glass_toast.dart';
 import '../data/business_service.dart';
 import '../../../widgets/glass_nav_button.dart';
+import '../../../widgets/glass_bottom_sheet.dart';
 
 class StaffManagementPage extends StatefulWidget {
   const StaffManagementPage({super.key});
@@ -532,10 +533,9 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
   }
 
   void _showAddAnnouncementModal() {
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (context) => _AddAnnouncementSheet(
         onAdd: (title, content, priority, isPinned) {
           _addAnnouncement(title, content, priority, isPinned);
@@ -545,10 +545,9 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
   }
 
   void _showInviteModal() {
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (context) => const _InviteStaffSheet(),
     ).then((value) {
       if (value != null && value is Map<String, dynamic>) {
@@ -558,10 +557,9 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
   }
 
   void _showEditStaffModal(Map<String, dynamic> staff) {
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (context) => _EditStaffSheet(staff: staff),
     ).then((updates) {
       if (updates != null && updates is Map<String, dynamic>) {

@@ -16,6 +16,7 @@ import '../../settings/data/business_service.dart';
 import '../../promotions/data/voucher_service.dart';
 import '../../promotions/models/voucher_model.dart';
 import '../../../widgets/glass_nav_button.dart';
+import '../../../widgets/glass_bottom_sheet.dart';
 
 // =============================================================================
 // ReceiptSettingsPage — Thermal Printer & Dynamic Receipt Customizer Studio
@@ -554,14 +555,13 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
     final double fileSizeKb = pngBytes.lengthInBytes / 1024.0;
     final String sizeStr = '${fileSizeKb.toStringAsFixed(1)} KB';
 
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
-      backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (ctx) {
         return Container(
           decoration: const BoxDecoration(
-            color: Color(0xFF141424),
+            color: Colors.transparent,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             border: Border(top: BorderSide(color: Colors.white12)),
           ),
@@ -625,9 +625,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                 height: 48,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2196F3),
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
                   onPressed: () async {
                     await openSavedFile(filePath);

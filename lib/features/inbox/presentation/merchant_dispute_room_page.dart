@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
 import '../data/merchant_dispute_service.dart';
+import '../../../widgets/glass_bottom_sheet.dart';
 
 // =============================================================================
 // Ngam Business — Dispute List & 3-Way Mediation Room Screen
@@ -335,10 +336,9 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
     bool isUploading = false;
     bool isSaving = false;
 
-    await showModalBottomSheet(
+    await showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) => Padding(
           padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
@@ -427,7 +427,6 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                                       padding: const EdgeInsets.all(3),
                                       decoration: const BoxDecoration(
                                         color: Colors.black87,
-                                        shape: BoxShape.circle,
                                       ),
                                       child: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01,
                                         size: 12,
@@ -517,11 +516,7 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                     height: 50,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF0284C7),
                         foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
                       ),
                       onPressed: isSaving
                           ? null

@@ -10,6 +10,7 @@ import '../../auth/data/auth_service.dart';
 import '../data/business_service.dart';
 import '../../../core/services/app_update_service.dart';
 import '../../../core/services/web_image_recovery.dart';
+import '../../../widgets/glass_bottom_sheet.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -1442,12 +1443,8 @@ class _SettingsPageState extends State<SettingsPage> {
 
   void _showLanguageModal(BuildContext context) {
     final currentLang = context.locale.languageCode;
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF141420),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (ctx) {
         return SafeArea(
           child: Padding(

@@ -18,6 +18,7 @@ import '../../settings/data/business_service.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_popover_menu.dart';
 import 'feed_create_page.dart';
+import '../../../widgets/glass_bottom_sheet.dart';
 
 /// FeedManagementPage — Ngam Feed & Post Studio (Gaya TikTok & IG Creator).
 /// Top header dikekalkan dengan GlassScaffold; susunan video 9:16, tab Siaran/Draf/Statistik,
@@ -210,10 +211,9 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
   }
 
   void _openCommentsSheet(FeedPostModel post) {
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) => _OwnerPostCommentsSheet(
         post: post,
         businessProfile: _businessProfile,
@@ -2387,10 +2387,9 @@ class _PhoneMockupPreviewDialogState extends State<_PhoneMockupPreviewDialog> {
   }
 
   void _openOwnerCommentsDrawer() {
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) => _OwnerPostCommentsSheet(
         post: widget.post,
         businessProfile: widget.businessProfile,

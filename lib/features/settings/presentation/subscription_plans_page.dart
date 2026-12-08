@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../../widgets/glass_nav_button.dart';
+import '../../../widgets/glass_bottom_sheet.dart';
 
 // ============================================================
 // SubscriptionPlansPage — Plan Details, Comparison & Upgrading
@@ -38,10 +39,9 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
         ? 'subscription.per_year'.tr(args: [newTier == SubscriptionTier.pro ? 'RM 468.00' : 'RM 1,236.00'])
         : 'subscription.per_month'.tr(args: [price]);
 
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) {
         String paymentMethod = 'fpx';
         return StatefulBuilder(
@@ -49,7 +49,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
             return Container(
               padding: const EdgeInsets.all(24),
               decoration: const BoxDecoration(
-                color: Color(0xFF141424),
+                color: Colors.transparent,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
                 border: Border(top: BorderSide(color: Color(0x22FFFFFF))),
               ),
@@ -72,7 +72,6 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
-                            shape: BoxShape.circle,
                           ),
                           child: const HugeIcon(icon: HugeIcons.strokeRoundedDiamond, color: Color(0xFF42A5F5), size: 24),
                         ),
@@ -140,9 +139,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                       height: 52,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF42A5F5),
                           foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
                         onPressed: () {
                           setState(() {

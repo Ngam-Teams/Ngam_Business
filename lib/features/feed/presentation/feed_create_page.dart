@@ -12,6 +12,7 @@ import '../../../widgets/glass_toast.dart';
 import '../data/feed_service.dart';
 import '../models/feed_post_model.dart';
 import 'widgets/visual_music_trimmer.dart';
+import '../../../widgets/glass_bottom_sheet.dart';
 
 /// FeedCreatePage — Halaman Cipta & Muat Naik Video/Post Ala TikTok Studio.
 /// Dilengkapi dengan:
@@ -730,13 +731,9 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
       }
     }
 
-    await showModalBottomSheet<void>(
+    await showGlassModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF10131C),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
       builder: (sheetCtx) {
         bool startedFetch = false;
         return StatefulBuilder(
@@ -966,11 +963,9 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                                             Navigator.pop(sheetCtx);
                                           },
                                           style: ElevatedButton.styleFrom(
-                                            backgroundColor: isSel ? const Color(0xFF10B981) : const Color(0xFFED0058),
                                             foregroundColor: Colors.white,
                                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                                             minimumSize: Size.zero,
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                           ),
                                           child: Text(
                                             isSel ? 'feed_studio.music_selected_badge'.tr() : 'Pilih',

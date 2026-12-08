@@ -17,6 +17,7 @@ import '../../pos/presentation/widgets/payment_terminal_modal.dart';
 import '../../orders/presentation/widgets/order_pickup_qr_scanner_screen.dart';
 import '../../inbox/data/merchant_dispute_service.dart';
 import '../../inbox/presentation/merchant_dispute_room_page.dart';
+import '../../../widgets/glass_bottom_sheet.dart';
 
 // ============================================================
 // AppointmentsPage — Merchant Booking & Schedule Management
@@ -944,10 +945,9 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
   }
 
   void _showBookingDetailsModal(Map<String, dynamic> appt) {
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) => StatefulBuilder(
         builder: (modalCtx, setModalState) {
           final status = appt['status'] as AppointmentStatus;
@@ -1071,7 +1071,6 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                           height: 46,
                           decoration: BoxDecoration(
                             color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
-                            shape: BoxShape.circle,
                           ),
                           child: const Center(
                             child: HugeIcon(icon: HugeIcons.strokeRoundedUser, color: Color(0xFF42A5F5), size: 24),
@@ -1273,10 +1272,8 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                             width: double.infinity,
                             child: ElevatedButton.icon(
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFFF59E0B),
                                 foregroundColor: Colors.black,
                                 padding: const EdgeInsets.symmetric(vertical: 11),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                               ),
                               onPressed: () {
                                 Navigator.pop(modalCtx);
@@ -1306,7 +1303,6 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                               foregroundColor: Colors.redAccent,
                               side: const BorderSide(color: Colors.redAccent),
                               padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             ),
                             onPressed: () {
                               Navigator.pop(modalCtx);
@@ -1319,10 +1315,8 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                         Expanded(
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF42A5F5),
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             ),
                             onPressed: () {
                               Navigator.pop(modalCtx);
@@ -1336,10 +1330,8 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                           Expanded(
                             child: ElevatedButton.icon(
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFFED1164),
                                 foregroundColor: Colors.white,
                                 padding: const EdgeInsets.symmetric(vertical: 14),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                               ),
                               onPressed: () {
                                 Navigator.pop(modalCtx);
@@ -1354,10 +1346,8 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                           Expanded(
                             child: ElevatedButton.icon(
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF9C27B0),
                                 foregroundColor: Colors.white,
                                 padding: const EdgeInsets.symmetric(vertical: 14),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                               ),
                               onPressed: () {
                                 Navigator.pop(modalCtx);
@@ -1372,10 +1362,8 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                         Expanded(
                           child: ElevatedButton.icon(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF44CF6C),
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             ),
                             onPressed: () {
                               Navigator.pop(modalCtx);
@@ -1389,10 +1377,8 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                         Expanded(
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white12,
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             ),
                             onPressed: () => Navigator.pop(modalCtx),
                             child: const Text('Tutup', style: TextStyle(fontWeight: FontWeight.bold)),
@@ -1429,10 +1415,9 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
       'Penyelenggaraan / Baik Pulih',
     ];
 
-    await showModalBottomSheet(
+    await showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) => StatefulBuilder(
         builder: (modalCtx, setModalState) {
           return Container(
@@ -1536,7 +1521,6 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                           padding: const EdgeInsets.only(right: 6),
                           child: ActionChip(
                             label: Text(sample, style: const TextStyle(fontSize: 11, color: Colors.white70)),
-                            backgroundColor: Colors.white.withValues(alpha: 0.06),
                             side: const BorderSide(color: Colors.white12),
                             onPressed: () {
                               setModalState(() {
@@ -1581,7 +1565,6 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                             label: Text(d, style: TextStyle(color: isSel ? Colors.black : Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
                             selected: isSel,
                             selectedColor: const Color(0xFF42A5F5),
-                            backgroundColor: Colors.white.withValues(alpha: 0.05),
                             onSelected: (_) => setModalState(() => selectedDateText = d),
                           ),
                         );
@@ -1602,7 +1585,6 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                             label: Text(t, style: TextStyle(color: isSel ? Colors.black : Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
                             selected: isSel,
                             selectedColor: const Color(0xFF10B981),
-                            backgroundColor: Colors.white.withValues(alpha: 0.05),
                             onSelected: (_) => setModalState(() => selectedTimeText = t),
                           ),
                         );
@@ -1676,10 +1658,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                     height: 50,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF42A5F5),
                         foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                        elevation: 2,
                       ),
                       onPressed: () async {
                         final name = nameCtrl.text.trim();

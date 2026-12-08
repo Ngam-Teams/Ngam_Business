@@ -14,6 +14,7 @@ import '../../settings/data/business_service.dart';
 import '../../promotions/data/voucher_service.dart';
 import '../../promotions/models/voucher_model.dart';
 import '../../../widgets/glass_nav_button.dart';
+import '../../../widgets/glass_bottom_sheet.dart';
 
 // ============================================================
 // QrGeneratorPage — Modern Storefront, Table/Station, WiFi & Promo QR Standee Generator
@@ -376,10 +377,9 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
         ? 'Tersimpan dalam folder Downloads pelayar web anda'
         : (savedPath ?? 'Tersimpan dalam memori peranti');
 
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) {
         return Container(
           padding: EdgeInsets.only(
@@ -389,7 +389,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
             bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
           ),
           decoration: const BoxDecoration(
-            color: Color(0xFF141424),
+            color: Colors.transparent,
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
             border: Border(top: BorderSide(color: Colors.white24)),
           ),
@@ -411,7 +411,6 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: const Color(0xFF10B981).withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
                   ),
                   child: const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, color: Color(0xFF10B981), size: 36),
                 ),
@@ -497,10 +496,8 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                         flex: 3,
                         child: ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF42A5F5),
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                           ),
                           onPressed: () async {
                             await openSavedFile(savedPath);
@@ -516,10 +513,8 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                         flex: 3,
                         child: ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF42A5F5),
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                           ),
                           onPressed: () async {
                             await downloadStandeeImage(bytes: pngBytes, fileName: fileName);
@@ -542,7 +537,6 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                           foregroundColor: Colors.white,
                           side: const BorderSide(color: Colors.white24),
                           padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
                         onPressed: () {
                           Clipboard.setData(ClipboardData(text: _qrPayloadUrl));
@@ -592,10 +586,9 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
       const Color(0xFF451A03), // Deep Coffee
     ];
 
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
@@ -607,7 +600,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                 bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
               ),
               decoration: const BoxDecoration(
-                color: Color(0xFF141424),
+                color: Colors.transparent,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
                 border: Border(top: BorderSide(color: Color(0x22FFFFFF))),
               ),
@@ -636,7 +629,6 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                           height: 32,
                           decoration: BoxDecoration(
                             color: tempColor,
-                            shape: BoxShape.circle,
                             border: Border.all(color: Colors.white, width: 2),
                             boxShadow: [
                               BoxShadow(color: tempColor.withValues(alpha: 0.5), blurRadius: 10, spreadRadius: 1),
@@ -670,7 +662,6 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                             height: 38,
                             decoration: BoxDecoration(
                               color: c,
-                              shape: BoxShape.circle,
                               border: isSelected
                                   ? Border.all(color: Colors.white, width: 3)
                                   : Border.all(color: Colors.white24, width: 1),
@@ -734,9 +725,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                       height: 50,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: tempColor,
                           foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
                         onPressed: () {
                           onSelected(tempColor);

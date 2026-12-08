@@ -11,6 +11,7 @@ import '../../../core/utils/file_saver/file_saver.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../settings/data/business_service.dart';
 import '../../../widgets/glass_nav_button.dart';
+import '../../../widgets/glass_bottom_sheet.dart';
 
 // ============================================================
 // CashDrawerPage — Shift Management, Petty Cash & Z-Report
@@ -264,10 +265,9 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
       text: _openingFloat > 0 ? _openingFloat.toStringAsFixed(2) : '200.00',
     );
 
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) {
         return Container(
           padding: EdgeInsets.only(
@@ -277,7 +277,7 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
             bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
           ),
           decoration: const BoxDecoration(
-            color: Color(0xFF141424),
+            color: Colors.transparent,
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
             border: Border(top: BorderSide(color: Color(0x22FFFFFF))),
           ),
@@ -358,9 +358,7 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                   height: 50,
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF10B981),
                       foregroundColor: Colors.black,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
                     onPressed: () async {
                       final parsed = double.tryParse(floatCtrl.text.trim());
@@ -419,10 +417,9 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
     final amtCtrl = TextEditingController();
     String type = 'out';
 
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
@@ -434,7 +431,7 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                 bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
               ),
               decoration: const BoxDecoration(
-                color: Color(0xFF141424),
+                color: Colors.transparent,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
                 border: Border(top: BorderSide(color: Color(0x22FFFFFF))),
               ),
@@ -549,8 +546,6 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                       height: 50,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF42A5F5),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
                         onPressed: () async {
                           final amt = double.tryParse(amtCtrl.text.trim()) ?? 0.0;
@@ -623,13 +618,9 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
     int c100 = 0, c50 = 0, c20 = 0, c10 = 0, c5 = 0, c1 = 0;
     final coinsCtrl = TextEditingController(text: '0.00');
 
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF141424),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
       builder: (ctx) {
         return StatefulBuilder(
           builder: (modalCtx, setModalState) {
@@ -670,7 +661,6 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: count > 0 ? 0.08 : 0.03),
-                          shape: BoxShape.circle,
                           border: Border.all(color: Colors.white.withValues(alpha: count > 0 ? 0.2 : 0.08)),
                         ),
                         child: Text(
@@ -701,7 +691,6 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: const Color(0xFF42A5F5).withValues(alpha: 0.16),
-                          shape: BoxShape.circle,
                           border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.45)),
                         ),
                         child: const HugeIcon(
@@ -816,9 +805,7 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                       height: 48,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF10B981),
                           foregroundColor: Colors.black,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
                         onPressed: () {
                           setState(() {
@@ -953,15 +940,14 @@ Status: Syif Ditutup & Disahkan ke Cloud
 
   void _showZReportDialog() {
     final isBalanced = _cashDiscrepancy.abs() < 0.005;
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) {
         return Container(
           padding: EdgeInsets.fromLTRB(22, 20, 22, MediaQuery.of(ctx).viewPadding.bottom + 24),
           decoration: const BoxDecoration(
-            color: Color(0xFF141424),
+            color: Colors.transparent,
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
             border: Border(top: BorderSide(color: Color(0x22FFFFFF))),
           ),
@@ -1032,7 +1018,6 @@ Status: Syif Ditutup & Disahkan ke Cloud
                           foregroundColor: Colors.white,
                           side: const BorderSide(color: Colors.white24),
                           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
                         onPressed: _downloadZReportReceipt,
                         icon: const HugeIcon(icon: HugeIcons.strokeRoundedPrinter, color: Colors.white, size: 16),
@@ -1046,7 +1031,6 @@ Status: Syif Ditutup & Disahkan ke Cloud
                           foregroundColor: const Color(0xFF25D366),
                           side: const BorderSide(color: Color(0xFF25D366)),
                           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
                         onPressed: _shareZReportWhatsApp,
                         icon: const HugeIcon(icon: HugeIcons.strokeRoundedMessage01, color: Color(0xFF25D366), size: 16),
@@ -1062,9 +1046,7 @@ Status: Syif Ditutup & Disahkan ke Cloud
                   height: 48,
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF44CF6C),
                       foregroundColor: Colors.black,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
                     onPressed: () async {
                       final closedShiftNo = _shiftNumber;

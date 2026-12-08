@@ -13,6 +13,7 @@ import 'package:latlong2/latlong.dart';
 import 'glass_nav_button.dart';
 import 'glass_toast.dart';
 import 'ngam_maps_dialog.dart';
+import 'glass_bottom_sheet.dart';
 
 enum MapLayerType {
   voyager,         // CARTO Voyager (Standard Street Map - clean & light like Grab)
@@ -426,9 +427,8 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
   }
 
   void _showLayerSelector() {
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
-      backgroundColor: Colors.transparent,
       builder: (context) {
         return Container(
           padding: const EdgeInsets.all(24),

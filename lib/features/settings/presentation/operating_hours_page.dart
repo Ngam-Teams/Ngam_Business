@@ -3,6 +3,7 @@ import '../../../widgets/glass_nav_button.dart';
 import 'package:hugeicons/hugeicons.dart';
 import '../../../widgets/glass_toast.dart';
 import '../data/business_service.dart';
+import '../../../widgets/glass_bottom_sheet.dart';
 
 // ============================================================
 // OperatingHoursPage — 7-Day Schedule, Rush Mode & Holiday Management
@@ -229,10 +230,9 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
     DateTime selectedDate = DateTime.now().add(const Duration(days: 1));
     bool isClosed = true;
 
-    showModalBottomSheet(
+    showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
@@ -244,7 +244,7 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                 bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
               ),
               decoration: const BoxDecoration(
-                color: Color(0xFF141424),
+                color: Colors.transparent,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
                 border: Border(top: BorderSide(color: Color(0x22FFFFFF))),
               ),
@@ -401,9 +401,7 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                       height: 48,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF42A5F5),
                           foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
                         onPressed: () {
                           if (nameCtrl.text.trim().isEmpty) {
