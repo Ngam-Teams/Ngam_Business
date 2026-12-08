@@ -1,6 +1,6 @@
 {
-  "version": "1.0.182",
-  "build_number": 162,
-  "released_at": "2026-12-08T15:41:24Z",
-  "changelog": "Tambah suis Aktifkan Keahlian Kedai dan 3 mod ganjaran fleksibel (Keahlian Sahaja, Kad Cop, Mata Poin) mengikut industri dalam halaman Keahlian & Ganjaran"
+  "version": "1.0.183",
+  "build_number": 163,
+  "released_at": "2026-12-08T15:52:45Z",
+  "changelog": "Kekalkan bekas luar semua bottom sheet kurang legap (0.40) dan jadikan TextField, label, kad dalaman serta butang lebih legap (0.82–0.88) supaya jelas dibaca"
 }

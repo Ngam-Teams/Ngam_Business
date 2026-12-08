@@ -54,8 +54,8 @@ class _OrdersPageState extends State<OrdersPage> {
   static const double _glassTintAlpha = 0.40;
   static const double _glassSheenAlpha = 0.06;
   static const double _glassBorderAlpha = 0.20;
-  static const double _glassCardAlpha = 0.20;
-  static const double _glassCardBorderAlpha = 0.12;
+  static const double _glassCardAlpha = 0.82;
+  static const double _glassCardBorderAlpha = 0.14;
   static const double _glassRadius = 28.0;
   static const double _glassShadowAlpha = 0.30;
 
