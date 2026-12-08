@@ -1,6 +1,6 @@
 {
-  "version": "1.0.181",
-  "build_number": 161,
-  "released_at": "2026-12-08T15:24:37Z",
-  "changelog": "Seragamkan semua bottom sheet di seluruh Ngam Business dengan gaya glassmorphism rata tanpa sheen (blur 2.0, tint #0B0E1A 0.40, border putih 0.20, radius 28, barrier 0.25) melalui showGlassModalBottomSheet"
+  "version": "1.0.182",
+  "build_number": 162,
+  "released_at": "2026-12-08T15:41:24Z",
+  "changelog": "Tambah suis Aktifkan Keahlian Kedai dan 3 mod ganjaran fleksibel (Keahlian Sahaja, Kad Cop, Mata Poin) mengikut industri dalam halaman Keahlian & Ganjaran"
 }

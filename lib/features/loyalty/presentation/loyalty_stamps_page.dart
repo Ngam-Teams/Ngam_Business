@@ -2,9 +2,11 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/loyalty_service.dart';
 import '../models/loyalty_model.dart';
+import '../../settings/data/business_service.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
@@ -26,6 +28,15 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
   bool _loading = true;
   String _filter = 'all'; // 'all' | 'ready' | 'active'
 
+  // Tetapan Keahlian & Mod Ganjaran (disimpan dalam businesses.operating_hours)
+  String? _businessId;
+  Map<String, dynamic> _operatingHours = {};
+  bool _enableMembership = false;
+  String _membershipMode = 'stamps'; // 'member_only' | 'stamps' | 'points'
+  bool _savingMembership = false;
+  final TextEditingController _pointsPerRmCtrl = TextEditingController(text: '1');
+  final TextEditingController _pointsRedeemCtrl = TextEditingController(text: '20');
+
   @override
   void initState() {
     super.initState();
@@ -36,6 +47,8 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
   void dispose() {
     _phoneCtrl.dispose();
     _nameCtrl.dispose();
+    _pointsPerRmCtrl.dispose();
+    _pointsRedeemCtrl.dispose();
     super.dispose();
   }
 
@@ -44,12 +57,59 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
     final prog = await _service.fetchProgram();
     final cards = await _service.fetchCustomerCards();
 
+    try {
+      final profile = await BusinessService().getBusinessProfile();
+      if (profile != null) {
+        _businessId = profile['id']?.toString();
+        final rawOh = profile['operating_hours'];
+        if (rawOh is Map) {
+          _operatingHours = Map<String, dynamic>.from(rawOh);
+        }
+        _enableMembership = _operatingHours['enable_membership'] == true;
+        final mode = (_operatingHours['membership_mode'] ?? 'stamps').toString();
+        _membershipMode = ['member_only', 'stamps', 'points'].contains(mode) ? mode : 'stamps';
+        final ppr = (_operatingHours['points_per_rm'] as num?)?.toInt() ?? 1;
+        final prr = (_operatingHours['points_redeem_rate'] as num?)?.toInt() ?? 20;
+        _pointsPerRmCtrl.text = '$ppr';
+        _pointsRedeemCtrl.text = '$prr';
+      }
+    } catch (_) {}
+
     if (mounted) {
       setState(() {
         _program = prog;
         _cards = cards;
         _loading = false;
       });
+    }
+  }
+
+  Future<void> _saveMembershipSettings({bool showToast = true}) async {
+    if (_businessId == null || _businessId!.isEmpty || _savingMembership) return;
+    setState(() => _savingMembership = true);
+    try {
+      final updatedOh = Map<String, dynamic>.from(_operatingHours)
+        ..['enable_membership'] = _enableMembership
+        ..['membership_mode'] = _membershipMode
+        ..['points_per_rm'] = (int.tryParse(_pointsPerRmCtrl.text.trim()) ?? 1).clamp(1, 100)
+        ..['points_redeem_rate'] = (int.tryParse(_pointsRedeemCtrl.text.trim()) ?? 20).clamp(1, 1000);
+
+      await Supabase.instance.client
+          .from('businesses')
+          .update({'operating_hours': updatedOh})
+          .eq('id', _businessId!);
+
+      _operatingHours = updatedOh;
+      await BusinessService().getBusinessProfile(forceRefresh: true);
+      if (mounted && showToast) {
+        showGlassToast(context, 'Tetapan keahlian & ganjaran disimpan!');
+      }
+    } catch (e) {
+      if (mounted) {
+        showGlassToast(context, 'Gagal simpan tetapan: $e', isError: true);
+      }
+    } finally {
+      if (mounted) setState(() => _savingMembership = false);
     }
   }
 
@@ -258,42 +318,327 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
   Widget build(BuildContext context) {
     return GlassScaffold(
       backgroundColor: const Color(0xFF0A0A14),
-      title: 'Kad Cop Digital (Loyalty)',
-      subtitle: 'Program kesetiaan & ganjaran pelanggan',
+      title: 'Keahlian & Ganjaran',
+      subtitle: 'Keahlian kedai, kad cop & mata ganjaran',
       actionItems: [
-        GlassNavPillItem(
-          icon: HugeIcons.strokeRoundedSettings01,
-          tooltip: 'Tetapan Program',
-          onTap: _openProgramSettingsModal,
-        ),
+        if (_enableMembership && _membershipMode == 'stamps')
+          GlassNavPillItem(
+            icon: HugeIcons.strokeRoundedSettings01,
+            tooltip: 'Tetapan Program Cop',
+            onTap: _openProgramSettingsModal,
+          ),
       ],
       body: _loading
           ? const Center(child: CircularProgressIndicator(color: Color(0xFF42A5F5)))
           : SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 68, 16, 24),
+              padding: const EdgeInsets.fromLTRB(16, 68, 16, 28),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Hero Program Card
-                  _buildProgramHero(),
+                  // 1. Master Membership Toggle + 3-Mode Selector
+                  _buildMembershipModeCard(),
                   const SizedBox(height: 16),
 
-                  // Quick Chop Section
-                  _buildQuickChopSection(),
-                  const SizedBox(height: 20),
-
-                  // Filter Chips
-                  _buildFilterChips(),
-                  const SizedBox(height: 14),
-
-                  // Cards List
-                  if (_filteredCards.isEmpty)
-                    _buildEmptyState()
-                  else
-                    ..._filteredCards.map(_buildCustomerCard),
+                  if (!_enableMembership) ...[
+                    _buildMembershipDisabledNotice(),
+                  ] else if (_membershipMode == 'member_only') ...[
+                    _buildMemberOnlyInfoCard(),
+                  ] else if (_membershipMode == 'points') ...[
+                    _buildPointsConfigCard(),
+                  ] else ...[
+                    // Mod Kad Cop (Stamps)
+                    _buildProgramHero(),
+                    const SizedBox(height: 16),
+                    _buildQuickChopSection(),
+                    const SizedBox(height: 20),
+                    _buildFilterChips(),
+                    const SizedBox(height: 14),
+                    if (_filteredCards.isEmpty)
+                      _buildEmptyState()
+                    else
+                      ..._filteredCards.map(_buildCustomerCard),
+                  ],
                 ],
               ),
             ),
+    );
+  }
+
+  Widget _buildMembershipModeCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFF141722),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF59E0B).withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const HugeIcon(
+                  icon: HugeIcons.strokeRoundedCrown02,
+                  color: Color(0xFFF59E0B),
+                  size: 19,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Aktifkan Keahlian Kedai',
+                      style: TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.bold),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Papar butang Sertai Ahli pada halaman kedai',
+                      style: TextStyle(color: Colors.white54, fontSize: 11.5),
+                    ),
+                  ],
+                ),
+              ),
+              Switch(
+                value: _enableMembership,
+                activeThumbColor: const Color(0xFF10B981),
+                onChanged: (val) {
+                  setState(() => _enableMembership = val);
+                  _saveMembershipSettings();
+                },
+              ),
+            ],
+          ),
+          if (_enableMembership) ...[
+            const Divider(height: 24, color: Colors.white12),
+            const Text(
+              'Pilih Mod Ganjaran Kedai',
+              style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: _buildModeOption(
+                    value: 'member_only',
+                    title: 'Ahli Sahaja',
+                    subtitle: 'Baucar khas',
+                    icon: HugeIcons.strokeRoundedTicket02,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _buildModeOption(
+                    value: 'stamps',
+                    title: 'Kad Cop',
+                    subtitle: 'Ikut kunjungan',
+                    icon: HugeIcons.strokeRoundedGift,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _buildModeOption(
+                    value: 'points',
+                    title: 'Mata Poin',
+                    subtitle: 'Ikut belanja',
+                    icon: HugeIcons.strokeRoundedCoins01,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildModeOption({
+    required String value,
+    required String title,
+    required String subtitle,
+    required List<List<dynamic>> icon,
+  }) {
+    final selected = _membershipMode == value;
+    return GestureDetector(
+      onTap: () {
+        if (_membershipMode == value) return;
+        setState(() => _membershipMode = value);
+        _saveMembershipSettings();
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFF42A5F5).withValues(alpha: 0.16) : Colors.white.withValues(alpha: 0.04),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: selected ? const Color(0xFF42A5F5) : Colors.white.withValues(alpha: 0.08),
+            width: selected ? 1.4 : 1.0,
+          ),
+        ),
+        child: Column(
+          children: [
+            HugeIcon(icon: icon, color: selected ? const Color(0xFF42A5F5) : Colors.white60, size: 19),
+            const SizedBox(height: 6),
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: selected ? Colors.white : Colors.white70,
+                fontSize: 11.5,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: selected ? Colors.white70 : Colors.white38,
+                fontSize: 9.5,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMembershipDisabledNotice() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFF141722),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+      ),
+      child: const Column(
+        children: [
+          HugeIcon(icon: HugeIcons.strokeRoundedCrown02, color: Colors.white30, size: 32),
+          SizedBox(height: 10),
+          Text(
+            'Keahlian Kedai Tidak Aktif',
+            style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+          ),
+          SizedBox(height: 4),
+          Text(
+            'Hidupkan suis di atas untuk membenarkan pelanggan mendaftar ahli di halaman kedai anda.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Colors.white54, fontSize: 12.5, height: 1.4),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMemberOnlyInfoCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: const Color(0xFF141722),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, color: Color(0xFF10B981), size: 20),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Mod Keahlian Sahaja Aktif',
+                  style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Pelanggan boleh daftar jadi ahli kedai anda secara 1-klik untuk menebus Baucar "Ahli Sahaja" & direkod dalam Wawasan Pelanggan tanpa perlu kad cop atau mata poin.',
+            style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 12.5, height: 1.45),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Jumlah Ahli Berdaftar: ${_cards.length}',
+            style: const TextStyle(color: Color(0xFF42A5F5), fontSize: 13, fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPointsConfigCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: const Color(0xFF141722),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              HugeIcon(icon: HugeIcons.strokeRoundedCoins01, color: Color(0xFFF59E0B), size: 20),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Tetapan Mata Ganjaran Kedai (Points)',
+                  style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Sesuai untuk kedai runcit, farmasi & F&B. Pelanggan kumpul poin mengikut jumlah perbelanjaan.',
+            style: TextStyle(color: Colors.white54, fontSize: 12, height: 1.4),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: _buildTextField('Poin Setiap RM 1', _pointsPerRmCtrl, '1'),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _buildTextField('Poin = RM 1 Diskaun', _pointsRedeemCtrl, '20'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            height: 46,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF42A5F5),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              onPressed: _savingMembership ? null : () => _saveMembershipSettings(),
+              child: Text(
+                _savingMembership ? 'Menyimpan...' : 'Simpan Kadar Mata Ganjaran',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
