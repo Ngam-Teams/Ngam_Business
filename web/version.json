@@ -1,6 +1,6 @@
 {
-  "version": "1.0.169",
-  "build_number": 149,
-  "released_at": "2026-12-08T00:56:45Z",
-  "changelog": "Jadikan kata laluan WiFi pilihan (sokong WiFi percuma tanpa kata laluan) & auto-matikan suis QR WiFi jika disimpan tanpa SSID"
+  "version": "1.0.170",
+  "build_number": 150,
+  "released_at": "2026-12-08T01:01:52Z",
+  "changelog": "Baiki aliran sebenar Buka/Tutup Syif Laci Tunai (buang data dummy, simpan status syif & wang runcit, elak auto-refresh padam kiraan juruwang, tambah input syiling & baiki susun atur supaya tiada overflow)"
 }

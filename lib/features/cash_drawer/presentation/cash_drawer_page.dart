@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/services/audit_service.dart';
@@ -22,72 +24,132 @@ class CashDrawerPage extends StatefulWidget {
 }
 
 class _CashDrawerPageState extends State<CashDrawerPage> {
-  final int _shiftNumber = 108;
+  String _businessId = '';
+  String _businessName = 'Perniagaan Ngam';
   String _cashierName = 'Juruwang';
-  final String _shiftStartTime = 'Hari Ini, 08:30 AM';
 
-  final double _openingFloat = 200.00;
+  bool _isShiftOpen = false;
+  int _shiftNumber = 1;
+  DateTime? _shiftStartTime;
+  double _openingFloat = 0.00;
+
   double _cashSales = 0.00;
   double _qrSales = 0.00;
   double _cardSales = 0.00;
   bool _isLoadingSales = true;
+  bool _hasUserEditedCounted = false;
   Timer? _autoRefreshTimer;
 
-  late List<Map<String, dynamic>> _pettyCashEntries;
-  final TextEditingController _countedCashCtrl = TextEditingController(text: '200.00');
+  List<Map<String, dynamic>> _pettyCashEntries = [];
+  final TextEditingController _countedCashCtrl = TextEditingController(text: '0.00');
+
+  String _k(String key) => _businessId.isEmpty ? key : '${key}_$_businessId';
 
   @override
   void initState() {
     super.initState();
-    _pettyCashEntries = [
-      {
-        'id': 'PC-01',
-        'type': 'out',
-        'reason': 'Beli Ais Batu Tambahan Kedai Runcit',
-        'amount': 15.00,
-        'time': '10:45 AM',
-        'author': 'Staf Kaunter',
-      },
-      {
-        'id': 'PC-02',
-        'type': 'out',
-        'reason': 'Tong Gas Memasak Petroleum Penggantian',
-        'amount': 42.00,
-        'time': '01:15 PM',
-        'author': 'Staf Kaunter',
-      },
-    ];
-    _loadLiveShiftSales();
+    _initCashDrawer();
     _autoRefreshTimer = Timer.periodic(const Duration(seconds: 20), (_) {
-      if (mounted) _loadLiveShiftSales(silent: true);
+      if (mounted && _isShiftOpen) {
+        _loadLiveShiftSales(silent: true);
+      }
     });
   }
 
+  Future<void> _initCashDrawer() async {
+    setState(() => _isLoadingSales = true);
+    try {
+      final user = Supabase.instance.client.auth.currentUser;
+      final metaName = user?.userMetadata?['full_name']?.toString().trim();
+      if (metaName != null && metaName.isNotEmpty) {
+        _cashierName = metaName;
+      }
+
+      final profile = await BusinessService().getBusinessProfile();
+      if (profile != null) {
+        _businessId = profile['id']?.toString() ?? '';
+        final name = profile['business_name']?.toString().trim();
+        if (name != null && name.isNotEmpty) {
+          _businessName = name;
+        }
+      }
+
+      await _loadPersistedShift();
+      if (_isShiftOpen) {
+        await _loadLiveShiftSales(silent: true);
+      }
+    } catch (e) {
+      debugPrint('[CashDrawer] Init error: $e');
+    } finally {
+      if (mounted) {
+        setState(() => _isLoadingSales = false);
+      }
+    }
+  }
+
+  Future<void> _loadPersistedShift() async {
+    final prefs = await SharedPreferences.getInstance();
+    final isOpen = prefs.getBool(_k('cd_shift_open')) ?? false;
+    final shiftNo = prefs.getInt(_k('cd_shift_number')) ?? 1;
+    final startIso = prefs.getString(_k('cd_shift_start_iso'));
+    final openingFloat = prefs.getDouble(_k('cd_opening_float')) ?? 0.0;
+    final entriesRaw = prefs.getString(_k('cd_petty_cash_entries'));
+
+    List<Map<String, dynamic>> parsedEntries = [];
+    if (entriesRaw != null && entriesRaw.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(entriesRaw) as List<dynamic>;
+        parsedEntries = decoded
+            .whereType<Map>()
+            .map((m) => Map<String, dynamic>.from(m))
+            .toList();
+      } catch (_) {}
+    }
+
+    if (mounted) {
+      setState(() {
+        _isShiftOpen = isOpen;
+        _shiftNumber = shiftNo;
+        _shiftStartTime = startIso != null ? DateTime.tryParse(startIso) : null;
+        _openingFloat = openingFloat;
+        _pettyCashEntries = parsedEntries;
+        if (!_hasUserEditedCounted) {
+          _countedCashCtrl.text = _expectedCashInDrawer.toStringAsFixed(2);
+        }
+      });
+    }
+  }
+
+  Future<void> _persistShift() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_k('cd_shift_open'), _isShiftOpen);
+    await prefs.setInt(_k('cd_shift_number'), _shiftNumber);
+    if (_shiftStartTime != null) {
+      await prefs.setString(_k('cd_shift_start_iso'), _shiftStartTime!.toIso8601String());
+    } else {
+      await prefs.remove(_k('cd_shift_start_iso'));
+    }
+    await prefs.setDouble(_k('cd_opening_float'), _openingFloat);
+    await prefs.setString(_k('cd_petty_cash_entries'), jsonEncode(_pettyCashEntries));
+  }
+
   Future<void> _loadLiveShiftSales({bool silent = false}) async {
+    if (!_isShiftOpen || _businessId.isEmpty) {
+      if (mounted && !silent) setState(() => _isLoadingSales = false);
+      return;
+    }
     if (!silent) {
       setState(() => _isLoadingSales = true);
     }
     try {
-      final user = Supabase.instance.client.auth.currentUser;
-      if (user?.userMetadata?['full_name'] != null) {
-        _cashierName = user!.userMetadata!['full_name'];
-      }
-
-      final profile = await BusinessService().getBusinessProfile();
-      final businessId = profile?['id'];
-      if (businessId == null) {
-        if (mounted) setState(() => _isLoadingSales = false);
-        return;
-      }
-
       final now = DateTime.now();
-      final todayStart = DateTime(now.year, now.month, now.day).toIso8601String();
+      final since = (_shiftStartTime ?? DateTime(now.year, now.month, now.day)).toIso8601String();
 
       final orders = await Supabase.instance.client
           .from('orders')
           .select('id, total, payment_method, payment_splits, status, payment_status, source, created_at')
-          .eq('business_id', businessId)
-          .gte('created_at', todayStart);
+          .eq('business_id', _businessId)
+          .gte('created_at', since);
 
       double cash = 0.0;
       double qr = 0.0;
@@ -104,7 +166,7 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
             payStatus == 'refunded') {
           continue;
         }
-        // Jangan kira pesanan dalam talian yang masih 'unpaid' (Bayar di Kedai) sebelum pelanggan selesai membayar
+        // Jangan kira pesanan dalam talian yang masih 'unpaid' sebelum pelanggan selesai membayar
         if (payStatus == 'unpaid' && orderStatus != 'completed' && source != 'pos') {
           continue;
         }
@@ -141,7 +203,9 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
           _qrSales = qr;
           _cardSales = card;
           _isLoadingSales = false;
-          _countedCashCtrl.text = _expectedCashInDrawer.toStringAsFixed(2);
+          if (!_hasUserEditedCounted) {
+            _countedCashCtrl.text = _expectedCashInDrawer.toStringAsFixed(2);
+          }
         });
       }
     } catch (e) {
@@ -159,12 +223,27 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
     super.dispose();
   }
 
+  String get _formattedShiftStart {
+    if (_shiftStartTime == null) return '-';
+    final now = DateTime.now();
+    final isToday = _shiftStartTime!.year == now.year &&
+        _shiftStartTime!.month == now.month &&
+        _shiftStartTime!.day == now.day;
+    final timeStr = DateFormat('hh:mm a').format(_shiftStartTime!);
+    if (isToday) return 'Hari Ini, $timeStr';
+    return DateFormat('dd MMM, hh:mm a').format(_shiftStartTime!);
+  }
+
   double get _totalPettyCashOut {
-    return _pettyCashEntries.where((e) => e['type'] == 'out').fold(0.0, (sum, e) => sum + (e['amount'] as double));
+    return _pettyCashEntries
+        .where((e) => e['type'] == 'out')
+        .fold(0.0, (sum, e) => sum + ((e['amount'] as num?)?.toDouble() ?? 0.0));
   }
 
   double get _totalPettyCashIn {
-    return _pettyCashEntries.where((e) => e['type'] == 'in').fold(0.0, (sum, e) => sum + (e['amount'] as double));
+    return _pettyCashEntries
+        .where((e) => e['type'] == 'in')
+        .fold(0.0, (sum, e) => sum + ((e['amount'] as num?)?.toDouble() ?? 0.0));
   }
 
   double get _expectedCashInDrawer {
@@ -180,7 +259,162 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
     return counted - _expectedCashInDrawer;
   }
 
+  void _openStartShiftDialog() {
+    final floatCtrl = TextEditingController(
+      text: _openingFloat > 0 ? _openingFloat.toStringAsFixed(2) : '200.00',
+    );
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        return Container(
+          padding: EdgeInsets.only(
+            left: 22,
+            right: 22,
+            top: 20,
+            bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+          ),
+          decoration: const BoxDecoration(
+            color: Color(0xFF141424),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            border: Border(top: BorderSide(color: Color(0x22FFFFFF))),
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 44,
+                    height: 4,
+                    decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF10B981).withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const HugeIcon(
+                        icon: HugeIcons.strokeRoundedStore01,
+                        color: Color(0xFF10B981),
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Buka Syif #$_shiftNumber',
+                            style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                          ),
+                          Text(
+                            'Masukkan baki awal tunai (float) dalam laci',
+                            style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                TextField(
+                  controller: floatCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                  decoration: InputDecoration(
+                    prefixText: 'RM ',
+                    prefixStyle: const TextStyle(color: Color(0xFF10B981), fontWeight: FontWeight.bold, fontSize: 18),
+                    labelText: 'Baki Awal Float (Opening Float)',
+                    labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13),
+                    filled: true,
+                    fillColor: const Color(0xFF0F0F1B),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: Colors.white12),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: Colors.white12),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: Color(0xFF10B981)),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF10B981),
+                      foregroundColor: Colors.black,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                    onPressed: () async {
+                      final parsed = double.tryParse(floatCtrl.text.trim());
+                      if (parsed == null || parsed < 0) {
+                        showGlassToast(context, 'Sila masukkan jumlah float yang sah', isError: true);
+                        return;
+                      }
+                      final now = DateTime.now();
+                      setState(() {
+                        _isShiftOpen = true;
+                        _shiftStartTime = now;
+                        _openingFloat = parsed;
+                        _cashSales = 0.0;
+                        _qrSales = 0.0;
+                        _cardSales = 0.0;
+                        _pettyCashEntries = [];
+                        _hasUserEditedCounted = false;
+                        _countedCashCtrl.text = parsed.toStringAsFixed(2);
+                      });
+                      await _persistShift();
+                      AuditService.log(
+                        action: 'SHIFT_OPENED',
+                        severity: 'info',
+                        targetType: 'cash_drawer',
+                        description: 'Syif #$_shiftNumber dibuka oleh $_cashierName dengan float awal RM ${parsed.toStringAsFixed(2)}.',
+                        metadata: {
+                          'target_label': 'Syif #$_shiftNumber',
+                          'details': {'opening_float': parsed, 'cashier': _cashierName},
+                        },
+                      );
+                      if (ctx.mounted) Navigator.pop(ctx);
+                      if (mounted) {
+                        showGlassToast(context, 'Syif #$_shiftNumber berjaya dibuka!');
+                        _loadLiveShiftSales();
+                      }
+                    },
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, color: Colors.black, size: 18),
+                    label: const Text('Mula Syif Sekarang', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   void _openAddPettyCashDialog() {
+    if (!_isShiftOpen) {
+      showGlassToast(context, 'Sila buka syif terlebih dahulu sebelum rekod aliran tunai.', isError: true);
+      return;
+    }
+
     final reasonCtrl = TextEditingController();
     final amtCtrl = TextEditingController();
     String type = 'out';
@@ -194,9 +428,9 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
           builder: (ctx, setModalState) {
             return Container(
               padding: EdgeInsets.only(
-                left: 24,
-                right: 24,
-                top: 24,
+                left: 22,
+                right: 22,
+                top: 20,
                 bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
               ),
               decoration: const BoxDecoration(
@@ -216,35 +450,37 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                         decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)),
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 18),
                     const Text(
-                      'Record Cash Drawer Movement',
+                      'Rekod Aliran Tunai Laci',
                       style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
                     Text(
-                      'Log petty cash payouts and manual float top-ups.',
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13),
+                      'Catat perbelanjaan wang runcit atau tambah float manual.',
+                      style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12.5),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 18),
 
-                    // In / Out Segment
                     Row(
                       children: [
                         Expanded(
                           child: GestureDetector(
                             onTap: () => setModalState(() => type = 'out'),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                               decoration: BoxDecoration(
                                 color: type == 'out' ? Colors.redAccent.withValues(alpha: 0.2) : const Color(0xFF1B1B2C),
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: type == 'out' ? Colors.redAccent : Colors.transparent),
+                                border: Border.all(color: type == 'out' ? Colors.redAccent : Colors.white10),
                               ),
                               child: const Center(
-                                child: Text(
-                                  'Cash Out Expense',
-                                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    'Tunai Keluar',
+                                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                                  ),
                                 ),
                               ),
                             ),
@@ -255,16 +491,19 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                           child: GestureDetector(
                             onTap: () => setModalState(() => type = 'in'),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                               decoration: BoxDecoration(
                                 color: type == 'in' ? const Color(0xFF10B981).withValues(alpha: 0.2) : const Color(0xFF1B1B2C),
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: type == 'in' ? const Color(0xFF10B981) : Colors.transparent),
+                                border: Border.all(color: type == 'in' ? const Color(0xFF10B981) : Colors.white10),
                               ),
                               child: const Center(
-                                child: Text(
-                                  'Cash In Float',
-                                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    'Tunai Masuk (Float)',
+                                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                                  ),
                                 ),
                               ),
                             ),
@@ -278,11 +517,12 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                       controller: reasonCtrl,
                       style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
-                        labelText: 'Reason / Item Description',
+                        labelText: 'Sebab / Butiran Item',
                         labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
                         filled: true,
                         fillColor: const Color(0xFF0F0F1B),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.white12)),
+                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.white12)),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -294,14 +534,15 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                       decoration: InputDecoration(
                         prefixText: 'RM ',
                         prefixStyle: const TextStyle(color: Color(0xFF42A5F5), fontWeight: FontWeight.bold),
-                        labelText: 'Amount RM',
+                        labelText: 'Jumlah (RM)',
                         labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
                         filled: true,
                         fillColor: const Color(0xFF0F0F1B),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.white12)),
+                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.white12)),
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 22),
 
                     SizedBox(
                       width: double.infinity,
@@ -311,23 +552,28 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                           backgroundColor: const Color(0xFF42A5F5),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
-                        onPressed: () {
+                        onPressed: () async {
                           final amt = double.tryParse(amtCtrl.text.trim()) ?? 0.0;
                           if (reasonCtrl.text.trim().isEmpty || amt <= 0) {
-                            showGlassToast(context, 'Please enter a valid reason and amount', isError: true);
+                            showGlassToast(context, 'Sila masukkan sebab dan jumlah yang sah', isError: true);
                             return;
                           }
 
+                          final timeLabel = DateFormat('hh:mm a').format(DateTime.now());
                           setState(() {
                             _pettyCashEntries.insert(0, {
                               'id': 'PC-${DateTime.now().millisecondsSinceEpoch.toString().substring(8)}',
                               'type': type,
                               'reason': reasonCtrl.text.trim(),
                               'amount': amt,
-                              'time': 'Just now',
+                              'time': timeLabel,
                               'author': _cashierName,
                             });
+                            if (!_hasUserEditedCounted) {
+                              _countedCashCtrl.text = _expectedCashInDrawer.toStringAsFixed(2);
+                            }
                           });
+                          await _persistShift();
 
                           AuditService.log(
                             action: type == 'in' ? 'CASH_DRAWER_IN' : 'CASH_DRAWER_OUT',
@@ -344,10 +590,10 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                             },
                           );
 
-                          Navigator.pop(ctx);
-                          showGlassToast(context, 'Cash drawer movement recorded successfully!');
+                          if (ctx.mounted) Navigator.pop(ctx);
+                          if (mounted) showGlassToast(context, 'Aliran tunai berjaya direkod!');
                         },
-                        child: const Text('Record Movement', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                        child: const Text('Simpan Rekod', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
                       ),
                     ),
                   ],
@@ -360,9 +606,22 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
     );
   }
 
+  Future<void> _deletePettyCashEntry(String id) async {
+    setState(() {
+      _pettyCashEntries.removeWhere((e) => e['id'] == id);
+      if (!_hasUserEditedCounted) {
+        _countedCashCtrl.text = _expectedCashInDrawer.toStringAsFixed(2);
+      }
+    });
+    await _persistShift();
+    if (mounted) {
+      showGlassToast(context, 'Rekod wang runcit dipadam.');
+    }
+  }
+
   void _openDenominationCounter() {
     int c100 = 0, c50 = 0, c20 = 0, c10 = 0, c5 = 0, c1 = 0;
-    double coins = 0.0;
+    final coinsCtrl = TextEditingController(text: '0.00');
 
     showModalBottomSheet(
       context: context,
@@ -374,7 +633,8 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (modalCtx, setModalState) {
-            double total = (c100 * 100.0) +
+            final coins = double.tryParse(coinsCtrl.text.trim()) ?? 0.0;
+            final total = (c100 * 100.0) +
                 (c50 * 50.0) +
                 (c20 * 20.0) +
                 (c10 * 10.0) +
@@ -384,42 +644,81 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
 
             Widget buildDenomRow(String label, double value, int count, Function(int) onChanged) {
               return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
+                padding: const EdgeInsets.symmetric(vertical: 5),
                 child: Row(
                   children: [
                     Container(
-                      width: 70,
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      width: 64,
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                       decoration: BoxDecoration(
                         color: const Color(0xFF1E1E34),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
                         label,
-                        style: const TextStyle(color: Color(0xFF42A5F5), fontWeight: FontWeight.bold, fontSize: 13),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Color(0xFF42A5F5), fontWeight: FontWeight.bold, fontSize: 12.5),
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    IconButton(
-                      icon: const Icon(Icons.remove_circle_outline, color: Colors.white54, size: 22),
-                      onPressed: count > 0 ? () => setModalState(() => onChanged(count - 1)) : null,
+                    const SizedBox(width: 8),
+                    InkWell(
+                      onTap: count > 0 ? () => setModalState(() => onChanged(count - 1)) : null,
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        width: 30,
+                        height: 30,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: count > 0 ? 0.08 : 0.03),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white.withValues(alpha: count > 0 ? 0.2 : 0.08)),
+                        ),
+                        child: Text(
+                          '−',
+                          style: TextStyle(
+                            color: count > 0 ? Colors.white : Colors.white24,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            height: 1.0,
+                          ),
+                        ),
+                      ),
                     ),
-                    Container(
-                      width: 44,
-                      alignment: Alignment.center,
+                    SizedBox(
+                      width: 36,
                       child: Text(
                         '$count',
+                        textAlign: TextAlign.center,
                         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
                       ),
                     ),
-                    IconButton(
-                      icon: const Icon(Icons.add_circle_outline, color: Color(0xFF42A5F5), size: 22),
-                      onPressed: () => setModalState(() => onChanged(count + 1)),
+                    InkWell(
+                      onTap: () => setModalState(() => onChanged(count + 1)),
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        width: 30,
+                        height: 30,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF42A5F5).withValues(alpha: 0.16),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.45)),
+                        ),
+                        child: const HugeIcon(
+                          icon: HugeIcons.strokeRoundedAdd01,
+                          color: Color(0xFF42A5F5),
+                          size: 16,
+                        ),
+                      ),
                     ),
-                    const Spacer(),
-                    Text(
-                      'RM ${(count * value).toStringAsFixed(2)}',
-                      style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w600, fontSize: 13),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'RM ${(count * value).toStringAsFixed(2)}',
+                        textAlign: TextAlign.end,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w600, fontSize: 13),
+                      ),
                     ),
                   ],
                 ),
@@ -444,49 +743,86 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                     const SizedBox(height: 16),
                     Row(
                       children: [
-                        const HugeIcon(icon: HugeIcons.strokeRoundedCoinsSwap, color: Color(0xFF10B981), size: 24),
+                        const HugeIcon(icon: HugeIcons.strokeRoundedCoinsSwap, color: Color(0xFF10B981), size: 22),
                         const SizedBox(width: 10),
-                        const Text(
-                          'Kiraan Wang Kertas & Syiling',
-                          style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                        const Expanded(
+                          child: Text(
+                            'Kiraan Wang Kertas & Syiling',
+                            style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
                     const Text(
                       'Kira kepingan wang tunai fizikal dalam laci untuk mengelakkan ralat manual.',
                       style: TextStyle(color: Colors.white54, fontSize: 12),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 14),
                     buildDenomRow('RM 100', 100, c100, (v) => c100 = v),
                     buildDenomRow('RM 50', 50, c50, (v) => c50 = v),
                     buildDenomRow('RM 20', 20, c20, (v) => c20 = v),
                     buildDenomRow('RM 10', 10, c10, (v) => c10 = v),
                     buildDenomRow('RM 5', 5, c5, (v) => c5 = v),
                     buildDenomRow('RM 1', 1, c1, (v) => c1 = v),
-                    const Divider(color: Colors.white12, height: 20),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Jumlah Syiling (RM)',
+                            style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 120,
+                          child: TextField(
+                            controller: coinsCtrl,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            textAlign: TextAlign.end,
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                            onChanged: (_) => setModalState(() {}),
+                            decoration: InputDecoration(
+                              prefixText: 'RM ',
+                              prefixStyle: const TextStyle(color: Color(0xFF42A5F5), fontSize: 12, fontWeight: FontWeight.bold),
+                              filled: true,
+                              fillColor: const Color(0xFF0F0F1B),
+                              isDense: true,
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Colors.white12)),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Divider(color: Colors.white12, height: 22),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Jumlah Nilai Tunai:', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+                        const Flexible(
+                          child: Text('Jumlah Nilai Tunai:', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+                        ),
+                        const SizedBox(width: 8),
                         Text(
                           'RM ${total.toStringAsFixed(2)}',
                           style: const TextStyle(color: Color(0xFF10B981), fontWeight: FontWeight.w900, fontSize: 20),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 18),
                     SizedBox(
                       width: double.infinity,
                       height: 48,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF10B981),
-                          foregroundColor: Colors.white,
+                          foregroundColor: Colors.black,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
                         onPressed: () {
                           setState(() {
+                            _hasUserEditedCounted = true;
                             _countedCashCtrl.text = total.toStringAsFixed(2);
                           });
                           Navigator.pop(modalCtx);
@@ -506,29 +842,29 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
   }
 
   void _shareZReportWhatsApp() async {
-    final counted = double.tryParse(_countedCashCtrl.text) ?? 0.0;
+    final counted = double.tryParse(_countedCashCtrl.text.trim()) ?? 0.0;
     final dateStr = DateFormat('dd MMM yyyy, hh:mm a').format(DateTime.now());
-    final statusText = _cashDiscrepancy == 0
+    final statusText = _cashDiscrepancy.abs() < 0.005
         ? 'Tepat (RM 0.00)'
         : _cashDiscrepancy > 0
             ? 'Lebihan (+RM ${_cashDiscrepancy.toStringAsFixed(2)})'
             : 'Kurangan (-RM ${_cashDiscrepancy.abs().toStringAsFixed(2)})';
 
     final message = '''
-📊 *PENYATA TUTUP KAUNTER (Z-REPORT)*
-🏪 Premis: Bisnes Ngam
-⏰ Tarikh: $dateStr
-👤 Syif: #$_shiftNumber | Juruwang: $_cashierName
+*PENYATA TUTUP KAUNTER (Z-REPORT)*
+Premis: $_businessName
+Tarikh: $dateStr
+Syif: #$_shiftNumber | Juruwang: $_cashierName
 --------------------------------
-💵 Jualan Tunai: RM ${_cashSales.toStringAsFixed(2)}
-📱 DuitNow QR / E-Wallet: RM ${_qrSales.toStringAsFixed(2)}
-💳 Kad Kredit / Debit: RM ${_cardSales.toStringAsFixed(2)}
+Jualan Tunai: RM ${_cashSales.toStringAsFixed(2)}
+DuitNow QR / E-Wallet: RM ${_qrSales.toStringAsFixed(2)}
+Kad Kredit / Debit: RM ${_cardSales.toStringAsFixed(2)}
 --------------------------------
-💰 *JUMLAH HASIL SYIF: RM ${_totalShiftRevenue.toStringAsFixed(2)}*
+*JUMLAH HASIL SYIF: RM ${_totalShiftRevenue.toStringAsFixed(2)}*
 --------------------------------
 Float Permulaan: RM ${_openingFloat.toStringAsFixed(2)}
-Petty Cash Masuk: +RM ${_totalPettyCashIn.toStringAsFixed(2)}
-Petty Cash Keluar: -RM ${_totalPettyCashOut.toStringAsFixed(2)}
+Wang Runcit Masuk: +RM ${_totalPettyCashIn.toStringAsFixed(2)}
+Wang Runcit Keluar: -RM ${_totalPettyCashOut.toStringAsFixed(2)}
 Jangkaan Tunai Laci: RM ${_expectedCashInDrawer.toStringAsFixed(2)}
 Kiraan Tunai Sebenar: RM ${counted.toStringAsFixed(2)}
 Selisih Tunai: $statusText
@@ -547,10 +883,7 @@ Status: Syif Ditutup & Disahkan ke Cloud
   Future<void> _downloadZReportReceipt() async {
     showGlassToast(context, 'export.preparing'.tr());
     try {
-      final bizService = BusinessService();
-      final profile = await bizService.getBusinessProfile();
-      final bizName = profile?['business_name']?.toString() ?? 'Perniagaan Ngam';
-      final counted = double.tryParse(_countedCashCtrl.text) ?? 0.0;
+      final counted = double.tryParse(_countedCashCtrl.text.trim()) ?? 0.0;
       final fmt = DateFormat('yyyy-MM-dd_HHmm');
       final nowStr = fmt.format(DateTime.now());
 
@@ -558,15 +891,16 @@ Status: Syif Ditutup & Disahkan ke Cloud
       buffer.writeln('========================================');
       buffer.writeln('       LAPORAN Z-REPORT PENUTUPAN SYIF  ');
       buffer.writeln('========================================');
-      buffer.writeln('Perniagaan : $bizName');
+      buffer.writeln('Perniagaan : $_businessName');
       buffer.writeln('No. Syif   : #$_shiftNumber');
       buffer.writeln('Juruwang   : $_cashierName');
-      buffer.writeln('Masa Mula  : $_shiftStartTime');
+      buffer.writeln('Masa Mula  : $_formattedShiftStart');
       buffer.writeln('Masa Tamat : ${DateFormat('dd/MM/yyyy hh:mm a').format(DateTime.now())}');
       buffer.writeln('----------------------------------------');
       buffer.writeln('RINGKASAN TUNAI LACI (DRAWER):');
       buffer.writeln('- Baki Awal Float     : RM ${_openingFloat.toStringAsFixed(2)}');
       buffer.writeln('- Jualan Tunai        : RM ${_cashSales.toStringAsFixed(2)}');
+      buffer.writeln('- Wang Runcit Masuk   : + RM ${_totalPettyCashIn.toStringAsFixed(2)}');
       buffer.writeln('- Wang Runcit Keluar  : - RM ${_totalPettyCashOut.toStringAsFixed(2)}');
       buffer.writeln('----------------------------------------');
       buffer.writeln('Tunai Dijangka        : RM ${_expectedCashInDrawer.toStringAsFixed(2)}');
@@ -586,14 +920,14 @@ Status: Syif Ditutup & Disahkan ke Cloud
         fileName: 'Z_Report_Syif_${_shiftNumber}_$nowStr.txt',
       );
 
-      // Also generate CSV format for Excel bookkeeping
       final csvBuffer = StringBuffer();
       csvBuffer.writeln('Kategori,Butiran,Jumlah_RM');
-      csvBuffer.writeln('Maklumat,Perniagaan,$bizName');
+      csvBuffer.writeln('Maklumat,Perniagaan,$_businessName');
       csvBuffer.writeln('Maklumat,No_Syif,#$_shiftNumber');
       csvBuffer.writeln('Maklumat,Juruwang,$_cashierName');
       csvBuffer.writeln('Tunai,Baki_Awal_Float,${_openingFloat.toStringAsFixed(2)}');
       csvBuffer.writeln('Tunai,Jualan_Tunai,${_cashSales.toStringAsFixed(2)}');
+      csvBuffer.writeln('Tunai,Wang_Runcit_Masuk,${_totalPettyCashIn.toStringAsFixed(2)}');
       csvBuffer.writeln('Tunai,Wang_Runcit_Keluar,-${_totalPettyCashOut.toStringAsFixed(2)}');
       csvBuffer.writeln('Tunai,Tunai_Dijangka,${_expectedCashInDrawer.toStringAsFixed(2)}');
       csvBuffer.writeln('Tunai,Tunai_Dikira,${counted.toStringAsFixed(2)}');
@@ -618,13 +952,14 @@ Status: Syif Ditutup & Disahkan ke Cloud
   }
 
   void _showZReportDialog() {
+    final isBalanced = _cashDiscrepancy.abs() < 0.005;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) {
         return Container(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.fromLTRB(22, 20, 22, MediaQuery.of(ctx).viewPadding.bottom + 24),
           decoration: const BoxDecoration(
             color: Color(0xFF141424),
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
@@ -637,22 +972,24 @@ Status: Syif Ditutup & Disahkan ke Cloud
                 Center(
                   child: Container(width: 44, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
                 ),
-                const SizedBox(height: 20),
-                const HugeIcon(icon: HugeIcons.strokeRoundedInvoice02, color: Color(0xFF44CF6C), size: 36),
-                const SizedBox(height: 12),
+                const SizedBox(height: 18),
+                const HugeIcon(icon: HugeIcons.strokeRoundedInvoice02, color: Color(0xFF44CF6C), size: 34),
+                const SizedBox(height: 10),
                 const Text(
-                  'End Shift & Z-Report Audit',
-                  style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                  'Tutup Syif & Audit Z-Report',
+                  style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold),
+                  textAlign: TextAlign.center,
                 ),
+                const SizedBox(height: 4),
                 Text(
-                  'Shift #$_shiftNumber • Cashier: $_cashierName',
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13),
+                  'Syif #$_shiftNumber • Juruwang: $_cashierName',
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12.5),
+                  textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 18),
 
-                // Report paper card
                 Container(
-                  padding: const EdgeInsets.all(18),
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: const Color(0xFF0F0F1B),
                     borderRadius: BorderRadius.circular(16),
@@ -660,31 +997,33 @@ Status: Syif Ditutup & Disahkan ke Cloud
                   ),
                   child: Column(
                     children: [
-                      _buildZRow('Opening Cash Float', 'RM ${_openingFloat.toStringAsFixed(2)}'),
-                      _buildZRow('Cash Sales', 'RM ${_cashSales.toStringAsFixed(2)}'),
-                      _buildZRow('Petty Cash Out', '- RM ${_totalPettyCashOut.toStringAsFixed(2)}', color: Colors.redAccent),
+                      _buildZRow('Baki Awal Float', 'RM ${_openingFloat.toStringAsFixed(2)}'),
+                      _buildZRow('Jualan Tunai', 'RM ${_cashSales.toStringAsFixed(2)}'),
+                      if (_totalPettyCashIn > 0)
+                        _buildZRow('Wang Runcit Masuk', '+ RM ${_totalPettyCashIn.toStringAsFixed(2)}', color: const Color(0xFF10B981)),
+                      if (_totalPettyCashOut > 0)
+                        _buildZRow('Wang Runcit Keluar', '- RM ${_totalPettyCashOut.toStringAsFixed(2)}', color: Colors.redAccent),
                       const Divider(color: Colors.white12),
-                      _buildZRow('Expected Drawer Cash', 'RM ${_expectedCashInDrawer.toStringAsFixed(2)}', isBold: true),
-                      _buildZRow('Counted Drawer Cash', 'RM ${(double.tryParse(_countedCashCtrl.text) ?? 0).toStringAsFixed(2)}', isBold: true),
+                      _buildZRow('Jangkaan Tunai Laci', 'RM ${_expectedCashInDrawer.toStringAsFixed(2)}', isBold: true),
+                      _buildZRow('Kiraan Tunai Sebenar', 'RM ${(double.tryParse(_countedCashCtrl.text.trim()) ?? 0).toStringAsFixed(2)}', isBold: true),
                       _buildZRow(
-                        'Cash Discrepancy',
-                        _cashDiscrepancy == 0
-                            ? 'RM 0.00 Exact'
-                            : '${_cashDiscrepancy > 0 ? "+" : ""}RM ${_cashDiscrepancy.toStringAsFixed(2)} (${_cashDiscrepancy > 0 ? "Surplus" : "Shortage"})',
-                        color: _cashDiscrepancy == 0 ? const Color(0xFF10B981) : (_cashDiscrepancy > 0 ? const Color(0xFF42A5F5) : Colors.redAccent),
+                        'Selisih Tunai',
+                        isBalanced
+                            ? 'RM 0.00 Tepat'
+                            : '${_cashDiscrepancy > 0 ? "+" : "-"}RM ${_cashDiscrepancy.abs().toStringAsFixed(2)} (${_cashDiscrepancy > 0 ? "Lebihan" : "Kurangan"})',
+                        color: isBalanced ? const Color(0xFF10B981) : (_cashDiscrepancy > 0 ? const Color(0xFF42A5F5) : Colors.redAccent),
                         isBold: true,
                       ),
                       const Divider(color: Colors.white12),
-                      _buildZRow('DuitNow / QR E-Wallets', 'RM ${_qrSales.toStringAsFixed(2)}'),
-                      _buildZRow('Credit / Debit Cards', 'RM ${_cardSales.toStringAsFixed(2)}'),
+                      _buildZRow('DuitNow / E-Wallet', 'RM ${_qrSales.toStringAsFixed(2)}'),
+                      _buildZRow('Kad Kredit / Debit', 'RM ${_cardSales.toStringAsFixed(2)}'),
                       const Divider(color: Colors.white12),
-                      _buildZRow('TOTAL SHIFT REVENUE', 'RM ${_totalShiftRevenue.toStringAsFixed(2)}', color: const Color(0xFF44CF6C), isBold: true, fontSize: 15),
+                      _buildZRow('JUMLAH HASIL SYIF', 'RM ${_totalShiftRevenue.toStringAsFixed(2)}', color: const Color(0xFF44CF6C), isBold: true, fontSize: 14.5),
                     ],
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 18),
 
-                // Action buttons: Print & WhatsApp
                 Row(
                   children: [
                     Expanded(
@@ -692,12 +1031,12 @@ Status: Syif Ditutup & Disahkan ke Cloud
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.white,
                           side: const BorderSide(color: Colors.white24),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
                         onPressed: _downloadZReportReceipt,
                         icon: const HugeIcon(icon: HugeIcons.strokeRoundedPrinter, color: Colors.white, size: 16),
-                        label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Cetak Resit', style: TextStyle(fontSize: 12))),
+                        label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Muat Turun', style: TextStyle(fontSize: 12))),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -706,19 +1045,18 @@ Status: Syif Ditutup & Disahkan ke Cloud
                         style: OutlinedButton.styleFrom(
                           foregroundColor: const Color(0xFF25D366),
                           side: const BorderSide(color: Color(0xFF25D366)),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
                         onPressed: _shareZReportWhatsApp,
                         icon: const HugeIcon(icon: HugeIcons.strokeRoundedMessage01, color: Color(0xFF25D366), size: 16),
-                        label: const FittedBox(fit: BoxFit.scaleDown, child: Text('WhatsApp Z-Report', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold))),
+                        label: const FittedBox(fit: BoxFit.scaleDown, child: Text('WhatsApp', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold))),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
 
-                // Close shift main button
                 SizedBox(
                   width: double.infinity,
                   height: 48,
@@ -728,11 +1066,50 @@ Status: Syif Ditutup & Disahkan ke Cloud
                       foregroundColor: Colors.black,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
-                    onPressed: () {
-                      Navigator.pop(ctx);
-                      showGlassToast(context, 'Shift #$_shiftNumber closed and submitted to cloud audit!');
+                    onPressed: () async {
+                      final closedShiftNo = _shiftNumber;
+                      final counted = double.tryParse(_countedCashCtrl.text.trim()) ?? 0.0;
+                      final discrepancy = _cashDiscrepancy;
+                      final totalRev = _totalShiftRevenue;
+
+                      AuditService.log(
+                        action: 'SHIFT_CLOSED',
+                        severity: discrepancy.abs() >= 10 ? 'warning' : 'info',
+                        targetType: 'cash_drawer',
+                        description: 'Syif #$closedShiftNo ditutup oleh $_cashierName. Jumlah hasil: RM ${totalRev.toStringAsFixed(2)}, Selisih tunai: RM ${discrepancy.toStringAsFixed(2)}.',
+                        metadata: {
+                          'target_label': 'Z-Report Syif #$closedShiftNo',
+                          'details': {
+                            'opening_float': _openingFloat,
+                            'cash_sales': _cashSales,
+                            'qr_sales': _qrSales,
+                            'card_sales': _cardSales,
+                            'expected_cash': _expectedCashInDrawer,
+                            'counted_cash': counted,
+                            'discrepancy': discrepancy,
+                          },
+                        },
+                      );
+
+                      setState(() {
+                        _isShiftOpen = false;
+                        _shiftNumber = closedShiftNo + 1;
+                        _shiftStartTime = null;
+                        _cashSales = 0.0;
+                        _qrSales = 0.0;
+                        _cardSales = 0.0;
+                        _pettyCashEntries = [];
+                        _hasUserEditedCounted = false;
+                        _countedCashCtrl.text = '0.00';
+                      });
+                      await _persistShift();
+
+                      if (ctx.mounted) Navigator.pop(ctx);
+                      if (mounted) {
+                        showGlassToast(context, 'Syif #$closedShiftNo berjaya ditutup & diaudit ke cloud!');
+                      }
                     },
-                    icon: const Icon(Icons.lock_clock_rounded, size: 18),
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedLockPassword, color: Colors.black, size: 18),
                     label: const Text('Tutup Syif & Kunci Laci', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                   ),
                 ),
@@ -772,331 +1149,497 @@ Status: Syif Ditutup & Disahkan ke Cloud
 
   @override
   Widget build(BuildContext context) {
+    final isBalanced = _cashDiscrepancy.abs() < 0.005;
+
     return GlassScaffold(
       backgroundColor: const Color(0xFF0A0A14),
-      title: 'Cash Drawer & Closing',
-      subtitle: 'Petty cash logs & Z-Reports',
+      title: 'Laci Tunai & Tutup Syif',
+      subtitle: 'Wang runcit & Z-Report',
       actionItems: [
-        GlassNavPillItem(
-          icon: HugeIcons.strokeRoundedMoneyAdd02,
-          tooltip: 'Add Petty Cash',
-          onTap: _openAddPettyCashDialog,
-        ),
+        if (_isShiftOpen)
+          GlassNavPillItem(
+            icon: HugeIcons.strokeRoundedMoneyAdd02,
+            tooltip: 'Rekod Wang Runcit',
+            onTap: _openAddPettyCashDialog,
+          ),
       ],
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 68, 20, 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Active Shift Status Card
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    const Color(0xFF10B981).withValues(alpha: 0.15),
-                    const Color(0xFF141424),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.2),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.storefront_rounded, color: Color(0xFF10B981), size: 26),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Wrap(
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: 8,
-                          runSpacing: 4,
-                          children: [
-                            Text(
-                              'Shift #$_shiftNumber Active',
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF10B981),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: const Text('OPEN', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 10)),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Cashier: $_cashierName • Started $_shiftStartTime',
-                          style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
+      body: RefreshIndicator(
+        onRefresh: () => _loadLiveShiftSales(),
+        color: const Color(0xFF10B981),
+        backgroundColor: const Color(0xFF141424),
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(18, 68, 18, 32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Shift Status Card (Open vs Closed)
+              _buildShiftStatusCard(),
+              const SizedBox(height: 18),
 
-            // Revenue Metrics Row
-            Row(
-              children: [
-                Expanded(
-                  child: _buildMetricTile(
-                    label: 'Cash in Drawer',
-                    value: 'RM ${_expectedCashInDrawer.toStringAsFixed(2)}',
-                    color: const Color(0xFF44CF6C),
-                    icon: HugeIcons.strokeRoundedMoney01,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildMetricTile(
-                    label: 'DuitNow / E-Wallet',
-                    value: 'RM ${_qrSales.toStringAsFixed(2)}',
-                    color: const Color(0xFF42A5F5),
-                    icon: HugeIcons.strokeRoundedQrCode,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildMetricTile(
-                    label: 'Card Terminals',
-                    value: 'RM ${_cardSales.toStringAsFixed(2)}',
-                    color: const Color(0xFFAB47BC),
-                    icon: HugeIcons.strokeRoundedCreditCard,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildMetricTile(
-                    label: 'Total Shift Sales',
-                    value: 'RM ${_totalShiftRevenue.toStringAsFixed(2)}',
-                    color: const Color(0xFFF9C80E),
-                    icon: HugeIcons.strokeRoundedCoins01,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 28),
-
-            // Drawer Reconciliation Section
-            const Text(
-              'Drawer Cash Count & Reconciliation',
-              style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: const Color(0xFF141424),
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Flexible(
-                        child: Text('Expected Cash in Drawer', style: TextStyle(color: Colors.white70, fontSize: 14), overflow: TextOverflow.ellipsis),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'RM ${_expectedCashInDrawer.toStringAsFixed(2)}',
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      const Expanded(
-                        flex: 3,
-                        child: Text(
-                          'Actual Physical Cash Counted:',
-                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 2,
-                        child: TextField(
-                          controller: _countedCashCtrl,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
-                          onChanged: (_) => setState(() {}),
-                          decoration: InputDecoration(
-                            prefixText: 'RM ',
-                            prefixStyle: const TextStyle(color: Color(0xFF42A5F5), fontWeight: FontWeight.bold),
-                            suffixIcon: IconButton(
-                              icon: const Icon(Icons.calculate_rounded, color: Color(0xFF10B981)),
-                              tooltip: 'Kira Denominasi Duit',
-                              onPressed: _openDenominationCounter,
-                            ),
-                            filled: true,
-                            fillColor: const Color(0xFF0F0F1B),
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Colors.white12)),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const Divider(height: 24, color: Colors.white12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Flexible(
-                        child: Text('Audit Discrepancy', style: TextStyle(color: Colors.white70, fontSize: 14), overflow: TextOverflow.ellipsis),
-                      ),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: _cashDiscrepancy == 0
-                                ? const Color(0xFF10B981).withValues(alpha: 0.2)
-                                : (_cashDiscrepancy > 0 ? const Color(0xFF42A5F5).withValues(alpha: 0.2) : Colors.redAccent.withValues(alpha: 0.2)),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              _cashDiscrepancy == 0
-                                  ? 'RM 0.00 Balanced'
-                                  : '${_cashDiscrepancy > 0 ? "+" : ""}RM ${_cashDiscrepancy.toStringAsFixed(2)} (${_cashDiscrepancy > 0 ? "Surplus" : "Shortage"})',
-                              style: TextStyle(
-                                color: _cashDiscrepancy == 0
-                                    ? const Color(0xFF10B981)
-                                    : (_cashDiscrepancy > 0 ? const Color(0xFF42A5F5) : Colors.redAccent),
-                                fontWeight: FontWeight.bold,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 28),
-
-            // Petty Cash Entries Ledger
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Petty Cash Log Expenses',
-                    style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                TextButton.icon(
-                  onPressed: _openAddPettyCashDialog,
-                  style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  ),
-                  icon: const Icon(Icons.add, size: 16, color: Color(0xFF42A5F5)),
-                  label: const Text('Add Entry', style: TextStyle(color: Color(0xFF42A5F5), fontSize: 13)),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            ..._pettyCashEntries.map((e) {
-              final isOut = e['type'] == 'out';
-              return Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF141424),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-                ),
-                child: Row(
+              if (!_isShiftOpen) ...[
+                _buildClosedShiftPlaceholder(),
+              ] else ...[
+                // Revenue Metrics 2x2 Grid
+                Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: isOut ? Colors.redAccent.withValues(alpha: 0.15) : const Color(0xFF10B981).withValues(alpha: 0.15),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        isOut ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
-                        color: isOut ? Colors.redAccent : const Color(0xFF10B981),
-                        size: 16,
+                    Expanded(
+                      child: _buildMetricTile(
+                        label: 'Tunai Dalam Laci',
+                        value: 'RM ${_expectedCashInDrawer.toStringAsFixed(2)}',
+                        color: const Color(0xFF44CF6C),
+                        icon: HugeIcons.strokeRoundedMoney01,
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            e['reason'] as String,
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          Text(
-                            '${e['time']} • Logged by ${e['author']}',
-                            style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 11),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      '${isOut ? "-" : "+"}RM ${(e['amount'] as double).toStringAsFixed(2)}',
-                      style: TextStyle(
-                        color: isOut ? Colors.redAccent : const Color(0xFF10B981),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
+                      child: _buildMetricTile(
+                        label: 'DuitNow / E-Wallet',
+                        value: 'RM ${_qrSales.toStringAsFixed(2)}',
+                        color: const Color(0xFF42A5F5),
+                        icon: HugeIcons.strokeRoundedQrCode,
                       ),
                     ),
                   ],
                 ),
-              );
-            }),
-            const SizedBox(height: 32),
-
-            // End Shift & Z-Report Button
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFEF4444),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildMetricTile(
+                        label: 'Terminal Kad',
+                        value: 'RM ${_cardSales.toStringAsFixed(2)}',
+                        color: const Color(0xFFAB47BC),
+                        icon: HugeIcons.strokeRoundedCreditCard,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _buildMetricTile(
+                        label: 'Jumlah Jualan Syif',
+                        value: 'RM ${_totalShiftRevenue.toStringAsFixed(2)}',
+                        color: const Color(0xFFF9C80E),
+                        icon: HugeIcons.strokeRoundedCoins01,
+                      ),
+                    ),
+                  ],
                 ),
-                onPressed: _showZReportDialog,
-                icon: const Icon(Icons.lock_clock_rounded, size: 20),
-                label: const Text('End Shift & View Z-Report', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-              ),
-            ),
-          ],
+                const SizedBox(height: 24),
+
+                // Drawer Reconciliation Section (overflow-safe layout)
+                const Text(
+                  'Kiraan Tunai & Penyesuaian Laci',
+                  style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF141424),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildSummaryLine('Baki Awal Float', 'RM ${_openingFloat.toStringAsFixed(2)}', muted: true),
+                      const SizedBox(height: 6),
+                      _buildSummaryLine('Jualan Tunai Syif', 'RM ${_cashSales.toStringAsFixed(2)}', muted: true),
+                      const SizedBox(height: 6),
+                      _buildSummaryLine('Jangkaan Tunai Laci', 'RM ${_expectedCashInDrawer.toStringAsFixed(2)}', isBold: true),
+                      const SizedBox(height: 14),
+                      const Text(
+                        'Kiraan Tunai Fizikal Sebenar:',
+                        style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600, fontSize: 12.5),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _countedCashCtrl,
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                              onChanged: (_) => setState(() => _hasUserEditedCounted = true),
+                              decoration: InputDecoration(
+                                prefixText: 'RM ',
+                                prefixStyle: const TextStyle(color: Color(0xFF42A5F5), fontWeight: FontWeight.bold, fontSize: 15),
+                                filled: true,
+                                fillColor: const Color(0xFF0F0F1B),
+                                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: const BorderSide(color: Colors.white12),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: const BorderSide(color: Color(0xFF42A5F5)),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          InkWell(
+                            onTap: _openDenominationCounter,
+                            borderRadius: BorderRadius.circular(12),
+                            child: Container(
+                              height: 48,
+                              padding: const EdgeInsets.symmetric(horizontal: 14),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF10B981).withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
+                              ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  HugeIcon(icon: HugeIcons.strokeRoundedCoinsSwap, color: Color(0xFF10B981), size: 18),
+                                  SizedBox(width: 6),
+                                  Text(
+                                    'Kira',
+                                    style: TextStyle(color: Color(0xFF10B981), fontWeight: FontWeight.bold, fontSize: 13),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const Divider(height: 24, color: Colors.white12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Flexible(
+                            child: Text('Selisih Audit', style: TextStyle(color: Colors.white70, fontSize: 13.5), overflow: TextOverflow.ellipsis),
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: isBalanced
+                                    ? const Color(0xFF10B981).withValues(alpha: 0.18)
+                                    : (_cashDiscrepancy > 0 ? const Color(0xFF42A5F5).withValues(alpha: 0.18) : Colors.redAccent.withValues(alpha: 0.18)),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  isBalanced
+                                      ? 'RM 0.00 Tepat'
+                                      : '${_cashDiscrepancy > 0 ? "+" : "-"}RM ${_cashDiscrepancy.abs().toStringAsFixed(2)} (${_cashDiscrepancy > 0 ? "Lebihan" : "Kurangan"})',
+                                  style: TextStyle(
+                                    color: isBalanced
+                                        ? const Color(0xFF10B981)
+                                        : (_cashDiscrepancy > 0 ? const Color(0xFF42A5F5) : Colors.redAccent),
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                // Petty Cash Entries Ledger
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Log Wang Runcit (Petty Cash)',
+                        style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.bold),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: _openAddPettyCashDialog,
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      ),
+                      icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, size: 15, color: Color(0xFF42A5F5)),
+                      label: const Text('Tambah', style: TextStyle(color: Color(0xFF42A5F5), fontSize: 13, fontWeight: FontWeight.w600)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                if (_pettyCashEntries.isEmpty)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF141424),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                    ),
+                    child: Column(
+                      children: [
+                        HugeIcon(icon: HugeIcons.strokeRoundedMoneyBag02, color: Colors.white.withValues(alpha: 0.25), size: 28),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Tiada rekod wang runcit untuk syif ini.',
+                          style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 12.5),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  ..._pettyCashEntries.map((e) {
+                    final isOut = e['type'] == 'out';
+                    final amount = (e['amount'] as num?)?.toDouble() ?? 0.0;
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF141424),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: isOut ? Colors.redAccent.withValues(alpha: 0.15) : const Color(0xFF10B981).withValues(alpha: 0.15),
+                              shape: BoxShape.circle,
+                            ),
+                            child: HugeIcon(
+                              icon: isOut ? HugeIcons.strokeRoundedMoneySend02 : HugeIcons.strokeRoundedMoneyAdd02,
+                              color: isOut ? Colors.redAccent : const Color(0xFF10B981),
+                              size: 16,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  (e['reason'] ?? '').toString(),
+                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${e['time'] ?? ''} • ${e['author'] ?? _cashierName}',
+                                  style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 11),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                '${isOut ? "-" : "+"}RM ${amount.toStringAsFixed(2)}',
+                                style: TextStyle(
+                                  color: isOut ? Colors.redAccent : const Color(0xFF10B981),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13.5,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              GestureDetector(
+                                onTap: () => _deletePettyCashEntry((e['id'] ?? '').toString()),
+                                child: Text(
+                                  'Padam',
+                                  style: TextStyle(color: Colors.white.withValues(alpha: 0.35), fontSize: 10.5),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                const SizedBox(height: 28),
+
+                // End Shift & Z-Report Button
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFEF4444),
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                    onPressed: _showZReportDialog,
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedLockPassword, color: Colors.white, size: 19),
+                    label: const Text('Tutup Syif & Lihat Z-Report', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _buildShiftStatusCard() {
+    final accent = _isShiftOpen ? const Color(0xFF10B981) : const Color(0xFFF59E0B);
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            accent.withValues(alpha: 0.16),
+            const Color(0xFF141424),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: accent.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.2),
+              shape: BoxShape.circle,
+            ),
+            child: HugeIcon(
+              icon: _isShiftOpen ? HugeIcons.strokeRoundedStore01 : HugeIcons.strokeRoundedLockPassword,
+              color: accent,
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    Text(
+                      _isShiftOpen ? 'Syif #$_shiftNumber Aktif' : 'Tiada Syif Aktif',
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15.5),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: accent,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        _isShiftOpen ? 'BUKA' : 'TUTUP',
+                        style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 10),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  _isShiftOpen
+                      ? 'Juruwang: $_cashierName • Mula $_formattedShiftStart'
+                      : 'Buka syif baharu untuk mula rekod jualan & tunai laci.',
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          if (_isLoadingSales && _isShiftOpen)
+            const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF10B981)),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildClosedShiftPlaceholder() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: const Color(0xFF141424),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+      ),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0xFF10B981).withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: const HugeIcon(icon: HugeIcons.strokeRoundedMoney03, color: Color(0xFF10B981), size: 32),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            'Sedia untuk Syif #$_shiftNumber?',
+            style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Tetapkan baki awal tunai (float) dalam laci kaunter sebelum memulakan operasi hari ini.',
+            style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13, height: 1.4),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF10B981),
+                foregroundColor: Colors.black,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+              onPressed: _openStartShiftDialog,
+              icon: const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, color: Colors.black, size: 18),
+              label: Text('Buka Syif #$_shiftNumber', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSummaryLine(String label, String value, {bool isBold = false, bool muted = false}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Flexible(
+          child: Text(
+            label,
+            style: TextStyle(
+              color: muted ? Colors.white54 : Colors.white70,
+              fontSize: 13.5,
+              fontWeight: isBold ? FontWeight.w600 : FontWeight.normal,
+            ),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          value,
+          style: TextStyle(
+            color: muted ? Colors.white70 : Colors.white,
+            fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
+            fontSize: isBold ? 15 : 13.5,
+          ),
+        ),
+      ],
     );
   }
 
@@ -1115,7 +1658,7 @@ Status: Syif Ditutup & Disahkan ke Cloud
           const SizedBox(height: 12),
           Text(
             label,
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11),
+            style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11.5),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
