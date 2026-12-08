@@ -1,6 +1,6 @@
 {
-  "version": "1.0.168",
-  "build_number": 148,
-  "released_at": "2026-12-08T00:39:57Z",
-  "changelog": "Sembunyikan QR WiFi selagi SSID & kata laluan belum diisi, jadikan pilihan Baucar kosong secara lalai (simpan pilihan terakhir), dan samakan saiz piksel QR WiFi dengan QR e-Resit & Baucar (Versi 4)"
+  "version": "1.0.169",
+  "build_number": 149,
+  "released_at": "2026-12-08T00:56:45Z",
+  "changelog": "Jadikan kata laluan WiFi pilihan (sokong WiFi percuma tanpa kata laluan) & auto-matikan suis QR WiFi jika disimpan tanpa SSID"
 }

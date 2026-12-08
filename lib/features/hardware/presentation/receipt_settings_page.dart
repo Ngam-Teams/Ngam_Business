@@ -291,6 +291,9 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                   .whereType<BottomCodeType>(),
             );
         }
+        if (_wifiSsidCtrl.text.trim().isEmpty) {
+          _selectedBottomCodes.remove(BottomCodeType.qrWifi);
+        }
       });
       _savedSignature = _currentSignature();
     } catch (_) {}
@@ -674,7 +677,11 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
       await prefs.setString(_k('receipt_social'), _socialCtrl.text.trim());
       await prefs.setString(_k('receipt_footer_msg'), _footerMsgCtrl.text.trim());
       await prefs.setString(_k('receipt_policy'), _policyCtrl.text.trim());
-      await prefs.setString(_k('receipt_wifi_ssid'), _wifiSsidCtrl.text.trim());
+      final wifiSsid = _wifiSsidCtrl.text.trim();
+      if (wifiSsid.isEmpty) {
+        _selectedBottomCodes.remove(BottomCodeType.qrWifi);
+      }
+      await prefs.setString(_k('receipt_wifi_ssid'), wifiSsid);
       await prefs.setString(_k('receipt_wifi_pass'), _wifiPassCtrl.text.trim());
       await prefs.setString(_k('receipt_promo_code'), _promoCodeCtrl.text.trim().toUpperCase());
       await prefs.setStringList(
@@ -2955,10 +2962,12 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
       case BottomCodeType.qrWifi:
         final rawSsid = _wifiSsidCtrl.text.trim();
         final rawPass = _wifiPassCtrl.text.trim();
-        if (rawSsid.isEmpty || rawPass.isEmpty) {
+        if (rawSsid.isEmpty) {
           return const SizedBox.shrink();
         }
-        final wifiPayload = 'WIFI:T:WPA;S:${_escapeWifiQrValue(rawSsid)};P:${_escapeWifiQrValue(rawPass)};;';
+        final wifiPayload = rawPass.isEmpty
+            ? 'WIFI:T:nopass;S:${_escapeWifiQrValue(rawSsid)};;'
+            : 'WIFI:T:WPA;S:${_escapeWifiQrValue(rawSsid)};P:${_escapeWifiQrValue(rawPass)};;';
 
         return Center(
           child: Column(
