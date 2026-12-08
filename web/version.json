@@ -1,6 +1,6 @@
 {
-  "version": "1.0.165",
-  "build_number": 145,
-  "released_at": "2026-12-08T00:14:48Z",
-  "changelog": "Gunakan gaya glassmorphism 1:1 dari Order Details bottom sheet (blur 2.0, tint gelap 0.40, sheen 0.06, border 0.20, radius 28) pada popup Log Keluar"
+  "version": "1.0.166",
+  "build_number": 146,
+  "released_at": "2026-12-08T00:20:26Z",
+  "changelog": "Samakan barrierColor (0.25) popup Log Keluar 1:1 dengan Order Details bottom sheet supaya kesan glassmorphism tembus pandang seratus peratus sama"
 }

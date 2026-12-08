@@ -75,7 +75,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final confirm = await showDialog<bool>(
       context: context,
       barrierDismissible: true,
-      barrierColor: Colors.black.withValues(alpha: 0.55),
+      barrierColor: Colors.black.withValues(alpha: 0.25),
       builder: (ctx) => Dialog(
         backgroundColor: Colors.transparent,
         elevation: 0,
