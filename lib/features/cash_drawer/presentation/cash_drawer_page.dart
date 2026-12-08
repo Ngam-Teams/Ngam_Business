@@ -1175,12 +1175,12 @@ Status: Syif Ditutup & Disahkan ke Cloud
             children: [
               // Shift Status Card (Open vs Closed)
               _buildShiftStatusCard(),
-              const SizedBox(height: 18),
+              const SizedBox(height: 12),
 
               if (!_isShiftOpen) ...[
                 _buildClosedShiftPlaceholder(),
               ] else ...[
-                // Revenue Metrics 2x2 Grid
+                // Revenue Metrics 2x2 Grid (Compact)
                 Row(
                   children: [
                     Expanded(
@@ -1191,7 +1191,7 @@ Status: Syif Ditutup & Disahkan ke Cloud
                         icon: HugeIcons.strokeRoundedMoney01,
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: _buildMetricTile(
                         label: 'DuitNow / E-Wallet',
@@ -1202,7 +1202,7 @@ Status: Syif Ditutup & Disahkan ke Cloud
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(
@@ -1213,7 +1213,7 @@ Status: Syif Ditutup & Disahkan ke Cloud
                         icon: HugeIcons.strokeRoundedCreditCard,
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: _buildMetricTile(
                         label: 'Jumlah Jualan Syif',
@@ -1224,7 +1224,7 @@ Status: Syif Ditutup & Disahkan ke Cloud
                     ),
                   ],
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 18),
 
                 // Drawer Reconciliation Section (overflow-safe layout)
                 const Text(
@@ -1491,7 +1491,7 @@ Status: Syif Ditutup & Disahkan ke Cloud
   Widget _buildShiftStatusCard() {
     final accent = _isShiftOpen ? const Color(0xFF10B981) : const Color(0xFFF59E0B);
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
@@ -1499,13 +1499,13 @@ Status: Syif Ditutup & Disahkan ke Cloud
             const Color(0xFF141424),
           ],
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: accent.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(9),
             decoration: BoxDecoration(
               color: accent.withValues(alpha: 0.2),
               shape: BoxShape.circle,
@@ -1513,50 +1513,54 @@ Status: Syif Ditutup & Disahkan ke Cloud
             child: HugeIcon(
               icon: _isShiftOpen ? HugeIcons.strokeRoundedStore01 : HugeIcons.strokeRoundedLockPassword,
               color: accent,
-              size: 24,
+              size: 19,
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 8,
-                  runSpacing: 4,
+                Row(
                   children: [
-                    Text(
-                      _isShiftOpen ? 'Syif #$_shiftNumber Aktif' : 'Tiada Syif Aktif',
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15.5),
+                    Flexible(
+                      child: Text(
+                        _isShiftOpen ? 'Syif #$_shiftNumber Aktif' : 'Tiada Syif Aktif',
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14.5),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
+                    const SizedBox(width: 6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                       decoration: BoxDecoration(
                         color: accent,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
                         _isShiftOpen ? 'BUKA' : 'TUTUP',
-                        style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 10),
+                        style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 9.5),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 2),
                 Text(
                   _isShiftOpen
-                      ? 'Juruwang: $_cashierName • Mula $_formattedShiftStart'
-                      : 'Buka syif baharu untuk mula rekod jualan & tunai laci.',
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 12),
+                      ? '$_cashierName • Mula $_formattedShiftStart'
+                      : 'Buka syif baharu untuk mula rekod laci tunai.',
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11.5),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
           if (_isLoadingSales && _isShiftOpen)
             const SizedBox(
-              width: 18,
-              height: 18,
+              width: 16,
+              height: 16,
               child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF10B981)),
             ),
         ],
@@ -1645,28 +1649,34 @@ Status: Syif Ditutup & Disahkan ke Cloud
 
   Widget _buildMetricTile({required String label, required String value, required Color color, required List<List<dynamic>> icon}) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: const Color(0xFF141424),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          HugeIcon(icon: icon, color: color, size: 22),
-          const SizedBox(height: 12),
-          Text(
-            label,
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11.5),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          Row(
+            children: [
+              HugeIcon(icon: icon, color: color, size: 15),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+            child: Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15.5)),
           ),
         ],
       ),

@@ -1,6 +1,6 @@
 {
-  "version": "1.0.171",
-  "build_number": 151,
-  "released_at": "2026-12-08T01:07:16Z",
-  "changelog": "Pindah butang Cipta Baucar ke kanan atas, compactkan UI Promosi, tambah halaman Butiran Baucar dengan kod QR & butang Sunting/Simpan (HugeIcons), gaya glassmorphism untuk menu tiga titik, dan buang label (LIVE) / Standard E-Commerce"
+  "version": "1.0.172",
+  "build_number": 152,
+  "released_at": "2026-12-08T01:14:20Z",
+  "changelog": "Kompakkan ketinggian kad Syif dan 4 kad metrik Laci Tunai supaya lebih padat dan jimat ruang"
 }
