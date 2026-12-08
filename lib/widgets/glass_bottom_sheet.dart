@@ -1,9 +1,9 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 
-/// Bekas glassmorphism untuk semua bottom sheet Ngam Business (g1 <-> g2 ditukar 1:1):
-/// - Bekas luar (g1 pakai gaya g2): blur 2.0, tint putih 0.05, border putih 0.10, radius 28.0
-/// - Elemen dalaman (g2 pakai gaya g1): tint #0B0E1A 0.40, border putih 0.20
+/// Bekas glassmorphism untuk semua bottom sheet Ngam Business:
+/// - Bekas luar (g1): blur 2.0, tint #0B0E1A 0.24, border putih 0.14, radius 28.0
+/// - Elemen dalaman (g2): tint #0B0E1A 0.40, border putih 0.20
 class GlassBottomSheetShell extends StatelessWidget {
   final Widget child;
   final double radius;
@@ -27,10 +27,10 @@ class GlassBottomSheetShell extends StatelessWidget {
         filter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
+            color: const Color(0xFF0B0E1A).withValues(alpha: 0.24),
             borderRadius: borderRadius,
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.10),
+              color: Colors.white.withValues(alpha: 0.14),
               width: 1.0,
             ),
             boxShadow: [
