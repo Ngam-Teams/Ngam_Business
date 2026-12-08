@@ -27,10 +27,10 @@ class GlassBottomSheetShell extends StatelessWidget {
         filter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
         child: Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF0B0E1A).withValues(alpha: 0.40),
+            color: const Color(0xFF0B0E1A).withValues(alpha: 0.24),
             borderRadius: borderRadius,
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.20),
+              color: Colors.white.withValues(alpha: 0.22),
               width: 1.0,
             ),
             boxShadow: [
