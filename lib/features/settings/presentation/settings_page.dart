@@ -90,17 +90,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Color.alphaBlend(
-                          Colors.white.withValues(alpha: 0.06),
-                          const Color(0xFF0B0E1A).withValues(alpha: 0.40),
-                        ),
-                        const Color(0xFF0B0E1A).withValues(alpha: 0.40),
-                      ],
-                    ),
+                    color: const Color(0xFF0B0E1A).withValues(alpha: 0.40),
                     borderRadius: BorderRadius.circular(28.0),
                     border: Border.all(
                       color: Colors.white.withValues(alpha: 0.20),

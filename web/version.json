@@ -1,6 +1,6 @@
 {
-  "version": "1.0.166",
-  "build_number": 146,
-  "released_at": "2026-12-08T00:20:26Z",
-  "changelog": "Samakan barrierColor (0.25) popup Log Keluar 1:1 dengan Order Details bottom sheet supaya kesan glassmorphism tembus pandang seratus peratus sama"
+  "version": "1.0.167",
+  "build_number": 147,
+  "released_at": "2026-12-08T00:28:07Z",
+  "changelog": "Buang gradient sheen pada popup Log Keluar supaya tona glassmorphism sekata sepenuhnya"
 }
