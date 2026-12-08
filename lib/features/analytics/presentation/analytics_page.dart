@@ -80,7 +80,11 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                 contentPadding: EdgeInsets.zero,
                 leading: Container(
                   padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(color: const Color(0xFF42A5F5).withValues(alpha: 0.15), color: Color(0xFF42A5F5), size: 22),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const HugeIcon(icon: HugeIcons.strokeRoundedInvoice02, color: Color(0xFF42A5F5), size: 22),
                 ),
                 title: Text('export.executive_report'.tr(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
                 subtitle: const Text('Ringkasan KPI hasil jualan & status pesanan harian', style: TextStyle(color: Colors.white54, fontSize: 12)),
@@ -95,7 +99,11 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                 contentPadding: EdgeInsets.zero,
                 leading: Container(
                   padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(color: const Color(0xFF44CF6C).withValues(alpha: 0.15), color: Color(0xFF44CF6C), size: 22),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF44CF6C).withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const HugeIcon(icon: HugeIcons.strokeRoundedDownload01, color: Color(0xFF44CF6C), size: 22),
                 ),
                 title: Text('export.raw_csv'.tr(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
                 subtitle: const Text('Senarai terperinci pesanan, masa, kaedah bayaran & jumlah RM', style: TextStyle(color: Colors.white54, fontSize: 12)),
@@ -109,7 +117,11 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                 contentPadding: EdgeInsets.zero,
                 leading: Container(
                   padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(color: const Color(0xFF10B981).withValues(alpha: 0.15), color: Color(0xFF10B981), size: 22),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const HugeIcon(icon: HugeIcons.strokeRoundedMessage01, color: Color(0xFF10B981), size: 22),
                 ),
                 title: Text('export.wa_digest'.tr(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
                 subtitle: const Text('Hantar ringkasan KPI dan jualan terus ke WhatsApp', style: TextStyle(color: Colors.white54, fontSize: 12)),
