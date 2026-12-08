@@ -167,9 +167,9 @@ Langkah-langkah Mudah:
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF141826).withValues(alpha: 0.90),
+                  color: const Color(0xFF0B0E1A).withValues(alpha: 0.40),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
                 ),
                 child: Row(
                   children: [
@@ -313,9 +313,9 @@ Langkah-langkah Mudah:
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFF141826).withValues(alpha: 0.90),
+          color: const Color(0xFF0B0E1A).withValues(alpha: 0.40),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
         ),
         child: Row(
           children: [

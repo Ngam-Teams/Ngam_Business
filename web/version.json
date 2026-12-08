@@ -1,6 +1,6 @@
 {
-  "version": "1.0.187",
-  "build_number": 167,
-  "released_at": "2026-12-08T16:15:03Z",
+  "version": "1.0.188",
+  "build_number": 168,
+  "released_at": "2026-12-08T23:41:44Z",
   "changelog": "Kekalkan bekas luar semua bottom sheet kurang legap (0.40) dan jadikan TextField, label, kad dalaman serta butang lebih legap (0.82–0.88) supaya jelas dibaca"
 }

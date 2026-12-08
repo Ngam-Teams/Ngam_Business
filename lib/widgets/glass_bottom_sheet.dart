@@ -1,8 +1,9 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 
-/// Bekas glassmorphism rata (tanpa gradient sheen) untuk semua bottom sheet Ngam Business:
-/// blur 2.0, tint #0B0E1A (0.40), border putih (0.20), radius 28.0, shadow hitam (0.30).
+/// Bekas glassmorphism untuk semua bottom sheet Ngam Business (g1 <-> g2 ditukar 1:1):
+/// - Bekas luar (g1 pakai gaya g2): blur 2.0, tint putih 0.05, border putih 0.10, radius 28.0
+/// - Elemen dalaman (g2 pakai gaya g1): tint #0B0E1A 0.40, border putih 0.20
 class GlassBottomSheetShell extends StatelessWidget {
   final Widget child;
   final double radius;
@@ -16,16 +17,20 @@ class GlassBottomSheetShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final borderRadius = BorderRadius.vertical(top: Radius.circular(radius));
+    final baseTheme = Theme.of(context);
+    final g1Fill = const Color(0xFF0B0E1A).withValues(alpha: 0.40);
+    final g1Border = Colors.white.withValues(alpha: 0.20);
+
     return ClipRRect(
       borderRadius: borderRadius,
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
         child: Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF0B0E1A).withValues(alpha: 0.40),
+            color: Colors.white.withValues(alpha: 0.05),
             borderRadius: borderRadius,
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.20),
+              color: Colors.white.withValues(alpha: 0.10),
               width: 1.0,
             ),
             boxShadow: [
@@ -36,7 +41,26 @@ class GlassBottomSheetShell extends StatelessWidget {
               ),
             ],
           ),
-          child: child,
+          child: Theme(
+            data: baseTheme.copyWith(
+              cardColor: g1Fill,
+              inputDecorationTheme: baseTheme.inputDecorationTheme.copyWith(
+                filled: true,
+                fillColor: g1Fill,
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: g1Border, width: 1.0),
+                ),
+              ),
+              outlinedButtonTheme: OutlinedButtonThemeData(
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: g1Fill,
+                  side: BorderSide(color: g1Border, width: 1.0),
+                ),
+              ),
+            ),
+            child: child,
+          ),
         ),
       ),
     );
