@@ -61,12 +61,12 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
       text: _voucher.minSpend > 0 ? _voucher.minSpend.toStringAsFixed(2) : '',
     );
     _maxUsesCtrl = TextEditingController(
-      text: _voucher.maxUsesTotal != null ? _voucher.maxUsesTotal.toString() : '',
+      text: _voucher.totalUsageLimit != null ? _voucher.totalUsageLimit.toString() : '',
     );
     _rewardItemCtrl = TextEditingController(text: _voucher.rewardItemName ?? '');
     _eligibility = _voucher.customerEligibility;
     _isActive = _voucher.isActive;
-    _endsAt = _voucher.endsAt;
+    _endsAt = _voucher.endDate;
   }
 
   @override
@@ -102,10 +102,10 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
         'description': _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
         'discount_value': safeDiscount,
         'min_spend': minSpend,
-        'max_uses_total': maxUses,
+        'total_usage_limit': maxUses,
         'customer_eligibility': _eligibility,
         'is_active': _isActive,
-        'ends_at': _endsAt?.toIso8601String(),
+        'end_date': _endsAt?.toIso8601String(),
         if (_voucher.isFreeItem)
           'reward_item_name': _rewardItemCtrl.text.trim().isEmpty ? null : _rewardItemCtrl.text.trim(),
       };
@@ -123,20 +123,21 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
           discountValue: safeDiscount,
           maxDiscountAmount: _voucher.maxDiscountAmount,
           minSpend: minSpend,
-          maxUsesTotal: maxUses,
-          maxUsesPerCustomer: _voucher.maxUsesPerCustomer,
-          usedCount: _voucher.usedCount,
-          startsAt: _voucher.startsAt,
-          endsAt: _endsAt,
-          isActive: _isActive,
-          isPublic: _voucher.isPublic,
+          totalUsageLimit: maxUses,
+          usageLimitPerUser: _voucher.usageLimitPerUser,
+          timesUsed: _voucher.timesUsed,
+          startDate: _voucher.startDate,
+          endDate: _endsAt,
+          applicableScope: _voucher.applicableScope,
+          applicableIds: _voucher.applicableIds,
           customerEligibility: _eligibility,
-          buyQuantity: _voucher.buyQuantity,
-          getQuantity: _voucher.getQuantity,
+          isActive: _isActive,
           rewardItemName: _voucher.isFreeItem
               ? (_rewardItemCtrl.text.trim().isEmpty ? null : _rewardItemCtrl.text.trim())
               : _voucher.rewardItemName,
+          rewardItemId: _voucher.rewardItemId,
           createdAt: _voucher.createdAt,
+          updatedAt: DateTime.now(),
         );
         _isEditing = false;
         _isSaving = false;
@@ -169,9 +170,9 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
   @override
   Widget build(BuildContext context) {
     final promoUrl = Uri.https('ngam.dev', '/promo/${_voucher.code.trim().toUpperCase()}').toString();
-    final statusColor = _voucher.isCurrentlyActive
+    final statusColor = _voucher.isCurrentlyValid
         ? const Color(0xFF44CF6C)
-        : (_voucher.isExpired || _voucher.isDepleted ? const Color(0xFFEF5350) : Colors.amber);
+        : (_voucher.isExpired || _voucher.isFullyRedeemed ? const Color(0xFFEF5350) : Colors.amber);
 
     return PopScope(
       canPop: false,
@@ -287,10 +288,10 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
   }
 
   Widget _buildDetailSummaryCard(Color statusColor) {
-    final quotaText = _voucher.maxUsesTotal != null
-        ? '${_voucher.usedCount} / ${_voucher.maxUsesTotal}'
-        : '${_voucher.usedCount} / Tanpa Had';
-    final endText = _voucher.endsAt != null ? _dateFmt.format(_voucher.endsAt!) : 'Tiada Tarikh Tamat';
+    final quotaText = _voucher.totalUsageLimit != null
+        ? '${_voucher.timesUsed} / ${_voucher.totalUsageLimit}'
+        : '${_voucher.timesUsed} / Tanpa Had';
+    final endText = _voucher.endDate != null ? _dateFmt.format(_voucher.endDate!) : 'Tiada Tarikh Tamat';
     final eligLabel = _voucher.customerEligibility == 'new_customers'
         ? 'Pelanggan Baharu Sahaja'
         : (_voucher.customerEligibility == 'members_only' ? 'Ahli Kedai Sahaja' : 'Semua Pelanggan');

@@ -1,6 +1,6 @@
 {
-  "version": "1.0.172",
-  "build_number": 152,
-  "released_at": "2026-12-08T01:14:20Z",
+  "version": "1.0.173",
+  "build_number": 153,
+  "released_at": "2026-12-08T02:08:38Z",
   "changelog": "Kompakkan ketinggian kad Syif dan 4 kad metrik Laci Tunai supaya lebih padat dan jimat ruang"
 }
