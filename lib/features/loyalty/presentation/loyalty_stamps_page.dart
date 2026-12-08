@@ -612,11 +612,11 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
           Row(
             children: [
               Expanded(
-                child: _buildTextField('Poin Setiap RM 1', _pointsPerRmCtrl, '1'),
+                child: _buildPointsInput('Poin Setiap RM 1', _pointsPerRmCtrl, '1'),
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: _buildTextField('Poin = RM 1 Diskaun', _pointsRedeemCtrl, '20'),
+                child: _buildPointsInput('Poin = RM 1 Diskaun', _pointsRedeemCtrl, '20'),
               ),
             ],
           ),
@@ -639,6 +639,29 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildPointsInput(String label, TextEditingController ctrl, String hint) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+        const SizedBox(height: 6),
+        TextField(
+          controller: ctrl,
+          keyboardType: TextInputType.number,
+          style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: const TextStyle(color: Colors.white30, fontSize: 13),
+            filled: true,
+            fillColor: const Color(0xFF1A1A2E),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          ),
+        ),
+      ],
     );
   }
 
