@@ -2,8 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 /// Bekas glassmorphism rata (tanpa gradient sheen) untuk semua bottom sheet Ngam Business:
-/// - Bekas luar: kurang legap (blur 2.0, tint #0B0E1A 0.40, border putih 0.20, radius 28.0)
-/// - Elemen dalaman (TextField, label, butang): lebih legap (#141826 0.88) supaya jelas dibaca.
+/// blur 2.0, tint #0B0E1A (0.40), border putih (0.20), radius 28.0, shadow hitam (0.30).
 class GlassBottomSheetShell extends StatelessWidget {
   final Widget child;
   final double radius;
@@ -17,20 +16,16 @@ class GlassBottomSheetShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final borderRadius = BorderRadius.vertical(top: Radius.circular(radius));
-    final baseTheme = Theme.of(context);
-    final fieldFill = const Color(0xFF141826).withValues(alpha: 0.88);
-    final buttonFill = const Color(0xFF141826).withValues(alpha: 0.84);
-
     return ClipRRect(
       borderRadius: borderRadius,
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 6.0, sigmaY: 6.0),
+        filter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
         child: Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF0B0E1A).withValues(alpha: 0.32),
+            color: const Color(0xFF0B0E1A).withValues(alpha: 0.40),
             borderRadius: borderRadius,
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.22),
+              color: Colors.white.withValues(alpha: 0.20),
               width: 1.0,
             ),
             boxShadow: [
@@ -41,33 +36,7 @@ class GlassBottomSheetShell extends StatelessWidget {
               ),
             ],
           ),
-          child: Theme(
-            data: baseTheme.copyWith(
-              cardColor: fieldFill,
-              inputDecorationTheme: baseTheme.inputDecorationTheme.copyWith(
-                filled: true,
-                fillColor: fieldFill,
-                labelStyle: const TextStyle(color: Colors.white70),
-                hintStyle: const TextStyle(color: Colors.white38),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.16)),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: Color(0xFF42A5F5), width: 1.4),
-                ),
-              ),
-              outlinedButtonTheme: OutlinedButtonThemeData(
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: buttonFill,
-                  foregroundColor: Colors.white,
-                  side: BorderSide(color: Colors.white.withValues(alpha: 0.18)),
-                ),
-              ),
-            ),
-            child: child,
-          ),
+          child: child,
         ),
       ),
     );
