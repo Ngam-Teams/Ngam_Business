@@ -104,28 +104,37 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
       _businessId = businessId;
       _businessName = (profile?['business_name'] ?? 'Ngam Business').toString();
 
-      final results = await Future.wait([
+      final results = await Future.wait<List<dynamic>>([
         Supabase.instance.client
             .from('customer_loyalty_cards')
             .select('id, customer_name, customer_phone, current_stamps, last_stamped_at, created_at')
-            .eq('business_id', businessId),
+            .eq('business_id', businessId)
+            .timeout(const Duration(seconds: 6))
+            .then((v) => List<dynamic>.from(v as List))
+            .catchError((_) => <dynamic>[]),
         Supabase.instance.client
             .from('orders')
             .select('id, owner_user_id, customer_id, customer_name, source, total, status, created_at')
             .eq('business_id', businessId)
             .order('created_at', ascending: false)
-            .limit(200),
+            .limit(200)
+            .timeout(const Duration(seconds: 6))
+            .then((v) => List<dynamic>.from(v as List))
+            .catchError((_) => <dynamic>[]),
         Supabase.instance.client
             .from('bookings')
             .select('id, customer_id, customer_name, total_price, status, booking_metadata, created_at')
             .eq('business_id', businessId)
             .order('created_at', ascending: false)
-            .limit(200),
+            .limit(200)
+            .timeout(const Duration(seconds: 6))
+            .then((v) => List<dynamic>.from(v as List))
+            .catchError((_) => <dynamic>[]),
       ]);
 
-      final cards = (results[0] as List?) ?? [];
-      final orders = (results[1] as List?) ?? [];
-      final bookings = (results[2] as List?) ?? [];
+      final cards = results[0];
+      final orders = results[1];
+      final bookings = results[2];
 
       // Collect customer UUIDs for user contact lookup
       final Set<String> customerIds = {};
@@ -147,7 +156,8 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
           final usersRes = await Supabase.instance.client
               .from('users')
               .select('id, user_name, user_phone')
-              .inFilter('id', customerIds.toList());
+              .inFilter('id', customerIds.toList())
+              .timeout(const Duration(seconds: 5));
           for (final u in (usersRes as List? ?? [])) {
             final uid = u['id']?.toString() ?? '';
             if (uid.isNotEmpty) {

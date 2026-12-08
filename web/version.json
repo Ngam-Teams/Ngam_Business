@@ -1,6 +1,6 @@
 {
-  "version": "1.0.173",
-  "build_number": 153,
-  "released_at": "2026-12-08T02:08:38Z",
-  "changelog": "Kompakkan ketinggian kad Syif dan 4 kad metrik Laci Tunai supaya lebih padat dan jimat ruang"
+  "version": "1.0.174",
+  "build_number": 154,
+  "released_at": "2026-12-08T02:28:28Z",
+  "changelog": "Tambah timeout & fallback berasingan pada setiap query Wawasan Pelanggan supaya halaman tidak sangkut loading"
 }
