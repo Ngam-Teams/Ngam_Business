@@ -1,6 +1,6 @@
 {
-  "version": "1.0.178",
-  "build_number": 158,
-  "released_at": "2026-12-08T10:23:26Z",
-  "changelog": "Seragamkan semua menu 3-titik di Ngam Business (Promosi, Feed Studio & Peti Masuk) dengan popover glassmorphism terapung satu lapisan (glass_popover_menu.dart)"
+  "version": "1.0.179",
+  "build_number": 159,
+  "released_at": "2026-12-08T10:36:40Z",
+  "changelog": "Baiki saiz ikon tiket pada input Kod Baucar (elak prefixIcon mengembang) dan lengkapkan semua medan suntingan pada halaman Butiran/Sunting Baucar (Kod, Jenis, Had Maks, Had/Pelanggan, Tarikh Mula & Tamat)"
 }

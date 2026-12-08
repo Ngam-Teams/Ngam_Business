@@ -1319,7 +1319,10 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                               filled: true,
                               fillColor: Colors.white.withValues(alpha: 0.05),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                              prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedTicket01, color: Color(0xFF42A5F5), size: 18),
+                              prefixIcon: const Padding(
+                                padding: EdgeInsets.all(14),
+                                child: HugeIcon(icon: HugeIcons.strokeRoundedTicket01, color: Color(0xFF42A5F5), size: 18),
+                              ),
                             ),
                             validator: (val) {
                               if (val == null || val.trim().isEmpty) return 'Kod baucar wajib diisi';

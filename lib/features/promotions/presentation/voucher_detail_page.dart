@@ -29,14 +29,20 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
   bool _isSaving = false;
   bool _hasChanges = false;
 
+  late TextEditingController _codeCtrl;
   late TextEditingController _titleCtrl;
   late TextEditingController _descCtrl;
   late TextEditingController _discountCtrl;
+  late TextEditingController _maxCapCtrl;
   late TextEditingController _minSpendCtrl;
   late TextEditingController _maxUsesCtrl;
+  late TextEditingController _limitPerUserCtrl;
   late TextEditingController _rewardItemCtrl;
+
+  late String _discountType;
   late String _eligibility;
   late bool _isActive;
+  late DateTime _startsAt;
   DateTime? _endsAt;
 
   final _dateFmt = DateFormat('dd MMM yyyy');
@@ -50,6 +56,7 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
   }
 
   void _syncControllersFromVoucher() {
+    _codeCtrl = TextEditingController(text: _voucher.code);
     _titleCtrl = TextEditingController(text: _voucher.title);
     _descCtrl = TextEditingController(text: _voucher.description ?? '');
     _discountCtrl = TextEditingController(
@@ -57,32 +64,50 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
           ? _voucher.discountValue.toInt().toString()
           : _voucher.discountValue.toStringAsFixed(2),
     );
+    _maxCapCtrl = TextEditingController(
+      text: _voucher.maxDiscountAmount != null && _voucher.maxDiscountAmount! > 0
+          ? _voucher.maxDiscountAmount!.toStringAsFixed(2)
+          : '',
+    );
     _minSpendCtrl = TextEditingController(
       text: _voucher.minSpend > 0 ? _voucher.minSpend.toStringAsFixed(2) : '',
     );
     _maxUsesCtrl = TextEditingController(
       text: _voucher.totalUsageLimit != null ? _voucher.totalUsageLimit.toString() : '',
     );
+    _limitPerUserCtrl = TextEditingController(
+      text: _voucher.usageLimitPerUser.toString(),
+    );
     _rewardItemCtrl = TextEditingController(text: _voucher.rewardItemName ?? '');
+    _discountType = _voucher.discountType;
     _eligibility = _voucher.customerEligibility;
     _isActive = _voucher.isActive;
+    _startsAt = _voucher.startDate;
     _endsAt = _voucher.endDate;
   }
 
   @override
   void dispose() {
+    _codeCtrl.dispose();
     _titleCtrl.dispose();
     _descCtrl.dispose();
     _discountCtrl.dispose();
+    _maxCapCtrl.dispose();
     _minSpendCtrl.dispose();
     _maxUsesCtrl.dispose();
+    _limitPerUserCtrl.dispose();
     _rewardItemCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _saveEdits() async {
     if (_isSaving) return;
+    final cleanCode = _codeCtrl.text.trim().toUpperCase();
     final title = _titleCtrl.text.trim();
+    if (cleanCode.isEmpty) {
+      showGlassToast(context, 'Kod baucar tidak boleh kosong.', isError: true);
+      return;
+    }
     if (title.isEmpty) {
       showGlassToast(context, 'Tajuk baucar tidak boleh kosong.', isError: true);
       return;
@@ -90,24 +115,34 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
 
     setState(() => _isSaving = true);
     try {
+      final isFreeOrShipping = _discountType == 'free_item' || _discountType == 'free_shipping' || _discountType == 'buy_x_get_y';
       final parsedDiscount = double.tryParse(_discountCtrl.text.trim()) ?? _voucher.discountValue;
-      final safeDiscount = (_voucher.isFreeItem || _voucher.isFreeShipping)
+      final safeDiscount = isFreeOrShipping
           ? (parsedDiscount <= 0 ? 1.0 : parsedDiscount)
           : (parsedDiscount <= 0 ? _voucher.discountValue : parsedDiscount);
+      final maxCap = _discountType == 'percentage' ? double.tryParse(_maxCapCtrl.text.trim()) : null;
       final minSpend = double.tryParse(_minSpendCtrl.text.trim()) ?? 0.0;
       final maxUses = int.tryParse(_maxUsesCtrl.text.trim());
+      final perUser = (int.tryParse(_limitPerUserCtrl.text.trim()) ?? 1).clamp(1, 999);
+      final rewardItem = _discountType == 'free_item'
+          ? (_rewardItemCtrl.text.trim().isEmpty ? null : _rewardItemCtrl.text.trim())
+          : null;
 
       final updates = <String, dynamic>{
+        'code': cleanCode,
         'title': title,
         'description': _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
+        'discount_type': _discountType,
         'discount_value': safeDiscount,
+        'max_discount_amount': maxCap,
         'min_spend': minSpend,
         'total_usage_limit': maxUses,
+        'usage_limit_per_user': perUser,
         'customer_eligibility': _eligibility,
         'is_active': _isActive,
+        'start_date': _startsAt.toIso8601String(),
         'end_date': _endsAt?.toIso8601String(),
-        if (_voucher.isFreeItem)
-          'reward_item_name': _rewardItemCtrl.text.trim().isEmpty ? null : _rewardItemCtrl.text.trim(),
+        'reward_item_name': rewardItem,
       };
 
       await _voucherService.updateVoucher(_voucher.id, updates);
@@ -116,25 +151,23 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
         _voucher = VoucherModel(
           id: _voucher.id,
           businessId: _voucher.businessId,
-          code: _voucher.code,
+          code: cleanCode,
           title: title,
           description: _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
-          discountType: _voucher.discountType,
+          discountType: _discountType,
           discountValue: safeDiscount,
-          maxDiscountAmount: _voucher.maxDiscountAmount,
+          maxDiscountAmount: maxCap,
           minSpend: minSpend,
           totalUsageLimit: maxUses,
-          usageLimitPerUser: _voucher.usageLimitPerUser,
+          usageLimitPerUser: perUser,
           timesUsed: _voucher.timesUsed,
-          startDate: _voucher.startDate,
+          startDate: _startsAt,
           endDate: _endsAt,
           applicableScope: _voucher.applicableScope,
           applicableIds: _voucher.applicableIds,
           customerEligibility: _eligibility,
           isActive: _isActive,
-          rewardItemName: _voucher.isFreeItem
-              ? (_rewardItemCtrl.text.trim().isEmpty ? null : _rewardItemCtrl.text.trim())
-              : _voucher.rewardItemName,
+          rewardItemName: rewardItem,
           rewardItemId: _voucher.rewardItemId,
           createdAt: _voucher.createdAt,
           updatedAt: DateTime.now(),
@@ -154,12 +187,25 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
     }
   }
 
+  Future<void> _pickStartDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _startsAt,
+      firstDate: DateTime(now.year - 1),
+      lastDate: DateTime(now.year + 3),
+    );
+    if (picked != null && mounted) {
+      setState(() => _startsAt = DateTime(picked.year, picked.month, picked.day));
+    }
+  }
+
   Future<void> _pickEndDate() async {
     final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
       initialDate: _endsAt != null && _endsAt!.isAfter(now) ? _endsAt! : now.add(const Duration(days: 30)),
-      firstDate: now,
+      firstDate: _startsAt,
       lastDate: now.add(const Duration(days: 730)),
     );
     if (picked != null && mounted) {
@@ -202,13 +248,13 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
           ),
         ],
         body: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(18, 68, 18, 32),
+          padding: const EdgeInsets.fromLTRB(18, 84, 18, 32),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // QR Code Card for Instant Scan
               Container(
-                padding: const EdgeInsets.all(18),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: const Color(0xFF141722),
                   borderRadius: BorderRadius.circular(20),
@@ -229,7 +275,7 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
                         backgroundColor: Colors.white,
                         gapless: true,
                         padding: const EdgeInsets.all(4),
-                        size: 164,
+                        size: 156,
                         eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: Colors.black),
                         dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: Colors.black),
                       ),
@@ -291,6 +337,7 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
     final quotaText = _voucher.totalUsageLimit != null
         ? '${_voucher.timesUsed} / ${_voucher.totalUsageLimit}'
         : '${_voucher.timesUsed} / Tanpa Had';
+    final startText = _dateFmt.format(_voucher.startDate);
     final endText = _voucher.endDate != null ? _dateFmt.format(_voucher.endDate!) : 'Tiada Tarikh Tamat';
     final eligLabel = _voucher.customerEligibility == 'new_customers'
         ? 'Pelanggan Baharu Sahaja'
@@ -339,7 +386,9 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
           _buildInfoRow('Min. Belanja', _voucher.minSpend > 0 ? 'RM ${_voucher.minSpend.toStringAsFixed(2)}' : 'Tiada'),
           _buildInfoRow('Kelayakan', eligLabel),
           _buildInfoRow('Ditebus / Kuota', quotaText),
-          _buildInfoRow('Sah Sehingga', endText),
+          _buildInfoRow('Had / Pelanggan', '${_voucher.usageLimitPerUser}x'),
+          _buildInfoRow('Tarikh Mula', startText),
+          _buildInfoRow('Tarikh Tamat', endText),
         ],
       ),
     );
@@ -378,26 +427,57 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          _buildInputField('Kod Baucar', _codeCtrl, uppercase: true),
+          const SizedBox(height: 12),
           _buildInputField('Tajuk Baucar', _titleCtrl),
           const SizedBox(height: 12),
           _buildInputField('Penerangan (Pilihan)', _descCtrl),
           const SizedBox(height: 12),
-          if (_voucher.isFreeItem) ...[
+          DropdownButtonFormField<String>(
+            initialValue: _discountType,
+            dropdownColor: const Color(0xFF141829),
+            style: const TextStyle(color: Colors.white, fontSize: 13),
+            decoration: _dropdownDecoration('Jenis Baucar / Promosi'),
+            items: const [
+              DropdownMenuItem(value: 'percentage', child: Text('Diskaun Peratus (%)')),
+              DropdownMenuItem(value: 'fixed_amount', child: Text('Diskaun Tunai (RM)')),
+              DropdownMenuItem(value: 'free_item', child: Text('Hadiah Item Percuma')),
+              DropdownMenuItem(value: 'buy_x_get_y', child: Text('Beli 1 Percuma 1 (B1F1)')),
+              DropdownMenuItem(value: 'points_multiplier', child: Text('Gandaan Poin Ganjaran')),
+              DropdownMenuItem(value: 'free_shipping', child: Text('Percuma Caj Servis')),
+            ],
+            onChanged: (v) {
+              if (v != null) setState(() => _discountType = v);
+            },
+          ),
+          const SizedBox(height: 12),
+          if (_discountType == 'free_item') ...[
             _buildInputField('Nama Item Percuma', _rewardItemCtrl),
             const SizedBox(height: 12),
-          ] else if (!_voucher.isFreeShipping) ...[
+          ] else if (_discountType == 'percentage') ...[
+            Row(
+              children: [
+                Expanded(child: _buildInputField('Nilai Diskaun (%)', _discountCtrl, isNumber: true)),
+                const SizedBox(width: 10),
+                Expanded(child: _buildInputField('Had Maks. (RM)', _maxCapCtrl, isNumber: true)),
+              ],
+            ),
+            const SizedBox(height: 12),
+          ] else if (_discountType == 'fixed_amount' || _discountType == 'points_multiplier') ...[
             _buildInputField(
-              _voucher.isPercentage ? 'Nilai Diskaun (%)' : (_voucher.isPointsMultiplier ? 'Gandaan Poin (x)' : 'Nilai Diskaun (RM)'),
+              _discountType == 'points_multiplier' ? 'Gandaan Poin (x)' : 'Nilai Diskaun (RM)',
               _discountCtrl,
               isNumber: true,
             ),
             const SizedBox(height: 12),
           ],
+          _buildInputField('Min. Belanja (RM)', _minSpendCtrl, isNumber: true),
+          const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(child: _buildInputField('Min. Belanja (RM)', _minSpendCtrl, isNumber: true)),
-              const SizedBox(width: 10),
               Expanded(child: _buildInputField('Had Kuota', _maxUsesCtrl, isNumber: true)),
+              const SizedBox(width: 10),
+              Expanded(child: _buildInputField('Had / Pelanggan', _limitPerUserCtrl, isNumber: true)),
             ],
           ),
           const SizedBox(height: 12),
@@ -405,15 +485,7 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
             initialValue: _eligibility,
             dropdownColor: const Color(0xFF141829),
             style: const TextStyle(color: Colors.white, fontSize: 13),
-            decoration: InputDecoration(
-              labelText: 'Kelayakan Pelanggan',
-              labelStyle: const TextStyle(color: Colors.white60, fontSize: 12),
-              filled: true,
-              fillColor: const Color(0xFF0F0F1B),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.white12)),
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF42A5F5))),
-            ),
+            decoration: _dropdownDecoration('Kelayakan Pelanggan'),
             items: const [
               DropdownMenuItem(value: 'all', child: Text('Semua Pelanggan')),
               DropdownMenuItem(value: 'new_customers', child: Text('Pelanggan Baharu Sahaja')),
@@ -424,27 +496,57 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
             },
           ),
           const SizedBox(height: 12),
-          InkWell(
-            onTap: _pickEndDate,
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0F0F1B),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white12),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('Tarikh Tamat', style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12.5)),
-                  Text(
-                    _endsAt != null ? _dateFmt.format(_endsAt!) : 'Tiada Had',
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+          Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  onTap: _pickStartDate,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0F0F1B),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.white12),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Tarikh Mula', style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 10.5)),
+                        const SizedBox(height: 3),
+                        Text(_dateFmt.format(_startsAt), style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600)),
+                      ],
+                    ),
                   ),
-                ],
+                ),
               ),
-            ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: InkWell(
+                  onTap: _pickEndDate,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0F0F1B),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.white12),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Tarikh Tamat', style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 10.5)),
+                        const SizedBox(height: 3),
+                        Text(
+                          _endsAt != null ? _dateFmt.format(_endsAt!) : 'Tiada Had',
+                          style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 10),
           SwitchListTile(
@@ -459,20 +561,25 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
     );
   }
 
-  Widget _buildInputField(String label, TextEditingController ctrl, {bool isNumber = false}) {
+  InputDecoration _dropdownDecoration(String label) {
+    return InputDecoration(
+      labelText: label,
+      labelStyle: const TextStyle(color: Colors.white60, fontSize: 12),
+      filled: true,
+      fillColor: const Color(0xFF0F0F1B),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.white12)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF42A5F5))),
+    );
+  }
+
+  Widget _buildInputField(String label, TextEditingController ctrl, {bool isNumber = false, bool uppercase = false}) {
     return TextField(
       controller: ctrl,
       keyboardType: isNumber ? const TextInputType.numberWithOptions(decimal: true) : TextInputType.text,
+      textCapitalization: uppercase ? TextCapitalization.characters : TextCapitalization.none,
       style: const TextStyle(color: Colors.white, fontSize: 13.5),
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: const TextStyle(color: Colors.white60, fontSize: 12),
-        filled: true,
-        fillColor: const Color(0xFF0F0F1B),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.white12)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF42A5F5))),
-      ),
+      decoration: _dropdownDecoration(label),
     );
   }
 }
