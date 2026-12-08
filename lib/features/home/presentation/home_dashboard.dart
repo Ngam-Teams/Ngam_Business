@@ -1584,7 +1584,7 @@ class _WhatsAppBroadcastSheetState extends State<_WhatsAppBroadcastSheet> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
-          color: isSel ? const Color(0xFF25D366).withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.05),
+          color: isSel ? const Color(0xFF25D366).withValues(alpha: 0.22) : const Color(0xFF141826).withValues(alpha: 0.88),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSel ? const Color(0xFF25D366) : Colors.white.withValues(alpha: 0.1),
@@ -1661,7 +1661,7 @@ class _WhatsAppBroadcastSheetState extends State<_WhatsAppBroadcastSheet> {
             style: const TextStyle(color: Colors.white, fontSize: 13),
             decoration: InputDecoration(
               filled: true,
-              fillColor: Colors.white.withValues(alpha: 0.05),
+              fillColor: const Color(0xFF141826).withValues(alpha: 0.90),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1))),
               enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1))),
               focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF25D366))),

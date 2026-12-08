@@ -24,10 +24,10 @@ class GlassBottomSheetShell extends StatelessWidget {
     return ClipRRect(
       borderRadius: borderRadius,
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
+        filter: ImageFilter.blur(sigmaX: 6.0, sigmaY: 6.0),
         child: Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF0B0E1A).withValues(alpha: 0.24),
+            color: const Color(0xFF0B0E1A).withValues(alpha: 0.32),
             borderRadius: borderRadius,
             border: Border.all(
               color: Colors.white.withValues(alpha: 0.22),
