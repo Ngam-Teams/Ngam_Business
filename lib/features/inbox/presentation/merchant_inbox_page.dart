@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 import '../../../widgets/glass_nav_button.dart';
+import '../../../widgets/glass_popover_menu.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../settings/data/business_service.dart';
 import '../data/merchant_chat_service.dart';
@@ -1105,13 +1106,14 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
   }
 
   void _openMoreActionsDropdown(BuildContext anchorContext, MerchantConversation conv) {
-    _showGlassDropdown(
+    showGlassPopoverMenu(
+      context: context,
       anchorContext: anchorContext,
-      options: [
-        _GlassDropdownOption(
+      menuWidth: 210.0,
+      items: [
+        GlassPopoverMenuItem(
           label: 'inbox.search_in_chat'.tr(),
-          hugeIcon: HugeIcons.strokeRoundedSearch01,
-          color: const Color(0xFF42A5F5),
+          icon: HugeIcons.strokeRoundedSearch01,
           onTap: () => setState(() {
             _showThreadSearch = !_showThreadSearch;
             if (!_showThreadSearch) {
@@ -1120,34 +1122,29 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
             }
           }),
         ),
-        _GlassDropdownOption(
+        GlassPopoverMenuItem(
           label: 'inbox.toggle_quick_replies'.tr(),
-          hugeIcon: HugeIcons.strokeRoundedMessage01,
-          color: const Color(0xFF38BDF8),
+          icon: HugeIcons.strokeRoundedMessage01,
           onTap: () => setState(() => _showQuickReplies = !_showQuickReplies),
         ),
         if (conv.customerPhone != null && conv.customerPhone!.isNotEmpty)
-          _GlassDropdownOption(
+          GlassPopoverMenuItem(
             label: 'inbox.copy_phone'.tr(),
-            hugeIcon: HugeIcons.strokeRoundedCopy01,
-            color: const Color(0xFF10B981),
+            icon: HugeIcons.strokeRoundedCopy01,
             onTap: () {
               Clipboard.setData(ClipboardData(text: conv.customerPhone!));
               if (mounted) showGlassToast(context, 'inbox.phone_copied_toast'.tr());
             },
           ),
-        _GlassDropdownOption(
+        GlassPopoverMenuItem(
           label: 'inbox.refresh_chat'.tr(),
-          materialIcon: HugeIcons.strokeRoundedRefresh,
-          color: const Color(0xFFA78BFA),
+          icon: HugeIcons.strokeRoundedRefresh,
           onTap: () => _selectConversation(conv.id, forceReload: true),
         ),
-        _GlassDropdownOption(
+        GlassPopoverMenuItem(
           label: 'inbox.delete_chat_title'.tr(),
-          hugeIcon: HugeIcons.strokeRoundedDelete02,
-          color: Colors.redAccent,
-          isDestructive: true,
-          showDividerBefore: true,
+          icon: HugeIcons.strokeRoundedDelete02,
+          color: const Color(0xFFEF5350),
           onTap: () => _confirmDeleteConversation(conv),
         ),
       ],

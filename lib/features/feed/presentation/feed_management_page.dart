@@ -16,6 +16,7 @@ import '../data/feed_service.dart';
 import '../models/feed_post_model.dart';
 import '../../settings/data/business_service.dart';
 import '../../../widgets/glass_nav_button.dart';
+import '../../../widgets/glass_popover_menu.dart';
 import 'feed_create_page.dart';
 
 /// FeedManagementPage — Ngam Feed & Post Studio (Gaya TikTok & IG Creator).
@@ -675,51 +676,55 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
             ),
 
             Positioned(
-              top: 2,
-              right: 2,
-              child: PopupMenuButton<String>(
-                icon: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.45),
-                    shape: BoxShape.circle,
+              top: 4,
+              right: 4,
+              child: Builder(
+                builder: (btnCtx) => GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => showGlassPopoverMenu(
+                    context: context,
+                    anchorContext: btnCtx,
+                    items: [
+                      GlassPopoverMenuItem(
+                        icon: HugeIcons.strokeRoundedMessage01,
+                        label: 'Komen (${post.commentsCount})',
+                        color: const Color(0xFF00E5FF),
+                        onTap: () => _openCommentsSheet(post),
+                      ),
+                      GlassPopoverMenuItem(
+                        icon: HugeIcons.strokeRoundedEdit02,
+                        label: 'Sunting',
+                        onTap: () => _openCreateOrEditPostDialog(existing: post),
+                      ),
+                      if (post.isDraft)
+                        GlassPopoverMenuItem(
+                          icon: HugeIcons.strokeRoundedCheckmarkCircle02,
+                          label: 'Siarkan Sekarang',
+                          color: const Color(0xFF10B981),
+                          onTap: () => _publishFromDraft(post),
+                        ),
+                      GlassPopoverMenuItem(
+                        icon: HugeIcons.strokeRoundedPin,
+                        label: post.isPinned ? 'Buka Sematan' : 'Sematkan (Pin)',
+                        onTap: () => _togglePin(post),
+                      ),
+                      GlassPopoverMenuItem(
+                        icon: HugeIcons.strokeRoundedDelete02,
+                        label: 'Padam',
+                        color: const Color(0xFFEF5350),
+                        onTap: () => _deletePost(post),
+                      ),
+                    ],
                   ),
-                  child: const HugeIcon(icon: HugeIcons.strokeRoundedMoreHorizontal, color: Colors.white, size: 15),
-                ),
-                color: const Color(0xFF1A1A2E),
-                onSelected: (val) {
-                  if (val == 'comments') {
-                    _openCommentsSheet(post);
-                  } else if (val == 'edit') {
-                    _openCreateOrEditPostDialog(existing: post);
-                  } else if (val == 'pin') {
-                    _togglePin(post);
-                  } else if (val == 'publish') {
-                    _publishFromDraft(post);
-                  } else if (val == 'delete') {
-                    _deletePost(post);
-                  }
-                },
-                itemBuilder: (ctx) => [
-                  PopupMenuItem(
-                    value: 'comments',
-                    child: Row(
-                      children: [
-                        const HugeIcon(icon: HugeIcons.strokeRoundedMessage01, color: Color(0xFF00E5FF), size: 16),
-                        const SizedBox(width: 8),
-                        Text('Komen (${post.commentsCount})', style: const TextStyle(color: Color(0xFF00E5FF), fontSize: 13, fontWeight: FontWeight.w700)),
-                      ],
+                  child: Container(
+                    padding: const EdgeInsets.all(5),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.45),
+                      shape: BoxShape.circle,
                     ),
+                    child: const HugeIcon(icon: HugeIcons.strokeRoundedMoreHorizontal, color: Colors.white, size: 15),
                   ),
-                  const PopupMenuItem(value: 'edit', child: Text('Sunting', style: TextStyle(color: Colors.white, fontSize: 13))),
-                  if (post.isDraft)
-                    const PopupMenuItem(value: 'publish', child: Text('Siarkan Sekarang', style: TextStyle(color: Color(0xFF10B981), fontSize: 13, fontWeight: FontWeight.bold))),
-                  PopupMenuItem(
-                    value: 'pin',
-                    child: Text(post.isPinned ? 'Buka Sematan' : 'Sematkan (Pin)', style: const TextStyle(color: Colors.white, fontSize: 13)),
-                  ),
-                  const PopupMenuItem(value: 'delete', child: Text('Padam', style: TextStyle(color: Colors.redAccent, fontSize: 13))),
-                ],
+                ),
               ),
             ),
 
