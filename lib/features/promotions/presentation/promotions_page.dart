@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
@@ -10,6 +11,7 @@ import '../../../widgets/glass_toast.dart';
 import '../../settings/data/business_service.dart';
 import '../models/voucher_model.dart';
 import '../data/voucher_service.dart';
+import 'voucher_detail_page.dart';
 
 // =============================================================================
 // PromotionsPage — Pusat Kawalan E-Commerce Vouchers & Promotions
@@ -217,17 +219,13 @@ class _PromotionsPageState extends State<PromotionsPage> {
       title: 'Baucar & Promosi',
       subtitle: 'Pengurusan kod diskaun',
       backgroundColor: const Color(0xFF0A0A14),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: const Color(0xFF42A5F5),
-        foregroundColor: Colors.white,
-        elevation: 6,
-        onPressed: () => _openVoucherEditor(),
-        icon: const Icon(Icons.add_rounded, size: 20),
-        label: const Text(
-          'Cipta Baucar Baru',
-          style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 0.3),
+      actionItems: [
+        GlassNavPillItem(
+          icon: HugeIcons.strokeRoundedAdd01,
+          tooltip: 'Cipta Baucar Baru',
+          onTap: () => _openVoucherEditor(),
         ),
-      ),
+      ],
       body: RefreshIndicator(
           onRefresh: _loadData,
           color: const Color(0xFF42A5F5),
@@ -463,7 +461,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
         const SizedBox(width: 8),
         Expanded(
           child: _buildMetricTile(
-            title: 'Jimat Pelanggan',
+            title: 'Jimat',
             value: _currencyFmt.format(_stats.totalDiscountGiven),
             color: const Color(0xFF8B5CF6),
             icon: Icons.savings_outlined,
@@ -482,10 +480,10 @@ class _PromotionsPageState extends State<PromotionsPage> {
     bool isCurrency = false,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
       ),
       child: Column(
@@ -531,26 +529,28 @@ class _PromotionsPageState extends State<PromotionsPage> {
                 ? const Color(0xFFEF5350)
                 : Colors.white38;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      decoration: BoxDecoration(
-        color: const Color(0xFF141722),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: voucher.isCurrentlyValid
-              ? const Color(0xFF42A5F5).withValues(alpha: 0.25)
-              : Colors.white.withValues(alpha: 0.06),
+    return GestureDetector(
+      onTap: () => _openVoucherDetail(voucher),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        decoration: BoxDecoration(
+          color: const Color(0xFF141722),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: voucher.isCurrentlyValid
+                ? const Color(0xFF42A5F5).withValues(alpha: 0.25)
+                : Colors.white.withValues(alpha: 0.06),
+          ),
         ),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Left Ticket Notch & Discount Stub
-              Container(
-                width: 90,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Left Ticket Notch & Discount Stub
+                Container(
+                  width: 78,
                 decoration: BoxDecoration(
                   color: voucher.isPercentage
                       ? const Color(0xFF42A5F5).withValues(alpha: 0.12)
@@ -714,55 +714,12 @@ class _PromotionsPageState extends State<PromotionsPage> {
                             ),
                           ),
 
-                          // More Popup
-                          PopupMenuButton<String>(
+                          // More Popup (Logout-style glassmorphism)
+                          IconButton(
                             icon: const Icon(Icons.more_vert_rounded, color: Colors.white54, size: 18),
                             padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(),
-                            color: const Color(0xFF1E2230),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                            onSelected: (val) {
-                              if (val == 'edit') {
-                                _openVoucherEditor(initialVoucher: voucher);
-                              } else if (val == 'delete') {
-                                _confirmDelete(voucher);
-                              } else if (val == 'copy') {
-                                Clipboard.setData(ClipboardData(text: voucher.code));
-                                showGlassToast(context, 'Kod "${voucher.code}" disalin!');
-                              }
-                            },
-                            itemBuilder: (ctx) => [
-                              const PopupMenuItem(
-                                value: 'copy',
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.copy_rounded, color: Colors.white70, size: 16),
-                                    SizedBox(width: 10),
-                                    Text('Salin Kod', style: TextStyle(color: Colors.white, fontSize: 13)),
-                                  ],
-                                ),
-                              ),
-                              const PopupMenuItem(
-                                value: 'edit',
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.edit_outlined, color: Colors.white70, size: 16),
-                                    SizedBox(width: 10),
-                                    Text('Sunting Baucar', style: TextStyle(color: Colors.white, fontSize: 13)),
-                                  ],
-                                ),
-                              ),
-                              const PopupMenuItem(
-                                value: 'delete',
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.delete_outline_rounded, color: Color(0xFFEF5350), size: 16),
-                                    SizedBox(width: 10),
-                                    Text('Padam', style: TextStyle(color: Color(0xFFEF5350), fontSize: 13)),
-                                  ],
-                                ),
-                              ),
-                            ],
+                            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                            onPressed: () => _showVoucherActionsPopup(voucher),
                           ),
                         ],
                       ),
@@ -855,6 +812,179 @@ class _PromotionsPageState extends State<PromotionsPage> {
               ),
             ],
           ),
+        ),
+      ),
+      ),
+    );
+  }
+
+  Future<void> _openVoucherDetail(VoucherModel voucher, {bool startInEditMode = false}) async {
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => VoucherDetailPage(
+          voucher: voucher,
+          startInEditMode: startInEditMode,
+        ),
+      ),
+    );
+    if (changed == true && mounted) {
+      _loadData();
+    }
+  }
+
+  void _showVoucherActionsPopup(VoucherModel voucher) {
+    showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierColor: Colors.black.withValues(alpha: 0.25),
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 340),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28.0),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0B0E1A).withValues(alpha: 0.40),
+                    borderRadius: BorderRadius.circular(28.0),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.20),
+                      width: 1.0,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.30),
+                        blurRadius: 28,
+                        offset: const Offset(0, 12),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF42A5F5).withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.35)),
+                            ),
+                            child: const HugeIcon(
+                              icon: HugeIcons.strokeRoundedTicket02,
+                              color: Color(0xFF42A5F5),
+                              size: 18,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  voucher.code,
+                                  style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                Text(
+                                  voucher.title,
+                                  style: const TextStyle(color: Colors.white60, fontSize: 11.5),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      _buildGlassActionTile(
+                        icon: HugeIcons.strokeRoundedQrCode,
+                        label: 'Lihat Butiran & QR',
+                        color: Colors.white,
+                        onTap: () {
+                          Navigator.of(ctx).pop();
+                          _openVoucherDetail(voucher);
+                        },
+                      ),
+                      const SizedBox(height: 6),
+                      _buildGlassActionTile(
+                        icon: HugeIcons.strokeRoundedCopy01,
+                        label: 'Salin Kod',
+                        color: Colors.white,
+                        onTap: () {
+                          Navigator.of(ctx).pop();
+                          Clipboard.setData(ClipboardData(text: voucher.code));
+                          showGlassToast(context, 'Kod "${voucher.code}" disalin!');
+                        },
+                      ),
+                      const SizedBox(height: 6),
+                      _buildGlassActionTile(
+                        icon: HugeIcons.strokeRoundedEdit02,
+                        label: 'Sunting Baucar',
+                        color: const Color(0xFF42A5F5),
+                        onTap: () {
+                          Navigator.of(ctx).pop();
+                          _openVoucherDetail(voucher, startInEditMode: true);
+                        },
+                      ),
+                      const SizedBox(height: 6),
+                      _buildGlassActionTile(
+                        icon: HugeIcons.strokeRoundedDelete02,
+                        label: 'Padam Baucar',
+                        color: const Color(0xFFEF5350),
+                        onTap: () {
+                          Navigator.of(ctx).pop();
+                          _confirmDelete(voucher);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGlassActionTile({
+    required List<List<dynamic>> icon,
+    required String label,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        ),
+        child: Row(
+          children: [
+            HugeIcon(icon: icon, color: color, size: 18),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(color: color, fontSize: 13.5, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -1158,7 +1288,7 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isEdit ? 'Sunting Baucar Promosi' : 'Cipta Baucar Standard E-Commerce',
+                        isEdit ? 'Sunting Baucar Promosi' : 'Cipta Baucar Promosi',
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 17,
@@ -1841,25 +1971,17 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
             children: [
               Icon(Icons.remove_red_eye_outlined, size: 14, color: badgeColor),
               const SizedBox(width: 6),
-              Text(
-                'PREVIEW TIKET BAUCAR PELANGGAN (LIVE)',
-                style: TextStyle(
-                  color: badgeColor,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0.8,
-                ),
-              ),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF44CF6C).withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: const Text(
-                  'Standard E-Commerce',
-                  style: TextStyle(color: Color(0xFF44CF6C), fontSize: 9, fontWeight: FontWeight.bold),
+              Expanded(
+                child: Text(
+                  'PREVIEW TIKET BAUCAR PELANGGAN',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: badgeColor,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 0.8,
+                  ),
                 ),
               ),
             ],

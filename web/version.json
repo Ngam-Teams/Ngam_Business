@@ -1,6 +1,6 @@
 {
-  "version": "1.0.170",
-  "build_number": 150,
-  "released_at": "2026-12-08T01:01:52Z",
-  "changelog": "Baiki aliran sebenar Buka/Tutup Syif Laci Tunai (buang data dummy, simpan status syif & wang runcit, elak auto-refresh padam kiraan juruwang, tambah input syiling & baiki susun atur supaya tiada overflow)"
+  "version": "1.0.171",
+  "build_number": 151,
+  "released_at": "2026-12-08T01:07:16Z",
+  "changelog": "Pindah butang Cipta Baucar ke kanan atas, compactkan UI Promosi, tambah halaman Butiran Baucar dengan kod QR & butang Sunting/Simpan (HugeIcons), gaya glassmorphism untuk menu tiga titik, dan buang label (LIVE) / Standard E-Commerce"
 }
