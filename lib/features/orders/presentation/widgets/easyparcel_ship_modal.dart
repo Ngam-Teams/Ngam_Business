@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -504,7 +505,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
           isExpanded: true,
           dropdownColor: const Color(0xFF141827),
           style: const TextStyle(color: Colors.white, fontSize: 12.5),
-          icon: Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white.withValues(alpha: 0.6), size: 18),
+          icon: HugeIcon(icon: HugeIcons.strokeRoundedArrowDown01, color: Colors.white.withValues(alpha: 0.6), size: 18),
           items: kMalaysiaStates.map((s) {
             return DropdownMenuItem<String>(
               value: s['code'],
@@ -519,10 +520,10 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
     );
   }
 
-  Widget _buildSectionTitle(String title, IconData icon) {
+  Widget _buildSectionTitle(String title, List<List<dynamic>> icon) {
     return Row(
       children: [
-        Icon(icon, size: 15, color: _epPink),
+        HugeIcon(icon: icon, size: 15, color: _epPink),
         const SizedBox(width: 6),
         Text(
           title,
@@ -627,7 +628,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                       Clipboard.setData(ClipboardData(text: hasAwb ? s.awbNumber! : (s.epOrderNo ?? '')));
                       showGlassToast(context, 'easyparcel.awb_copied'.tr());
                     },
-                    icon: const Icon(Icons.copy_rounded, color: Colors.white70, size: 18),
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedCopy01, color: Colors.white70, size: 18),
                   ),
                 ],
               ),
@@ -654,7 +655,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 onPressed: () => _openUrl(s.awbPdfUrl),
-                icon: const Icon(Icons.print_rounded, size: 17),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedPrinter, size: 17),
                 label: Text('easyparcel.print_awb'.tr()),
               ),
             if (hasAwb)
@@ -671,7 +672,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                         height: 14,
                         child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                       )
-                    : const Icon(Icons.refresh_rounded, size: 17),
+                    : const HugeIcon(icon: HugeIcons.strokeRoundedRefresh, size: 17),
                 label: Text('easyparcel.refresh_tracking'.tr()),
               ),
             if (s.trackingUrl != null && s.trackingUrl!.isNotEmpty)
@@ -682,7 +683,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 onPressed: () => _openUrl(s.trackingUrl),
-                icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedLinkSquare02, size: 16),
                 label: Text('easyparcel.open_tracking'.tr()),
               ),
             OutlinedButton.icon(
@@ -692,14 +693,14 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
               onPressed: _shareTrackingWhatsApp,
-              icon: const Icon(Icons.share_rounded, size: 16),
+              icon: const HugeIcon(icon: HugeIcons.strokeRoundedShare08, size: 16),
               label: Text('easyparcel.share_whatsapp'.tr()),
             ),
           ],
         ),
         if (s.trackingEvents.isNotEmpty) ...[
           const SizedBox(height: 16),
-          _buildSectionTitle('easyparcel.tracking_timeline'.tr(), Icons.local_shipping_rounded),
+          _buildSectionTitle('easyparcel.tracking_timeline'.tr(), HugeIcons.strokeRoundedDeliveryTruck01),
           const SizedBox(height: 8),
           ...s.trackingEvents.map((ev) {
             return Container(
@@ -715,7 +716,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                 children: [
                   const Padding(
                     padding: EdgeInsets.only(top: 4),
-                    child: Icon(Icons.circle, size: 8, color: _epPink),
+                    child: HugeIcon(icon: HugeIcons.strokeRoundedCircle, size: 8, color: _epPink),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -760,7 +761,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.verified_rounded, color: _epPink, size: 17),
+                const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkBadge01, color: _epPink, size: 17),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -846,13 +847,12 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                           ? Image.network(
                               _selectedRate!.courierLogo,
                               fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const Icon(
-                                Icons.local_shipping_rounded,
+                              errorBuilder: (_, __, ___) => const HugeIcon(icon: HugeIcons.strokeRoundedDeliveryTruck01,
                                 color: _epPink,
                                 size: 20,
                               ),
                             )
-                          : const Icon(Icons.local_shipping_rounded, color: _epPink, size: 20),
+                          : const HugeIcon(icon: HugeIcons.strokeRoundedDeliveryTruck01, color: _epPink, size: 20),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -910,7 +910,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.storefront_rounded, size: 13, color: Color(0xFF38BDF8)),
+                          const HugeIcon(icon: HugeIcons.strokeRoundedStore01, size: 13, color: Color(0xFF38BDF8)),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
@@ -925,7 +925,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                       const SizedBox(height: 5),
                       Row(
                         children: [
-                          const Icon(Icons.location_on_rounded, size: 13, color: _epPink),
+                          const HugeIcon(icon: HugeIcons.strokeRoundedLocation01, size: 13, color: _epPink),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
@@ -977,7 +977,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                             height: 16,
                             child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                           )
-                        : const Icon(Icons.print_rounded, size: 18),
+                        : const HugeIcon(icon: HugeIcons.strokeRoundedPrinter, size: 18),
                     label: Text(
                       _booking
                           ? 'easyparcel.booking_in_progress'.tr()
@@ -992,7 +992,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                 Center(
                   child: TextButton.icon(
                     onPressed: () => setState(() => _showFullForm = true),
-                    icon: const Icon(Icons.edit_outlined, size: 14, color: Colors.white70),
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedPencilEdit02, size: 14, color: Colors.white70),
                     label: Text(
                       'easyparcel.edit_details_btn'.tr(),
                       style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
@@ -1015,7 +1015,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.bolt_rounded, color: Color(0xFF34D399), size: 16),
+                const HugeIcon(icon: HugeIcons.strokeRoundedFlash, color: Color(0xFF34D399), size: 16),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -1032,7 +1032,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
           ),
         ],
         // Sender Details
-        _buildSectionTitle('easyparcel.sender_section'.tr(), Icons.storefront_rounded),
+        _buildSectionTitle('easyparcel.sender_section'.tr(), HugeIcons.strokeRoundedStore01),
         const SizedBox(height: 8),
         Row(
           children: [
@@ -1092,7 +1092,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
         const SizedBox(height: 16),
 
         // Receiver Details
-        _buildSectionTitle('easyparcel.receiver_section'.tr(), Icons.person_pin_circle_rounded),
+        _buildSectionTitle('easyparcel.receiver_section'.tr(), HugeIcons.strokeRoundedLocation01),
         const SizedBox(height: 8),
         Row(
           children: [
@@ -1152,7 +1152,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
         const SizedBox(height: 16),
 
         // Parcel details
-        _buildSectionTitle('easyparcel.parcel_section'.tr(), Icons.inventory_2_rounded),
+        _buildSectionTitle('easyparcel.parcel_section'.tr(), HugeIcons.strokeRoundedPackage),
         const SizedBox(height: 8),
         Row(
           children: [
@@ -1194,7 +1194,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                     height: 16,
                     child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                   )
-                : const Icon(Icons.search_rounded, size: 18),
+                : const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, size: 18),
             label: Text(
               _checkingRates ? 'easyparcel.checking_rates'.tr() : 'easyparcel.check_rates_btn'.tr(),
               style: const TextStyle(fontWeight: FontWeight.w700),
@@ -1214,7 +1214,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
           const SizedBox(height: 16),
           _buildSectionTitle(
             'easyparcel.select_courier'.tr(args: [_rates.length.toString()]),
-            Icons.local_shipping_outlined,
+            HugeIcons.strokeRoundedDeliveryTruck01,
           ),
           const SizedBox(height: 8),
           ..._rates.take(12).map((rate) {
@@ -1249,7 +1249,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                             width: 42,
                             height: 42,
                             color: Colors.white10,
-                            child: const Icon(Icons.local_shipping_rounded, color: Colors.white70, size: 20),
+                            child: const HugeIcon(icon: HugeIcons.strokeRoundedDeliveryTruck01, color: Colors.white70, size: 20),
                           ),
                         ),
                       ),
@@ -1321,7 +1321,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                       height: 16,
                       child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                     )
-                  : const Icon(Icons.check_circle_rounded, size: 18),
+                  : const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, size: 18),
               label: Text(
                 _booking
                     ? 'easyparcel.booking_in_progress'.tr()
@@ -1377,7 +1377,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: _epPink.withValues(alpha: 0.45)),
                         ),
-                        child: const Icon(Icons.local_shipping_rounded, color: _epPink, size: 22),
+                        child: const HugeIcon(icon: HugeIcons.strokeRoundedDeliveryTruck01, color: _epPink, size: 22),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -1401,7 +1401,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                       ),
                       IconButton(
                         onPressed: () => Navigator.pop(context, _shipment),
-                        icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white70),
                       ),
                     ],
                   ),

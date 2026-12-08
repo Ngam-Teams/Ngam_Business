@@ -1110,8 +1110,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      isValid ? Icons.check_circle_rounded : Icons.info_outline_rounded,
+                    HugeIcon(icon: isValid ? HugeIcons.strokeRoundedCheckmarkCircle02 : HugeIcons.strokeRoundedInformationCircle,
                       size: 12,
                       color: isValid ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
                     ),
@@ -1159,8 +1158,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.alternate_email_rounded,
+                  HugeIcon(icon: HugeIcons.strokeRoundedAt,
                     color: Color(0xFF42A5F5),
                     size: 18,
                   ),
@@ -1171,7 +1169,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
             prefixIconConstraints: const BoxConstraints(minWidth: 38),
             suffixIcon: rawHandle.isNotEmpty
                 ? IconButton(
-                    icon: const Icon(Icons.auto_fix_high_rounded, color: Colors.white38, size: 16),
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedMagicWand01, color: Colors.white38, size: 16),
                     tooltip: 'business_profile.handle_regen_tooltip'.tr(),
                     onPressed: () {
                       if (_nameController.text.trim().isNotEmpty) {
@@ -1214,7 +1212,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
           ),
           child: Row(
             children: [
-              const Icon(Icons.link_rounded, color: Color(0xFF42A5F5), size: 16),
+              const HugeIcon(icon: HugeIcons.strokeRoundedLink01, color: Color(0xFF42A5F5), size: 16),
               const SizedBox(width: 8),
               Expanded(
                 child: Text.rich(
@@ -1257,7 +1255,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                       color: Colors.white.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const Icon(Icons.copy_rounded, color: Colors.white70, size: 14),
+                    child: const HugeIcon(icon: HugeIcons.strokeRoundedCopy01, color: Colors.white70, size: 14),
                   ),
                 ),
             ],
@@ -1448,8 +1446,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                               ),
                             ),
                             const SizedBox(width: 4),
-                            Icon(
-                              Icons.arrow_forward_ios_rounded,
+                            HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01,
                               size: 11,
                               color: accent,
                             ),
@@ -1708,7 +1705,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
         ),
         child: Row(
           children: [
-            const Icon(Icons.shield_outlined, color: Color(0xFF42A5F5), size: 16),
+            const HugeIcon(icon: HugeIcons.strokeRoundedShield01, color: Color(0xFF42A5F5), size: 16),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -1759,8 +1756,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              isSelected ? Icons.check_circle_rounded : Icons.radio_button_off_rounded,
+            HugeIcon(icon: isSelected ? HugeIcons.strokeRoundedCheckmarkCircle02 : HugeIcons.strokeRoundedCircle,
               size: 15,
               color: isSelected ? color : Colors.white38,
             ),

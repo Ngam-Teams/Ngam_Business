@@ -210,8 +210,7 @@ class _LoginPageState extends State<LoginPage>
               color: const Color(0xFFEF4444).withValues(alpha: 0.2),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
-              Icons.error_outline_rounded,
+            child: const HugeIcon(icon: HugeIcons.strokeRoundedAlertCircle,
               color: Color(0xFFFF5252),
               size: 16,
             ),
@@ -262,7 +261,7 @@ class _LoginPageState extends State<LoginPage>
           ),
           title: const Row(
             children: [
-              Icon(Icons.verified_user_rounded, color: Color(0xFF00B0FF)),
+              HugeIcon(icon: HugeIcons.strokeRoundedSecurityCheck, color: Color(0xFF00B0FF)),
               SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -912,7 +911,7 @@ class _LoginPageState extends State<LoginPage>
                 keyboardType: TextInputType.emailAddress,
                 decoration: _inputDecoration(
                   hintText: 'admin@business.com',
-                  prefixIcon: Icons.email_outlined,
+                  prefixIcon: HugeIcons.strokeRoundedMail01,
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) return 'Sila masukkan e-mel';
@@ -955,7 +954,7 @@ class _LoginPageState extends State<LoginPage>
                 style: GoogleFonts.inter(color: textPrimary, fontSize: 13.5),
                 decoration: _inputDecoration(
                   hintText: '••••••••',
-                  prefixIcon: Icons.lock_outline,
+                  prefixIcon: HugeIcons.strokeRoundedLockPassword,
                   isPassword: true,
                   obscure: _obscurePassword,
                   onToggle: () => setState(() => _obscurePassword = !_obscurePassword),
@@ -1103,7 +1102,7 @@ class _LoginPageState extends State<LoginPage>
                         if (!showCategoryGrid && !isSearching) ...[
                           IconButton(
                             onPressed: () => setModalState(() => selectedGroup = null),
-                            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 18),
+                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedArrowLeft01, color: Colors.white, size: 18),
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
                           ),
@@ -1128,7 +1127,7 @@ class _LoginPageState extends State<LoginPage>
                         ),
                         IconButton(
                           onPressed: () => Navigator.of(ctx).pop(),
-                          icon: const Icon(Icons.close_rounded, color: Colors.white60, size: 20),
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white60, size: 20),
                         ),
                       ],
                     ),
@@ -1142,10 +1141,10 @@ class _LoginPageState extends State<LoginPage>
                       decoration: InputDecoration(
                         hintText: 'business_type.search_hint'.tr(),
                         hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
-                        prefixIcon: const Icon(Icons.search_rounded, color: Colors.white54, size: 19),
+                        prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.white54, size: 19),
                         suffixIcon: query.isNotEmpty
                             ? IconButton(
-                                icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 18),
+                                icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 18),
                                 onPressed: () {
                                   searchCtrl.clear();
                                   setModalState(() => query = '');
@@ -1226,8 +1225,7 @@ class _LoginPageState extends State<LoginPage>
                                             ),
                                           ),
                                           const Spacer(),
-                                          Icon(
-                                            Icons.chevron_right_rounded,
+                                          HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01,
                                             color: Colors.white.withValues(alpha: 0.35),
                                             size: 18,
                                           ),
@@ -1349,8 +1347,7 @@ class _LoginPageState extends State<LoginPage>
                                             ),
                                           ),
                                           if (selected)
-                                            const Icon(
-                                              Icons.check_circle_rounded,
+                                            const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02,
                                               color: brandGreen,
                                               size: 20,
                                             ),
@@ -1410,7 +1407,7 @@ class _LoginPageState extends State<LoginPage>
                 if (selectedItem != null)
                   HugeIcon(icon: selectedItem.icon, color: brandGreen, size: 18)
                 else
-                  const Icon(Icons.category_outlined, color: textSecondary, size: 18),
+                  const HugeIcon(icon: HugeIcons.strokeRoundedLayoutGrid, color: textSecondary, size: 18),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -1426,7 +1423,7 @@ class _LoginPageState extends State<LoginPage>
                     ),
                   ),
                 ),
-                const Icon(Icons.keyboard_arrow_down_rounded, color: textSecondary, size: 19),
+                const HugeIcon(icon: HugeIcons.strokeRoundedArrowDown01, color: textSecondary, size: 19),
               ],
             ),
           ),
@@ -1548,7 +1545,7 @@ class _LoginPageState extends State<LoginPage>
                       textCapitalization: TextCapitalization.words,
                       decoration: _inputDecoration(
                         hintText: 'e.g. My Awesome Shop',
-                        prefixIcon: Icons.storefront_outlined,
+                        prefixIcon: HugeIcons.strokeRoundedStore01,
                       ),
                       validator: (val) =>
                           (val == null || val.trim().isEmpty) ? 'Sila masukkan nama perniagaan' : null,
@@ -1576,7 +1573,7 @@ class _LoginPageState extends State<LoginPage>
                       keyboardType: TextInputType.emailAddress,
                       decoration: _inputDecoration(
                         hintText: 'admin@business.com',
-                        prefixIcon: Icons.email_outlined,
+                        prefixIcon: HugeIcons.strokeRoundedMail01,
                       ),
                       validator: (val) {
                         if (val == null || val.trim().isEmpty) return 'Sila masukkan e-mel';
@@ -1603,7 +1600,7 @@ class _LoginPageState extends State<LoginPage>
                       style: GoogleFonts.inter(color: textPrimary, fontSize: 13.5),
                       decoration: _inputDecoration(
                         hintText: '••••••••',
-                        prefixIcon: Icons.lock_outline,
+                        prefixIcon: HugeIcons.strokeRoundedLockPassword,
                         isPassword: true,
                         obscure: _regObscurePassword,
                         onToggle: () => setState(() => _regObscurePassword = !_regObscurePassword),
@@ -1847,7 +1844,7 @@ class _LoginPageState extends State<LoginPage>
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
-                        '✉️ Guna E-mel',
+                      'Guna E-mel',
                         textAlign: TextAlign.center,
                         style: GoogleFonts.inter(
                           fontSize: 11.5,
@@ -1873,7 +1870,7 @@ class _LoginPageState extends State<LoginPage>
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
-                        '📱 No. Telefon (Lupa E-mel)',
+                      'No. Telefon (Lupa E-mel)',
                         textAlign: TextAlign.center,
                         style: GoogleFonts.inter(
                           fontSize: 11.5,
@@ -1906,7 +1903,7 @@ class _LoginPageState extends State<LoginPage>
             keyboardType: _forgotMode == 'phone' ? TextInputType.phone : TextInputType.emailAddress,
             decoration: _inputDecoration(
               hintText: _forgotMode == 'phone' ? '0123456789 atau +6012...' : 'admin@business.com',
-              prefixIcon: _forgotMode == 'phone' ? Icons.phone_iphone_outlined : Icons.email_outlined,
+              prefixIcon: _forgotMode == 'phone' ? HugeIcons.strokeRoundedSmartPhone01 : HugeIcons.strokeRoundedMail01,
             ),
             validator: (val) {
               if (val == null || val.trim().isEmpty) {
@@ -1925,7 +1922,7 @@ class _LoginPageState extends State<LoginPage>
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                '💡 Kami akan mencari e-mel akaun anda dan menghantar pautan reset kata laluan secara percuma ke e-mel tersebut.',
+              'Kami akan mencari e-mel akaun anda dan menghantar pautan reset kata laluan secara percuma ke e-mel tersebut.',
                 style: GoogleFonts.inter(
                   fontSize: 11,
                   color: const Color(0xFF10B981),
@@ -1980,7 +1977,7 @@ class _LoginPageState extends State<LoginPage>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.arrow_back, size: 14, color: textSecondary),
+                  const HugeIcon(icon: HugeIcons.strokeRoundedArrowLeft01, size: 14, color: textSecondary),
                   const SizedBox(width: 6),
                   Text(
                     'Back to Sign In',
@@ -2134,7 +2131,7 @@ class _LoginPageState extends State<LoginPage>
 
   InputDecoration _inputDecoration({
     required String hintText,
-    IconData? prefixIcon,
+    List<List<dynamic>>? prefixIcon,
     bool isPassword = false,
     bool obscure = false,
     VoidCallback? onToggle,
@@ -2148,13 +2145,12 @@ class _LoginPageState extends State<LoginPage>
       filled: true,
       fillColor: Colors.white.withValues(alpha: 0.05),
       prefixIcon: prefixIcon != null
-          ? Icon(prefixIcon, color: textSecondary, size: 18)
+          ? HugeIcon(icon: prefixIcon, color: textSecondary, size: 18)
           : null,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       suffixIcon: isPassword
           ? IconButton(
-              icon: Icon(
-                obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+              icon: HugeIcon(icon: obscure ? HugeIcons.strokeRoundedViewOff : HugeIcons.strokeRoundedView,
                 color: textSecondary,
                 size: 18,
               ),

@@ -212,7 +212,7 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
             clipBehavior: Clip.antiAlias,
             child: item.imageUrl != null && item.imageUrl!.isNotEmpty
                 ? Image.network(item.imageUrl!, fit: BoxFit.cover)
-                : Icon(Icons.inventory_2_outlined, color: badgeColor, size: 22),
+                : HugeIcon(icon: HugeIcons.strokeRoundedPackage, color: badgeColor, size: 22),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -317,7 +317,7 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.search_rounded, color: Colors.white54, size: 19),
+                                const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.white54, size: 19),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: TextField(
@@ -342,7 +342,7 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                                 ),
                                 if (_searchQuery.isNotEmpty)
                                   IconButton(
-                                    icon: const Icon(Icons.clear, color: Colors.white54, size: 18),
+                                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 18),
                                     onPressed: () {
                                       _searchController.clear();
                                       setState(() => _searchQuery = '');
@@ -597,7 +597,7 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                                 color: const Color(0xFFF59E0B).withValues(alpha: 0.9),
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(Icons.star, color: Colors.white, size: 10),
+                              child: const HugeIcon(icon: HugeIcons.strokeRoundedStar, color: Colors.white, size: 10),
                             ),
                         ],
                       ),
@@ -622,7 +622,7 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               if (item.videoUrl != null && item.videoUrl!.isNotEmpty) ...[
-                                const Icon(Icons.play_circle_fill_rounded,
+                                const HugeIcon(icon: HugeIcons.strokeRoundedPlayCircle,
                                     color: Color(0xFF42A5F5), size: 12),
                                 if (item.galleryImages.length > 1)
                                   const SizedBox(width: 4),
@@ -631,7 +631,7 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(Icons.collections_rounded,
+                                    const HugeIcon(icon: HugeIcons.strokeRoundedImage02,
                                         color: Colors.white70, size: 11),
                                     const SizedBox(width: 3),
                                     Text(
@@ -755,7 +755,7 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                             ),
                           ),
                           IconButton(
-                            icon: const Icon(Icons.delete_outline_rounded, color: Colors.white38, size: 18),
+                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedDelete02, color: Colors.white38, size: 18),
                             onPressed: () => _deleteProduct(item),
                             constraints: const BoxConstraints(),
                             padding: EdgeInsets.zero,
@@ -1450,7 +1450,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                           ),
                         ),
                         IconButton(
-                          icon: const Icon(Icons.close, color: Colors.white54),
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54),
                           onPressed: () => Navigator.pop(context),
                         ),
                       ],
@@ -1575,8 +1575,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                           children: [
                             const Padding(
                               padding: EdgeInsets.only(top: 1),
-                              child: Icon(
-                                Icons.auto_awesome_rounded,
+                              child: HugeIcon(icon: HugeIcons.strokeRoundedSparkles,
                                 color: Color(0xFF42A5F5),
                                 size: 16,
                               ),
@@ -1664,7 +1663,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                             controller: _taxRateController,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
                             style: const TextStyle(color: Colors.white),
-                            decoration: _inputDecoration('Tax/SST Rate (%)', Icons.percent_rounded),
+                            decoration: _inputDecoration('Tax/SST Rate (%)', HugeIcons.strokeRoundedPercent),
                           ),
                         ),
                       ],
@@ -1682,7 +1681,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.trending_up, color: Color(0xFF10B981), size: 16),
+                            const HugeIcon(icon: HugeIcons.strokeRoundedTradeUp, color: Color(0xFF10B981), size: 16),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
@@ -1715,8 +1714,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                           ),
                           child: Row(
                             children: [
-                              const Icon(
-                                Icons.inventory_2_outlined,
+                              const HugeIcon(icon: HugeIcons.strokeRoundedPackage,
                                 color: Color(0xFF10B981),
                                 size: 15,
                               ),
@@ -1753,7 +1751,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                               value: _selectedUnit,
                               dropdownColor: const Color(0xFF1A1A28),
                               style: const TextStyle(color: Colors.white, fontSize: 14),
-                              decoration: _inputDecoration('Unit', Icons.scale_rounded),
+                              decoration: _inputDecoration('Unit', HugeIcons.strokeRoundedWeightScale01),
                               items: _unitOptions
                                   .map((u) => DropdownMenuItem(value: u, child: Text(u.toUpperCase())))
                                   .toList(),
@@ -1797,7 +1795,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                               style: const TextStyle(color: Colors.white),
                               decoration: _inputDecoration(
                                 'easyparcel.product_weight_label'.tr(),
-                                Icons.scale_outlined,
+                                HugeIcons.strokeRoundedWeightScale01,
                               ),
                             ),
                           ),
@@ -1806,7 +1804,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                             child: TextFormField(
                               controller: _barcodeController,
                               style: const TextStyle(color: Colors.white),
-                              decoration: _inputDecoration('Barcode / UPC', Icons.qr_code_scanner_rounded),
+                              decoration: _inputDecoration('Barcode / UPC', HugeIcons.strokeRoundedQrCode01),
                             ),
                           ),
                         ],
@@ -1935,7 +1933,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                             backgroundColor: const Color(0xFF42A5F5).withValues(alpha: 0.12),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                           ),
-                          icon: const Icon(Icons.add, color: Color(0xFF42A5F5), size: 15),
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Color(0xFF42A5F5), size: 15),
                           label: Text(
                             'products.add_variant'.tr(),
                             style: const TextStyle(color: Color(0xFF42A5F5), fontSize: 12, fontWeight: FontWeight.w600),
@@ -1949,7 +1947,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                               backgroundColor: const Color(0xFF8B5CF6).withValues(alpha: 0.16),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                             ),
-                            icon: const Icon(Icons.grid_view_rounded, color: Color(0xFFA78BFA), size: 15),
+                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedGridView, color: Color(0xFFA78BFA), size: 15),
                             label: Text(
                               'products.two_tier_matrix_btn'.tr(),
                               style: const TextStyle(color: Color(0xFFA78BFA), fontSize: 12, fontWeight: FontWeight.w600),
@@ -2016,7 +2014,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                         _buildSectionHeader('Toppings & Add-ons (${_modifiers.length})'),
                         TextButton.icon(
                           onPressed: _addModifierDialog,
-                          icon: const Icon(Icons.add, color: Color(0xFF42A5F5), size: 16),
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Color(0xFF42A5F5), size: 16),
                           label: const Text('Add Add-on', style: TextStyle(color: Color(0xFF42A5F5), fontSize: 12)),
                         ),
                       ],
@@ -2052,7 +2050,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Icon(Icons.error_outline_rounded,
+                            const HugeIcon(icon: HugeIcons.strokeRoundedAlertCircle,
                                 color: Colors.redAccent, size: 17),
                             const SizedBox(width: 8),
                             Expanded(
@@ -2205,7 +2203,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.edit_outlined, size: 13, color: Color(0xFF42A5F5)),
+              const HugeIcon(icon: HugeIcons.strokeRoundedPencilEdit02, size: 13, color: Color(0xFF42A5F5)),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
@@ -2223,7 +2221,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                 behavior: HitTestBehavior.opaque,
                 child: const Padding(
                   padding: EdgeInsets.all(2),
-                  child: Icon(Icons.close_rounded, size: 15, color: Colors.white54),
+                  child: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, size: 15, color: Colors.white54),
                 ),
               ),
             ],
@@ -2246,7 +2244,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
         children: [
           Row(
             children: [
-              const Icon(Icons.collections_rounded,
+              const HugeIcon(icon: HugeIcons.strokeRoundedImage02,
                   color: Color(0xFF42A5F5), size: 17),
               const SizedBox(width: 8),
               Expanded(
@@ -2267,7 +2265,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  icon: const Icon(Icons.add_photo_alternate_outlined,
+                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedImageAdd01,
                       color: Color(0xFF42A5F5), size: 16),
                   label: Text(
                     'products.add_photos'.tr(),
@@ -2356,7 +2354,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                             item.existingUrl!,
                             fit: BoxFit.cover,
                             errorBuilder: (_, __, ___) => const Center(
-                              child: Icon(Icons.broken_image_outlined,
+                              child: HugeIcon(icon: HugeIcons.strokeRoundedImageNotFound01,
                                   color: Colors.white38, size: 22),
                             ),
                           ),
@@ -2372,8 +2370,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                                 color: Colors.black.withValues(alpha: 0.68),
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(
-                                Icons.close_rounded,
+                              child: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01,
                                 color: Colors.white,
                                 size: 13,
                               ),
@@ -2443,7 +2440,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
         children: [
           Row(
             children: [
-              const Icon(Icons.video_library_rounded,
+              const HugeIcon(icon: HugeIcons.strokeRoundedVideoReplay,
                   color: Color(0xFFA78BFA), size: 17),
               const SizedBox(width: 8),
               Expanded(
@@ -2516,8 +2513,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                         color: const Color(0xFF8B5CF6).withValues(alpha: 0.16),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(
-                        Icons.videocam_rounded,
+                      child: const HugeIcon(icon: HugeIcons.strokeRoundedVideo01,
                         color: Color(0xFFA78BFA),
                         size: 22,
                       ),
@@ -2546,7 +2542,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                         ],
                       ),
                     ),
-                    const Icon(Icons.chevron_right_rounded,
+                    const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01,
                         color: Colors.white38, size: 20),
                   ],
                 ),
@@ -2579,7 +2575,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                       Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.play_circle_filled_rounded,
+                          const HugeIcon(icon: HugeIcons.strokeRoundedPlayCircle,
                               color: Color(0xFFA78BFA), size: 36),
                           const SizedBox(height: 6),
                           Padding(
@@ -2616,10 +2612,10 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                             shape: BoxShape.circle,
                             border: Border.all(color: Colors.white24),
                           ),
-                          child: Icon(
-                            _videoPlaying
-                                ? Icons.pause_rounded
-                                : Icons.play_arrow_rounded,
+                          child: HugeIcon(
+                            icon: _videoPlaying
+                                ? HugeIcons.strokeRoundedPause
+                                : HugeIcons.strokeRoundedPlay,
                             color: Colors.white,
                             size: 26,
                           ),
@@ -3306,8 +3302,7 @@ class _TwoTierVariantMatrixDialogState
                           width: current == null ? 2 : 1,
                         ),
                       ),
-                      child: const Icon(
-                        Icons.block_rounded,
+                      child: const HugeIcon(icon: HugeIcons.strokeRoundedUnavailable,
                         color: Colors.white54,
                         size: 20,
                       ),
@@ -3445,8 +3440,7 @@ class _TwoTierVariantMatrixDialogState
                     padding: const EdgeInsets.fromLTRB(18, 16, 10, 10),
                     child: Row(
                       children: [
-                        const Icon(
-                          Icons.grid_view_rounded,
+                        const HugeIcon(icon: HugeIcons.strokeRoundedGridView,
                           color: Color(0xFFA78BFA),
                           size: 20,
                         ),
@@ -3475,8 +3469,7 @@ class _TwoTierVariantMatrixDialogState
                         ),
                         IconButton(
                           onPressed: () => Navigator.pop(context),
-                          icon: const Icon(
-                            Icons.close_rounded,
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01,
                             color: Colors.white54,
                           ),
                         ),
@@ -3563,8 +3556,7 @@ class _TwoTierVariantMatrixDialogState
                                           backgroundImage: NetworkImage(thumb),
                                         )
                                       : (widget.galleryUrls.isNotEmpty
-                                          ? const Icon(
-                                              Icons.image_outlined,
+                                          ? const HugeIcon(icon: HugeIcons.strokeRoundedImage01,
                                               size: 14,
                                               color: Color(0xFF42A5F5),
                                             )
@@ -3620,8 +3612,7 @@ class _TwoTierVariantMatrixDialogState
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                 ),
-                                icon: const Icon(
-                                  Icons.checkroom_rounded,
+                                icon: const HugeIcon(icon: HugeIcons.strokeRoundedHanger,
                                   size: 14,
                                   color: Color(0xFFA78BFA),
                                 ),

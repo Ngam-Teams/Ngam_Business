@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -349,7 +350,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
             context,
             'Tempahan Baru Diterima!',
             type: GlassToastType.success,
-            customIcon: Icons.calendar_month_rounded,
+            customIcon: HugeIcons.strokeRoundedCalendar03,
           );
         }
       }
@@ -629,10 +630,10 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
     final message = '''
 Salam sejahtera ${appt['customerName']},
 Peringatan tempahan anda bersama kami:
-📅 Tarikh & Masa: ${appt['dateTime']}
-🔖 Perkhidmatan / Meja: ${appt['service']}
-👤 Kakitangan / Ruang: ${appt['staff']}
-💰 Jumlah: RM ${(appt['price'] as double).toStringAsFixed(2)}
+ Tarikh & Masa: ${appt['dateTime']}
+ Perkhidmatan / Meja: ${appt['service']}
+ Kakitangan / Ruang: ${appt['staff']}
+ Jumlah: RM ${(appt['price'] as double).toStringAsFixed(2)}
 
 Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
 ''';
@@ -647,7 +648,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
   }
 
   Widget _buildDetailRow({
-    required IconData icon,
+    required List<List<dynamic>> icon,
     required String label,
     required String value,
     Color? valueColor,
@@ -657,7 +658,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Icon(icon, size: 16, color: Colors.white54),
+        HugeIcon(icon: icon, size: 16, color: Colors.white54),
         const SizedBox(width: 10),
         Text(
           label,
@@ -717,7 +718,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
               ),
               const SizedBox(height: 12),
               ...staffList.map((s) => ListTile(
-                leading: const Icon(Icons.person_pin_rounded, color: Color(0xFF42A5F5)),
+                leading: const HugeIcon(icon: HugeIcons.strokeRoundedLocation01, color: Color(0xFF42A5F5)),
                 title: Text(s['name'] ?? 'Krew', style: const TextStyle(color: Colors.white)),
                 subtitle: Text((s['role'] ?? 'krew').toString().toUpperCase(), style: const TextStyle(color: Colors.white54, fontSize: 11)),
                 onTap: () => Navigator.pop(ctx, s),
@@ -1029,7 +1030,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                                   ),
                                 ),
                                 const SizedBox(width: 6),
-                                const Icon(Icons.copy_rounded, size: 14, color: Color(0xFF42A5F5)),
+                                const HugeIcon(icon: HugeIcons.strokeRoundedCopy01, size: 14, color: Color(0xFF42A5F5)),
                               ],
                             ),
                           ),
@@ -1073,7 +1074,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                             shape: BoxShape.circle,
                           ),
                           child: const Center(
-                            child: Icon(Icons.person_rounded, color: Color(0xFF42A5F5), size: 24),
+                            child: HugeIcon(icon: HugeIcons.strokeRoundedUser, color: Color(0xFF42A5F5), size: 24),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -1101,12 +1102,12 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                           ),
                         ),
                         IconButton(
-                          icon: const Icon(Icons.phone_outlined, color: Colors.blueAccent, size: 20),
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedCall, color: Colors.blueAccent, size: 20),
                           tooltip: 'Panggil Telefon',
                           onPressed: () => _callCustomer(phone),
                         ),
                         IconButton(
-                          icon: const Icon(Icons.chat_bubble_outline_rounded, color: Color(0xFF25D366), size: 20),
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedMessage01, color: Color(0xFF25D366), size: 20),
                           tooltip: 'WhatsApp Peringatan',
                           onPressed: () => _sendWhatsAppReminder(appt),
                         ),
@@ -1127,19 +1128,19 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                     child: Column(
                       children: [
                         _buildDetailRow(
-                          icon: Icons.bookmark_border_rounded,
+                          icon: HugeIcons.strokeRoundedBookmark01,
                           label: 'Perkhidmatan',
                           value: service,
                         ),
                         const Divider(color: Colors.white10, height: 20),
                         _buildDetailRow(
-                          icon: Icons.calendar_today_rounded,
+                          icon: HugeIcons.strokeRoundedCalendar03,
                           label: 'Tarikh & Masa',
                           value: dateTime,
                         ),
                         const Divider(color: Colors.white10, height: 20),
                         _buildDetailRow(
-                          icon: Icons.badge_outlined,
+                          icon: HugeIcons.strokeRoundedUserIdVerification,
                           label: 'Kakitangan / Staf',
                           value: staff,
                           trailing: InkWell(
@@ -1161,13 +1162,13 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                         ),
                         const Divider(color: Colors.white10, height: 20),
                         _buildDetailRow(
-                          icon: Icons.group_outlined,
+                          icon: HugeIcons.strokeRoundedUserGroup,
                           label: 'Bilangan Pax',
                           value: '$pax Orang',
                         ),
                         const Divider(color: Colors.white10, height: 20),
                         _buildDetailRow(
-                          icon: Icons.payments_outlined,
+                          icon: HugeIcons.strokeRoundedMoney03,
                           label: 'Jumlah Harga',
                           value: 'RM ${price.toStringAsFixed(2)}',
                           valueColor: const Color(0xFF44CF6C),
@@ -1175,13 +1176,13 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                         ),
                         const Divider(color: Colors.white10, height: 20),
                         _buildDetailRow(
-                          icon: Icons.account_balance_wallet_outlined,
+                          icon: HugeIcons.strokeRoundedWallet01,
                           label: 'Kaedah Bayaran',
                           value: paymentMethod,
                         ),
                         const Divider(color: Colors.white10, height: 20),
                         _buildDetailRow(
-                          icon: Icons.verified_outlined,
+                          icon: HugeIcons.strokeRoundedCheckmarkBadge01,
                           label: 'Status Bayaran',
                           value: appt['payment_status'] == 'paid'
                               ? 'SUDAH DIBAYAR PENUH ONLINE'
@@ -1212,7 +1213,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                         children: [
                           const Row(
                             children: [
-                              Icon(Icons.notes_rounded, size: 16, color: Colors.white54),
+                              HugeIcon(icon: HugeIcons.strokeRoundedNote, size: 16, color: Colors.white54),
                               SizedBox(width: 6),
                               Text(
                                 'Catatan / Nota Pelanggan:',
@@ -1252,7 +1253,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.warning_amber_rounded, color: Colors.orangeAccent, size: 22),
+                              const HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: Colors.orangeAccent, size: 22),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
@@ -1281,7 +1282,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                                 Navigator.pop(modalCtx);
                                 _openDisputeRoomForAppointment(appt);
                               },
-                              icon: const Icon(Icons.forum_rounded, size: 17),
+                              icon: const HugeIcon(icon: HugeIcons.strokeRoundedMessageMultiple01, size: 17),
                               label: Text(
                                 'dispute.open_room_btn'.tr(),
                                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5),
@@ -1344,7 +1345,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                                 Navigator.pop(modalCtx);
                                 _payAppointmentAtPos(appt);
                               },
-                              icon: const Icon(Icons.bolt_rounded, size: 18),
+                              icon: const HugeIcon(icon: HugeIcons.strokeRoundedFlash, size: 18),
                               label: const Text('Bayar POS', style: TextStyle(fontWeight: FontWeight.bold)),
                             ),
                           ),
@@ -1362,7 +1363,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                                 Navigator.pop(modalCtx);
                                 _updateStatus(appt, AppointmentStatus.inProgress);
                               },
-                              icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
+                              icon: const HugeIcon(icon: HugeIcons.strokeRoundedQrCode01, size: 18),
                               label: const Text('Check-In Hadir', style: TextStyle(fontWeight: FontWeight.bold)),
                             ),
                           ),
@@ -1380,7 +1381,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                               Navigator.pop(modalCtx);
                               _updateStatus(appt, AppointmentStatus.completed);
                             },
-                            icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
+                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, size: 18),
                             label: const Text('Tanda Selesai', style: TextStyle(fontWeight: FontWeight.bold)),
                           ),
                         ),
@@ -1500,7 +1501,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                       hintText: 'Cth: 01115892468',
                       hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
                       labelStyle: const TextStyle(color: Colors.white70),
-                      prefixIcon: const Icon(Icons.phone_rounded, color: Color(0xFF25D366), size: 18),
+                      prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedCall, color: Color(0xFF25D366), size: 18),
                       filled: true,
                       fillColor: Colors.white.withValues(alpha: 0.05),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
@@ -1764,7 +1765,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                       child: const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.check_circle_outline_rounded, size: 18),
+                          HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, size: 18),
                           SizedBox(width: 8),
                           Text('Sahkan Tempahan', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                         ],
@@ -1845,7 +1846,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                               child: const Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.qr_code_scanner_rounded, color: Color(0xFF42A5F5), size: 17),
+                                  HugeIcon(icon: HugeIcons.strokeRoundedQrCode01, color: Color(0xFF42A5F5), size: 17),
                                   SizedBox(width: 6),
                                   Flexible(
                                     child: Text(
@@ -1890,7 +1891,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.add_rounded, color: Colors.white, size: 17),
+                                const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Colors.white, size: 17),
                                 const SizedBox(width: 4),
                                 Text(
                                   'appointments.new_booking'.tr(),
@@ -1970,7 +1971,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Icon(Icons.calendar_today_outlined, size: 48, color: Colors.white.withValues(alpha: 0.3)),
+                                        HugeIcon(icon: HugeIcons.strokeRoundedCalendar03, size: 48, color: Colors.white.withValues(alpha: 0.3)),
                                         const SizedBox(height: 14),
                                         const Text(
                                           'Tiada tempahan dijumpai',
@@ -2025,7 +2026,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                                           ),
                                         ),
                                         const SizedBox(width: 4),
-                                        const Icon(Icons.arrow_forward_ios_rounded, size: 12, color: Colors.white38),
+                                        const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, size: 12, color: Colors.white38),
                                       ],
                                     ),
                                   Container(
@@ -2061,7 +2062,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                               const SizedBox(height: 4),
                               Row(
                                 children: [
-                                  const Icon(Icons.bookmark_border_rounded, size: 15, color: Color(0xFF42A5F5)),
+                                  const HugeIcon(icon: HugeIcons.strokeRoundedBookmark01, size: 15, color: Color(0xFF42A5F5)),
                                   const SizedBox(width: 6),
                                   Expanded(
                                     child: Text(
@@ -2074,7 +2075,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                               const SizedBox(height: 4),
                               Row(
                                 children: [
-                                  const Icon(Icons.access_time_rounded, size: 14, color: Colors.white54),
+                                  const HugeIcon(icon: HugeIcons.strokeRoundedClock01, size: 14, color: Colors.white54),
                                   const SizedBox(width: 6),
                                   Flexible(
                                     child: Text(
@@ -2085,7 +2086,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                                     ),
                                   ),
                                   const SizedBox(width: 12),
-                                  const Icon(Icons.person_outline_rounded, size: 14, color: Colors.white54),
+                                  const HugeIcon(icon: HugeIcons.strokeRoundedUser, size: 14, color: Colors.white54),
                                   const SizedBox(width: 4),
                                   Flexible(
                                     child: Text(
@@ -2126,7 +2127,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                                     ),
                                     child: Row(
                                       children: [
-                                        const Icon(Icons.forum_rounded, color: Colors.orangeAccent, size: 18),
+                                        const HugeIcon(icon: HugeIcons.strokeRoundedMessageMultiple01, color: Colors.orangeAccent, size: 18),
                                         const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
@@ -2134,7 +2135,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                                             style: const TextStyle(color: Colors.orangeAccent, fontSize: 11.5, fontWeight: FontWeight.w700),
                                           ),
                                         ),
-                                        const Icon(Icons.arrow_forward_ios_rounded, size: 12, color: Colors.orangeAccent),
+                                        const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, size: 12, color: Colors.orangeAccent),
                                       ],
                                     ),
                                   ),
@@ -2165,12 +2166,12 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                                   Row(
                                     children: [
                                       IconButton(
-                                        icon: const Icon(Icons.phone_outlined, color: Colors.blueAccent, size: 19),
+                                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedCall, color: Colors.blueAccent, size: 19),
                                         onPressed: () => _callCustomer(appt['phone']),
                                         tooltip: 'Panggil Telefon',
                                       ),
                                       IconButton(
-                                        icon: const Icon(Icons.forum_outlined, color: Color(0xFF38BDF8), size: 19),
+                                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedMessageMultiple01, color: Color(0xFF38BDF8), size: 19),
                                         onPressed: () {
                                           final custId = (appt['customer_id'] ?? appt['user_id'] ?? '').toString().trim();
                                           context.push(
@@ -2186,7 +2187,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                                         tooltip: 'inbox.title'.tr(),
                                       ),
                                       IconButton(
-                                        icon: const Icon(Icons.chat_bubble_outline_rounded, color: Color(0xFF25D366), size: 19),
+                                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedMessage01, color: Color(0xFF25D366), size: 19),
                                         onPressed: () => _sendWhatsAppReminder(appt),
                                         tooltip: 'Hantar WhatsApp Peringatan',
                                       ),
@@ -2212,7 +2213,7 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                                               elevation: 0,
                                             ),
                                             onPressed: () => _payAppointmentAtPos(appt),
-                                            icon: const Icon(Icons.bolt_rounded, size: 15),
+                                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedFlash, size: 15),
                                             label: const Text('Bayar POS', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5)),
                                           ),
                                           const SizedBox(width: 6),

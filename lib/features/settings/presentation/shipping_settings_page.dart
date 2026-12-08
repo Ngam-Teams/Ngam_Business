@@ -304,7 +304,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
   }
 
   Widget _buildSectionTitle({
-    required IconData icon,
+    required List<List<dynamic>> icon,
     required Color accent,
     required String title,
     String? subtitle,
@@ -321,7 +321,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
             borderRadius: BorderRadius.circular(11),
             border: Border.all(color: accent.withValues(alpha: 0.35)),
           ),
-          child: Icon(icon, color: accent, size: 18),
+          child: HugeIcon(icon: icon, color: accent, size: 18),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -399,7 +399,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                     ),
                   ],
                 ),
-                child: const Icon(Icons.local_shipping_rounded, color: Colors.white, size: 23),
+                child: const HugeIcon(icon: HugeIcons.strokeRoundedDeliveryTruck01, color: Colors.white, size: 23),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -449,14 +449,14 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                     ? 'shipping_settings.status_active'.tr()
                     : 'shipping_settings.status_off'.tr(),
                 color: _isEnabled ? _emerald : Colors.white54,
-                icon: _isEnabled ? Icons.check_circle_rounded : Icons.pause_circle_outline_rounded,
+                icon: _isEnabled ? HugeIcons.strokeRoundedCheckmarkCircle02 : HugeIcons.strokeRoundedPauseCircle,
               ),
               _statusPill(
                 label: _useCustomKey
                     ? 'shipping_settings.mode_custom_badge'.tr()
                     : 'shipping_settings.mode_platform_badge'.tr(),
                 color: _sky,
-                icon: Icons.bolt_rounded,
+                icon: HugeIcons.strokeRoundedFlash,
               ),
               if (_isEnabled)
                 _statusPill(
@@ -464,7 +464,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                     args: [_enabledCourierCount.toString(), kMalaysiaCouriers.length.toString()],
                   ),
                   color: _epPink,
-                  icon: Icons.verified_user_outlined,
+                  icon: HugeIcons.strokeRoundedSecurityCheck,
                 ),
             ],
           ),
@@ -476,7 +476,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
   Widget _statusPill({
     required String label,
     required Color color,
-    required IconData icon,
+    required List<List<dynamic>> icon,
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -488,7 +488,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 13, color: color),
+          HugeIcon(icon: icon, size: 13, color: color),
           const SizedBox(width: 5),
           Flexible(
             child: Text(
@@ -512,7 +512,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
       required String id,
       required String title,
       required String desc,
-      required IconData icon,
+      required List<List<dynamic>> icon,
       String? badge,
     }) {
       final selected = _checkoutMode == id;
@@ -535,8 +535,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                selected ? Icons.check_circle_rounded : Icons.radio_button_off_rounded,
+              HugeIcon(icon: selected ? HugeIcons.strokeRoundedCheckmarkCircle02 : HugeIcons.strokeRoundedCircle,
                 color: selected ? _epPink : Colors.white38,
                 size: 20,
               ),
@@ -550,7 +549,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                       runSpacing: 4,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Icon(icon, size: 15, color: selected ? const Color(0xFFF472B6) : Colors.white70),
+                        HugeIcon(icon: icon, size: 15, color: selected ? const Color(0xFFF472B6) : Colors.white70),
                         Text(
                           title,
                           style: const TextStyle(
@@ -600,7 +599,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildSectionTitle(
-            icon: Icons.tune_rounded,
+            icon: HugeIcons.strokeRoundedFilterHorizontal,
             accent: _epPink,
             title: 'shipping_settings.checkout_mode_title'.tr(),
             subtitle: 'shipping_settings.checkout_mode_subtitle'.tr(),
@@ -612,14 +611,14 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                 id: 'customer_choice',
                 title: 'shipping_settings.mode_customer_choice'.tr(),
                 desc: 'shipping_settings.mode_customer_choice_desc'.tr(),
-                icon: Icons.touch_app_rounded,
+                icon: HugeIcons.strokeRoundedTap01,
                 badge: 'shipping_settings.recommended_badge'.tr(),
               );
               final tileB = optionTile(
                 id: 'auto_best',
                 title: 'shipping_settings.mode_auto_best'.tr(),
                 desc: 'shipping_settings.mode_auto_best_desc'.tr(),
-                icon: Icons.auto_awesome_rounded,
+                icon: HugeIcons.strokeRoundedSparkles,
               );
               if (constraints.maxWidth >= 560) {
                 return Row(
@@ -646,7 +645,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
   }
 
   Widget _buildServiceModeCard() {
-    Widget modeChip(String id, String label, IconData icon) {
+    Widget modeChip(String id, String label, List<List<dynamic>> icon) {
       final active = _serviceMode == id;
       return InkWell(
         onTap: () => setState(() => _serviceMode = id),
@@ -666,7 +665,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 14, color: active ? _sky : Colors.white60),
+              HugeIcon(icon: icon, size: 14, color: active ? _sky : Colors.white60),
               const SizedBox(width: 6),
               Text(
                 label,
@@ -687,7 +686,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildSectionTitle(
-            icon: Icons.inventory_2_outlined,
+            icon: HugeIcons.strokeRoundedPackage,
             accent: _sky,
             title: 'shipping_settings.service_mode_title'.tr(),
             subtitle: 'shipping_settings.service_mode_subtitle'.tr(),
@@ -697,9 +696,9 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              modeChip('all', 'shipping_settings.service_all'.tr(), Icons.all_inclusive_rounded),
-              modeChip('pickup', 'shipping_settings.service_pickup'.tr(), Icons.directions_car_rounded),
-              modeChip('dropoff', 'shipping_settings.service_dropoff'.tr(), Icons.storefront_rounded),
+              modeChip('all', 'shipping_settings.service_all'.tr(), HugeIcons.strokeRoundedInfinity01),
+              modeChip('pickup', 'shipping_settings.service_pickup'.tr(), HugeIcons.strokeRoundedCar01),
+              modeChip('dropoff', 'shipping_settings.service_dropoff'.tr(), HugeIcons.strokeRoundedStore01),
             ],
           ),
         ],
@@ -713,7 +712,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildSectionTitle(
-            icon: Icons.shield_outlined,
+            icon: HugeIcons.strokeRoundedShield01,
             accent: _emerald,
             title: 'shipping_settings.couriers_title'.tr(),
             subtitle: 'shipping_settings.couriers_subtitle'.tr(),
@@ -726,13 +725,13 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
             children: [
               _presetButton(
                 label: 'shipping_settings.preset_trusted'.tr(),
-                icon: Icons.verified_rounded,
+                icon: HugeIcons.strokeRoundedCheckmarkBadge01,
                 color: _emerald,
                 onTap: _applyTrustedPreset,
               ),
               _presetButton(
                 label: 'shipping_settings.preset_enable_all'.tr(),
-                icon: Icons.done_all_rounded,
+                icon: HugeIcons.strokeRoundedTickDouble01,
                 color: _sky,
                 onTap: _enableAllCouriers,
               ),
@@ -748,7 +747,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.star_rounded, color: _amber, size: 16),
+                const HugeIcon(icon: HugeIcons.strokeRoundedStar, color: _amber, size: 16),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -863,8 +862,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                     IconButton(
                       visualDensity: VisualDensity.compact,
                       tooltip: 'shipping_settings.set_preferred_tooltip'.tr(),
-                      icon: Icon(
-                        isPreferred ? Icons.star_rounded : Icons.star_outline_rounded,
+                      icon: HugeIcon(icon: isPreferred ? HugeIcons.strokeRoundedStar : HugeIcons.strokeRoundedStar,
                         color: isPreferred ? _amber : Colors.white38,
                         size: 20,
                       ),
@@ -905,7 +903,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
 
   Widget _presetButton({
     required String label,
-    required IconData icon,
+    required List<List<dynamic>> icon,
     required Color color,
     required VoidCallback onTap,
   }) {
@@ -922,7 +920,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 13, color: color),
+            HugeIcon(icon: icon, size: 13, color: color),
             const SizedBox(width: 5),
             Text(
               label,
@@ -944,7 +942,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildSectionTitle(
-            icon: Icons.location_on_outlined,
+            icon: HugeIcons.strokeRoundedLocation01,
             accent: _epPink,
             title: 'shipping_settings.pickup_title'.tr(),
             subtitle: 'shipping_settings.pickup_subtitle'.tr(),
@@ -953,7 +951,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
           Align(
             alignment: Alignment.centerLeft,
             child: _presetButton(
-              icon: Icons.store_mall_directory_outlined,
+              icon: HugeIcons.strokeRoundedStore01,
               label: 'shipping_settings.use_store_profile_btn'.tr(),
               color: _sky,
               onTap: _applyBusinessProfileAddress,
@@ -1057,7 +1055,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Row(
                 children: [
-                  Icon(Icons.vpn_key_outlined, size: 17, color: Colors.white.withValues(alpha: 0.65)),
+                  HugeIcon(icon: HugeIcons.strokeRoundedKey01, size: 17, color: Colors.white.withValues(alpha: 0.65)),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -1071,8 +1069,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                       ),
                     ),
                   ),
-                  Icon(
-                    _showAdvancedCustom ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+                  HugeIcon(icon: _showAdvancedCustom ? HugeIcons.strokeRoundedArrowUp01 : HugeIcons.strokeRoundedArrowDown01,
                     color: Colors.white54,
                   ),
                 ],
@@ -1139,7 +1136,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                           height: 14,
                           child: CircularProgressIndicator(strokeWidth: 2, color: _sky),
                         )
-                      : const Icon(Icons.verified_outlined, size: 16),
+                      : const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkBadge01, size: 16),
                   label: Text('easyparcel.test_connection_btn'.tr()),
                 ),
               ),
@@ -1168,7 +1165,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                 height: 18,
                 child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
               )
-            : const Icon(Icons.save_rounded, size: 20),
+            : const HugeIcon(icon: HugeIcons.strokeRoundedFloppyDisk, size: 20),
         label: Text(
           'shipping_settings.save_btn'.tr(),
           style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800),

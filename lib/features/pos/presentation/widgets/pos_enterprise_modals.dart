@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:hugeicons/hugeicons.dart';
 import '../../../../core/utils/business_industry_helper.dart';
 import '../../../../core/utils/file_saver/file_saver.dart';
 import '../../../../core/utils/ngam_ref.dart';
@@ -286,7 +287,7 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
                     color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.tune_rounded, color: Color(0xFF42A5F5), size: 20),
+                  child: const HugeIcon(icon: HugeIcons.strokeRoundedFilterHorizontal, color: Color(0xFF42A5F5), size: 20),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -314,7 +315,7 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
                 ),
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 20),
+                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 20),
                 ),
               ],
             ),
@@ -452,7 +453,7 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
                               '$mName (+RM ${mPrice.toStringAsFixed(2)})',
                               style: const TextStyle(color: Color(0xFF00C853), fontSize: 11.5, fontWeight: FontWeight.bold),
                             ),
-                            deleteIcon: const Icon(Icons.close, size: 14, color: Color(0xFF00C853)),
+                            deleteIcon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, size: 14, color: Color(0xFF00C853)),
                             onDeleted: () => _toggleModifier(m),
                           );
                         }).toList(),
@@ -505,7 +506,7 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
                           style: IconButton.styleFrom(
                             backgroundColor: const Color(0xFF00C853).withValues(alpha: 0.2),
                           ),
-                          icon: const Icon(Icons.add_rounded, color: Color(0xFF00C853), size: 18),
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Color(0xFF00C853), size: 18),
                         ),
                       ],
                     ),
@@ -561,7 +562,7 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
                       children: [
                         IconButton(
                           onPressed: _quantity > 1 ? () => setState(() => _quantity--) : null,
-                          icon: const Icon(Icons.remove_rounded, color: Colors.white, size: 16),
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedRemove01, color: Colors.white, size: 16),
                           constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
                           padding: EdgeInsets.zero,
                         ),
@@ -574,7 +575,7 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
                         ),
                         IconButton(
                           onPressed: () => setState(() => _quantity++),
-                          icon: const Icon(Icons.add_rounded, color: Colors.white, size: 16),
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Colors.white, size: 16),
                           constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
                           padding: EdgeInsets.zero,
                         ),
@@ -665,7 +666,7 @@ class PosHeldOrdersModal extends StatelessWidget {
                     color: Colors.amber.withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.pause_circle_filled_rounded, color: Colors.amber, size: 22),
+                  child: const HugeIcon(icon: HugeIcons.strokeRoundedPauseCircle, color: Colors.amber, size: 22),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -685,7 +686,7 @@ class PosHeldOrdersModal extends StatelessWidget {
                 ),
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded, color: Colors.white54),
+                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54),
                 ),
               ],
             ),
@@ -697,7 +698,7 @@ class PosHeldOrdersModal extends StatelessWidget {
                 child: Center(
                   child: Column(
                     children: [
-                      Icon(Icons.receipt_long_rounded, color: Colors.white24, size: 48),
+                      HugeIcon(icon: HugeIcons.strokeRoundedInvoice01, color: Colors.white24, size: 48),
                       SizedBox(height: 12),
                       Text(
                         'Tiada Pesanan Ditahan',
@@ -828,7 +829,7 @@ class PosHeldOrdersModal extends StatelessWidget {
                                 children: [
                                   TextButton.icon(
                                     onPressed: () => onDelete(h),
-                                    icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 16),
+                                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedDelete02, color: Colors.redAccent, size: 16),
                                     label: const Text('Padam', style: TextStyle(color: Colors.redAccent, fontSize: 12)),
                                   ),
                                   const SizedBox(width: 6),
@@ -843,7 +844,7 @@ class PosHeldOrdersModal extends StatelessWidget {
                                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                     ),
-                                    icon: const Icon(Icons.play_arrow_rounded, size: 16),
+                                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedPlay, size: 16),
                                     label: const Text('Sambung / Bayar', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                                   ),
                                 ],
@@ -949,7 +950,7 @@ class _PosManualDiscountModalState extends State<PosManualDiscountModal> {
       ),
       title: const Row(
         children: [
-          Icon(Icons.discount_rounded, color: Color(0xFF00C853), size: 22),
+          HugeIcon(icon: HugeIcons.strokeRoundedDiscount, color: Color(0xFF00C853), size: 22),
           SizedBox(width: 10),
           Text('Diskaun Manual / Staf', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
         ],
@@ -1043,7 +1044,7 @@ class _PosManualDiscountModalState extends State<PosManualDiscountModal> {
                 decoration: InputDecoration(
                   labelText: 'PIN Pengurus Diperlukan (>20% Diskaun) [Lalai: 1234]',
                   labelStyle: const TextStyle(color: Colors.amber, fontSize: 11.5),
-                  prefixIcon: const Icon(Icons.lock_rounded, color: Colors.amber, size: 18),
+                  prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedLockPassword, color: Colors.amber, size: 18),
                   filled: true,
                   fillColor: Colors.amber.withValues(alpha: 0.08),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -1143,7 +1144,7 @@ class _PosRecentOrdersVoidModalState extends State<PosRecentOrdersVoidModal> {
           ),
           title: const Row(
             children: [
-              Icon(Icons.report_problem_rounded, color: Colors.redAccent, size: 22),
+              HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: Colors.redAccent, size: 22),
               SizedBox(width: 10),
               Text('Sahkan Batal / Refund (Void)', style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.bold)),
             ],
@@ -1193,7 +1194,7 @@ class _PosRecentOrdersVoidModalState extends State<PosRecentOrdersVoidModal> {
                 decoration: InputDecoration(
                   labelText: 'PIN Pengurus (Lalai: 1234)',
                   labelStyle: const TextStyle(color: Colors.amber, fontSize: 12),
-                  prefixIcon: const Icon(Icons.lock_rounded, color: Colors.amber, size: 18),
+                  prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedLockPassword, color: Colors.amber, size: 18),
                   filled: true,
                   fillColor: Colors.white.withValues(alpha: 0.05),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -1278,7 +1279,7 @@ class _PosRecentOrdersVoidModalState extends State<PosRecentOrdersVoidModal> {
                     color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.history_rounded, color: Color(0xFF42A5F5), size: 22),
+                  child: const HugeIcon(icon: HugeIcons.strokeRoundedClock01, color: Color(0xFF42A5F5), size: 22),
                 ),
                 const SizedBox(width: 12),
                 const Expanded(
@@ -1298,7 +1299,7 @@ class _PosRecentOrdersVoidModalState extends State<PosRecentOrdersVoidModal> {
                 ),
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 20),
+                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 20),
                 ),
               ],
             ),
@@ -1423,7 +1424,7 @@ class _PosRecentOrdersVoidModalState extends State<PosRecentOrdersVoidModal> {
                                               side: BorderSide(color: const Color(0xFF42A5F5).withValues(alpha: 0.4)),
                                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                             ),
-                                            icon: const Icon(Icons.print_rounded, size: 15),
+                                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedPrinter, size: 15),
                                             label: const Text('Cetak Resit', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
                                           ),
                                           if (!isVoided) ...[
@@ -1436,7 +1437,7 @@ class _PosRecentOrdersVoidModalState extends State<PosRecentOrdersVoidModal> {
                                                 elevation: 0,
                                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                               ),
-                                              icon: const Icon(Icons.cancel_rounded, size: 15),
+                                              icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancelCircle, size: 15),
                                               label: const Text('Void / Refund', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
                                             ),
                                           ],
@@ -1543,14 +1544,14 @@ Terima kasih! Sila datang lagi.
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.print_rounded, color: Color(0xFF42A5F5), size: 20),
+                    HugeIcon(icon: HugeIcons.strokeRoundedPrinter, color: Color(0xFF42A5F5), size: 20),
                     SizedBox(width: 8),
                     Text('Slip Resit Thermal (58mm/80mm)', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14.5)),
                   ],
                 ),
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 18),
+                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 18),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                 ),
@@ -1618,7 +1619,7 @@ Terima kasih! Sila datang lagi.
                       side: const BorderSide(color: Color(0xFF25D366)),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
-                    icon: const Icon(Icons.share_rounded, size: 16),
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedShare08, size: 16),
                     label: const Text('WhatsApp', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                   ),
                 ),
@@ -1681,7 +1682,7 @@ Terima kasih! Sila datang lagi.
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
-                    icon: const Icon(Icons.print_rounded, size: 16),
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedPrinter, size: 16),
                     label: const Text('Cetak Terus', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                   ),
                 ),

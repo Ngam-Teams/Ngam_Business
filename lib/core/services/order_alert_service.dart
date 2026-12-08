@@ -163,7 +163,7 @@ class OrderAlertService {
     final total = (order['total'] as num?)?.toDouble() ?? 0.0;
     final customer = order['customer_name']?.toString() ?? 'Pelanggan';
     showWebNotification(
-      title: '🔔 Pesanan Baharu #$orderNum',
+     title:'Pesanan Baharu #$orderNum',
       body: '$customer telah membuat pesanan RM ${total.toStringAsFixed(2)}.',
       tag: 'order_$id',
       url: '/orders',
@@ -448,8 +448,7 @@ class OrderAlertService {
                                         children: [
                                           Padding(
                                             padding: const EdgeInsets.only(top: 1),
-                                            child: Icon(
-                                              Icons.location_on_outlined,
+                                            child: HugeIcon(icon: HugeIcons.strokeRoundedLocation01,
                                               color: Colors.white.withValues(alpha: 0.5),
                                               size: 14,
                                             ),

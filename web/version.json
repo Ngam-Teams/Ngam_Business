@@ -1,6 +1,6 @@
 {
-  "version": "1.0.175",
-  "build_number": 155,
-  "released_at": "2026-12-08T02:43:10Z",
-  "changelog": "Kuatkuasakan kod baucar unik secara global (gaya Shopee / TikTok Shop) berserta cadangan prefix nama kedai supaya tiada kod bertindih antara kedai"
+  "version": "1.0.176",
+  "build_number": 156,
+  "released_at": "2026-12-08T02:57:43Z",
+  "changelog": "Semakan menyeluruh UI Ngam Business: buang semua emoji daripada skrin & terjemahan serta tukar kesemua ikon Material/Cupertino kepada HugeIcons (stroke-rounded) secara seragam."
 }

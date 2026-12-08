@@ -85,7 +85,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
     {
       'key': 'queue',
       'label': 'Ambil Giliran',
-      'ctaText': '⚡ AMBIL GILIRAN',
+    'ctaText':'AMBIL GILIRAN',
       'desc': 'Pelanggan terus masuk senarai giliran kedai',
       'icon': HugeIcons.strokeRoundedFlash,
       'color': Color(0xFF00E5FF),
@@ -93,7 +93,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
     {
       'key': 'walkin',
       'label': 'Walk-in Sekarang',
-      'ctaText': '🚶 WALK-IN SEKARANG',
+    'ctaText':'WALK-IN SEKARANG',
       'desc': 'Ajak pelanggan terus datang ke lokasi kedai',
       'icon': HugeIcons.strokeRoundedStore01,
       'color': Color(0xFF10B981),
@@ -101,7 +101,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
     {
       'key': 'menu',
       'label': 'Order Now',
-      'ctaText': '🛒 ORDER NOW',
+    'ctaText':'ORDER NOW',
       'desc': 'Buka menu & bakul untuk pesan terus',
       'icon': HugeIcons.strokeRoundedShoppingCart02,
       'color': Color(0xFFF59E0B),
@@ -109,7 +109,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
     {
       'key': 'booking',
       'label': 'Booking Slot',
-      'ctaText': '📅 BOOKING SEKARANG',
+    'ctaText':'BOOKING SEKARANG',
       'desc': 'Tempah slot tarikh & masa janji temu',
       'icon': HugeIcons.strokeRoundedCalendar03,
       'color': Color(0xFF8B5CF6),
@@ -117,7 +117,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
     {
       'key': 'whatsapp',
       'label': 'Tanya Kedai',
-      'ctaText': '💬 TANYA KEDAI',
+    'ctaText':'TANYA KEDAI',
       'desc': 'Hubungi kedai terus untuk pertanyaan',
       'icon': HugeIcons.strokeRoundedMessage01,
       'color': Color(0xFFEC4899),
@@ -125,7 +125,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
     {
       'key': 'general',
       'label': 'Lihat Promo',
-      'ctaText': '✨ LIHAT PROMO',
+    'ctaText':'LIHAT PROMO',
       'desc': 'Paparkan profil kedai & promosi aktif',
       'icon': HugeIcons.strokeRoundedSparkles,
       'color': Color(0xFF3B82F6),
@@ -791,7 +791,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                           ),
                         ),
                         IconButton(
-                          icon: const Icon(Icons.close_rounded, color: Colors.white60),
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white60),
                           onPressed: () => Navigator.pop(sheetCtx),
                         ),
                       ],
@@ -805,7 +805,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                       decoration: InputDecoration(
                         hintText: 'feed_studio.music_search_hint'.tr(),
                         hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
-                        prefixIcon: const Icon(Icons.search_rounded, color: Colors.white54, size: 18),
+                        prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.white54, size: 18),
                         filled: true,
                         fillColor: Colors.white.withValues(alpha: 0.06),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -925,8 +925,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                                                     height: 16,
                                                     child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                                                   )
-                                                : Icon(
-                                                    isPlay ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                                                : HugeIcon(icon: isPlay ? HugeIcons.strokeRoundedPause : HugeIcons.strokeRoundedPlay,
                                                     color: Colors.white,
                                                     size: 22,
                                                   ),
@@ -1010,7 +1009,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
         actionItems: [
           if (!isDesktop && _mobileStep == 1 && !_saving)
             GlassNavPillItem(
-              icon: Icons.arrow_back_rounded,
+              icon: HugeIcons.strokeRoundedArrowLeft01,
               tooltip: 'Tukar Media',
               onTap: () => setState(() => _mobileStep = 0),
             ),
@@ -1114,7 +1113,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.drag_indicator_rounded, color: Color(0xFF00E5FF), size: 13),
+                  const HugeIcon(icon: HugeIcons.strokeRoundedDragDropVertical, color: Color(0xFF00E5FF), size: 13),
                   const SizedBox(width: 4),
                   Text(
                     'feed_create.drag_reorder_hint'.tr(),
@@ -1193,7 +1192,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                                                   ),
                                                 )
                                               : const Center(
-                                                  child: Icon(Icons.play_circle_fill_rounded, color: Colors.white70, size: 22),
+                                                  child: HugeIcon(icon: HugeIcons.strokeRoundedPlayCircle, color: Colors.white70, size: 22),
                                                 ))
                                         else if (item.bytes != null)
                                           Image.memory(item.bytes!, fit: BoxFit.cover)
@@ -1218,7 +1217,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
                                                 if (isVid)
-                                                  const Icon(Icons.videocam_rounded, color: Color(0xFF00E5FF), size: 9),
+                                                  const HugeIcon(icon: HugeIcons.strokeRoundedVideo01, color: Color(0xFF00E5FF), size: 9),
                                                 if (isVid) const SizedBox(width: 2),
                                                 Text(
                                                   '${i + 1}',
@@ -1242,7 +1241,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                                           color: Colors.redAccent,
                                           shape: BoxShape.circle,
                                         ),
-                                        child: const Icon(Icons.close_rounded, color: Colors.white, size: 11),
+                                        child: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white, size: 11),
                                       ),
                                     ),
                                   ),
@@ -1272,7 +1271,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.add_rounded, color: Color(0xFFEC4899), size: 18),
+                            const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Color(0xFFEC4899), size: 18),
                             Text(
                               'feed_create.add_short'.tr(),
                               style: const TextStyle(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.bold),
@@ -1296,7 +1295,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
           runSpacing: 6,
           children: [
             _buildMiniActionChip(
-              icon: Icons.perm_media_rounded,
+              icon: HugeIcons.strokeRoundedImage02,
               label: _mediaItems.isEmpty
                   ? 'feed_create.btn_pick_media'.tr()
                   : 'feed_create.btn_add_media'.tr(),
@@ -1304,18 +1303,18 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
             ),
             if (!kIsWeb) ...[
               _buildMiniActionChip(
-                icon: Icons.camera_alt_rounded,
+                icon: HugeIcons.strokeRoundedCamera01,
                 label: 'feed_create.btn_camera_photo'.tr(),
                 onTap: () => _pickCameraCapture(isVideo: false, append: _mediaItems.isNotEmpty),
               ),
               _buildMiniActionChip(
-                icon: Icons.videocam_rounded,
+                icon: HugeIcons.strokeRoundedVideo01,
                 label: 'feed_create.btn_record_video'.tr(),
                 onTap: () => _pickCameraCapture(isVideo: true, append: _mediaItems.isNotEmpty),
               ),
             ],
             _buildMiniActionChip(
-              icon: Icons.link_rounded,
+              icon: HugeIcons.strokeRoundedLink01,
               label: 'feed_create.btn_url'.tr(),
               onTap: () => setState(() => _showUrlInput = !_showUrlInput),
             ),
@@ -1484,7 +1483,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                               color: Colors.black.withValues(alpha: 0.55),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 36),
+                            child: const HugeIcon(icon: HugeIcons.strokeRoundedPlay, color: Colors.white, size: 36),
                           ),
                         ),
                     ],
@@ -1706,7 +1705,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                   _mediaItems[_activeMediaIndex].type == 'video' &&
                   _mediaItems[_activeMediaIndex].videoInitialized)
                 _buildCircleIconBtn(
-                  icon: _isPreviewMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+                  icon: _isPreviewMuted ? HugeIcons.strokeRoundedVolumeOff : HugeIcons.strokeRoundedVolumeHigh,
                   onTap: () {
                     final next = !_isPreviewMuted;
                     for (final item in _mediaItems) {
@@ -1717,7 +1716,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                 ),
               const SizedBox(width: 6),
               _buildCircleIconBtn(
-                icon: Icons.close_rounded,
+                icon: HugeIcons.strokeRoundedCancel01,
                 onTap: () => _removeMediaAt(_activeMediaIndex),
               ),
             ],
@@ -1727,7 +1726,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
     );
   }
 
-  Widget _buildCircleIconBtn({required IconData icon, required VoidCallback onTap}) {
+  Widget _buildCircleIconBtn({required List<List<dynamic>> icon, required VoidCallback onTap}) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -1737,12 +1736,12 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
           shape: BoxShape.circle,
           border: Border.all(color: Colors.white24),
         ),
-        child: Icon(icon, color: Colors.white, size: 16),
+        child: HugeIcon(icon: icon, color: Colors.white, size: 16),
       ),
     );
   }
 
-  Widget _buildMiniActionChip({required IconData icon, required String label, required VoidCallback onTap}) {
+  Widget _buildMiniActionChip({required List<List<dynamic>> icon, required String label, required VoidCallback onTap}) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(100),
@@ -1756,7 +1755,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: Colors.white70, size: 14),
+            HugeIcon(icon: icon, color: Colors.white70, size: 14),
             const SizedBox(width: 5),
             Text(label, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600)),
           ],
@@ -1857,7 +1856,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                           ),
                         )
                       else
-                        const Center(child: Icon(Icons.play_circle_fill_rounded, color: Colors.white54, size: 28)),
+                        const Center(child: HugeIcon(icon: HugeIcons.strokeRoundedPlayCircle, color: Colors.white54, size: 28)),
                       if (_mediaItems.length > 1)
                         Positioned(
                           top: 4,
@@ -2159,7 +2158,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                 if (_selectedMusicTitle != null)
                   IconButton(
                     tooltip: 'feed_studio.music_clear'.tr(),
-                    icon: const Icon(Icons.close_rounded, color: Colors.white60, size: 18),
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white60, size: 18),
                     onPressed: () {
                       setState(() {
                         _selectedMusicTrackId = null;
@@ -2171,7 +2170,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                     },
                   )
                 else
-                  const Icon(Icons.chevron_right_rounded, color: Colors.white54, size: 20),
+                  const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, color: Colors.white54, size: 20),
               ],
             ),
           ),
@@ -2224,9 +2223,9 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
           decoration: InputDecoration(
             labelText: 'Tag Produk / Servis & Harga (Pilihan)',
             labelStyle: const TextStyle(color: Colors.white54, fontSize: 12),
-            hintText: 'Cth: 🍔 Set Burger Special • RM14.90',
+           hintText:'Cth: Set Burger Special • RM14.90',
             hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
-            prefixIcon: const Icon(Icons.local_offer_outlined, color: Color(0xFF00E5FF), size: 18),
+            prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedTag01, color: Color(0xFF00E5FF), size: 18),
             filled: false,
             fillColor: Colors.transparent,
             border: OutlineInputBorder(
@@ -2259,7 +2258,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
             children: [
               const Row(
                 children: [
-                  Icon(Icons.push_pin_rounded, color: Color(0xFF8B5CF6), size: 18),
+                  HugeIcon(icon: HugeIcons.strokeRoundedPin, color: Color(0xFF8B5CF6), size: 18),
                   SizedBox(width: 10),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -2306,7 +2305,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                   children: [
                     Text('Seterusnya', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold)),
                     SizedBox(width: 6),
-                    Icon(Icons.arrow_forward_rounded, size: 18),
+                    HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, size: 18),
                   ],
                 ),
               ),
@@ -2330,7 +2329,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               backgroundColor: Colors.white.withValues(alpha: 0.05),
             ),
-            icon: const Icon(Icons.inventory_2_outlined, size: 18),
+            icon: const HugeIcon(icon: HugeIcons.strokeRoundedPackage, size: 18),
             label: const Text('Simpan Draf', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold)),
           ),
         ),
@@ -2348,7 +2347,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               elevation: 4,
             ),
-            icon: const Icon(Icons.rocket_launch_rounded, size: 18),
+            icon: const HugeIcon(icon: HugeIcons.strokeRoundedRocket01, size: 18),
             label: Text(
               widget.existing != null ? 'Kemaskini & Siar' : 'Siarkan Sekarang',
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900),

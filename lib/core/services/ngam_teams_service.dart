@@ -66,16 +66,16 @@ class NgamTeamsService {
     final biz = businessName ?? 'perniagaan ini';
     final name = staffName != null && staffName.trim().isNotEmpty ? staffName.trim() : 'krew';
     final codeLine = staffCode != null && staffCode.trim().isNotEmpty
-        ? '\n👉 Kod Staf anda: $staffCode'
+       ?'\n Kod Staf anda: $staffCode'
         : '';
     final emailLine = email != null && email.trim().isNotEmpty
-        ? '\n👉 E-mel berdaftar: $email'
+       ?'\n E-mel berdaftar: $email'
         : '';
 
     final message = '''
-👋 Halo $name! Anda dijemput menyertai pasukan "$biz" di aplikasi Ngam Teams.
+ Halo $name! Anda dijemput menyertai pasukan"$biz"di aplikasi Ngam Teams.
 
-📲 Muat Turun Aplikasi (Android APK):
+ Muat Turun Aplikasi (Android APK):
 $apkDownloadUrl
 $codeLine$emailLine
 
@@ -160,7 +160,7 @@ Langkah-langkah Mudah:
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white54, size: 20),
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 20),
                     onPressed: () => Navigator.pop(ctx),
                   ),
                 ],
@@ -356,7 +356,7 @@ Langkah-langkah Mudah:
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios, color: Colors.white24, size: 14),
+            const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, color: Colors.white24, size: 14),
           ],
         ),
       ),

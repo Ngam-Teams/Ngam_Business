@@ -341,14 +341,14 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
             children: [
               TextButton.icon(
                 onPressed: () => _openAddOrEditService(service: s),
-                icon: const Icon(Icons.edit_rounded, size: 16),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedPencilEdit02, size: 16),
                 label: Text('courts.edit_btn'.tr()),
                 style: TextButton.styleFrom(foregroundColor: const Color(0xFF93C5FD)),
               ),
               const SizedBox(width: 4),
               TextButton.icon(
                 onPressed: () => _deleteService(s),
-                icon: const Icon(Icons.delete_outline_rounded, size: 16),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedDelete02, size: 16),
                 label: Text('courts.delete_btn'.tr()),
                 style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
               ),
@@ -648,8 +648,7 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Icon(
-                  Icons.chevron_right_rounded,
+                HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01,
                   color: opt.isPrimary ? opt.color : Colors.white38,
                   size: 22,
                 ),
@@ -838,7 +837,7 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.search_rounded, color: Colors.white54, size: 19),
+                                const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.white54, size: 19),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: TextField(
@@ -856,7 +855,7 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                                 ),
                                 if (_searchQuery.isNotEmpty)
                                   IconButton(
-                                    icon: const Icon(Icons.clear, color: Colors.white54, size: 18),
+                                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 18),
                                     onPressed: () {
                                       _searchController.clear();
                                       setState(() => _searchQuery = '');

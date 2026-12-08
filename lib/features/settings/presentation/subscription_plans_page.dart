@@ -213,7 +213,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                 ],
               ),
             ),
-            Icon(selected ? Icons.radio_button_checked : Icons.radio_button_off, color: selected ? const Color(0xFF42A5F5) : Colors.white30, size: 20),
+            HugeIcon(icon: selected ? HugeIcons.strokeRoundedRadioButton : HugeIcons.strokeRoundedCircle, color: selected ? const Color(0xFF42A5F5) : Colors.white30, size: 20),
           ],
         ),
       ),
@@ -632,7 +632,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.check, size: 12, color: Colors.black),
+                      const HugeIcon(icon: HugeIcons.strokeRoundedTick01, size: 12, color: Colors.black),
                       const SizedBox(width: 4),
                       Text(
                         'subscription.badge_current'.tr(),
@@ -678,7 +678,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.check_circle_rounded, color: Color(0xFF44CF6C), size: 16),
+                    const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, color: Color(0xFF44CF6C), size: 16),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(feat, style: const TextStyle(color: Colors.white, fontSize: 13)),
@@ -693,7 +693,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.remove_circle_outline_rounded, color: Colors.white.withValues(alpha: 0.25), size: 16),
+                    HugeIcon(icon: HugeIcons.strokeRoundedRemoveCircle, color: Colors.white.withValues(alpha: 0.25), size: 16),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(

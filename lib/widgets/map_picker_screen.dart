@@ -620,8 +620,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                 ),
               ),
               if (isSelected)
-                const Icon(
-                  Icons.check_circle_rounded,
+                const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02,
                   color: Color(0xFF00B14F),
                   size: 20,
                 ),
@@ -785,8 +784,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                         child: Stack(
                           alignment: Alignment.center,
                           children: [
-                            const Icon(
-                              Icons.location_on_rounded,
+                            const HugeIcon(icon: HugeIcons.strokeRoundedLocation01,
                               size: 46,
                               color: Color(0xFFE53935),
                             ),
@@ -832,7 +830,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                     children: [
                       // Back Button (Circular White Button)
                       _buildCircularWhiteBtn(
-                        icon: Icons.arrow_back_rounded,
+                        icon: HugeIcons.strokeRoundedArrowLeft01,
                         onTap: () => GlassNavButton.safeNavBack(context, fallbackRoute: '/business-profile'),
                         tooltip: 'Kembali',
                       ),
@@ -856,8 +854,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                           child: Row(
                             children: [
                               const SizedBox(width: 16),
-                              const Icon(
-                                Icons.search_rounded,
+                              const HugeIcon(icon: HugeIcons.strokeRoundedSearch01,
                                 color: Color(0xFF00B14F),
                                 size: 19,
                               ),
@@ -895,7 +892,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                                 )
                               else if (_searchController.text.isNotEmpty)
                                 IconButton(
-                                  icon: const Icon(Icons.close_rounded, color: Colors.grey, size: 18),
+                                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.grey, size: 18),
                                   onPressed: () {
                                     _searchController.clear();
                                     setState(() {
@@ -913,7 +910,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
 
                       // Globe / Layers Switcher Button (Circular White Button)
                       _buildCircularWhiteBtn(
-                        icon: Icons.language_rounded,
+                        icon: HugeIcons.strokeRoundedGlobe02,
                         onTap: _showLayerSelector,
                         tooltip: 'Tukar Peta',
                       ),
@@ -952,7 +949,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                                 color: const Color(0xFF00B14F).withValues(alpha: 0.1),
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(Icons.location_on_rounded, color: Color(0xFF00B14F), size: 16),
+                              child: const HugeIcon(icon: HugeIcons.strokeRoundedLocation01, color: Color(0xFF00B14F), size: 16),
                             ),
                             title: Text(
                               item['title'] as String,
@@ -990,7 +987,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                   // GPS / Crosshair Button (Bottom Right)
                   _buildCircularWhiteBtn(
                     size: 46,
-                    icon: Icons.my_location_rounded,
+                    icon: HugeIcons.strokeRoundedGps01,
                     iconColor: const Color(0xFF1C1C1E),
                     isLoading: _isLocating,
                     onTap: () => _locateMe(isAuto: false),
@@ -1044,8 +1041,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                               color: Color(0xFFE8F8EE),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(
-                              Icons.location_on_rounded,
+                            child: const HugeIcon(icon: HugeIcons.strokeRoundedLocation01,
                               color: Color(0xFF00B14F),
                               size: 20,
                             ),
@@ -1095,7 +1091,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                             ),
                           ),
                           IconButton(
-                            icon: const Icon(Icons.more_vert_rounded, color: Colors.grey),
+                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedMoreVertical, color: Colors.grey),
                             onPressed: _showLayerSelector,
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -1147,7 +1143,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
 }
 
   Widget _buildCircularWhiteBtn({
-    required IconData icon,
+    required List<List<dynamic>> icon,
     required VoidCallback onTap,
     required String tooltip,
     Color iconColor = const Color(0xFF1C1C1E),
@@ -1182,7 +1178,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF00B14F)),
                     )
-                  : Icon(icon, color: iconColor, size: 20),
+                  : HugeIcon(icon: icon, color: iconColor, size: 20),
             ),
           ),
         ),

@@ -261,7 +261,7 @@ class _QueuePageState extends State<QueuePage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => IssueTicketModal.show(context: context, queueService: _queueService),
         backgroundColor: const Color(0xFF42A5F5),
-        icon: const Icon(Icons.confirmation_number_outlined, color: Colors.white),
+        icon: const HugeIcon(icon: HugeIcons.strokeRoundedTicket01, color: Colors.white),
         label: Text(
           'queue.issue_ticket'.tr(),
           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
@@ -324,7 +324,7 @@ class _QueuePageState extends State<QueuePage> {
           child: _buildMetricTile(
             label: 'common.pending'.tr(),
             value: '$_waitingCount',
-            icon: Icons.hourglass_top_rounded,
+            icon: HugeIcons.strokeRoundedHourglass,
             color: const Color(0xFFF59E0B),
           ),
         ),
@@ -333,7 +333,7 @@ class _QueuePageState extends State<QueuePage> {
           child: _buildMetricTile(
             label: 'queue.ticket_called'.tr(),
             value: '$_callingCount',
-            icon: Icons.campaign_rounded,
+            icon: HugeIcons.strokeRoundedMegaphone01,
             color: const Color(0xFF42A5F5),
           ),
         ),
@@ -342,7 +342,7 @@ class _QueuePageState extends State<QueuePage> {
           child: _buildMetricTile(
             label: 'queue.serve'.tr(),
             value: '$_servingCount',
-            icon: Icons.content_cut_rounded,
+            icon: HugeIcons.strokeRoundedScissor01,
             color: const Color(0xFF10B981),
           ),
         ),
@@ -351,7 +351,7 @@ class _QueuePageState extends State<QueuePage> {
           child: _buildMetricTile(
             label: 'common.completed'.tr(),
             value: '$_completedCount',
-            icon: Icons.check_circle_rounded,
+            icon: HugeIcons.strokeRoundedCheckmarkCircle02,
             color: const Color(0xFFA78BFA),
           ),
         ),
@@ -362,7 +362,7 @@ class _QueuePageState extends State<QueuePage> {
   Widget _buildMetricTile({
     required String label,
     required String value,
-    required IconData icon,
+    required List<List<dynamic>> icon,
     required Color color,
   }) {
     return Container(
@@ -382,7 +382,7 @@ class _QueuePageState extends State<QueuePage> {
                 label,
                 style: const TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.w600),
               ),
-              Icon(icon, color: color, size: 16),
+              HugeIcon(icon: icon, color: color, size: 16),
             ],
           ),
           const SizedBox(height: 6),
@@ -460,7 +460,7 @@ class _QueuePageState extends State<QueuePage> {
           const SizedBox(width: 12),
           ElevatedButton.icon(
             onPressed: next == null ? null : _callNextTicket,
-            icon: const Icon(Icons.campaign_rounded, size: 18),
+            icon: const HugeIcon(icon: HugeIcons.strokeRoundedMegaphone01, size: 18),
             label: Text('queue.call_action'.tr(), style: const TextStyle(fontWeight: FontWeight.bold)),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF42A5F5),
@@ -654,7 +654,7 @@ class _QueuePageState extends State<QueuePage> {
                       _sendWhatsAppReminder(ticket);
                     }
                   },
-                  icon: const Icon(Icons.campaign_rounded, size: 16),
+                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedMegaphone01, size: 16),
                   label: Text('queue.call_action'.tr(), style: const TextStyle(fontSize: 12)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF42A5F5),
@@ -675,7 +675,7 @@ class _QueuePageState extends State<QueuePage> {
                 const SizedBox(width: 8),
                 ElevatedButton.icon(
                   onPressed: () => _startServing(ticket),
-                  icon: const Icon(Icons.content_cut_rounded, size: 16),
+                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedScissor01, size: 16),
                   label: Text('queue.start_serve_action'.tr(), style: const TextStyle(fontSize: 12)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF10B981),
@@ -686,7 +686,7 @@ class _QueuePageState extends State<QueuePage> {
               ] else if (ticket.status == 'serving') ...[
                 ElevatedButton.icon(
                   onPressed: () => _completeTicket(ticket),
-                  icon: const Icon(Icons.check_circle_rounded, size: 16),
+                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, size: 16),
                   label: Text('queue.mark_complete_action'.tr(), style: const TextStyle(fontSize: 12)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF44CF6C),
@@ -714,7 +714,7 @@ class _QueuePageState extends State<QueuePage> {
       alignment: Alignment.center,
       child: Column(
         children: [
-          const Icon(Icons.confirmation_number_outlined, color: Colors.white24, size: 56),
+          const HugeIcon(icon: HugeIcons.strokeRoundedTicket01, color: Colors.white24, size: 56),
           const SizedBox(height: 12),
           Text(
             'queue.no_waiting'.tr(),

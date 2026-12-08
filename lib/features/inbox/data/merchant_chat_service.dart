@@ -610,7 +610,7 @@ class MerchantChatService {
     await _syncConversationPreview(
       conversationId: conversationId,
       senderId: uid,
-      lastMessage: '📷 Photo',
+     lastMessage:'Photo',
     );
     return MerchantMessage.fromJson(Map<String, dynamic>.from(res));
   }
@@ -656,7 +656,7 @@ class MerchantChatService {
     await _syncConversationPreview(
       conversationId: conversationId,
       senderId: uid,
-      lastMessage: '🎬 Video',
+     lastMessage:'Video',
     );
     return MerchantMessage.fromJson(Map<String, dynamic>.from(res));
   }
@@ -704,7 +704,7 @@ class MerchantChatService {
     await _syncConversationPreview(
       conversationId: conversationId,
       senderId: uid,
-      lastMessage: '📎 $fileName',
+     lastMessage:'$fileName',
     );
     return MerchantMessage.fromJson(Map<String, dynamic>.from(res));
   }

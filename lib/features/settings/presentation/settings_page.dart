@@ -576,8 +576,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
                         padding: EdgeInsets.zero,
-                        icon: Icon(
-                          Icons.close_rounded,
+                        icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01,
                           size: 16,
                           color: isDark ? Colors.white54 : const Color(0xFF64748B),
                         ),
@@ -1289,7 +1288,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                   ),
                                 ),
                                 const SizedBox(width: 4),
-                                const Icon(Icons.arrow_forward_ios_rounded, size: 10, color: Colors.white),
+                                const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, size: 10, color: Colors.white),
                               ],
                             ),
                           ),
@@ -1361,7 +1360,7 @@ class _SettingsPageState extends State<SettingsPage> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.check_rounded, color: Color(0xFF42A5F5), size: 13),
+          const HugeIcon(icon: HugeIcons.strokeRoundedTick01, color: Color(0xFF42A5F5), size: 13),
           const SizedBox(width: 4),
           Text(
             label,

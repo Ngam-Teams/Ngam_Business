@@ -581,7 +581,7 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.search_rounded, color: Colors.white54, size: 19),
+                    const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.white54, size: 19),
                     const SizedBox(width: 12),
                     Expanded(
                       child: TextField(
@@ -627,7 +627,7 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.people_outline_rounded, size: 48, color: Colors.white.withValues(alpha: 0.3)),
+                      HugeIcon(icon: HugeIcons.strokeRoundedUserGroup, size: 48, color: Colors.white.withValues(alpha: 0.3)),
                       const SizedBox(height: 14),
                       Text(
                         'customers.no_customers'.tr(),
@@ -674,7 +674,7 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
                               CircleAvatar(
                                 radius: 20,
                                 backgroundColor: tierCol.withValues(alpha: 0.15),
-                                child: Icon(Icons.person, color: tierCol, size: 20),
+                                child: HugeIcon(icon: HugeIcons.strokeRoundedUser, color: tierCol, size: 20),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
@@ -715,7 +715,7 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
                               ),
                               if ((cust['customerId'] ?? '').toString().trim().isNotEmpty)
                                 IconButton(
-                                  icon: const Icon(Icons.forum_outlined, color: Color(0xFF38BDF8), size: 20),
+                                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedMessageMultiple01, color: Color(0xFF38BDF8), size: 20),
                                   tooltip: 'inbox.title'.tr(),
                                   onPressed: () => context.push(
                                     '/merchant-inbox',
@@ -726,7 +726,7 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
                                   ),
                                 ),
                               IconButton(
-                                icon: const Icon(Icons.card_giftcard_rounded, color: Color(0xFF42A5F5), size: 22),
+                                icon: const HugeIcon(icon: HugeIcons.strokeRoundedGift, color: Color(0xFF42A5F5), size: 22),
                                 tooltip: 'customers.send_vip_voucher'.tr(),
                                 onPressed: _isSendingVoucher ? null : () => _sendPerk(cust),
                               ),

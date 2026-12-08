@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:hugeicons/hugeicons.dart';
 // =============================================================================
 // main.dart
 // Entry point for Ngam Business – Merchant Portal.
@@ -87,7 +88,7 @@ void main() async {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.warning_amber_rounded, color: Colors.amberAccent, size: 40),
+              const HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: Colors.amberAccent, size: 40),
               const SizedBox(height: 12),
               const Text(
                 'Ralat Memuatkan Komponen',

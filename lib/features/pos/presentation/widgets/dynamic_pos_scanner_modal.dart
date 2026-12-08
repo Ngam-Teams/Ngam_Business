@@ -286,7 +286,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
           if (mounted) {
             setState(() {
               _isResolving = false;
-              _statusError = '✅ Pesanan #${NgamRef.order(orderId)} disahkan selesai diambil!';
+             _statusError ='Pesanan #${NgamRef.order(orderId)} disahkan selesai diambil!';
             });
           }
           return;
@@ -336,7 +336,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
           if (mounted) {
             setState(() {
               _isResolving = false;
-              _statusError = '✅ Tiket Giliran $ticketLabel disahkan hadir & sedang dilayan!';
+             _statusError ='Tiket Giliran $ticketLabel disahkan hadir & sedang dilayan!';
             });
           }
           return;
@@ -469,7 +469,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
         if (mounted) {
           setState(() {
             _isResolving = false;
-            _statusError = '✅ Tiket Tempahan ${ref.isNotEmpty ? ref : cleanBookingId} berjaya Check-In!';
+           _statusError ='Tiket Tempahan ${ref.isNotEmpty ? ref : cleanBookingId} berjaya Check-In!';
           });
         }
         return true;
@@ -592,7 +592,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
                         onTap: _toggleTorch,
                       ),
                       GlassNavPillItem(
-                        icon: Icons.cameraswitch_rounded,
+                        icon: HugeIcons.strokeRoundedCameraRotated01,
                         onTap: _switchCamera,
                       ),
                     ],
@@ -895,7 +895,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
                               child: IconButton(
                                 visualDensity: VisualDensity.compact,
                                 onPressed: () => setState(() => _showToolsSheet = false),
-                                icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 20),
+                                icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white70, size: 20),
                               ),
                             ),
                           ),
@@ -1057,7 +1057,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
                 ),
               ],
             ),
-            child: const Icon(Icons.qr_code_scanner_rounded, color: Colors.black, size: 22),
+            child: const HugeIcon(icon: HugeIcons.strokeRoundedQrCode01, color: Colors.black, size: 22),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -1088,7 +1088,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
           ),
           IconButton(
             onPressed: () => Navigator.of(context).pop(null),
-            icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 22),
+            icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 22),
             splashRadius: 20,
           ),
         ],
@@ -1106,16 +1106,16 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
       ),
       child: Row(
         children: [
-          _tabItem(0, 'Imbas Pintar', Icons.center_focus_strong_rounded),
-          _tabItem(1, 'Pilih Ahli', Icons.badge_outlined),
-          _tabItem(2, '+ Daftar Walk-in', Icons.person_add_alt_1_rounded),
-          _tabItem(3, 'Baucar & Ganjaran', Icons.confirmation_number_outlined),
+          _tabItem(0, 'Imbas Pintar', HugeIcons.strokeRoundedFocusPoint),
+          _tabItem(1, 'Pilih Ahli', HugeIcons.strokeRoundedUserIdVerification),
+          _tabItem(2, '+ Daftar Walk-in', HugeIcons.strokeRoundedUserAdd01),
+          _tabItem(3, 'Baucar & Ganjaran', HugeIcons.strokeRoundedTicket01),
         ],
       ),
     );
   }
 
-  Widget _tabItem(int index, String label, IconData icon) {
+  Widget _tabItem(int index, String label, List<List<dynamic>> icon) {
     final isSel = _activeTab == index;
     return Expanded(
       child: GestureDetector(
@@ -1133,8 +1133,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                icon,
+              HugeIcon(icon: icon,
                 size: 14,
                 color: isSel ? const Color(0xFF00C853) : Colors.white60,
               ),
@@ -1207,7 +1206,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.videocam_off_rounded, color: Colors.amber, size: 30),
+                                const HugeIcon(icon: HugeIcons.strokeRoundedVideoOff, color: Colors.amber, size: 30),
                                 const SizedBox(height: 6),
                                 Text(
                                   'Akses kamera tidak aktif / peranti tidak menyokong.',
@@ -1250,8 +1249,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
                           color: const Color(0xFF00C853).withValues(alpha: 0.12),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(
-                          Icons.barcode_reader,
+                        child: HugeIcon(icon: HugeIcons.strokeRoundedBarcodeScan,
                           color: const Color(0xFF00C853).withValues(alpha: 0.85),
                           size: 34,
                         ),
@@ -1271,7 +1269,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
                       Text(
                         _isCameraSupported
                             ? 'Tekan ikon kamera di atas untuk hidupkan kamera peranti'
-                            : '📱 Kamera langsung aktif automatik apabila dibuka di tablet atau telefon',
+                           :'Kamera langsung aktif automatik apabila dibuka di tablet atau telefon',
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.5),
                           fontSize: 10,
@@ -1388,21 +1386,21 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
                       const Spacer(),
                       if (_isCameraSupported) ...[
                         _hudIconButton(
-                          icon: _torchOn ? Icons.flash_on_rounded : Icons.flash_off_rounded,
+                          icon: _torchOn ? HugeIcons.strokeRoundedFlash : HugeIcons.strokeRoundedFlashOff,
                           color: _torchOn ? const Color(0xFFFFD600) : Colors.white70,
                           onPressed: _toggleTorch,
                           tooltip: 'Lampu Suluh',
                         ),
                         const SizedBox(width: 6),
                         _hudIconButton(
-                          icon: Icons.cameraswitch_rounded,
+                          icon: HugeIcons.strokeRoundedCameraRotated01,
                           color: Colors.white70,
                           onPressed: _switchCamera,
                           tooltip: 'Tukar Kamera',
                         ),
                         const SizedBox(width: 6),
                         _hudIconButton(
-                          icon: _isCameraActive ? Icons.videocam_rounded : Icons.videocam_off_rounded,
+                          icon: _isCameraActive ? HugeIcons.strokeRoundedVideo01 : HugeIcons.strokeRoundedVideoOff,
                           color: _isCameraActive ? const Color(0xFF00C853) : Colors.white38,
                           onPressed: _toggleCameraPower,
                           tooltip: _isCameraActive ? 'Matikan Kamera' : 'Hidupkan Kamera',
@@ -1432,7 +1430,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.search_rounded, color: Color(0xFF00C853), size: 19),
+                    const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Color(0xFF00C853), size: 19),
                     const SizedBox(width: 12),
                     Expanded(
                       child: TextField(
@@ -1469,7 +1467,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
                     ),
                     if (_inputCtrl.text.isNotEmpty)
                       IconButton(
-                        icon: const Icon(Icons.clear_rounded, color: Colors.white38, size: 18),
+                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white38, size: 18),
                         onPressed: () {
                           _inputCtrl.clear();
                           setState(() {});
@@ -1512,7 +1510,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
             ),
             child: Row(
               children: [
-                const Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 16),
+                const HugeIcon(icon: HugeIcons.strokeRoundedAlertCircle, color: Colors.redAccent, size: 16),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -1545,19 +1543,19 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
           runSpacing: 8,
           children: [
             _quickChip(
-              icon: Icons.person_pin_circle_rounded,
+              icon: HugeIcons.strokeRoundedLocation01,
               label: 'Ahli: Danish (Gold VIP)',
               color: Colors.amber,
               onTap: () => _resolveCode('01123456789'),
             ),
             _quickChip(
-              icon: Icons.person_pin_circle_rounded,
+              icon: HugeIcons.strokeRoundedLocation01,
               label: 'Ahli: Melissa (Cop Penuh)',
               color: const Color(0xFF42A5F5),
               onTap: () => _resolveCode('01233445566'),
             ),
             _quickChip(
-              icon: Icons.card_giftcard_rounded,
+              icon: HugeIcons.strokeRoundedGift,
               label: 'Ganjaran: Percuma Kopi',
               color: const Color(0xFFFF9800),
               onTap: () {
@@ -1591,7 +1589,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
   }
 
   Widget _hudIconButton({
-    required IconData icon,
+    required List<List<dynamic>> icon,
     required Color color,
     required VoidCallback onPressed,
     String? tooltip,
@@ -1608,7 +1606,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
             borderRadius: BorderRadius.circular(8),
             border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
           ),
-          child: Icon(icon, size: 15, color: color),
+          child: HugeIcon(icon: icon, size: 15, color: color),
         ),
       ),
     );
@@ -1620,7 +1618,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
   }
 
   Widget _quickChip({
-    required IconData icon,
+    required List<List<dynamic>> icon,
     required String label,
     required Color color,
     required VoidCallback onTap,
@@ -1640,7 +1638,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: color, size: 14),
+              HugeIcon(icon: icon, color: color, size: 14),
               const SizedBox(width: 6),
               Text(
                 label,
@@ -1797,7 +1795,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
           ),
           child: const Row(
             children: [
-              Icon(Icons.info_outline_rounded, color: Color(0xFF42A5F5), size: 18),
+              HugeIcon(icon: HugeIcons.strokeRoundedInformationCircle, color: Color(0xFF42A5F5), size: 18),
               SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -1855,7 +1853,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
                 Navigator.of(context).pop(DynamicScanResult.member(newMem));
               }
             },
-            icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
+            icon: const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, size: 18),
             label: const Text('Daftar & Pautkan Ahli Sekarang', style: TextStyle(fontWeight: FontWeight.bold)),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF00C853),
@@ -1934,8 +1932,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
                           : const Color(0xFF42A5F5).withValues(alpha: 0.2),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      isGift ? Icons.card_giftcard_rounded : Icons.confirmation_number_rounded,
+                    child: HugeIcon(icon: isGift ? HugeIcons.strokeRoundedGift : HugeIcons.strokeRoundedTicket01,
                       color: isGift ? const Color(0xFFFF9800) : const Color(0xFF42A5F5),
                       size: 20,
                     ),

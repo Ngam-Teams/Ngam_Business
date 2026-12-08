@@ -725,7 +725,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.beach_access_outlined, color: Colors.white.withValues(alpha: 0.3), size: 48),
+                          HugeIcon(icon: HugeIcons.strokeRoundedUmbrella, color: Colors.white.withValues(alpha: 0.3), size: 48),
                           const SizedBox(height: 16),
                           Text(
                             'staff.no_leave_requests'.tr(),
@@ -815,7 +815,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                   padding: const EdgeInsets.symmetric(vertical: 8),
                                 ),
-                                icon: const Icon(Icons.check, size: 16),
+                                icon: const HugeIcon(icon: HugeIcons.strokeRoundedTick01, size: 16),
                                 label: Text('staff.leave_approve'.tr(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                                 onPressed: () => _updateLeaveStatus(leave['id'], 'approved'),
                               ),
@@ -829,7 +829,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                   padding: const EdgeInsets.symmetric(vertical: 8),
                                 ),
-                                icon: const Icon(Icons.close, size: 16),
+                                icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, size: 16),
                                 label: Text('staff.leave_reject'.tr(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                                 onPressed: () => _updateLeaveStatus(leave['id'], 'rejected'),
                               ),
@@ -864,7 +864,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.access_time_rounded, color: Colors.white.withValues(alpha: 0.3), size: 48),
+                          HugeIcon(icon: HugeIcons.strokeRoundedClock01, color: Colors.white.withValues(alpha: 0.3), size: 48),
                           const SizedBox(height: 16),
                           Text(
                             'staff.no_attendance_records'.tr(),
@@ -975,7 +975,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.campaign_outlined, color: Colors.white.withValues(alpha: 0.3), size: 48),
+                          HugeIcon(icon: HugeIcons.strokeRoundedMegaphone01, color: Colors.white.withValues(alpha: 0.3), size: 48),
                           const SizedBox(height: 16),
                           Text(
                             'staff.no_announcements'.tr(),
@@ -1029,7 +1029,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                       Row(
                         children: [
                           if (isPinned) ...[
-                            const Icon(Icons.push_pin, color: Color(0xFF42A5F5), size: 16),
+                            const HugeIcon(icon: HugeIcons.strokeRoundedPin, color: Color(0xFF42A5F5), size: 16),
                             const SizedBox(width: 6),
                           ],
                           Expanded(
@@ -1051,7 +1051,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                           ),
                           const SizedBox(width: 8),
                           IconButton(
-                            icon: const Icon(Icons.delete_outline, color: Colors.white38, size: 18),
+                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedDelete02, color: Colors.white38, size: 18),
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(),
                             onPressed: () => _deleteAnnouncement(ann['id']),
@@ -1521,7 +1521,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
 
                 // 4. Remove / Delete
                 _buildStaffActionBtn(
-                  icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFFF5252), size: 16),
+                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedDelete02, color: Color(0xFFFF5252), size: 16),
                   label: 'Padam',
                   color: const Color(0xFFFF5252),
                   tooltip: 'Padam Staf',
@@ -1639,7 +1639,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                         ],
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close, color: Colors.white54),
+                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54),
                         onPressed: () => Navigator.pop(ctx),
                       ),
                     ],
@@ -1702,7 +1702,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                             ),
                           ),
                           const SizedBox(width: 10),
-                          const Icon(Icons.copy_rounded, color: Color(0xFF42A5F5), size: 16),
+                          const HugeIcon(icon: HugeIcons.strokeRoundedCopy01, color: Color(0xFF42A5F5), size: 16),
                         ],
                       ),
                     ),
@@ -1749,11 +1749,11 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
     final msg = '''
 Halo $name! Anda telah ditambah sebagai krew/staf untuk "$biz" di aplikasi Ngam Teams.
 
-📲 Muat Turun Aplikasi (Android APK):
+ Muat Turun Aplikasi (Android APK):
 ${NgamTeamsService.apkDownloadUrl}
 
-🔑 Kod Staf Anda: $code
-📧 E-mel Berdaftar: $email
+ Kod Staf Anda: $code
+ E-mel Berdaftar: $email
 
 Cara Menyambung Mudah & Pantas:
 1. Pasang aplikasi Ngam Teams menggunakan pautan di atas.
@@ -1765,7 +1765,7 @@ Selamat bertugas!
     showGlassToast(
       context,
       'Jemputan & Kod Staf ($code) disalin! Boleh tampal terus di WhatsApp.',
-      customIcon: Icons.share_rounded,
+      customIcon: HugeIcons.strokeRoundedShare08,
       customColor: const Color(0xFF2DD4BF),
     );
   }
@@ -1860,7 +1860,7 @@ class _InviteStaffSheetState extends State<_InviteStaffSheet> {
                           ),
                         ),
                         IconButton(
-                          icon: const Icon(Icons.close, color: Colors.white54),
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54),
                           onPressed: () => Navigator.pop(context),
                         ),
                       ],
@@ -2162,7 +2162,7 @@ class _EditStaffSheetState extends State<_EditStaffSheet> {
                           ),
                         ),
                         IconButton(
-                          icon: const Icon(Icons.close, color: Colors.white54),
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54),
                           onPressed: () => Navigator.pop(context),
                         ),
                       ],
@@ -2422,7 +2422,7 @@ class _AddAnnouncementSheetState extends State<_AddAnnouncementSheet> {
                           style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                         ),
                         IconButton(
-                          icon: const Icon(Icons.close, color: Colors.white54),
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54),
                           onPressed: () => Navigator.pop(context),
                         ),
                       ],

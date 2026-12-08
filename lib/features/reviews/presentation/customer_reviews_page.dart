@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../settings/data/business_service.dart';
 import '../../../widgets/glass_nav_button.dart';
@@ -199,11 +200,11 @@ class _CustomerReviewsPageState extends State<CustomerReviewsPage> {
                       ),
                       Row(
                         children: [
-                          Icon(Icons.star_rounded, color: Colors.amber, size: 16),
-                          Icon(Icons.star_rounded, color: Colors.amber, size: 16),
-                          Icon(Icons.star_rounded, color: Colors.amber, size: 16),
-                          Icon(Icons.star_rounded, color: Colors.amber, size: 16),
-                          Icon(Icons.star_half_rounded, color: Colors.amber, size: 16),
+                          HugeIcon(icon: HugeIcons.strokeRoundedStar, color: Colors.amber, size: 16),
+                          HugeIcon(icon: HugeIcons.strokeRoundedStar, color: Colors.amber, size: 16),
+                          HugeIcon(icon: HugeIcons.strokeRoundedStar, color: Colors.amber, size: 16),
+                          HugeIcon(icon: HugeIcons.strokeRoundedStar, color: Colors.amber, size: 16),
+                          HugeIcon(icon: HugeIcons.strokeRoundedStarHalf, color: Colors.amber, size: 16),
                         ],
                       ),
                     ],
@@ -288,7 +289,7 @@ class _CustomerReviewsPageState extends State<CustomerReviewsPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.chat_bubble_outline_rounded, size: 48, color: Colors.white.withValues(alpha: 0.3)),
+                    HugeIcon(icon: HugeIcons.strokeRoundedMessage01, size: 48, color: Colors.white.withValues(alpha: 0.3)),
                     const SizedBox(height: 14),
                     const Text('No reviews found in this category', style: TextStyle(color: Colors.white70, fontSize: 15)),
                   ],
@@ -347,9 +348,9 @@ class _CustomerReviewsPageState extends State<CustomerReviewsPage> {
                                   Row(
                                     children: List.generate(
                                       5,
-                                      (i) => Icon(
-                                        i < (rev['rating'] as int) ? Icons.star_rounded : Icons.star_outline_rounded,
-                                        color: Colors.amber,
+                                      (i) => HugeIcon(
+                                        icon: HugeIcons.strokeRoundedStar,
+                                        color: i < (rev['rating'] as int) ? Colors.amber : Colors.white24,
                                         size: 16,
                                       ),
                                     ),
@@ -381,7 +382,7 @@ class _CustomerReviewsPageState extends State<CustomerReviewsPage> {
                                         children: [
                                           const Row(
                                             children: [
-                                              Icon(Icons.storefront_rounded, color: Color(0xFF42A5F5), size: 14),
+                                              HugeIcon(icon: HugeIcons.strokeRoundedStore01, color: Color(0xFF42A5F5), size: 14),
                                               SizedBox(width: 6),
                                               Text(
                                                 'Your Response as Owner',
@@ -451,7 +452,7 @@ class _CustomerReviewsPageState extends State<CustomerReviewsPage> {
                                     alignment: Alignment.centerRight,
                                     child: TextButton.icon(
                                       onPressed: () => setState(() => _replyingIds.add(id)),
-                                      icon: const Icon(Icons.reply_rounded, color: Color(0xFF42A5F5), size: 16),
+                                      icon: const HugeIcon(icon: HugeIcons.strokeRoundedArrowTurnBackward, color: Color(0xFF42A5F5), size: 16),
                                       label: const Text('Reply to Customer', style: TextStyle(color: Color(0xFF42A5F5), fontSize: 12, fontWeight: FontWeight.bold)),
                                     ),
                                   ),

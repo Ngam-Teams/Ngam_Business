@@ -31,7 +31,7 @@ class _CourtsManagementPageState extends State<CourtsManagementPage> {
         backgroundColor: const Color(0xFF10B981),
         foregroundColor: Colors.white,
         onPressed: () => _bodyKey.currentState?.openCourtEditor(),
-        icon: const Icon(Icons.add_rounded),
+        icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01),
         label: Text(
           'courts.add_court_btn'.tr(),
           style: const TextStyle(fontWeight: FontWeight.w800),
@@ -45,7 +45,7 @@ class _CourtsManagementPageState extends State<CourtsManagementPage> {
               child: Row(
                 children: [
                   GlassNavButton(
-                    icon: Icons.arrow_back_ios_new_rounded,
+                    icon: HugeIcons.strokeRoundedArrowLeft01,
                     onTap: () => context.pop(),
                   ),
                   const SizedBox(width: 12),
@@ -480,7 +480,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                           ),
                           IconButton(
                             onPressed: () => Navigator.pop(ctx),
-                            icon: const Icon(Icons.close_rounded, color: Colors.white54),
+                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54),
                           ),
                         ],
                       ),
@@ -762,7 +762,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                                         onPressed: maxPlayers > 2
                                             ? () => setModalState(() => maxPlayers--)
                                             : null,
-                                        icon: const Icon(Icons.remove_circle_outline, color: Colors.white70),
+                                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedRemoveCircle, color: Colors.white70),
                                       ),
                                       Text(
                                         '$maxPlayers',
@@ -776,7 +776,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                                         onPressed: maxPlayers < 30
                                             ? () => setModalState(() => maxPlayers++)
                                             : null,
-                                        icon: const Icon(Icons.add_circle_rounded, color: _emerald),
+                                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedAddCircle, color: _emerald),
                                       ),
                                     ],
                                   ),
@@ -1269,14 +1269,14 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
             children: [
               TextButton.icon(
                 onPressed: () => openCourtEditor(editIndex: index),
-                icon: const Icon(Icons.edit_rounded, size: 16),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedPencilEdit02, size: 16),
                 label: Text('courts.edit_btn'.tr()),
                 style: TextButton.styleFrom(foregroundColor: const Color(0xFF6EE7B7)),
               ),
               const SizedBox(width: 4),
               TextButton.icon(
                 onPressed: () => _deleteCourt(index),
-                icon: const Icon(Icons.delete_outline_rounded, size: 16),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedDelete02, size: 16),
                 label: Text('courts.delete_btn'.tr()),
                 style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
               ),

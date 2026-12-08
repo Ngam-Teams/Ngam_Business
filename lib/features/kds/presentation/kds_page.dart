@@ -524,7 +524,7 @@ class _KdsPageState extends State<KdsPage> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.filter_list_rounded, color: Color(0xFFF9C80E), size: 15),
+                        const HugeIcon(icon: HugeIcons.strokeRoundedFilterHorizontal, color: Color(0xFFF9C80E), size: 15),
                         const SizedBox(width: 6),
                         Text(
                           'store_hub.kds_filter_prefix'.tr(args: [_filterDisplayLabel(_filterType)]),
@@ -562,8 +562,7 @@ class _KdsPageState extends State<KdsPage> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          _soundEnabled ? Icons.notifications_active_rounded : Icons.notifications_off_rounded,
+                        HugeIcon(icon: _soundEnabled ? HugeIcons.strokeRoundedNotification03 : HugeIcons.strokeRoundedNotificationOff01,
                           color: _soundEnabled ? const Color(0xFF10B981) : Colors.white54,
                           size: 15,
                         ),
@@ -600,7 +599,7 @@ class _KdsPageState extends State<KdsPage> {
       subtitle: _useDemoData ? 'Mod Demo (${filteredTickets.length} Tiket)' : 'Live (${filteredTickets.length} Tiket)',
       actionItems: [
         GlassNavPillItem(
-          icon: Icons.filter_list_rounded,
+          icon: HugeIcons.strokeRoundedFilterHorizontal,
           tooltip: 'Tapis: ${_filterDisplayLabel(_filterType)}',
           onTap: () {
             const filters = ['All', 'Dine In', 'Takeaway', 'Delivery'];
@@ -610,7 +609,7 @@ class _KdsPageState extends State<KdsPage> {
           },
         ),
         GlassNavPillItem(
-          icon: _soundEnabled ? Icons.notifications_active_rounded : Icons.notifications_off_rounded,
+          icon: _soundEnabled ? HugeIcons.strokeRoundedNotification03 : HugeIcons.strokeRoundedNotificationOff01,
           tooltip: _soundEnabled ? 'Bunyi Pesanan Aktif' : 'Bunyi Dimatikan',
           onTap: () {
             setState(() => _soundEnabled = !_soundEnabled);
@@ -681,7 +680,7 @@ class _KdsPageState extends State<KdsPage> {
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  icon: const Icon(Icons.play_arrow_rounded, size: 20),
+                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedPlay, size: 20),
                   label: const Text('Muat Data Demo Simulasi', style: TextStyle(fontWeight: FontWeight.bold)),
                   onPressed: () {
                     setState(() => _useDemoData = true);
@@ -821,7 +820,7 @@ class _KdsPageState extends State<KdsPage> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.timer_outlined, color: timerColor, size: 14),
+                      HugeIcon(icon: HugeIcons.strokeRoundedTimer01, color: timerColor, size: 14),
                       const SizedBox(width: 4),
                       Text(
                         '${ticket['minutesAgo']}m',
@@ -863,8 +862,7 @@ class _KdsPageState extends State<KdsPage> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          isDone ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
+                        HugeIcon(icon: isDone ? HugeIcons.strokeRoundedCheckmarkSquare02 : HugeIcons.strokeRoundedSquare,
                           color: isDone ? const Color(0xFF10B981) : Colors.white38,
                           size: 20,
                         ),
@@ -891,7 +889,7 @@ class _KdsPageState extends State<KdsPage> {
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(
-                                    '★ $notes',
+                                  '$notes',
                                     style: const TextStyle(color: Color(0xFFF9C80E), fontSize: 11, fontWeight: FontWeight.bold),
                                   ),
                                 ),
@@ -937,7 +935,7 @@ class _KdsPageState extends State<KdsPage> {
                             );
                           }
                         },
-                        icon: const Icon(Icons.campaign_rounded, size: 18),
+                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedMegaphone01, size: 18),
                         label: const Text('Panggil TV', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                       ),
                       const SizedBox(width: 8),

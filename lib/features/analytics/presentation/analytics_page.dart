@@ -81,7 +81,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                 leading: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(color: const Color(0xFF42A5F5).withValues(alpha: 0.15), shape: BoxShape.circle),
-                  child: const Icon(Icons.description_rounded, color: Color(0xFF42A5F5), size: 22),
+                  child: const HugeIcon(icon: HugeIcons.strokeRoundedFile01, color: Color(0xFF42A5F5), size: 22),
                 ),
                 title: Text('export.executive_report'.tr(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
                 subtitle: const Text('Ringkasan KPI hasil jualan & status pesanan harian', style: TextStyle(color: Colors.white54, fontSize: 12)),
@@ -97,7 +97,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                 leading: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(color: const Color(0xFF44CF6C).withValues(alpha: 0.15), shape: BoxShape.circle),
-                  child: const Icon(Icons.table_chart_rounded, color: Color(0xFF44CF6C), size: 22),
+                  child: const HugeIcon(icon: HugeIcons.strokeRoundedGridTable, color: Color(0xFF44CF6C), size: 22),
                 ),
                 title: Text('export.raw_csv'.tr(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
                 subtitle: const Text('Senarai terperinci pesanan, masa, kaedah bayaran & jumlah RM', style: TextStyle(color: Colors.white54, fontSize: 12)),
@@ -112,7 +112,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                 leading: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(color: const Color(0xFF10B981).withValues(alpha: 0.15), shape: BoxShape.circle),
-                  child: const Icon(Icons.send_rounded, color: Color(0xFF10B981), size: 22),
+                  child: const HugeIcon(icon: HugeIcons.strokeRoundedSent, color: Color(0xFF10B981), size: 22),
                 ),
                 title: Text('export.wa_digest'.tr(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
                 subtitle: const Text('Hantar ringkasan KPI dan jualan terus ke WhatsApp', style: TextStyle(color: Colors.white54, fontSize: 12)),
@@ -592,7 +592,7 @@ Laporan dijana secara automatik oleh Ngam Business
           ),
           child: const Row(
             children: [
-              Icon(Icons.bolt_rounded, color: Color(0xFFF9C80E), size: 20),
+              HugeIcon(icon: HugeIcons.strokeRoundedFlash, color: Color(0xFFF9C80E), size: 20),
               SizedBox(width: 8),
               Expanded(
                 child: Text(

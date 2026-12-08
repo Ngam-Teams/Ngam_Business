@@ -146,7 +146,7 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Row(
           children: [
-            Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
+            HugeIcon(icon: HugeIcons.strokeRoundedDelete02, color: Colors.redAccent),
             SizedBox(width: 10),
             Text('Padam Post Feed?', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
           ],
@@ -232,29 +232,29 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
     String sampleCta;
 
     if (category.contains('barber')) {
-      sampleTitle = 'Low Taper Fade + Beard Sculpting 🔥';
+     sampleTitle ='Low Taper Fade + Beard Sculpting';
       sampleCaption = 'Hasil sentuhan kemas untuk pelanggan tetap kami petang ini. Slot walk-in & giliran dibuka sampai jam 10 malam! #barber #taperfade #ngam';
       sampleImage = 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=800';
-      sampleTag = '✂️ Potong + Cuci • RM35 · Buka Hingga 10:00 PM';
-      sampleCta = '⚡ AMBIL GILIRAN';
+     sampleTag ='Potong + Cuci • RM35 · Buka Hingga 10:00 PM';
+     sampleCta ='AMBIL GILIRAN';
     } else if (category.contains('carwash')) {
-      sampleTitle = 'Nano Coating & Kilauan Cermin Kristal ✨';
+     sampleTitle ='Nano Coating & Kilauan Cermin Kristal';
       sampleCaption = 'Pakej Nano Wax Coating + Interior Steam Wash promosi khas pertengahan bulan. Hilangkan watermark & bau hapak! #detailing #carwash #ngam';
       sampleImage = 'https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?q=80&w=800';
-      sampleTag = '🚗 Nano Coating • RM45 · 3 Bay Cucian Aktif';
-      sampleCta = '🚗 MASUK TERUS';
+     sampleTag ='Nano Coating • RM45 · 3 Bay Cucian Aktif';
+     sampleCta ='MASUK TERUS';
     } else if (category.contains('cafe') || category.contains('food')) {
-      sampleTitle = 'Iced Salted Caramel Butter Pecan Latte ☕';
+     sampleTitle ='Iced Salted Caramel Butter Pecan Latte';
       sampleCaption = 'Port santai untuk buat kerja atau lepak sambil nikmati hidangan panas. Ada high-speed WiFi dan plug di setiap meja! #ngamcafe #kopiroti';
       sampleImage = 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?q=80&w=800';
-      sampleTag = '☕ Menu Baru Musim Ini • RM14 · Meja Santai';
-      sampleCta = '☕ PESAN MENU';
+     sampleTag ='Menu Baru Musim Ini • RM14 · Meja Santai';
+     sampleCta ='PESAN MENU';
     } else {
-      sampleTitle = 'Promosi Khas Servis Pantas & Berkualiti 🚀';
+     sampleTitle ='Promosi Khas Servis Pantas & Berkualiti';
       sampleCaption = 'Servis berkualiti tinggi dengan jaminan kepuasan pelanggan. Kunjungi cawangan kami hari ini untuk tawaran istimewa! #ngam #promosi';
       sampleImage = 'https://images.unsplash.com/photo-1556742049-0a67c5574f73?q=80&w=800';
       sampleTag = '⭐ Pakej Popular • Harga Berbaloi';
-      sampleCta = '⚡ AMBIL GILIRAN';
+     sampleCta ='AMBIL GILIRAN';
     }
 
     try {
@@ -302,7 +302,7 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
               onPressed: () => _openCreateOrEditPostDialog(),
               backgroundColor: const Color(0xFFEC4899),
               elevation: 6,
-              icon: const Icon(Icons.add_rounded, color: Colors.white, size: 22),
+              icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Colors.white, size: 22),
               label: const Text(
                 'Cipta Post',
                 style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
@@ -408,7 +408,7 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.sync_rounded, color: Color(0xFF10B981), size: 11),
+                          HugeIcon(icon: HugeIcons.strokeRoundedRefresh, color: Color(0xFF10B981), size: 11),
                           SizedBox(width: 4),
                           Text(
                             'Live Sync Ngam App',
@@ -429,7 +429,7 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
                   elevation: 0,
                 ),
-                icon: const Icon(Icons.add_rounded, size: 18),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, size: 18),
                 label: const Text('Muat Naik', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
               ),
             ],
@@ -439,13 +439,13 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
           const SizedBox(height: 14),
           Row(
             children: [
-              Expanded(child: _buildTikTokStatCell('Tontonan', _formatCompact(_stats['totalViews'] ?? 0), Icons.play_arrow_rounded, const Color(0xFF00E5FF))),
+              Expanded(child: _buildTikTokStatCell('Tontonan', _formatCompact(_stats['totalViews'] ?? 0), HugeIcons.strokeRoundedPlay, const Color(0xFF00E5FF))),
               _buildStatDivider(),
-              Expanded(child: _buildTikTokStatCell('Sukaan', _formatCompact(_stats['totalLikes'] ?? 0), Icons.favorite_rounded, const Color(0xFFEF4444))),
+              Expanded(child: _buildTikTokStatCell('Sukaan', _formatCompact(_stats['totalLikes'] ?? 0), HugeIcons.strokeRoundedFavourite, const Color(0xFFEF4444))),
               _buildStatDivider(),
-              Expanded(child: _buildTikTokStatCell('Komen', _formatCompact(_stats['totalComments'] ?? 0), Icons.chat_bubble_rounded, const Color(0xFFF59E0B))),
+              Expanded(child: _buildTikTokStatCell('Komen', _formatCompact(_stats['totalComments'] ?? 0), HugeIcons.strokeRoundedMessage01, const Color(0xFFF59E0B))),
               _buildStatDivider(),
-              Expanded(child: _buildTikTokStatCell('Kongsi', _formatCompact(_stats['totalShares'] ?? 0), Icons.share_rounded, const Color(0xFF8B5CF6))),
+              Expanded(child: _buildTikTokStatCell('Kongsi', _formatCompact(_stats['totalShares'] ?? 0), HugeIcons.strokeRoundedShare08, const Color(0xFF8B5CF6))),
             ],
           ),
         ],
@@ -468,7 +468,7 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
     return Container(width: 1, height: 28, color: Colors.white.withValues(alpha: 0.08));
   }
 
-  Widget _buildTikTokStatCell(String label, String value, IconData icon, Color color) {
+  Widget _buildTikTokStatCell(String label, String value, List<List<dynamic>> icon, Color color) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -481,7 +481,7 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: color, size: 12),
+            HugeIcon(icon: icon, color: color, size: 12),
             const SizedBox(width: 3),
             Text(
               label,
@@ -506,22 +506,22 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
           _buildTikTokTab(
             label: 'Siaran ($pubCount)',
             value: 'published',
-            icon: Icons.grid_on_rounded,
+            icon: HugeIcons.strokeRoundedGridView,
           ),
           _buildTikTokTab(
             label: 'Disemat',
             value: 'pinned',
-            icon: Icons.push_pin_rounded,
+            icon: HugeIcons.strokeRoundedPin,
           ),
           _buildTikTokTab(
             label: draftCount > 0 ? 'Draf ($draftCount)' : 'Draf',
             value: 'draft',
-            icon: Icons.lock_outline_rounded,
+            icon: HugeIcons.strokeRoundedLockPassword,
           ),
           _buildTikTokTab(
             label: 'Statistik',
             value: 'analytics',
-            icon: Icons.bar_chart_rounded,
+            icon: HugeIcons.strokeRoundedChartBarLine,
           ),
         ],
       ),
@@ -531,7 +531,7 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
   Widget _buildTikTokTab({
     required String label,
     required String value,
-    required IconData icon,
+    required List<List<dynamic>> icon,
   }) {
     final isSelected = _selectedFilter == value;
     return Expanded(
@@ -555,7 +555,7 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 15, color: isSelected ? Colors.white : Colors.white38),
+              HugeIcon(icon: icon, size: 15, color: isSelected ? Colors.white : Colors.white38),
               const SizedBox(width: 5),
               Flexible(
                 child: Text(
@@ -684,7 +684,7 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
                     color: Colors.black.withValues(alpha: 0.45),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.more_horiz_rounded, color: Colors.white, size: 15),
+                  child: const HugeIcon(icon: HugeIcons.strokeRoundedMoreHorizontal, color: Colors.white, size: 15),
                 ),
                 color: const Color(0xFF1A1A2E),
                 onSelected: (val) {
@@ -705,7 +705,7 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
                     value: 'comments',
                     child: Row(
                       children: [
-                        const Icon(Icons.chat_bubble_outline_rounded, color: Color(0xFF00E5FF), size: 16),
+                        const HugeIcon(icon: HugeIcons.strokeRoundedMessage01, color: Color(0xFF00E5FF), size: 16),
                         const SizedBox(width: 8),
                         Text('Komen (${post.commentsCount})', style: const TextStyle(color: Color(0xFF00E5FF), fontSize: 13, fontWeight: FontWeight.w700)),
                       ],
@@ -744,7 +744,7 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.play_arrow_outlined, color: Colors.white, size: 14),
+                          const HugeIcon(icon: HugeIcons.strokeRoundedPlay, color: Colors.white, size: 14),
                           const SizedBox(width: 2),
                           Text(
                             _formatCompact(post.viewsCount),
@@ -756,7 +756,7 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (post.likesCount > 0) ...[
-                            const Icon(Icons.favorite_rounded, color: Color(0xFFFE2C55), size: 11),
+                            const HugeIcon(icon: HugeIcons.strokeRoundedFavourite, color: Color(0xFFFE2C55), size: 11),
                             const SizedBox(width: 2),
                             Text(
                               _formatCompact(post.likesCount),
@@ -776,7 +776,7 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.chat_bubble_outline_rounded, color: Color(0xFF00E5FF), size: 10.5),
+                                  const HugeIcon(icon: HugeIcons.strokeRoundedMessage01, color: Color(0xFF00E5FF), size: 10.5),
                                   const SizedBox(width: 3),
                                   Text(
                                     _formatCompact(post.commentsCount),
@@ -813,7 +813,7 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
           ),
           child: const Row(
             children: [
-              Icon(Icons.verified_rounded, color: Color(0xFF00E5FF), size: 20),
+              HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkBadge01, color: Color(0xFF00E5FF), size: 20),
               SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -876,9 +876,9 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
                           const SizedBox(height: 8),
                           Row(
                             children: [
-                              _buildMetricMini(Icons.play_arrow_rounded, _formatCompact(post.viewsCount), const Color(0xFF00E5FF)),
+                              _buildMetricMini(HugeIcons.strokeRoundedPlay, _formatCompact(post.viewsCount), const Color(0xFF00E5FF)),
                               const SizedBox(width: 12),
-                              _buildMetricMini(Icons.favorite_rounded, _formatCompact(post.likesCount), const Color(0xFFEF4444)),
+                              _buildMetricMini(HugeIcons.strokeRoundedFavourite, _formatCompact(post.likesCount), const Color(0xFFEF4444)),
                               const SizedBox(width: 12),
                               GestureDetector(
                                 behavior: HitTestBehavior.opaque,
@@ -890,7 +890,7 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: _buildMetricMini(
-                                    Icons.chat_bubble_rounded,
+                                    HugeIcons.strokeRoundedMessage01,
                                     '${_formatCompact(post.commentsCount)} Balas',
                                     const Color(0xFFF59E0B),
                                   ),
@@ -923,11 +923,11 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
     );
   }
 
-  Widget _buildMetricMini(IconData icon, String value, Color color) {
+  Widget _buildMetricMini(List<List<dynamic>> icon, String value, Color color) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, color: color, size: 13),
+        HugeIcon(icon: icon, color: color, size: 13),
         const SizedBox(width: 3),
         Text(
           value,
@@ -989,7 +989,7 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
                   padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                icon: const Icon(Icons.add_rounded, size: 20),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, size: 20),
                 label: const Text('Cipta Post Baharu', style: TextStyle(fontWeight: FontWeight.bold)),
               ),
               OutlinedButton.icon(
@@ -1000,7 +1000,7 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedSparkles, size: 18),
                 label: const Text('Jana Post Sampel'),
               ),
             ],
@@ -1112,8 +1112,7 @@ class _FeedPostCardThumbnailState extends State<_FeedPostCardThumbnail> {
                   ),
                 ),
                 child: Center(
-                  child: Icon(
-                    _hasError ? Icons.video_file_rounded : Icons.movie_filter_rounded,
+                  child: HugeIcon(icon: _hasError ? HugeIcons.strokeRoundedVideo01 : HugeIcons.strokeRoundedFilm01,
                     color: Colors.white24,
                     size: 38,
                   ),
@@ -1151,7 +1150,7 @@ class _FeedPostCardThumbnailState extends State<_FeedPostCardThumbnail> {
                   ),
                 ],
               ),
-              child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 26),
+              child: const HugeIcon(icon: HugeIcons.strokeRoundedPlay, color: Colors.white, size: 26),
             ),
 
             // Top right "VIDEO REEL" pill
@@ -1167,7 +1166,7 @@ class _FeedPostCardThumbnailState extends State<_FeedPostCardThumbnail> {
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.videocam_rounded, color: Colors.white, size: 11),
+                    HugeIcon(icon: HugeIcons.strokeRoundedVideo01, color: Colors.white, size: 11),
                     SizedBox(width: 4),
                     Text(
                       'VIDEO',
@@ -1199,7 +1198,7 @@ class _FeedPostCardThumbnailState extends State<_FeedPostCardThumbnail> {
         errorBuilder: (_, __, ___) => Container(
           color: const Color(0xFF1E1E2E),
           child: const Center(
-            child: Icon(Icons.broken_image_rounded, color: Colors.white38, size: 40),
+            child: HugeIcon(icon: HugeIcons.strokeRoundedImageNotFound01, color: Colors.white38, size: 40),
           ),
         ),
       ),
@@ -1239,7 +1238,7 @@ class _CreateEditPostDialogState extends State<_CreateEditPostDialog> {
   late TextEditingController _serviceTagController;
 
   String _ctaType = 'queue';
-  String _ctaText = '⚡ AMBIL GILIRAN';
+ String _ctaText ='AMBIL GILIRAN';
   String _status = 'published';
   bool _isPinned = false;
   bool _saving = false;
@@ -1261,11 +1260,11 @@ class _CreateEditPostDialogState extends State<_CreateEditPostDialog> {
   double _uploadProgress = 0.0;
 
   static const _ctaOptions = [
-    (type: 'queue', text: '⚡ AMBIL GILIRAN', icon: Icons.confirmation_number_rounded),
-    (type: 'booking', text: '📅 TEMPAH SLOT', icon: Icons.calendar_month_rounded),
-    (type: 'menu', text: '☕ PESAN MENU', icon: Icons.restaurant_menu_rounded),
-    (type: 'whatsapp', text: '💬 WHATSAPP KEDAI', icon: Icons.chat_rounded),
-    (type: 'general', text: '⭐ LAWATI KEDAI', icon: Icons.storefront_rounded),
+   (type:'queue', text:'AMBIL GILIRAN', icon: HugeIcons.strokeRoundedTicket01),
+   (type:'booking', text:'TEMPAH SLOT', icon: HugeIcons.strokeRoundedCalendar03),
+   (type:'menu', text:'PESAN MENU', icon: HugeIcons.strokeRoundedRestaurant01),
+   (type:'whatsapp', text:'WHATSAPP KEDAI', icon: HugeIcons.strokeRoundedMessage01),
+    (type: 'general', text: '⭐ LAWATI KEDAI', icon: HugeIcons.strokeRoundedStore01),
   ];
 
   @override
@@ -1648,7 +1647,7 @@ class _CreateEditPostDialogState extends State<_CreateEditPostDialog> {
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close_rounded, color: Colors.white54),
+                      icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54),
                       onPressed: () => Navigator.pop(context),
                     ),
                   ],
@@ -1669,7 +1668,7 @@ class _CreateEditPostDialogState extends State<_CreateEditPostDialog> {
                         TextFormField(
                           controller: _titleController,
                           style: const TextStyle(color: Colors.white, fontSize: 13.5),
-                          decoration: _inputDecoration('Contoh: Fade Rambut Kemas / Cuci Salji Mega 🔥'),
+                         decoration: _inputDecoration('Contoh: Fade Rambut Kemas / Cuci Salji Mega'),
                           validator: (v) => (v == null || v.trim().isEmpty) ? 'Sila masukkan tajuk post' : null,
                         ),
                         const SizedBox(height: 14),
@@ -1747,7 +1746,7 @@ class _CreateEditPostDialogState extends State<_CreateEditPostDialog> {
                         TextFormField(
                           controller: _serviceTagController,
                           style: const TextStyle(color: Colors.white, fontSize: 13),
-                          decoration: _inputDecoration('Contoh: ✂️ Potong Rambut • RM35 · Buka Hingga 10 PM'),
+                         decoration: _inputDecoration('Contoh: Potong Rambut • RM35 · Buka Hingga 10 PM'),
                         ),
                         const SizedBox(height: 14),
 
@@ -1760,7 +1759,7 @@ class _CreateEditPostDialogState extends State<_CreateEditPostDialog> {
                           children: _ctaOptions.map((opt) {
                             final selected = _ctaType == opt.type;
                             return ChoiceChip(
-                              avatar: Icon(opt.icon, size: 15, color: selected ? Colors.black : const Color(0xFF00F2FE)),
+                              avatar: HugeIcon(icon: opt.icon, size: 15, color: selected ? Colors.black : const Color(0xFF00F2FE)),
                               label: Text(
                                 opt.text,
                                 style: TextStyle(
@@ -2036,8 +2035,8 @@ class _CreateEditPostDialogState extends State<_CreateEditPostDialog> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   elevation: 4,
                 ),
-                icon: const Icon(Icons.videocam_rounded, size: 19),
-                label: const Text('Muat Naik Video 🎬', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedVideo01, size: 19),
+               label: const Text('Muat Naik Video', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
               ),
               OutlinedButton.icon(
                 onPressed: _pickImage,
@@ -2047,8 +2046,8 @@ class _CreateEditPostDialogState extends State<_CreateEditPostDialog> {
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                icon: const Icon(Icons.photo_library_rounded, size: 19),
-                label: const Text('Pilih Gambar 📸', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedImage02, size: 19),
+               label: const Text('Pilih Gambar', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
               ),
             ],
           ),
@@ -2141,7 +2140,7 @@ class _CreateEditPostDialogState extends State<_CreateEditPostDialog> {
                             shape: BoxShape.circle,
                             border: Border.all(color: Colors.white38),
                           ),
-                          child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 40),
+                          child: const HugeIcon(icon: HugeIcons.strokeRoundedPlay, color: Colors.white, size: 40),
                         ),
 
                       // Top-Right Audio Mute/Unmute Floating Button
@@ -2175,8 +2174,7 @@ class _CreateEditPostDialogState extends State<_CreateEditPostDialog> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(
-                                  _isAudioMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+                                HugeIcon(icon: _isAudioMuted ? HugeIcons.strokeRoundedVolumeOff : HugeIcons.strokeRoundedVolumeHigh,
                                   color: Colors.white,
                                   size: 15,
                                 ),
@@ -2227,7 +2225,7 @@ class _CreateEditPostDialogState extends State<_CreateEditPostDialog> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.movie_rounded, color: Color(0xFFEC4899), size: 40),
+                      const HugeIcon(icon: HugeIcons.strokeRoundedFilm01, color: Color(0xFFEC4899), size: 40),
                       const SizedBox(height: 8),
                       Text(
                         _selectedFileName ?? 'Video Dipilih',
@@ -2269,8 +2267,7 @@ class _CreateEditPostDialogState extends State<_CreateEditPostDialog> {
             ),
             child: Row(
               children: [
-                Icon(
-                  isVideo ? Icons.videocam_rounded : Icons.image_rounded,
+                HugeIcon(icon: isVideo ? HugeIcons.strokeRoundedVideo01 : HugeIcons.strokeRoundedImage01,
                   color: isVideo ? const Color(0xFFEC4899) : const Color(0xFF00F2FE),
                   size: 18,
                 ),
@@ -2301,11 +2298,11 @@ class _CreateEditPostDialogState extends State<_CreateEditPostDialog> {
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     visualDensity: VisualDensity.compact,
                   ),
-                  icon: const Icon(Icons.cached_rounded, size: 14),
+                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedRefresh, size: 14),
                   label: const Text('Tukar', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 18),
+                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedDelete02, color: Colors.redAccent, size: 18),
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
@@ -2562,7 +2559,7 @@ class _PhoneMockupPreviewDialogState extends State<_PhoneMockupPreviewDialog> {
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(Icons.error_outline_rounded, color: Colors.white38, size: 40),
+                                      HugeIcon(icon: HugeIcons.strokeRoundedAlertCircle, color: Colors.white38, size: 40),
                                       SizedBox(height: 8),
                                       Text('Gagal memuat video', style: TextStyle(color: Colors.white54, fontSize: 12)),
                                     ],
@@ -2591,7 +2588,7 @@ class _PhoneMockupPreviewDialogState extends State<_PhoneMockupPreviewDialog> {
                                     shape: BoxShape.circle,
                                     border: Border.all(color: Colors.white38),
                                   ),
-                                  child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 42),
+                                  child: const HugeIcon(icon: HugeIcons.strokeRoundedPlay, color: Colors.white, size: 42),
                                 ),
                               ),
                           ],
@@ -2668,7 +2665,7 @@ class _PhoneMockupPreviewDialogState extends State<_PhoneMockupPreviewDialog> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.play_arrow_rounded, color: Color(0xFF00E5FF), size: 14),
+                            const HugeIcon(icon: HugeIcons.strokeRoundedPlay, color: Color(0xFF00E5FF), size: 14),
                             const SizedBox(width: 3),
                             Text('${widget.post.viewsCount} Tontonan', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
                           ],
@@ -2687,8 +2684,7 @@ class _PhoneMockupPreviewDialogState extends State<_PhoneMockupPreviewDialog> {
                                   color: _isMuted ? Colors.black87 : const Color(0xFF10B981).withValues(alpha: 0.9),
                                   shape: BoxShape.circle,
                                 ),
-                                child: Icon(
-                                  _isMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+                                child: HugeIcon(icon: _isMuted ? HugeIcons.strokeRoundedVolumeOff : HugeIcons.strokeRoundedVolumeHigh,
                                   color: Colors.white,
                                   size: 16,
                                 ),
@@ -2702,7 +2698,7 @@ class _PhoneMockupPreviewDialogState extends State<_PhoneMockupPreviewDialog> {
                             child: Container(
                               padding: const EdgeInsets.all(5),
                               decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
-                              child: const Icon(Icons.close_rounded, color: Colors.white, size: 18),
+                              child: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white, size: 18),
                             ),
                           ),
                         ],
@@ -2743,7 +2739,7 @@ class _PhoneMockupPreviewDialogState extends State<_PhoneMockupPreviewDialog> {
                       const SizedBox(height: 14),
 
                       // Heart Icon
-                      const Icon(Icons.favorite_rounded, color: Color(0xFFEF4444), size: 26),
+                      const HugeIcon(icon: HugeIcons.strokeRoundedFavourite, color: Color(0xFFEF4444), size: 26),
                       Text('${widget.post.likesCount}', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 12),
 
@@ -2760,7 +2756,7 @@ class _PhoneMockupPreviewDialogState extends State<_PhoneMockupPreviewDialog> {
                                 shape: BoxShape.circle,
                                 border: Border.all(color: const Color(0xFF00E5FF).withValues(alpha: 0.5)),
                               ),
-                              child: const Icon(Icons.chat_bubble_rounded, color: Colors.white, size: 20),
+                              child: const HugeIcon(icon: HugeIcons.strokeRoundedMessage01, color: Colors.white, size: 20),
                             ),
                             const SizedBox(height: 2),
                             Text('$_liveCommentsCount', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
@@ -2779,7 +2775,7 @@ class _PhoneMockupPreviewDialogState extends State<_PhoneMockupPreviewDialog> {
                         },
                         child: const Column(
                           children: [
-                            Icon(Icons.share_rounded, color: Colors.white, size: 24),
+                            HugeIcon(icon: HugeIcons.strokeRoundedShare08, color: Colors.white, size: 24),
                             Text('Kongsi', style: TextStyle(color: Colors.white, fontSize: 10)),
                           ],
                         ),
@@ -2814,7 +2810,7 @@ class _PhoneMockupPreviewDialogState extends State<_PhoneMockupPreviewDialog> {
                               ),
                             ),
                             const SizedBox(width: 4),
-                            const Icon(Icons.verified_rounded, color: Color(0xFF42A5F5), size: 14),
+                            const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkBadge01, color: Color(0xFF42A5F5), size: 14),
                           ],
                         ),
                       ),
@@ -2865,7 +2861,7 @@ class _PhoneMockupPreviewDialogState extends State<_PhoneMockupPreviewDialog> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.bolt_rounded, color: Colors.black, size: 14),
+                              const HugeIcon(icon: HugeIcons.strokeRoundedFlash, color: Colors.black, size: 14),
                               const SizedBox(width: 4),
                               Flexible(
                                 child: Text(
@@ -2943,9 +2939,9 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
   Timer? _pollTimer;
 
   static const List<String> _quickReplies = [
-    'Terima kasih! Jemput singgah lagi 🙏🔥',
-    'Slot walk-in & tempahan masih dibuka hari ini! ⚡',
-    'Boleh tekan butang di bawah video untuk tempah terus ya 😊',
+  'Terima kasih! Jemput singgah lagi ',
+  'Slot walk-in & tempahan masih dibuka hari ini!',
+  'Boleh tekan butang di bawah video untuk tempah terus ya',
   ];
 
   int get _totalCommentsCount {
@@ -3188,7 +3184,7 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.storefront_rounded, size: 10, color: Color(0xFFFE2C55)),
+          const HugeIcon(icon: HugeIcons.strokeRoundedStore01, size: 10, color: Color(0xFFFE2C55)),
           const SizedBox(width: 3),
           Text(
             'feed.comments_owner_badge'.tr(),
@@ -3238,7 +3234,7 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
               padding: const EdgeInsets.fromLTRB(18, 8, 14, 12),
               child: Row(
                 children: [
-                  const Icon(Icons.forum_rounded, color: Color(0xFF00E5FF), size: 20),
+                  const HugeIcon(icon: HugeIcons.strokeRoundedMessageMultiple01, color: Color(0xFF00E5FF), size: 20),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Column(
@@ -3276,12 +3272,12 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
                   ),
                   IconButton(
                     onPressed: _loadComments,
-                    icon: const Icon(Icons.refresh_rounded, color: Colors.white70, size: 20),
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedRefresh, color: Colors.white70, size: 20),
                     tooltip: 'feed.comments_refresh'.tr(),
                   ),
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 20),
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white70, size: 20),
                   ),
                 ],
               ),
@@ -3302,7 +3298,7 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.cloud_off_rounded, color: Colors.orangeAccent.withValues(alpha: 0.8), size: 40),
+                                HugeIcon(icon: HugeIcons.strokeRoundedCloudOff, color: Colors.orangeAccent.withValues(alpha: 0.8), size: 40),
                                 const SizedBox(height: 12),
                                 Text(
                                   'feed.comments_load_error'.tr(),
@@ -3317,7 +3313,7 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
                                     foregroundColor: Colors.black,
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                   ),
-                                  icon: const Icon(Icons.refresh_rounded, size: 16),
+                                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedRefresh, size: 16),
                                   label: Text(
                                     'feed.comments_retry'.tr(),
                                     style: const TextStyle(fontWeight: FontWeight.bold),
@@ -3334,7 +3330,7 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.chat_bubble_outline_rounded, color: Colors.white.withValues(alpha: 0.25), size: 42),
+                                    HugeIcon(icon: HugeIcons.strokeRoundedMessage01, color: Colors.white.withValues(alpha: 0.25), size: 42),
                                     const SizedBox(height: 12),
                                     Text(
                                       'feed.comments_empty_title'.tr(),
@@ -3458,8 +3454,7 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
                                         padding: const EdgeInsets.all(4),
                                         child: Column(
                                           children: [
-                                            Icon(
-                                              isLiked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                                            HugeIcon(icon: isLiked ? HugeIcons.strokeRoundedFavourite : HugeIcons.strokeRoundedFavourite,
                                               size: 17,
                                               color: isLiked ? const Color(0xFFFE2C55) : Colors.white38,
                                             ),
@@ -3520,7 +3515,7 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
                                                         if (rTarget.isNotEmpty) ...[
                                                           const Padding(
                                                             padding: EdgeInsets.symmetric(horizontal: 3),
-                                                            child: Icon(Icons.play_arrow_rounded, size: 12, color: Colors.white38),
+                                                            child: HugeIcon(icon: HugeIcons.strokeRoundedPlay, size: 12, color: Colors.white38),
                                                           ),
                                                           Text(
                                                             rTarget,
@@ -3590,8 +3585,7 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
                                                   padding: const EdgeInsets.symmetric(horizontal: 4),
                                                   child: Column(
                                                     children: [
-                                                      Icon(
-                                                        rLiked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                                                      HugeIcon(icon: rLiked ? HugeIcons.strokeRoundedFavourite : HugeIcons.strokeRoundedFavourite,
                                                         size: 14,
                                                         color: rLiked ? const Color(0xFFFE2C55) : Colors.white38,
                                                       ),
@@ -3654,7 +3648,7 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.subdirectory_arrow_right_rounded, size: 14, color: Color(0xFF00E5FF)),
+                          const HugeIcon(icon: HugeIcons.strokeRoundedArrowMoveDownRight, size: 14, color: Color(0xFF00E5FF)),
                           const SizedBox(width: 6),
                           const Text('Membalas sebagai Pemilik kepada ', style: TextStyle(color: Colors.white70, fontSize: 11.5)),
                           Expanded(
@@ -3669,7 +3663,7 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
                               _replyingToCommentId = null;
                               _replyingToUser = null;
                             }),
-                            child: const Icon(Icons.close_rounded, size: 16, color: Colors.white54),
+                            child: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, size: 16, color: Colors.white54),
                           ),
                         ],
                       ),
@@ -3726,7 +3720,7 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
                                     height: 16,
                                     child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                                   )
-                                : const Icon(Icons.send_rounded, color: Colors.white, size: 18),
+                                : const HugeIcon(icon: HugeIcons.strokeRoundedSent, color: Colors.white, size: 18),
                           ),
                         ),
                       ),

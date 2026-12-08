@@ -416,7 +416,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
             ),
             IconButton(
               onPressed: () => Navigator.of(context).pop(null),
-              icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 20),
+              icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 20),
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
             ),
@@ -455,7 +455,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.stars_rounded, color: Color(0xFF00C853), size: 14),
+                const HugeIcon(icon: HugeIcons.strokeRoundedSparkles, color: Color(0xFF00C853), size: 14),
                 const SizedBox(width: 5),
                 Text(
                   'Ahli / Pelanggan: ${widget.customerName!}',
@@ -672,7 +672,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
                   ],
                 ),
               ),
-              const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white30, size: 14),
+              const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, color: Colors.white30, size: 14),
             ],
           ),
         ),
@@ -698,7 +698,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
                 _pollTimer?.cancel();
                 setState(() => _currentStep = TerminalStep.chooseMethod);
               },
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white70, size: 16),
+              icon: const HugeIcon(icon: HugeIcons.strokeRoundedArrowLeft01, color: Colors.white70, size: 16),
               tooltip: 'Tukar Kaedah',
             ),
             Text(
@@ -712,7 +712,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
             ),
             IconButton(
               onPressed: () => Navigator.of(context).pop(null),
-              icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 20),
+              icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 20),
               tooltip: 'Batal',
             ),
           ],
@@ -747,7 +747,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
             ),
             child: Column(
               children: [
-                const Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 40),
+                const HugeIcon(icon: HugeIcons.strokeRoundedAlertCircle, color: Colors.redAccent, size: 40),
                 const SizedBox(height: 8),
                 Text(_qrError!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.redAccent, fontSize: 12)),
                 const SizedBox(height: 14),
@@ -785,7 +785,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.qr_code_2_rounded, color: Colors.white, size: 16),
+                        HugeIcon(icon: HugeIcons.strokeRoundedQrCode, color: Colors.white, size: 16),
                         SizedBox(width: 6),
                         Text(
                           'DuitNow',
@@ -899,7 +899,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.info_outline_rounded, color: Color(0xFFF59E0B), size: 14),
+                  HugeIcon(icon: HugeIcons.strokeRoundedInformationCircle, color: Color(0xFFF59E0B), size: 14),
                   SizedBox(width: 6),
                   Text(
                     'Mod Ujian Web (CORS Aktif) • Tekan "Simulasi Lulus"',
@@ -925,7 +925,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedLinkSquare02, size: 16),
                 label: const Text('Buka Laman (Ujian)', style: TextStyle(fontSize: 12)),
               ),
             ),
@@ -939,7 +939,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                icon: const Icon(Icons.bolt_rounded, size: 18),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedFlash, size: 18),
                 label: const Text('Simulasi Lulus', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
               ),
             ),
@@ -963,7 +963,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
           children: [
             IconButton(
               onPressed: () => setState(() => _currentStep = TerminalStep.chooseMethod),
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white70, size: 16),
+              icon: const HugeIcon(icon: HugeIcons.strokeRoundedArrowLeft01, color: Colors.white70, size: 16),
             ),
             const Text(
               'Bayaran Tunai',
@@ -971,7 +971,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
             ),
             IconButton(
               onPressed: () => Navigator.of(context).pop(null),
-              icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 20),
+              icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 20),
             ),
           ],
         ),
@@ -1096,12 +1096,12 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
           children: [
             IconButton(
               onPressed: () => setState(() => _currentStep = TerminalStep.chooseMethod),
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white70, size: 16),
+              icon: const HugeIcon(icon: HugeIcons.strokeRoundedArrowLeft01, color: Colors.white70, size: 16),
             ),
             const Text('Kad Bank', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
             IconButton(
               onPressed: () => Navigator.of(context).pop(null),
-              icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 20),
+              icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 20),
             ),
           ],
         ),
@@ -1171,7 +1171,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 13),
+                  HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, color: Color(0xFF10B981), size: 13),
                   SizedBox(width: 5),
                   Text(
                     'Status: Selesai',
@@ -1182,7 +1182,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
             ),
             IconButton(
               onPressed: _finishAndClose,
-              icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 20),
+              icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white70, size: 20),
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
               tooltip: 'Tutup & Selesai',
@@ -1201,7 +1201,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
             border: Border.all(color: const Color(0xFF10B981), width: 2.2),
           ),
           child: const Center(
-            child: Icon(Icons.check_rounded, color: Color(0xFF10B981), size: 52),
+            child: HugeIcon(icon: HugeIcons.strokeRoundedTick01, color: Color(0xFF10B981), size: 52),
           ),
         ),
         const SizedBox(height: 18),
@@ -1238,10 +1238,10 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                _selectedMethod == 'duitnow'
-                    ? Icons.qr_code_2_rounded
-                    : (_selectedMethod == 'cash' ? Icons.money_rounded : Icons.credit_card_rounded),
+              HugeIcon(
+                icon: _selectedMethod == 'duitnow'
+                    ? HugeIcons.strokeRoundedQrCode
+                    : (_selectedMethod == 'cash' ? HugeIcons.strokeRoundedMoney03 : HugeIcons.strokeRoundedCreditCard),
                 size: 15,
                 color: const Color(0xFF10B981),
               ),
@@ -1265,19 +1265,19 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
           child: Column(
             children: [
               ListTile(
-                leading: const Icon(Icons.print_rounded, color: Color(0xFF42A5F5), size: 20),
+                leading: const HugeIcon(icon: HugeIcons.strokeRoundedPrinter, color: Color(0xFF42A5F5), size: 20),
                 title: const Text('Cetak Resit Terminal', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
                 subtitle: const Text('Format kertas thermal 58mm / 80mm', style: TextStyle(color: Colors.white38, fontSize: 11)),
-                trailing: const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white30, size: 13),
+                trailing: const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, color: Colors.white30, size: 13),
                 dense: true,
                 onTap: () => _showThermalReceiptDialog(fmt, methodLabel),
               ),
               const Divider(height: 1, color: Colors.white12),
               ListTile(
-                leading: const Icon(Icons.share_rounded, color: Color(0xFF25D366), size: 20),
+                leading: const HugeIcon(icon: HugeIcons.strokeRoundedShare08, color: Color(0xFF25D366), size: 20),
                 title: const Text('Hantar Resit e-WhatsApp', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
                 subtitle: const Text('Hantar slip digital terus ke telefon pelanggan', style: TextStyle(color: Colors.white38, fontSize: 11)),
-                trailing: const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white30, size: 13),
+                trailing: const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, color: Colors.white30, size: 13),
                 dense: true,
                 onTap: () => _openWhatsAppDialog(fmt, methodLabel),
               ),
@@ -1301,7 +1301,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.add_circle_outline_rounded, size: 20),
+                HugeIcon(icon: HugeIcons.strokeRoundedAddCircle, size: 20),
                 SizedBox(width: 8),
                 Text(
                   'Pesanan Baharu / New Payment',
@@ -1316,7 +1316,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
         const Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.bolt_rounded, color: Color(0xFF10B981), size: 14),
+            HugeIcon(icon: HugeIcons.strokeRoundedFlash, color: Color(0xFF10B981), size: 14),
             SizedBox(width: 4),
             Text(
               'Pengesahan masa nyata • Real-time confirmation',
@@ -1381,13 +1381,13 @@ Dijana oleh Sistem POS Ngam Business
                   children: [
                     const Row(
                       children: [
-                        Icon(Icons.print_rounded, color: Color(0xFF42A5F5), size: 20),
+                        HugeIcon(icon: HugeIcons.strokeRoundedPrinter, color: Color(0xFF42A5F5), size: 20),
                         SizedBox(width: 8),
                         Text('Pratonton Resit Thermal', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
                       ],
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 20),
+                      icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 20),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                       onPressed: () => Navigator.of(ctx).pop(),
@@ -1591,7 +1591,7 @@ Dijana oleh Sistem POS Ngam Business
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
-                        icon: const Icon(Icons.download_rounded, size: 18),
+                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedDownload01, size: 18),
                         label: const Text('Muat Turun Resit', style: TextStyle(fontWeight: FontWeight.bold)),
                       ),
                     ),
@@ -1625,7 +1625,7 @@ Dijana oleh Sistem POS Ngam Business
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
-                        icon: const Icon(Icons.print_rounded, size: 18),
+                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedPrinter, size: 18),
                         label: const Text('Cetak Sekarang', style: TextStyle(fontWeight: FontWeight.bold)),
                       ),
                     ),
@@ -1669,14 +1669,14 @@ Dijana oleh Sistem POS Ngam Business
                       width: 36,
                       height: 36,
                       decoration: const BoxDecoration(color: Color(0xFF25D366), shape: BoxShape.circle),
-                      child: const Center(child: Icon(Icons.send_rounded, color: Colors.white, size: 18)),
+                      child: const Center(child: HugeIcon(icon: HugeIcons.strokeRoundedSent, color: Colors.white, size: 18)),
                     ),
                     const SizedBox(width: 10),
                     const Expanded(
                       child: Text('Hantar e-Resit WhatsApp', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 18),
+                      icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 18),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                       onPressed: () => Navigator.of(ctx).pop(),
@@ -1693,7 +1693,7 @@ Dijana oleh Sistem POS Ngam Business
                   decoration: InputDecoration(
                     hintText: 'Contoh: 01115892468',
                     hintStyle: const TextStyle(color: Colors.white30, fontSize: 13),
-                    prefixIcon: const Icon(Icons.phone_iphone_rounded, color: Color(0xFF25D366), size: 18),
+                    prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedSmartPhone01, color: Color(0xFF25D366), size: 18),
                     filled: true,
                     fillColor: Colors.white.withValues(alpha: 0.05),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
@@ -1725,20 +1725,20 @@ Dijana oleh Sistem POS Ngam Business
                           : '• 1x Jualan POS (${fmt.format(widget.amount)})';
 
                       final receiptText = '''
-🧾 *RESIT PEMBAYARAN — WARUNG NGAM*
+ *RESIT PEMBAYARAN — WARUNG NGAM*
 SSM: 202401039821 (1560944-X)
 ----------------------------------
-📅 Tarikh: ${DateFormat('dd/MM/yyyy hh:mm a').format(DateTime.now())}
-🔢 Rujukan: ${widget.orderTitle}
-👤 Pelanggan: ${widget.customerName ?? 'Pelanggan Kaunter'}
+ Tarikh: ${DateFormat('dd/MM/yyyy hh:mm a').format(DateTime.now())}
+ Rujukan: ${widget.orderTitle}
+ Pelanggan: ${widget.customerName ??'Pelanggan Kaunter'}
 
 *ITEM PESANAN:*
 $itemSummary
 
 ----------------------------------
-💰 *JUMLAH DIBAYAR: ${fmt.format(widget.amount)}*
-💳 Kaedah: $methodLabel
-✅ Status: LULUS (Disahkan)
+ *JUMLAH DIBAYAR: ${fmt.format(widget.amount)}*
+ Kaedah: $methodLabel
+ Status: LULUS (Disahkan)
 ----------------------------------
 Terima kasih daun keladi, sudilah datang lagi!
 ''';
@@ -1764,7 +1764,7 @@ Terima kasih daun keladi, sudilah datang lagi!
                     child: const Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.send_rounded, size: 16),
+                        HugeIcon(icon: HugeIcons.strokeRoundedSent, size: 16),
                         SizedBox(width: 8),
                         Text('Buka WhatsApp & Hantar', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
                       ],

@@ -258,7 +258,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.search_rounded, color: Colors.white54, size: 19),
+                        const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.white54, size: 19),
                         const SizedBox(width: 12),
                         Expanded(
                           child: TextField(
@@ -282,7 +282,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
                         ),
                         if (_searchQuery.isNotEmpty)
                           IconButton(
-                            icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 18),
+                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 18),
                             onPressed: () => _searchCtrl.clear(),
                           ),
                       ],
@@ -354,7 +354,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.error_outline_rounded, color: Color(0xFFEF5350), size: 48),
+                          const HugeIcon(icon: HugeIcons.strokeRoundedAlertCircle, color: Color(0xFFEF5350), size: 48),
                           const SizedBox(height: 12),
                           Text(
                             'Ralat memuatkan baucar:\n$_errorMessage',
@@ -365,7 +365,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
                           ElevatedButton.icon(
                             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF42A5F5)),
                             onPressed: _loadData,
-                            icon: const Icon(Icons.refresh, size: 16),
+                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedRefresh, size: 16),
                             label: const Text('Cuba Semula'),
                           ),
                         ],
@@ -386,8 +386,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
                             color: Colors.white.withValues(alpha: 0.03),
                             shape: BoxShape.circle,
                           ),
-                          child: Icon(
-                            Icons.confirmation_num_outlined,
+                          child: HugeIcon(icon: HugeIcons.strokeRoundedTicket01,
                             size: 48,
                             color: Colors.white.withValues(alpha: 0.25),
                           ),
@@ -412,7 +411,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           ),
                           onPressed: () => _openVoucherEditor(),
-                          icon: const Icon(Icons.add_rounded, size: 18),
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, size: 18),
                           label: const Text('Cipta Baucar Pertama'),
                         ),
                       ],
@@ -446,7 +445,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
             title: 'Baucar Aktif',
             value: '${_stats.activeCount}',
             color: const Color(0xFF44CF6C),
-            icon: Icons.check_circle_outline_rounded,
+            icon: HugeIcons.strokeRoundedCheckmarkCircle02,
           ),
         ),
         const SizedBox(width: 8),
@@ -455,7 +454,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
             title: 'Penebusan',
             value: '${_stats.totalRedemptions}',
             color: const Color(0xFF42A5F5),
-            icon: Icons.bolt_rounded,
+            icon: HugeIcons.strokeRoundedFlash,
           ),
         ),
         const SizedBox(width: 8),
@@ -464,7 +463,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
             title: 'Jimat',
             value: _currencyFmt.format(_stats.totalDiscountGiven),
             color: const Color(0xFF8B5CF6),
-            icon: Icons.savings_outlined,
+            icon: HugeIcons.strokeRoundedPiggyBank,
             isCurrency: true,
           ),
         ),
@@ -476,7 +475,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
     required String title,
     required String value,
     required Color color,
-    required IconData icon,
+    required List<List<dynamic>> icon,
     bool isCurrency = false,
   }) {
     return Container(
@@ -491,7 +490,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
         children: [
           Row(
             children: [
-              Icon(icon, size: 13, color: color),
+              HugeIcon(icon: icon, size: 13, color: color),
               const SizedBox(width: 5),
               Expanded(
                 child: Text(
@@ -573,18 +572,18 @@ class _PromotionsPageState extends State<PromotionsPage> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
-                      voucher.isPercentage
-                          ? Icons.percent_rounded
+                    HugeIcon(
+                      icon: voucher.isPercentage
+                          ? HugeIcons.strokeRoundedPercent
                           : (voucher.isFreeItem
-                              ? Icons.card_giftcard_rounded
+                              ? HugeIcons.strokeRoundedGift
                               : (voucher.isBuyXGetY
-                                  ? Icons.shopping_cart_outlined
+                                  ? HugeIcons.strokeRoundedShoppingCart01
                                   : (voucher.isPointsMultiplier
-                                      ? Icons.stars_rounded
+                                      ? HugeIcons.strokeRoundedSparkles
                                       : (voucher.isFreeShipping
-                                          ? Icons.local_shipping_rounded
-                                          : Icons.monetization_on_outlined)))),
+                                          ? HugeIcons.strokeRoundedDeliveryTruck01
+                                          : HugeIcons.strokeRoundedDollarCircle)))),
                       size: 22,
                       color: voucher.isPercentage
                           ? const Color(0xFF42A5F5)
@@ -667,7 +666,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const Icon(Icons.copy_rounded, color: Color(0xFF42A5F5), size: 12),
+                                        const HugeIcon(icon: HugeIcons.strokeRoundedCopy01, color: Color(0xFF42A5F5), size: 12),
                                         const SizedBox(width: 5),
                                         Text(
                                           voucher.code,
@@ -716,7 +715,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
 
                           // More Popup (Logout-style glassmorphism)
                           IconButton(
-                            icon: const Icon(Icons.more_vert_rounded, color: Colors.white54, size: 18),
+                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedMoreVertical, color: Colors.white54, size: 18),
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                             onPressed: () => _showVoucherActionsPopup(voucher),
@@ -758,16 +757,16 @@ class _PromotionsPageState extends State<PromotionsPage> {
                         runSpacing: 4,
                         children: [
                           _buildTagChip(
-                            icon: Icons.people_outline_rounded,
+                            icon: HugeIcons.strokeRoundedUserGroup,
                             label: voucher.formattedEligibility,
                           ),
                           _buildTagChip(
-                            icon: Icons.calendar_today_rounded,
+                            icon: HugeIcons.strokeRoundedCalendar03,
                             label: voucher.formattedValidity,
                           ),
                           if (voucher.usageLimitPerUser > 1)
                             _buildTagChip(
-                              icon: Icons.repeat_rounded,
+                              icon: HugeIcons.strokeRoundedRepeat,
                               label: 'Maks ${voucher.usageLimitPerUser}x / pelanggan',
                             ),
                         ],
@@ -990,7 +989,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
     );
   }
 
-  Widget _buildTagChip({required IconData icon, required String label}) {
+  Widget _buildTagChip({required List<List<dynamic>> icon, required String label}) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
@@ -1001,7 +1000,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 10, color: Colors.white54),
+          HugeIcon(icon: icon, size: 10, color: Colors.white54),
           const SizedBox(width: 4),
           Text(
             label,
@@ -1304,7 +1303,7 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: Colors.white54),
+                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -1328,7 +1327,7 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                     const SizedBox(height: 22),
 
                     // SECTION 1: KOD & TAJUK
-                    _buildSectionHeader('1. Maklumat Baucar', Icons.label_outline_rounded),
+                    _buildSectionHeader('1. Maklumat Baucar', HugeIcons.strokeRoundedTag01),
                     const SizedBox(height: 12),
 
                     // Code with auto generator
@@ -1351,7 +1350,7 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                               filled: true,
                               fillColor: Colors.white.withValues(alpha: 0.05),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                              prefixIcon: const Icon(Icons.confirmation_number_outlined, color: Color(0xFF42A5F5), size: 18),
+                              prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedTicket01, color: Color(0xFF42A5F5), size: 18),
                             ),
                             validator: (val) {
                               if (val == null || val.trim().isEmpty) return 'Kod baucar wajib diisi';
@@ -1373,7 +1372,7 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                               _codeCtrl.text = _generateAutoCode();
                             });
                           },
-                          icon: const Icon(Icons.auto_awesome_rounded, size: 16),
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedSparkles, size: 16),
                           label: const Text('Jana Kod', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                         ),
                       ],
@@ -1400,7 +1399,7 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                     const SizedBox(height: 22),
 
                     // SECTION 2: PERATURAN & JENIS PROMOSI
-                    _buildSectionHeader('2. Jenis Promosi & Ganjaran', Icons.card_giftcard_rounded),
+                    _buildSectionHeader('2. Jenis Promosi & Ganjaran', HugeIcons.strokeRoundedGift),
                     const SizedBox(height: 12),
 
                     // Multi-Type Selector Wrap
@@ -1594,7 +1593,7 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                     const SizedBox(height: 22),
 
                     // SECTION 3: HAD PENGGUNAAN & KUOTA
-                    _buildSectionHeader('3. Had Penebusan & Kuota', Icons.tune_rounded),
+                    _buildSectionHeader('3. Had Penebusan & Kuota', HugeIcons.strokeRoundedFilterHorizontal),
                     const SizedBox(height: 12),
 
                     // Total Quota limit
@@ -1678,7 +1677,7 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                     const SizedBox(height: 22),
 
                     // SECTION 4: TEMPOH SAH
-                    _buildSectionHeader('4. Tempoh Sah Kempen', Icons.calendar_month_outlined),
+                    _buildSectionHeader('4. Tempoh Sah Kempen', HugeIcons.strokeRoundedCalendar03),
                     const SizedBox(height: 12),
 
                     Row(
@@ -1768,7 +1767,7 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                     const SizedBox(height: 22),
 
                     // SECTION 5: KELAYAKAN SASARAN
-                    _buildSectionHeader('5. Kelayakan Sasaran Pelanggan', Icons.group_outlined),
+                    _buildSectionHeader('5. Kelayakan Sasaran Pelanggan', HugeIcons.strokeRoundedUserGroup),
                     const SizedBox(height: 10),
 
                     Wrap(
@@ -1834,10 +1833,10 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
     );
   }
 
-  Widget _buildSectionHeader(String title, IconData icon) {
+  Widget _buildSectionHeader(String title, List<List<dynamic>> icon) {
     return Row(
       children: [
-        Icon(icon, size: 16, color: const Color(0xFF42A5F5)),
+        HugeIcon(icon: icon, size: 16, color: const Color(0xFF42A5F5)),
         const SizedBox(width: 8),
         Text(
           title,
@@ -1969,7 +1968,7 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
         children: [
           Row(
             children: [
-              Icon(Icons.remove_red_eye_outlined, size: 14, color: badgeColor),
+              HugeIcon(icon: HugeIcons.strokeRoundedView, size: 14, color: badgeColor),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(

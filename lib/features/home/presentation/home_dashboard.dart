@@ -789,7 +789,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.history_rounded, size: 36, color: Colors.white24),
+                    const HugeIcon(icon: HugeIcons.strokeRoundedClock01, size: 36, color: Colors.white24),
                     const SizedBox(height: 8),
                     Text(
                       'dashboard.no_activity'.tr(),
@@ -873,8 +873,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                 ),
               ),
               if (act.onTap != null)
-                Icon(
-                  Icons.arrow_forward_ios_rounded,
+                HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01,
                   size: 12,
                   color: Colors.white.withValues(alpha: 0.25),
                 ),
@@ -1365,16 +1364,16 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             padding: const EdgeInsets.symmetric(vertical: 12),
                           ),
-                          icon: const Icon(Icons.share_rounded, size: 18),
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedShare08, size: 18),
                           label: Text('dashboard.copy_summary'.tr()),
                           onPressed: () {
                             final reportText = '''
-📊 RINGKASAN JUALAN (Z-REPORT)
-🏪 Kedai: $storeName
-📅 Tarikh: $dateStr
-💰 Jumlah Jualan: ${fmt.format(totalRev)}
-📦 Jumlah Pesanan: ${todayOrders.length}
-✅ Selesai: $completedCount
+ RINGKASAN JUALAN (Z-REPORT)
+ Kedai: $storeName
+ Tarikh: $dateStr
+ Jumlah Jualan: ${fmt.format(totalRev)}
+ Jumlah Pesanan: ${todayOrders.length}
+ Selesai: $completedCount
 ⏳ Menunggu: $pendingCount
 — Dijana oleh Ngam Business
 ''';
@@ -1393,7 +1392,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             padding: const EdgeInsets.symmetric(vertical: 12),
                           ),
-                          icon: const Icon(Icons.download_rounded, size: 18),
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedDownload01, size: 18),
                           label: Text('dashboard.export_csv'.tr(), style: const TextStyle(fontWeight: FontWeight.bold)),
                           onPressed: () async {
                             String sanitizeCsv(dynamic value) {
@@ -1570,9 +1569,9 @@ class _WhatsAppBroadcastSheetState extends State<_WhatsAppBroadcastSheet> {
   void initState() {
     super.initState();
     _templates = [
-      '🎉 Promosi Istimewa Hujung Minggu!\nJom nikmati hidangan lazat di ${widget.storeName} hari ini! Kumpul cop ganjaran digital untuk setiap pembelian.\n\nLihat menu & pesan terus di sini:\n${widget.storeLink}',
-      '🔥 Menu Panas & Menarik!\nAda menu istimewa menanti anda di ${widget.storeName} hari ini. Disediakan segar setiap masa!\n\nPesan awal untuk elak beratur:\n${widget.storeLink}',
-      '🏷️ Baucar Ganjaran Khas!\nTerima kasih kerana setia bersama ${widget.storeName}. Dapatkan tawaran diskaun menarik untuk pesanan anda!\n\nSemak promosi terkini di sini:\n${widget.storeLink}',
+    'Promosi Istimewa Hujung Minggu!\nJom nikmati hidangan lazat di ${widget.storeName} hari ini! Kumpul cop ganjaran digital untuk setiap pembelian.\n\nLihat menu & pesan terus di sini:\n${widget.storeLink}',
+    'Menu Panas & Menarik!\nAda menu istimewa menanti anda di ${widget.storeName} hari ini. Disediakan segar setiap masa!\n\nPesan awal untuk elak beratur:\n${widget.storeLink}',
+    'Baucar Ganjaran Khas!\nTerima kasih kerana setia bersama ${widget.storeName}. Dapatkan tawaran diskaun menarik untuk pesanan anda!\n\nSemak promosi terkini di sini:\n${widget.storeLink}',
     ];
     _textCtrl = TextEditingController(text: _templates[0]);
   }
@@ -1689,7 +1688,7 @@ class _WhatsAppBroadcastSheetState extends State<_WhatsAppBroadcastSheet> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
-                  icon: const Icon(Icons.copy_rounded, size: 18),
+                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedCopy01, size: 18),
                   label: Text('dashboard.copy_text'.tr()),
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: _textCtrl.text));

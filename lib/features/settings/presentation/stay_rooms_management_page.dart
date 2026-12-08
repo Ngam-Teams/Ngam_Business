@@ -34,7 +34,7 @@ class _StayRoomsManagementPageState extends State<StayRoomsManagementPage> {
         backgroundColor: _profile.accentColor,
         foregroundColor: Colors.white,
         onPressed: () => _bodyKey.currentState?.openRoomEditor(),
-        icon: const Icon(Icons.add_rounded),
+        icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01),
         label: Text(
           _profile.addBtnKey.tr(),
           style: const TextStyle(fontWeight: FontWeight.w800),
@@ -48,7 +48,7 @@ class _StayRoomsManagementPageState extends State<StayRoomsManagementPage> {
               child: Row(
                 children: [
                   GlassNavButton(
-                    icon: Icons.arrow_back_ios_new_rounded,
+                    icon: HugeIcons.strokeRoundedArrowLeft01,
                     onTap: () => context.pop(),
                   ),
                   const SizedBox(width: 12),
@@ -514,8 +514,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                           ),
                           IconButton(
                             onPressed: () => Navigator.pop(ctx),
-                            icon: const Icon(
-                              Icons.close_rounded,
+                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01,
                               color: Colors.white54,
                             ),
                           ),
@@ -1180,8 +1179,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
             children: [
               IconButton(
                 onPressed: value > min ? () => onChanged(value - 1) : null,
-                icon: const Icon(
-                  Icons.remove_circle_outline,
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedRemoveCircle,
                   color: Colors.white70,
                 ),
               ),
@@ -1195,7 +1193,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
               ),
               IconButton(
                 onPressed: value < max ? () => onChanged(value + 1) : null,
-                icon: Icon(Icons.add_circle_rounded, color: _accent),
+                icon: HugeIcon(icon: HugeIcons.strokeRoundedAddCircle, color: _accent),
               ),
             ],
           ),
@@ -1582,7 +1580,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
             children: [
               TextButton.icon(
                 onPressed: () => openRoomEditor(editIndex: index),
-                icon: const Icon(Icons.edit_rounded, size: 16),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedPencilEdit02, size: 16),
                 label: Text('common.edit'.tr()),
                 style: TextButton.styleFrom(
                   foregroundColor: _accentSoft,
@@ -1591,7 +1589,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
               const SizedBox(width: 4),
               TextButton.icon(
                 onPressed: () => _deleteRoom(index),
-                icon: const Icon(Icons.delete_outline_rounded, size: 16),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedDelete02, size: 16),
                 label: Text('common.delete'.tr()),
                 style: TextButton.styleFrom(
                   foregroundColor: Colors.redAccent,

@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -264,7 +265,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
       subtitle: 'Program kesetiaan & ganjaran pelanggan',
       actionItems: [
         GlassNavPillItem(
-          icon: Icons.settings_outlined,
+          icon: HugeIcons.strokeRoundedSettings01,
           tooltip: 'Tetapan Program',
           onTap: _openProgramSettingsModal,
         ),
@@ -328,7 +329,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                       color: const Color(0xFF6366F1).withValues(alpha: 0.3),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.stars_rounded, color: Color(0xFFA5B4FC), size: 22),
+                    child: const HugeIcon(icon: HugeIcons.strokeRoundedSparkles, color: Color(0xFFA5B4FC), size: 22),
                   ),
                   const SizedBox(width: 10),
                   Text(
@@ -360,7 +361,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.card_giftcard_rounded, color: Color(0xFFF59E0B), size: 20),
+                const HugeIcon(icon: HugeIcons.strokeRoundedGift, color: Color(0xFFF59E0B), size: 20),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -404,7 +405,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
         children: [
           const Row(
             children: [
-              Icon(Icons.touch_app_rounded, color: Color(0xFF42A5F5), size: 18),
+              HugeIcon(icon: HugeIcons.strokeRoundedTap01, color: Color(0xFF42A5F5), size: 18),
               SizedBox(width: 8),
               Text(
                 'Beri Cop Pelanggan di Kaunter',
@@ -425,7 +426,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                   decoration: InputDecoration(
                     hintText: 'No. Telefon Pelanggan',
                     hintStyle: const TextStyle(color: Colors.white30, fontSize: 12),
-                    prefixIcon: const Icon(Icons.phone_rounded, color: Colors.white38, size: 18),
+                    prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedCall, color: Colors.white38, size: 18),
                     filled: true,
                     fillColor: const Color(0xFF1A1A2E),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
@@ -458,7 +459,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
             height: 44,
             child: ElevatedButton.icon(
               onPressed: _chopStampQuick,
-              icon: const Icon(Icons.add_task_rounded, size: 18),
+              icon: const HugeIcon(icon: HugeIcons.strokeRoundedTaskAdd01, size: 18),
               label: const Text('+ Beri 1 Cop Sekarang', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF42A5F5),
@@ -549,7 +550,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                     border: Border.all(color: const Color(0xFF10B981)),
                   ),
                   child: const Text(
-                    '🎉 SEDIA DITEBUS',
+                  'SEDIA DITEBUS',
                     style: TextStyle(color: Color(0xFF34D399), fontSize: 11, fontWeight: FontWeight.w900),
                   ),
                 )
@@ -577,7 +578,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
               if (card.isRewardReady)
                 ElevatedButton.icon(
                   onPressed: () => _redeemReward(card),
-                  icon: const Icon(Icons.redeem_rounded, size: 16),
+                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedGift, size: 16),
                   label: const Text('Tebus Ganjaran', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF10B981),
@@ -592,7 +593,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                     await _loadData();
                     if (mounted) showGlassToast(context, '+1 Cop ditambahkan!');
                   },
-                  icon: const Icon(Icons.add_rounded, size: 14),
+                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, size: 14),
                   label: const Text('+1 Cop', style: TextStyle(fontSize: 11)),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: const Color(0xFF42A5F5),
@@ -641,8 +642,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
           ),
           child: Center(
             child: isStamped
-                ? Icon(
-                    isRewardSlot ? Icons.card_giftcard_rounded : Icons.check_rounded,
+                ? HugeIcon(icon: isRewardSlot ? HugeIcons.strokeRoundedGift : HugeIcons.strokeRoundedTick01,
                     color: Colors.white,
                     size: 22,
                   )
@@ -667,7 +667,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
       alignment: Alignment.center,
       child: Column(
         children: [
-          const Icon(Icons.stars_outlined, color: Colors.white24, size: 56),
+          const HugeIcon(icon: HugeIcons.strokeRoundedSparkles, color: Colors.white24, size: 56),
           const SizedBox(height: 12),
           const Text(
             'Tiada Kad Cop Pelanggan',

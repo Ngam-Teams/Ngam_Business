@@ -361,7 +361,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
                   ],
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white70),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -435,8 +435,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
             children: [
               Row(
                 children: [
-                  Icon(
-                    isFullyPaid ? Icons.check_circle_rounded : Icons.pending_rounded,
+                  HugeIcon(icon: isFullyPaid ? HugeIcons.strokeRoundedCheckmarkCircle02 : HugeIcons.strokeRoundedClock01,
                     color: isFullyPaid ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
                     size: 26,
                   ),
@@ -534,7 +533,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
                 color: const Color(0xFF44CF6C).withValues(alpha: 0.2),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.confirmation_number_rounded, color: Color(0xFF44CF6C), size: 16),
+              child: const HugeIcon(icon: HugeIcons.strokeRoundedTicket01, color: Color(0xFF44CF6C), size: 16),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -580,7 +579,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
               ),
             ),
             IconButton(
-              icon: const Icon(Icons.cancel_outlined, color: Colors.white54, size: 20),
+              icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancelCircle, color: Colors.white54, size: 20),
               tooltip: 'Buang Baucar',
               onPressed: () {
                 setState(() {
@@ -608,7 +607,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.local_offer_outlined, color: Color(0xFF42A5F5), size: 18),
+          const HugeIcon(icon: HugeIcons.strokeRoundedTag01, color: Color(0xFF42A5F5), size: 18),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
@@ -707,7 +706,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
                     ),
                     const SizedBox(width: 8),
                     IconButton(
-                      icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 20),
+                      icon: const HugeIcon(icon: HugeIcons.strokeRoundedDelete02, color: Colors.redAccent, size: 20),
                       onPressed: () => _removeSplit(idx),
                       tooltip: 'Padam tender ini',
                     ),
@@ -928,7 +927,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
                   size: 18,
                 ),
                 label: const Text(
-                  '⚡ Jana DuitNow QR Dinamik (CHIP)',
+                'Jana DuitNow QR Dinamik (CHIP)',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                 ),
               ),
@@ -941,7 +940,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
             height: 44,
             child: OutlinedButton.icon(
               onPressed: _addCurrentSplit,
-              icon: const Icon(Icons.add_rounded, size: 18),
+              icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, size: 18),
               label: Text(
                 _recordedSplits.isEmpty ? 'Rekod Kaedah Ini (Atau Terus Sahkan)' : '+ Tambah Bahagian Bayaran Ini',
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
@@ -1049,7 +1048,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
               flex: 2,
               child: ElevatedButton.icon(
                 onPressed: _completeCheckout,
-                icon: const Icon(Icons.check_circle_rounded, size: 20),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, size: 20),
                 label: Text(
                   isFullyPaid
                       ? 'Sahkan & Bayar (${fmt.format(_netTotal)})'
@@ -1082,7 +1081,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
       case 'ewallet':
         return const HugeIcon(icon: HugeIcons.strokeRoundedWallet01, color: Color(0xFFF59E0B), size: 20);
       default:
-        return const Icon(Icons.payment_rounded, color: Colors.white70, size: 20);
+        return const HugeIcon(icon: HugeIcons.strokeRoundedCreditCard, color: Colors.white70, size: 20);
     }
   }
 

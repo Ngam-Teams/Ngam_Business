@@ -248,8 +248,7 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
               ),
               child: Row(
                 children: [
-                  Icon(
-                    Icons.search_rounded,
+                  HugeIcon(icon: HugeIcons.strokeRoundedSearch01,
                     size: 19,
                     color: isDark ? Colors.white54 : const Color(0xFF64748B),
                   ),
@@ -283,8 +282,7 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
                   ),
                   if (_searchQuery.isNotEmpty)
                     IconButton(
-                      icon: Icon(
-                        Icons.clear_rounded,
+                      icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01,
                         size: 18,
                         color: secondaryText,
                       ),
@@ -317,8 +315,7 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            Icons.arrow_back_ios_new_rounded,
+                          HugeIcon(icon: HugeIcons.strokeRoundedArrowLeft01,
                             size: 13,
                             color: primaryText,
                           ),
@@ -424,8 +421,7 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Icon(
-                    Icons.check_circle_rounded,
+                  const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02,
                     color: brandGreen,
                     size: 20,
                   ),
@@ -487,8 +483,7 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
                                     ),
                                   ),
                                   const Spacer(),
-                                  Icon(
-                                    Icons.chevron_right_rounded,
+                                  HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01,
                                     color: secondaryText,
                                     size: 18,
                                   ),
@@ -531,8 +526,7 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
-                                Icons.search_off_rounded,
+                              HugeIcon(icon: HugeIcons.strokeRoundedSearchRemove,
                                 size: 48,
                                 color: isDark ? Colors.white30 : const Color(0xFF94A3B8),
                               ),
@@ -757,8 +751,7 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
                 ),
               ),
               child: isSelected
-                  ? const Icon(
-                      Icons.check_rounded,
+                  ? const HugeIcon(icon: HugeIcons.strokeRoundedTick01,
                       size: 14,
                       color: Colors.black,
                     )

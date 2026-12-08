@@ -336,10 +336,10 @@ class _VisualMusicTrimmerState extends State<VisualMusicTrimmer>
                             color: Colors.white,
                           ),
                         )
-                      : Icon(
-                          _isPlaying
-                              ? Icons.pause_rounded
-                              : Icons.play_arrow_rounded,
+                      : HugeIcon(
+                          icon: _isPlaying
+                              ? HugeIcons.strokeRoundedPause
+                              : HugeIcons.strokeRoundedPlay,
                           color: Colors.white,
                           size: 22,
                         ),

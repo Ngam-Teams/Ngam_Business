@@ -104,15 +104,15 @@ class _AuditLogsPageState extends State<AuditLogsPage> {
     }
   }
 
-  IconData _getSeverityIcon(String? severity) {
+  List<List<dynamic>> _getSeverityIcon(String? severity) {
     switch (severity?.toLowerCase()) {
       case 'critical':
-        return Icons.gpp_bad_rounded;
+        return HugeIcons.strokeRoundedSecurityBlock;
       case 'warning':
-        return Icons.warning_amber_rounded;
+        return HugeIcons.strokeRoundedAlert02;
       case 'info':
       default:
-        return Icons.verified_user_rounded;
+        return HugeIcons.strokeRoundedSecurityCheck;
     }
   }
 
@@ -223,7 +223,7 @@ class _AuditLogsPageState extends State<AuditLogsPage> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.search_rounded, color: Colors.white54, size: 19),
+                            const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.white54, size: 19),
                             const SizedBox(width: 12),
                             Expanded(
                               child: TextField(
@@ -248,7 +248,7 @@ class _AuditLogsPageState extends State<AuditLogsPage> {
                             ),
                             if (_searchController.text.isNotEmpty)
                               IconButton(
-                                icon: const Icon(Icons.clear_rounded, color: Colors.white54, size: 18),
+                                icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 18),
                                 onPressed: () {
                                   _searchController.clear();
                                   _fetchLogs();
@@ -256,7 +256,7 @@ class _AuditLogsPageState extends State<AuditLogsPage> {
                               ),
                             IconButton(
                               tooltip: 'audit_logs.refresh_tooltip'.tr(),
-                              icon: const Icon(Icons.refresh_rounded, color: Colors.white60, size: 19),
+                              icon: const HugeIcon(icon: HugeIcons.strokeRoundedRefresh, color: Colors.white60, size: 19),
                               onPressed: () => _fetchLogs(),
                             ),
                           ],
@@ -292,7 +292,7 @@ class _AuditLogsPageState extends State<AuditLogsPage> {
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                             ),
-                            icon: const Icon(Icons.download_rounded, size: 16),
+                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedDownload01, size: 16),
                             label: Text(
                               'audit_logs.export_csv'.tr(),
                               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
@@ -316,7 +316,7 @@ class _AuditLogsPageState extends State<AuditLogsPage> {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Icon(Icons.warning_amber_rounded, color: Color(0xFFF59E0B), size: 20),
+                              const HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: Color(0xFFF59E0B), size: 20),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Column(
@@ -426,7 +426,7 @@ class _AuditLogsPageState extends State<AuditLogsPage> {
         children: [
           Row(
             children: [
-              const Icon(Icons.compare_arrows_rounded, color: Color(0xFF38BDF8), size: 14),
+              const HugeIcon(icon: HugeIcons.strokeRoundedArrowDataTransferHorizontal, color: Color(0xFF38BDF8), size: 14),
               const SizedBox(width: 6),
               Text(
                 'audit_logs.changes_header'.tr(args: [changes.length.toString()]),
@@ -487,8 +487,7 @@ class _AuditLogsPageState extends State<AuditLogsPage> {
                           ),
                         ),
                       ),
-                      const Icon(
-                        Icons.arrow_forward_rounded,
+                      const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01,
                         size: 13,
                         color: Colors.white54,
                       ),
@@ -619,7 +618,7 @@ class _AuditLogsPageState extends State<AuditLogsPage> {
                   color: severityColor.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, color: severityColor, size: 16),
+                child: HugeIcon(icon: icon, color: severityColor, size: 16),
               ),
               const SizedBox(width: 10),
               Flexible(
@@ -667,7 +666,7 @@ class _AuditLogsPageState extends State<AuditLogsPage> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.person_outline_rounded, color: Colors.white.withValues(alpha: 0.45), size: 14),
+                  HugeIcon(icon: HugeIcons.strokeRoundedUser, color: Colors.white.withValues(alpha: 0.45), size: 14),
                   const SizedBox(width: 4),
                   Text(
                     actorName,
@@ -755,7 +754,7 @@ class _AuditLogsPageState extends State<AuditLogsPage> {
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
-              icon: const Icon(Icons.playlist_add_check_rounded, size: 18),
+              icon: const HugeIcon(icon: HugeIcons.strokeRoundedCheckList, size: 18),
               label: Text('audit_logs.generate_test_log'.tr()),
             ),
           ],

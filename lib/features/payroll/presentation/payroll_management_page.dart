@@ -463,7 +463,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
               ),
               ElevatedButton.icon(
                 onPressed: _isApproved ? null : _approvePayroll,
-                icon: Icon(_isApproved ? Icons.check_circle_rounded : Icons.approval_rounded, size: 18),
+                icon: HugeIcon(icon: _isApproved ? HugeIcons.strokeRoundedCheckmarkCircle02 : HugeIcons.strokeRoundedCheckmarkBadge01, size: 18),
                 label: Text(
                   _isApproved ? 'Telah Diluluskan' : 'Luluskan Gaji',
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
@@ -636,7 +636,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
               ),
               TextButton.icon(
                 onPressed: () => _openAdjustmentDialog(item),
-                icon: const Icon(Icons.tune_rounded, size: 14),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedFilterHorizontal, size: 14),
                 label: const Text('Laras Elaun/Bonus', style: TextStyle(fontSize: 12)),
                 style: TextButton.styleFrom(foregroundColor: const Color(0xFF42A5F5)),
               ),
@@ -693,7 +693,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                     ],
                   ),
                   IconButton(
-                    icon: const Icon(Icons.edit_rounded, color: Color(0xFF42A5F5)),
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedPencilEdit02, color: Color(0xFF42A5F5)),
                     onPressed: () => _openEditSettingDialog(s),
                   ),
                 ],

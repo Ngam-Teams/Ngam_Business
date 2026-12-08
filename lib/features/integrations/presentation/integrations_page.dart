@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -490,7 +491,7 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
                                 ),
                                 IconButton(
                                   onPressed: () => Navigator.pop(ctx, false),
-                                  icon: const Icon(Icons.close_rounded, color: Colors.white60, size: 20),
+                                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white60, size: 20),
                                 ),
                               ],
                             ),
@@ -747,7 +748,7 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
       onBack: () => Navigator.pop(context),
       actionItems: [
         GlassNavPillItem(
-          icon: Icons.webhook_rounded,
+          icon: HugeIcons.strokeRoundedWebhook,
           tooltip: 'Custom Webhooks',
           onTap: () => _openConfigDialog(
             const _IntegrationItem(
@@ -832,7 +833,7 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
       ),
       child: Row(
         children: [
-          Icon(Icons.search_rounded, color: Colors.white.withValues(alpha: 0.54), size: 19),
+          HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.white.withValues(alpha: 0.54), size: 19),
           const SizedBox(width: 12),
           Expanded(
             child: TextField(
@@ -857,7 +858,7 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
           ),
           if (_searchQuery.isNotEmpty)
             IconButton(
-              icon: Icon(Icons.close_rounded, color: Colors.white.withValues(alpha: 0.45), size: 18),
+              icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white.withValues(alpha: 0.45), size: 18),
               onPressed: () {
                 _searchController.clear();
                 setState(() => _searchQuery = '');

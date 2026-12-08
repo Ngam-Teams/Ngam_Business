@@ -184,8 +184,7 @@ class _DynamicQrModalState extends State<DynamicQrModal> with SingleTickerProvid
             border: Border.all(color: const Color(0xFF10B981), width: 2),
           ),
           child: const Center(
-            child: Icon(
-              Icons.check_rounded,
+            child: HugeIcon(icon: HugeIcons.strokeRoundedTick01,
               color: Color(0xFF10B981),
               size: 48,
             ),
@@ -275,7 +274,7 @@ class _DynamicQrModalState extends State<DynamicQrModal> with SingleTickerProvid
             const Spacer(),
             IconButton(
               onPressed: () => Navigator.of(context).pop(false),
-              icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 20),
+              icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 20),
               tooltip: 'Batal',
             ),
           ],
@@ -330,7 +329,7 @@ class _DynamicQrModalState extends State<DynamicQrModal> with SingleTickerProvid
             ),
             child: Column(
               children: [
-                const Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 36),
+                const HugeIcon(icon: HugeIcons.strokeRoundedAlertCircle, color: Colors.redAccent, size: 36),
                 const SizedBox(height: 8),
                 Text(
                   _errorMessage!,
@@ -461,7 +460,7 @@ class _DynamicQrModalState extends State<DynamicQrModal> with SingleTickerProvid
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedLinkSquare02, size: 16),
                 label: const Text('Buka Laman Web', style: TextStyle(fontSize: 12)),
               ),
             ),
@@ -477,7 +476,7 @@ class _DynamicQrModalState extends State<DynamicQrModal> with SingleTickerProvid
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                icon: const Icon(Icons.bolt_rounded, size: 18),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedFlash, size: 18),
                 label: const Text(
                   'Simulasi Lulus',
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),

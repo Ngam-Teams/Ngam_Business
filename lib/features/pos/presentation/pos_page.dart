@@ -84,17 +84,17 @@ class _PosPageState extends State<PosPage> {
     }
   }
 
-  IconData _orderTypeIcon(String type) {
+  List<List<dynamic>> _orderTypeIcon(String type) {
     switch (type) {
       case 'takeaway':
-        return _isFnb ? Icons.takeout_dining_rounded : Icons.shopping_bag_rounded;
+        return _isFnb ? HugeIcons.strokeRoundedShoppingBag01 : HugeIcons.strokeRoundedShoppingBag01;
       case 'delivery':
-        return _isFnb ? Icons.delivery_dining_rounded : Icons.local_shipping_rounded;
+        return _isFnb ? HugeIcons.strokeRoundedScooter02 : HugeIcons.strokeRoundedDeliveryTruck01;
       case 'dine_in':
       default:
-        if (_isFnb) return Icons.restaurant_rounded;
-        if (_vertical == BusinessVertical.beauty) return Icons.chair_alt_rounded;
-        return Icons.storefront_rounded;
+        if (_isFnb) return HugeIcons.strokeRoundedRestaurant01;
+        if (_vertical == BusinessVertical.beauty) return HugeIcons.strokeRoundedChair01;
+        return HugeIcons.strokeRoundedStore01;
     }
   }
 
@@ -111,16 +111,16 @@ class _PosPageState extends State<PosPage> {
     }
   }
 
-  IconData get _stationIcon {
+  List<List<dynamic>> get _stationIcon {
     switch (_vertical) {
       case BusinessVertical.fnb:
-        return Icons.table_restaurant_rounded;
+        return HugeIcons.strokeRoundedTable;
       case BusinessVertical.beauty:
-        return Icons.chair_alt_rounded;
+        return HugeIcons.strokeRoundedChair01;
       case BusinessVertical.retail:
-        return Icons.point_of_sale_rounded;
+        return HugeIcons.strokeRoundedCashier;
       case BusinessVertical.services:
-        return Icons.work_outline_rounded;
+        return HugeIcons.strokeRoundedBriefcase01;
     }
   }
 
@@ -794,7 +794,7 @@ class _PosPageState extends State<PosPage> {
                 color: const Color(0xFF00C853).withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.payments_rounded, color: Color(0xFF00C853), size: 24),
+              child: const HugeIcon(icon: HugeIcons.strokeRoundedMoney03, color: Color(0xFF00C853), size: 24),
             ),
             const SizedBox(width: 12),
             const Text(
@@ -868,7 +868,7 @@ class _PosPageState extends State<PosPage> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
             child: const Text(
-              'Selesai & Buka Laci 🖨️',
+            'Selesai & Buka Laci',
               style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
             ),
           ),
@@ -958,7 +958,7 @@ class _PosPageState extends State<PosPage> {
                 color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.person_rounded, color: Color(0xFF42A5F5), size: 22),
+              child: const HugeIcon(icon: HugeIcons.strokeRoundedUser, color: Color(0xFF42A5F5), size: 22),
             ),
             const SizedBox(width: 12),
             const Text(
@@ -1074,7 +1074,7 @@ class _PosPageState extends State<PosPage> {
                 color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
-              child: Icon(_stationIcon, color: const Color(0xFF42A5F5), size: 22),
+              child: HugeIcon(icon: _stationIcon, color: const Color(0xFF42A5F5), size: 22),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -1327,7 +1327,7 @@ class _PosPageState extends State<PosPage> {
           ),
           child: Row(
             children: [
-              const Icon(Icons.search_rounded, color: Colors.white54, size: 19),
+              const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.white54, size: 19),
               const SizedBox(width: 12),
               Expanded(
                 child: TextField(
@@ -1449,8 +1449,7 @@ class _PosPageState extends State<PosPage> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.pause_circle_filled_rounded,
+                    HugeIcon(icon: HugeIcons.strokeRoundedPauseCircle,
                       size: 15,
                       color: _heldOrders.isNotEmpty ? Colors.amber : Colors.white70,
                     ),
@@ -1483,7 +1482,7 @@ class _PosPageState extends State<PosPage> {
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.history_rounded, size: 15, color: Color(0xFF42A5F5)),
+                    HugeIcon(icon: HugeIcons.strokeRoundedClock01, size: 15, color: Color(0xFF42A5F5)),
                     SizedBox(width: 6),
                     Text(
                       'Sejarah & Void/Refund',
@@ -1514,7 +1513,7 @@ class _PosPageState extends State<PosPage> {
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.print_rounded, size: 15, color: Color(0xFF42A5F5)),
+                      HugeIcon(icon: HugeIcons.strokeRoundedPrinter, size: 15, color: Color(0xFF42A5F5)),
                       SizedBox(width: 6),
                       Text(
                         'Cetak Resit Terakhir',
@@ -1560,8 +1559,7 @@ class _PosPageState extends State<PosPage> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      _autoPrintReceipt ? Icons.check_circle_rounded : Icons.print_outlined,
+                    HugeIcon(icon: _autoPrintReceipt ? HugeIcons.strokeRoundedCheckmarkCircle02 : HugeIcons.strokeRoundedPrinter,
                       size: 14,
                       color: _autoPrintReceipt ? const Color(0xFF00C853) : Colors.white54,
                     ),
@@ -1596,7 +1594,7 @@ class _PosPageState extends State<PosPage> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.cloud_upload_rounded, color: Color(0xFF42A5F5), size: 18),
+          const HugeIcon(icon: HugeIcons.strokeRoundedCloudUpload, color: Color(0xFF42A5F5), size: 18),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -1616,7 +1614,7 @@ class _PosPageState extends State<PosPage> {
                     height: 12,
                     child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF42A5F5)),
                   )
-                : const Icon(Icons.sync_rounded, size: 15, color: Color(0xFF42A5F5)),
+                : const HugeIcon(icon: HugeIcons.strokeRoundedRefresh, size: 15, color: Color(0xFF42A5F5)),
             label: Text(
               _isSyncingOffline ? 'Menyelaras...' : 'Sync Sekarang',
               style: const TextStyle(color: Color(0xFF42A5F5), fontSize: 11.5, fontWeight: FontWeight.bold),
@@ -1647,7 +1645,7 @@ class _PosPageState extends State<PosPage> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.warning_amber_rounded, color: Color(0xFFFF9800), size: 18),
+          const HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: Color(0xFFFF9800), size: 18),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -1675,7 +1673,7 @@ class _PosPageState extends State<PosPage> {
                 children: [
                   Text('Semak', style: TextStyle(color: Color(0xFFFFB74D), fontSize: 11, fontWeight: FontWeight.bold)),
                   SizedBox(width: 2),
-                  Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFFFFB74D), size: 9),
+                  HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, color: Color(0xFFFFB74D), size: 9),
                 ],
               ),
             ),
@@ -1704,7 +1702,7 @@ class _PosPageState extends State<PosPage> {
                 children: [
                   const Row(
                     children: [
-                      Icon(Icons.inventory_2_rounded, color: Color(0xFFFF9800), size: 20),
+                      HugeIcon(icon: HugeIcons.strokeRoundedPackage, color: Color(0xFFFF9800), size: 20),
                       SizedBox(width: 8),
                       Text(
                         'Senarai Amaran Stok & Inventori',
@@ -1717,7 +1715,7 @@ class _PosPageState extends State<PosPage> {
                     ],
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 20),
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 20),
                     onPressed: () => Navigator.pop(ctx),
                   ),
                 ],
@@ -1754,8 +1752,7 @@ class _PosPageState extends State<PosPage> {
                               color: (isOut ? Colors.redAccent : const Color(0xFFFF9800)).withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: Icon(
-                              isOut ? Icons.block_rounded : Icons.warning_amber_rounded,
+                            child: HugeIcon(icon: isOut ? HugeIcons.strokeRoundedUnavailable : HugeIcons.strokeRoundedAlert02,
                               color: isOut ? Colors.redAccent : const Color(0xFFFF9800),
                               size: 18,
                             ),
@@ -1969,8 +1966,7 @@ class _PosPageState extends State<PosPage> {
                                           : const Color(0xFF42A5F5).withValues(alpha: 0.15),
                                       shape: BoxShape.circle,
                                     ),
-                                    child: Icon(
-                                      inCart != null ? Icons.check_rounded : Icons.add_rounded,
+                                    child: HugeIcon(icon: inCart != null ? HugeIcons.strokeRoundedTick01 : HugeIcons.strokeRoundedAdd01,
                                       size: 13,
                                       color: inCart != null ? Colors.white : const Color(0xFF42A5F5),
                                     ),
@@ -2021,8 +2017,7 @@ class _PosPageState extends State<PosPage> {
                                   color: Colors.white.withValues(alpha: 0.06),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
-                                child: const Icon(
-                                  Icons.storefront_rounded,
+                                child: const HugeIcon(icon: HugeIcons.strokeRoundedStore01,
                                   size: 14,
                                   color: Colors.white38,
                                 ),
@@ -2099,8 +2094,7 @@ class _PosPageState extends State<PosPage> {
                                     : Colors.white.withValues(alpha: 0.08),
                                 shape: BoxShape.circle,
                               ),
-                              child: Icon(
-                                inCart != null ? Icons.check_rounded : Icons.add_rounded,
+                              child: HugeIcon(icon: inCart != null ? HugeIcons.strokeRoundedTick01 : HugeIcons.strokeRoundedAdd01,
                                 size: 15,
                                 color: inCart != null ? Colors.white : Colors.white70,
                               ),
@@ -2143,7 +2137,7 @@ class _PosPageState extends State<PosPage> {
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.block_rounded, size: 9, color: Colors.white),
+                          HugeIcon(icon: HugeIcons.strokeRoundedUnavailable, size: 9, color: Colors.white),
                           SizedBox(width: 3),
                           Text(
                             'HABIS STOK',
@@ -2178,7 +2172,7 @@ class _PosPageState extends State<PosPage> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.warning_amber_rounded, size: 9, color: Colors.white),
+                          const HugeIcon(icon: HugeIcons.strokeRoundedAlert02, size: 9, color: Colors.white),
                           const SizedBox(width: 3),
                           Text(
                             'Tinggal ${product.stock}',
@@ -2330,8 +2324,7 @@ class _PosPageState extends State<PosPage> {
                           color: Colors.white.withValues(alpha: 0.14),
                         ),
                       ),
-                      child: const Icon(
-                        Icons.close_rounded,
+                      child: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01,
                         color: Colors.white70,
                         size: 18,
                       ),
@@ -2380,7 +2373,7 @@ class _PosPageState extends State<PosPage> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(_stationIcon, color: const Color(0xFF42A5F5), size: 13),
+                        HugeIcon(icon: _stationIcon, color: const Color(0xFF42A5F5), size: 13),
                         const SizedBox(width: 4),
                         Text(
                           _stationChipLabel(_tableNumber),
@@ -2391,7 +2384,7 @@ class _PosPageState extends State<PosPage> {
                           ),
                         ),
                         const SizedBox(width: 3),
-                        const Icon(Icons.edit_rounded, color: Color(0xFF42A5F5), size: 10),
+                        const HugeIcon(icon: HugeIcons.strokeRoundedPencilEdit02, color: Color(0xFF42A5F5), size: 10),
                       ],
                     ),
                   ),
@@ -2433,7 +2426,7 @@ class _PosPageState extends State<PosPage> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.pause_rounded, size: 12, color: Colors.amber),
+                        const HugeIcon(icon: HugeIcons.strokeRoundedPause, size: 12, color: Colors.amber),
                         const SizedBox(width: 3),
                         Text(
                           'pos.hold_bill'.tr(),
@@ -2509,7 +2502,7 @@ class _PosPageState extends State<PosPage> {
     );
   }
 
-  Widget _orderTypeChip(String type, String label, IconData icon) {
+  Widget _orderTypeChip(String type, String label, List<List<dynamic>> icon) {
     final isSel = _orderType == type;
     return Expanded(
       child: GestureDetector(
@@ -2525,8 +2518,7 @@ class _PosPageState extends State<PosPage> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                icon,
+              HugeIcon(icon: icon,
                 size: 13,
                 color: isSel ? Colors.white : Colors.white60,
               ),
@@ -2597,8 +2589,8 @@ class _PosPageState extends State<PosPage> {
                   : (hasCustomer ? const Color(0xFF42A5F5).withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.08)),
               shape: BoxShape.circle,
             ),
-            child: Icon(
-              _selectedMember != null ? Icons.stars_rounded : (hasCustomer ? Icons.person_rounded : Icons.person_outline_rounded),
+            child: HugeIcon(
+              icon: _selectedMember != null ? HugeIcons.strokeRoundedSparkles : (hasCustomer ? HugeIcons.strokeRoundedUser : HugeIcons.strokeRoundedUser),
               size: 15,
               color: _selectedMember != null
                   ? (_selectedMember!.isVip ? Colors.amber : const Color(0xFF00C853))
@@ -2659,7 +2651,7 @@ class _PosPageState extends State<PosPage> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.qr_code_scanner_rounded, size: 13, color: Colors.black),
+                  const HugeIcon(icon: HugeIcons.strokeRoundedQrCode01, size: 13, color: Colors.black),
                   const SizedBox(width: 4),
                   Text(
                     'pos.smart_scan'.tr(),
@@ -2684,7 +2676,7 @@ class _PosPageState extends State<PosPage> {
               }),
               child: const Padding(
                 padding: EdgeInsets.all(6),
-                child: Icon(Icons.close_rounded, size: 16, color: Colors.white54),
+                child: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, size: 16, color: Colors.white54),
               ),
             ),
           ],
@@ -2837,7 +2829,7 @@ class _PosPageState extends State<PosPage> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.tune_rounded, size: 10, color: Color(0xFF42A5F5)),
+                              const HugeIcon(icon: HugeIcons.strokeRoundedFilterHorizontal, size: 10, color: Color(0xFF42A5F5)),
                               const SizedBox(width: 3),
                               Text(
                                 item.hasCustomizations
@@ -2864,7 +2856,7 @@ class _PosPageState extends State<PosPage> {
           Row(
             children: [
               _cartBtn(
-                Icons.remove_rounded,
+                HugeIcons.strokeRoundedRemove01,
                 () => _removeFromCart(item),
               ),
               Container(
@@ -2881,7 +2873,7 @@ class _PosPageState extends State<PosPage> {
                 ),
               ),
               _cartBtn(
-                Icons.add_rounded,
+                HugeIcons.strokeRoundedAdd01,
                 () {
                   if (item.product.isProduct &&
                       item.product.trackInventory &&
@@ -2921,8 +2913,7 @@ class _PosPageState extends State<PosPage> {
             onTap: () => _deleteFromCart(item),
             child: Padding(
               padding: const EdgeInsets.all(6),
-              child: Icon(
-                Icons.close_rounded,
+              child: HugeIcon(icon: HugeIcons.strokeRoundedCancel01,
                 color: Colors.white.withValues(alpha: 0.45),
                 size: 16,
               ),
@@ -2933,7 +2924,7 @@ class _PosPageState extends State<PosPage> {
     );
   }
 
-  Widget _cartBtn(IconData icon, VoidCallback onTap) {
+  Widget _cartBtn(List<List<dynamic>> icon, VoidCallback onTap) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -2947,7 +2938,7 @@ class _PosPageState extends State<PosPage> {
             color: Colors.white.withValues(alpha: 0.14),
           ),
         ),
-        child: Icon(icon, color: Colors.white, size: 15),
+        child: HugeIcon(icon: icon, color: Colors.white, size: 15),
       ),
     );
   }
@@ -3030,7 +3021,7 @@ class _PosPageState extends State<PosPage> {
                             },
                             child: const Padding(
                               padding: EdgeInsets.all(4),
-                              child: Icon(Icons.cancel_rounded, size: 14, color: Colors.redAccent),
+                              child: HugeIcon(icon: HugeIcons.strokeRoundedCancelCircle, size: 14, color: Colors.redAccent),
                             ),
                           ),
                         ],
@@ -3094,7 +3085,7 @@ class _PosPageState extends State<PosPage> {
                             },
                             child: const Padding(
                               padding: EdgeInsets.all(4),
-                              child: Icon(Icons.cancel_rounded, size: 14, color: Colors.redAccent),
+                              child: HugeIcon(icon: HugeIcons.strokeRoundedCancelCircle, size: 14, color: Colors.redAccent),
                             ),
                           ),
                         ],
@@ -3280,7 +3271,7 @@ class _PosPageState extends State<PosPage> {
                       color: Colors.black.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.payment_rounded, color: Colors.white, size: 16),
+                    child: const HugeIcon(icon: HugeIcons.strokeRoundedCreditCard, color: Colors.white, size: 16),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -3334,25 +3325,25 @@ class _PosPageState extends State<PosPage> {
             children: [
               _quickMethodBtn(
                 'DuitNow',
-                Icons.qr_code_rounded,
+                HugeIcons.strokeRoundedQrCode,
                 _cart.isEmpty ? null : () => _openPaymentTerminal(initialStep: TerminalStep.showQr),
               ),
               const SizedBox(width: 6),
               _quickMethodBtn(
                 'pos.quick_cash'.tr(),
-                Icons.payments_rounded,
+                HugeIcons.strokeRoundedMoney03,
                 _cart.isEmpty ? null : () => _openPaymentTerminal(initialStep: TerminalStep.cashTender),
               ),
               const SizedBox(width: 6),
               _quickMethodBtn(
                 'pos.quick_card'.tr(),
-                Icons.credit_card_rounded,
+                HugeIcons.strokeRoundedCreditCard,
                 _cart.isEmpty ? null : () => _openPaymentTerminal(initialStep: TerminalStep.cardPayment),
               ),
               const SizedBox(width: 6),
               _quickMethodBtn(
                 'pos.quick_split'.tr(),
-                Icons.alt_route_rounded,
+                HugeIcons.strokeRoundedRoute01,
                 _cart.isEmpty ? null : _checkout,
               ),
             ],
@@ -3362,7 +3353,7 @@ class _PosPageState extends State<PosPage> {
     );
   }
 
-  Widget _quickMethodBtn(String label, IconData icon, VoidCallback? onTap) {
+  Widget _quickMethodBtn(String label, List<List<dynamic>> icon, VoidCallback? onTap) {
     return Expanded(
       child: SizedBox(
         height: 36,
@@ -3378,7 +3369,7 @@ class _PosPageState extends State<PosPage> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 12, color: const Color(0xFF42A5F5)),
+              HugeIcon(icon: icon, size: 12, color: const Color(0xFF42A5F5)),
               const SizedBox(width: 3),
               Text(
                 label,
@@ -3446,8 +3437,7 @@ class _PosPageState extends State<PosPage> {
                     color: Colors.white.withValues(alpha: 0.25),
                   ),
                 ),
-                child: const Icon(
-                  Icons.shopping_cart_rounded,
+                child: const HugeIcon(icon: HugeIcons.strokeRoundedShoppingCart01,
                   color: Colors.white,
                   size: 18,
                 ),
@@ -3486,8 +3476,7 @@ class _PosPageState extends State<PosPage> {
                 ),
               ),
               const SizedBox(width: 6),
-              const Icon(
-                Icons.keyboard_arrow_up_rounded,
+              const HugeIcon(icon: HugeIcons.strokeRoundedArrowUp01,
                 color: Colors.white,
               ),
             ],

@@ -39,13 +39,13 @@ class CustomerMember {
   String get tierBadge {
     switch (tier) {
       case 'Gold VIP':
-        return '👑 Gold VIP';
+       return'Gold VIP';
       case 'Silver VIP':
         return '⭐ Silver VIP';
       case 'Regular':
-        return '🌱 Pelanggan Biasa';
+       return'Pelanggan Biasa';
       default:
-        return '✨ Ahli Ngam';
+       return'Ahli Ngam';
     }
   }
 

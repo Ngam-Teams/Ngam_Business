@@ -212,8 +212,7 @@ class MerchantDisputesListPage extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 4),
-                              const Icon(
-                                Icons.arrow_forward_ios_rounded,
+                              const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01,
                                 size: 12,
                                 color: Color(0xFF38BDF8),
                               ),
@@ -430,8 +429,7 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                                         color: Colors.black87,
                                         shape: BoxShape.circle,
                                       ),
-                                      child: const Icon(
-                                        Icons.close,
+                                      child: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01,
                                         size: 12,
                                         color: Colors.white,
                                       ),
@@ -763,7 +761,7 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
               right: 8,
               child: IconButton(
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close, color: Colors.white),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white),
               ),
             ),
           ],
@@ -842,10 +840,10 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                                   ),
                                 ),
                                 const SizedBox(width: 6),
-                                Icon(
-                                  _showDetailsCard
-                                      ? Icons.keyboard_arrow_up_rounded
-                                      : Icons.keyboard_arrow_down_rounded,
+                                HugeIcon(
+                                  icon: _showDetailsCard
+                                      ? HugeIcons.strokeRoundedArrowUp01
+                                      : HugeIcons.strokeRoundedArrowDown01,
                                   color: Colors.white54,
                                 ),
                               ],
@@ -1230,7 +1228,7 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
             color: active ? activeCol : Colors.white12,
           ),
           child: active
-              ? const Icon(Icons.check, size: 11, color: Colors.white)
+              ? const HugeIcon(icon: HugeIcons.strokeRoundedTick01, size: 11, color: Colors.white)
               : null,
         ),
         const SizedBox(height: 3),

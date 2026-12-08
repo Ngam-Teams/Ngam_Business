@@ -632,7 +632,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                   onPressed: () async {
                     await openSavedFile(filePath);
                   },
-                  icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedLinkSquare02, size: 18),
                   label: Text('receipt.open_image_btn'.tr(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                 ),
               ),
@@ -720,7 +720,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.save_rounded, color: Color(0xFF38BDF8), size: 32),
+                  const HugeIcon(icon: HugeIcons.strokeRoundedFloppyDisk, color: Color(0xFF38BDF8), size: 32),
                   const SizedBox(height: 12),
                   const Text(
                     'Simpan Perubahan?',
@@ -820,7 +820,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
+                      const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, color: Colors.white, size: 20),
                       const SizedBox(width: 8),
                       Text(
                         'receipt.save_settings'.tr(),
@@ -981,7 +981,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                 width: 58,
                 title: '58mm 2 Inci',
                 desc: 'Kompak, Bluetooth Mobile & Kiosk 32 Kolum Dinamik',
-                icon: Icons.receipt_long_rounded,
+                icon: HugeIcons.strokeRoundedInvoice01,
               ),
             ),
             const SizedBox(width: 12),
@@ -990,7 +990,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                 width: 80,
                 title: '80mm 3 Inci',
                 desc: 'Standard F&B, Kaunter POS & Resit Penuh 46 Kolum',
-                icon: Icons.receipt_rounded,
+                icon: HugeIcons.strokeRoundedInvoice01,
               ),
             ),
           ],
@@ -1077,7 +1077,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
               elevation: 4,
             ),
             onPressed: _saveTemplate,
-            icon: const Icon(Icons.check_circle_rounded, size: 20),
+            icon: const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, size: 20),
             label: Text(
               'receipt.save_settings'.tr(),
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
@@ -1115,7 +1115,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
     required int width,
     required String title,
     required String desc,
-    required IconData icon,
+    required List<List<dynamic>> icon,
   }) {
     final isSelected = _paperWidth == width;
     return InkWell(
@@ -1138,9 +1138,9 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Icon(icon, color: isSelected ? const Color(0xFF2196F3) : Colors.white54, size: 22),
+                HugeIcon(icon: icon, color: isSelected ? const Color(0xFF2196F3) : Colors.white54, size: 22),
                 if (isSelected)
-                  const Icon(Icons.check_circle_rounded, color: Color(0xFF2196F3), size: 18),
+                  const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, color: Color(0xFF2196F3), size: 18),
               ],
             ),
             const SizedBox(height: 10),
@@ -1371,8 +1371,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
               ),
               child: Row(
                 children: [
-                  const Icon(
-                    Icons.font_download_rounded,
+                  const HugeIcon(icon: HugeIcons.strokeRoundedTextFont,
                     size: 18,
                     color: Color(0xFF42A5F5),
                   ),
@@ -1428,8 +1427,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                       ],
                     ),
                   ),
-                  const Icon(
-                    Icons.keyboard_arrow_down_rounded,
+                  const HugeIcon(icon: HugeIcons.strokeRoundedArrowDown01,
                     color: Color(0xFF42A5F5),
                     size: 22,
                   ),
@@ -1478,8 +1476,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                       padding: const EdgeInsets.fromLTRB(20, 18, 12, 12),
                       child: Row(
                         children: [
-                          const Icon(
-                            Icons.font_download_rounded,
+                          const HugeIcon(icon: HugeIcons.strokeRoundedTextFont,
                             color: Color(0xFF42A5F5),
                             size: 20,
                           ),
@@ -1496,7 +1493,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                           ),
                           IconButton(
                             onPressed: () => Navigator.pop(dialogCtx),
-                            icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 20),
+                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 20),
                           ),
                         ],
                       ),
@@ -1582,8 +1579,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                                     ),
                                   ),
                                   if (isSelected)
-                                    const Icon(
-                                      Icons.check_circle_rounded,
+                                    const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02,
                                       color: Color(0xFF38BDF8),
                                       size: 18,
                                     ),
@@ -1673,22 +1669,22 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
       child: Row(
         children: [
           Expanded(
-            child: _buildAlignButton(TextAlign.left, 'Kiri', Icons.format_align_left_rounded),
+            child: _buildAlignButton(TextAlign.left, 'Kiri', HugeIcons.strokeRoundedTextAlignLeft),
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: _buildAlignButton(TextAlign.center, 'Tengah', Icons.format_align_center_rounded),
+            child: _buildAlignButton(TextAlign.center, 'Tengah', HugeIcons.strokeRoundedTextAlignCenter),
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: _buildAlignButton(TextAlign.right, 'Kanan', Icons.format_align_right_rounded),
+            child: _buildAlignButton(TextAlign.right, 'Kanan', HugeIcons.strokeRoundedTextAlignRight),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildAlignButton(TextAlign align, String label, IconData icon) {
+  Widget _buildAlignButton(TextAlign align, String label, List<List<dynamic>> icon) {
     final isSelected = _headerAlign == align;
     return InkWell(
       borderRadius: BorderRadius.circular(12),
@@ -1705,7 +1701,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 16, color: isSelected ? const Color(0xFF42A5F5) : Colors.white54),
+            HugeIcon(icon: icon, size: 16, color: isSelected ? const Color(0xFF42A5F5) : Colors.white54),
             const SizedBox(width: 8),
             Text(
               label,
@@ -1751,9 +1747,9 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                           ? Image.network(
                               _logoUrl,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => const Icon(Icons.storefront_rounded, color: Colors.white70, size: 24),
+                              errorBuilder: (_, __, ___) => const HugeIcon(icon: HugeIcons.strokeRoundedStore01, color: Colors.white70, size: 24),
                             )
-                          : const Icon(Icons.storefront_rounded, color: Colors.white70, size: 24),
+                          : const HugeIcon(icon: HugeIcons.strokeRoundedStore01, color: Colors.white70, size: 24),
                 ),
               ),
               const SizedBox(width: 14),
@@ -1829,14 +1825,14 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                     onPressed: _pickCustomLogo,
-                    icon: const Icon(Icons.upload_rounded, size: 16, color: Color(0xFF42A5F5)),
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedUpload01, size: 16, color: Color(0xFF42A5F5)),
                     label: Text('receipt.upload_new_logo'.tr(), style: const TextStyle(fontSize: 12)),
                   ),
                 ),
                 if (_customLogoBytes != null) ...[
                   const SizedBox(width: 8),
                   IconButton(
-                    icon: const Icon(Icons.refresh_rounded, color: Colors.redAccent, size: 18),
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedRefresh, color: Colors.redAccent, size: 18),
                     tooltip: 'receipt.logo_reset'.tr(),
                     onPressed: () {
                       setState(() => _customLogoBytes = null);
@@ -2190,7 +2186,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                             height: 14,
                             child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF00B0FF)),
                           )
-                        : const Icon(Icons.bluetooth_searching_rounded, size: 16, color: Color(0xFF00B0FF)),
+                        : const HugeIcon(icon: HugeIcons.strokeRoundedBluetooth, size: 16, color: Color(0xFF00B0FF)),
                     label: Text(
                       _connectedBleName.isNotEmpty ? 'Tukar Pencetak' : 'Imbas & Sambung',
                       style: const TextStyle(color: Color(0xFF00B0FF), fontSize: 12, fontWeight: FontWeight.bold),
@@ -2213,7 +2209,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                           height: 14,
                           child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                         )
-                      : const Icon(Icons.print_rounded, size: 16),
+                      : const HugeIcon(icon: HugeIcons.strokeRoundedPrinter, size: 16),
                   label: Text(
                     _isPrintingTest ? 'Mencetak...' : 'Uji Cetak Resit',
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
@@ -2325,9 +2321,9 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                                   ? Image.network(
                                       _logoUrl,
                                       fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) => const Icon(Icons.storefront_rounded, color: Colors.black87, size: 24),
+                                      errorBuilder: (_, __, ___) => const HugeIcon(icon: HugeIcons.strokeRoundedStore01, color: Colors.black87, size: 24),
                                     )
-                                  : const Icon(Icons.storefront_rounded, color: Colors.black87, size: 24),
+                                  : const HugeIcon(icon: HugeIcons.strokeRoundedStore01, color: Colors.black87, size: 24),
                         ),
                       ),
                     ),

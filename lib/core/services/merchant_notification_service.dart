@@ -205,7 +205,7 @@ class MerchantNotificationService {
 
     // Show Native Browser / OS Push Notification
     showWebNotification(
-      title: '📅 Tempahan Baharu!',
+     title:'Tempahan Baharu!',
       body: '$customerName menempah $serviceName ($date ${time.isNotEmpty ? "jam $time" : ""}).',
       tag: 'booking_$id',
       url: '/appointments',
@@ -305,7 +305,7 @@ class MerchantNotificationService {
 
     // Show Native Browser / OS Push Notification
     showWebNotification(
-      title: '💬 $senderName',
+     title:'$senderName',
       body: content,
       tag: 'msg_$id',
       url: '/merchant-inbox',
@@ -338,7 +338,7 @@ class MerchantNotificationService {
     required String source,
   }) {
     showWebNotification(
-      title: '🔔 Pesanan Baharu #$orderId',
+     title:'Pesanan Baharu #$orderId',
       body: '$customerName membuat pesanan senilai RM ${total.toStringAsFixed(2)}.',
       tag: 'order_$orderId',
       url: '/orders',

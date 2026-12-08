@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:hugeicons/hugeicons.dart';
 import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -353,7 +354,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
                           color: const Color(0xFF42A5F5).withValues(alpha: 0.2),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.dashboard_customize_rounded, color: Color(0xFF42A5F5), size: 20),
+                        child: const HugeIcon(icon: HugeIcons.strokeRoundedDashboardSquare01, color: Color(0xFF42A5F5), size: 20),
                       ),
                       const SizedBox(width: 10),
                       const Column(
@@ -377,7 +378,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
                     ],
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: Colors.white54),
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54),
                     onPressed: () => Navigator.pop(ctx),
                   ),
                 ],
@@ -388,9 +389,9 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
               _buildLayoutOptionCard(
                 ctx,
                 mode: TvQueueLayoutMode.queueAndQr,
-                icon: Icons.splitscreen_rounded,
+                icon: HugeIcons.strokeRoundedLayout2Row,
                 badge: 'DISYORKAN',
-                title: '⚡ Giliran + QR (QR 1/5 & Giliran Expand)',
+               title:'Giliran + QR (QR 1/5 & Giliran Expand)',
                 subtitle: 'Kiri: QR Padat (1/5)  •  Kanan: Kad Giliran Atas & Bawah Diperluas (4/5)',
                 desc: 'QR di tepi padat 1/5 skrin, baki 80% skrin membesarkan kad giliran Menunggu & Sedang Dilayan agar nombor mudah dilihat dari jauh.',
               ),
@@ -400,9 +401,9 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
               _buildLayoutOptionCard(
                 ctx,
                 mode: TvQueueLayoutMode.threeColumn,
-                icon: Icons.view_column_rounded,
+                icon: HugeIcons.strokeRoundedLayout3Column,
                 badge: 'LENGKAP',
-                title: '🌟 Lengkap (3-Kolum: QR + Iklan + Giliran)',
+               title:'Lengkap (3-Kolum: QR + Iklan + Giliran)',
                 subtitle: 'Kiri: QR Padat (1/5)  •  Tengah: Iklan & Promosi  •  Kanan: Status Giliran',
                 desc: 'Semua ada serentak: Pelanggan boleh imbas QR, lihat promosi semasa, dan pantau senarai giliran.',
               ),
@@ -412,9 +413,9 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
               _buildLayoutOptionCard(
                 ctx,
                 mode: TvQueueLayoutMode.adsAndQueue,
-                icon: Icons.campaign_rounded,
+                icon: HugeIcons.strokeRoundedMegaphone01,
                 badge: 'PROMOSI KEDAI',
-                title: '📢 Iklan + Giliran Digital Signage',
+               title:'Iklan + Giliran Digital Signage',
                 subtitle: 'Kiri: Poster & Promosi Luas  •  Kanan: Senarai Giliran',
                 desc: 'Sesuai untuk kedai yang sudah meletakkan standee kod QR fizikal di meja/kaunter.',
               ),
@@ -424,9 +425,9 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
               _buildLayoutOptionCard(
                 ctx,
                 mode: TvQueueLayoutMode.queueOnly,
-                icon: Icons.fullscreen_rounded,
+                icon: HugeIcons.strokeRoundedFullScreen,
                 badge: 'FOKUS PENUH',
-                title: '🎯 Giliran Sahaja Papan Penuh',
+               title:'Giliran Sahaja Papan Penuh',
                 subtitle: '100% Skrin Penuh Untuk Panggilan & Senarai Nombor',
                 desc: 'Format bank / klinik: tiada gangguan iklan atau kod QR di skrin, fokus maksimum kepada nombor giliran.',
               ),
@@ -440,7 +441,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
   Widget _buildLayoutOptionCard(
     BuildContext ctx, {
     required TvQueueLayoutMode mode,
-    required IconData icon,
+    required List<List<dynamic>> icon,
     required String badge,
     required String title,
     required String subtitle,
@@ -486,8 +487,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
                     : Colors.white.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(
-                icon,
+              child: HugeIcon(icon: icon,
                 color: isSelected ? Colors.white : Colors.white70,
                 size: 20,
               ),
@@ -546,8 +546,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
               ),
             ),
             const SizedBox(width: 6),
-            Icon(
-              isSelected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+            HugeIcon(icon: isSelected ? HugeIcons.strokeRoundedCheckmarkCircle02 : HugeIcons.strokeRoundedCircle,
               color: isSelected ? const Color(0xFF3B82F6) : Colors.white24,
               size: 18,
             ),
@@ -594,7 +593,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
                 children: [
                   const Row(
                     children: [
-                      Icon(Icons.edit_note_rounded, color: Color(0xFFF59E0B), size: 22),
+                      HugeIcon(icon: HugeIcons.strokeRoundedPencilEdit02, color: Color(0xFFF59E0B), size: 22),
                       SizedBox(width: 8),
                       Text(
                         'UBAH TEKS IKLAN & PROMOSI',
@@ -608,7 +607,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
                     ],
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: Colors.white54),
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54),
                     onPressed: () => Navigator.pop(ctx),
                   ),
                 ],
@@ -692,7 +691,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
                     } catch (_) {}
                     if (ctx.mounted) Navigator.pop(ctx);
                   },
-                  icon: const Icon(Icons.save_rounded, size: 18),
+                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedFloppyDisk, size: 18),
                   label: const Text('Simpan & Paparkan di TV', style: TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ),
@@ -742,7 +741,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
                           color: const Color(0xFF42A5F5).withValues(alpha: 0.2),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.qr_code_2_rounded, color: Color(0xFF42A5F5), size: 20),
+                        child: const HugeIcon(icon: HugeIcons.strokeRoundedQrCode, color: Color(0xFF42A5F5), size: 20),
                       ),
                       const SizedBox(width: 10),
                       Column(
@@ -766,7 +765,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
                     ],
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: Colors.white54),
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54),
                     onPressed: () => Navigator.pop(ctx),
                   ),
                 ],
@@ -810,7 +809,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.language_rounded, color: Color(0xFF34D399), size: 14),
+                    const HugeIcon(icon: HugeIcons.strokeRoundedGlobe02, color: Color(0xFF34D399), size: 14),
                     const SizedBox(width: 6),
                     Text(
                       _shortUrlDisplay,
@@ -840,7 +839,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   onPressed: () => Navigator.pop(ctx),
-                  icon: const Icon(Icons.check_rounded, size: 16),
+                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedTick01, size: 16),
                   label: const Text('Tutup Kiosk', style: TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ),
@@ -1205,7 +1204,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
                   color: const Color(0xFF42A5F5).withValues(alpha: 0.2),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.tv_rounded, color: Color(0xFF42A5F5), size: 20),
+                child: const HugeIcon(icon: HugeIcons.strokeRoundedTv01, color: Color(0xFF42A5F5), size: 20),
               ),
               const SizedBox(width: 12),
               Column(
@@ -1246,14 +1245,14 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.dashboard_customize_rounded, color: Color(0xFF42A5F5), size: 15),
+                      const HugeIcon(icon: HugeIcons.strokeRoundedDashboardSquare01, color: Color(0xFF42A5F5), size: 15),
                       const SizedBox(width: 7),
                       Text(
                         _getLayoutModeShortLabel(),
                         style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(width: 4),
-                      const Icon(Icons.arrow_drop_down_rounded, color: Colors.white70, size: 18),
+                      const HugeIcon(icon: HugeIcons.strokeRoundedArrowDown01, color: Colors.white70, size: 18),
                     ],
                   ),
                 ),
@@ -1262,8 +1261,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
 
               // Butang On/Off Audio Chime
               IconButton(
-                icon: Icon(
-                  _soundEnabled ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+                icon: HugeIcon(icon: _soundEnabled ? HugeIcons.strokeRoundedVolumeHigh : HugeIcons.strokeRoundedVolumeOff,
                   color: _soundEnabled ? const Color(0xFF34D399) : Colors.white38,
                   size: 20,
                 ),
@@ -1273,7 +1271,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
 
               // Butang Kiosk QR Penuh
               IconButton(
-                icon: const Icon(Icons.qr_code_2_rounded, color: Color(0xFF42A5F5), size: 22),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedQrCode, color: Color(0xFF42A5F5), size: 22),
                 tooltip: 'Buka Mod Kiosk QR Penuh',
                 onPressed: _openFullscreenQrModal,
               ),
@@ -1287,7 +1285,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
               const SizedBox(width: 14),
 
               // Jam & Tarikh
-              const Icon(Icons.access_time_rounded, color: Color(0xFF34D399), size: 16),
+              const HugeIcon(icon: HugeIcons.strokeRoundedClock01, color: Color(0xFF34D399), size: 16),
               const SizedBox(width: 6),
               Text(
                 DateFormat('hh:mm:ss a').format(_now),
@@ -1342,7 +1340,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
               color: const Color(0xFF42A5F5).withValues(alpha: 0.2),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.tv_rounded, color: Color(0xFF42A5F5), size: 16),
+            child: const HugeIcon(icon: HugeIcons.strokeRoundedTv01, color: Color(0xFF42A5F5), size: 16),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -1382,13 +1380,13 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.dashboard_customize_rounded, color: Color(0xFF42A5F5), size: 13),
+                  const HugeIcon(icon: HugeIcons.strokeRoundedDashboardSquare01, color: Color(0xFF42A5F5), size: 13),
                   const SizedBox(width: 5),
                   Text(
                     _getLayoutModeShortLabel(),
                     style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
                   ),
-                  const Icon(Icons.arrow_drop_down_rounded, color: Colors.white70, size: 16),
+                  const HugeIcon(icon: HugeIcons.strokeRoundedArrowDown01, color: Colors.white70, size: 16),
                 ],
               ),
             ),
@@ -1399,8 +1397,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
           IconButton(
             constraints: const BoxConstraints(),
             padding: const EdgeInsets.all(6),
-            icon: Icon(
-              _soundEnabled ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+            icon: HugeIcon(icon: _soundEnabled ? HugeIcons.strokeRoundedVolumeHigh : HugeIcons.strokeRoundedVolumeOff,
               color: _soundEnabled ? const Color(0xFF34D399) : Colors.white38,
               size: 18,
             ),
@@ -1495,7 +1492,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
                       onTap: _openFullscreenQrModal,
                       child: const Row(
                         children: [
-                          Icon(Icons.zoom_in_rounded, size: 12, color: Colors.white38),
+                          HugeIcon(icon: HugeIcons.strokeRoundedZoomInArea, size: 12, color: Colors.white38),
                           SizedBox(width: 2),
                           Text('Besarkan', style: TextStyle(color: Colors.white38, fontSize: 9)),
                         ],
@@ -1573,7 +1570,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
             child: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.qr_code_scanner_rounded, color: Color(0xFF42A5F5), size: 13),
+                HugeIcon(icon: HugeIcons.strokeRoundedQrCode01, color: Color(0xFF42A5F5), size: 13),
                 SizedBox(width: 6),
                 Text(
                   'IMBAS AMBIL NOMBOR',
@@ -1678,7 +1675,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.language_rounded, color: Color(0xFF34D399), size: 12),
+                const HugeIcon(icon: HugeIcons.strokeRoundedGlobe02, color: Color(0xFF34D399), size: 12),
                 const SizedBox(width: 5),
                 Text(
                   _shortUrlDisplay,
@@ -1715,7 +1712,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.zoom_in_rounded, color: Colors.white.withValues(alpha: 0.4), size: 13),
+                  HugeIcon(icon: HugeIcons.strokeRoundedZoomInArea, color: Colors.white.withValues(alpha: 0.4), size: 13),
                   const SizedBox(width: 4),
                   Text(
                     'Ketik untuk besarkan QR',
@@ -1796,7 +1793,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.edit_note_rounded, color: Color(0xFFF59E0B), size: 13),
+                    HugeIcon(icon: HugeIcons.strokeRoundedPencilEdit02, color: Color(0xFFF59E0B), size: 13),
                     SizedBox(width: 3),
                     Text(
                       'Ubah Iklan',
@@ -1863,7 +1860,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.stars_rounded, color: Color(0xFF818CF8), size: 13),
+                const HugeIcon(icon: HugeIcons.strokeRoundedSparkles, color: Color(0xFF818CF8), size: 13),
                 const SizedBox(width: 5),
                 Text(
                   'SELAMAT DATANG',
@@ -1902,7 +1899,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.wifi_rounded, color: const Color(0xFF34D399), size: isMobile ? 13 : 15),
+                HugeIcon(icon: HugeIcons.strokeRoundedWifi01, color: const Color(0xFF34D399), size: isMobile ? 13 : 15),
                 const SizedBox(width: 6),
                 Text(
                   _wifiInfo,
@@ -1944,7 +1941,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.local_offer_rounded, color: Color(0xFFF59E0B), size: 13),
+                const HugeIcon(icon: HugeIcons.strokeRoundedTag01, color: Color(0xFFF59E0B), size: 13),
                 const SizedBox(width: 5),
                 Text(
                   'PROMOSI & TAWARAN',
@@ -1997,7 +1994,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.contactless_rounded, color: const Color(0xFF34D399), size: isMobile ? 14 : 16),
+              HugeIcon(icon: HugeIcons.strokeRoundedCreditCard, color: const Color(0xFF34D399), size: isMobile ? 14 : 16),
               const SizedBox(width: 6),
               Text(
                 'PEMBAYARAN CASHLESS',
@@ -2276,7 +2273,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
         children: [
           Row(
             children: [
-              const Icon(Icons.hourglass_bottom_rounded, color: Color(0xFFF59E0B), size: 16),
+              const HugeIcon(icon: HugeIcons.strokeRoundedHourglass, color: Color(0xFFF59E0B), size: 16),
               const SizedBox(width: 7),
               Text(
                 'GILIRAN SETERUSNYA',
@@ -2485,7 +2482,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
         children: [
           Row(
             children: [
-              const Icon(Icons.people_alt_rounded, color: Color(0xFF10B981), size: 16),
+              const HugeIcon(icon: HugeIcons.strokeRoundedUserGroup, color: Color(0xFF10B981), size: 16),
               const SizedBox(width: 7),
               Text(
                 'SEDANG DILAYAN',
@@ -2707,7 +2704,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
               onTap: _openFullscreenQrModal,
               child: const Row(
                 children: [
-                  Icon(Icons.fullscreen_rounded, color: Color(0xFF42A5F5), size: 14),
+                  HugeIcon(icon: HugeIcons.strokeRoundedFullScreen, color: Color(0xFF42A5F5), size: 14),
                   SizedBox(width: 3),
                   Text(
                     'Kiosk QR',
@@ -2762,7 +2759,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
 
           Row(
             children: [
-              const Icon(Icons.info_outline_rounded, color: Colors.white38, size: 13),
+              const HugeIcon(icon: HugeIcons.strokeRoundedInformationCircle, color: Colors.white38, size: 13),
               const SizedBox(width: 6),
               const Text(
                 'Sila perhatikan skrin atau notifikasi telefon apabila nombor dipanggil',
@@ -2781,7 +2778,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
                   ),
                   child: const Row(
                     children: [
-                      Icon(Icons.fullscreen_rounded, color: Color(0xFF42A5F5), size: 14),
+                      HugeIcon(icon: HugeIcons.strokeRoundedFullScreen, color: Color(0xFF42A5F5), size: 14),
                       SizedBox(width: 4),
                       Text(
                         'Kiosk QR',

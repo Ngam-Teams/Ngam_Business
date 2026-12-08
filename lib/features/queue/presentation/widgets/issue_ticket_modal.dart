@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../widgets/glass_toast.dart';
@@ -219,7 +220,7 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
                     ],
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white70),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
@@ -402,7 +403,7 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
                             height: 18,
                             child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                           )
-                        : const Icon(Icons.confirmation_number_outlined, size: 20),
+                        : const HugeIcon(icon: HugeIcons.strokeRoundedTicket01, size: 20),
                     label: Text(
                       _submitting ? 'queue.processing'.tr() : 'queue.issue_ticket_btn'.tr(),
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),

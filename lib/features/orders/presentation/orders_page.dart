@@ -180,7 +180,7 @@ class _OrdersPageState extends State<OrdersPage> {
                     shape: BoxShape.circle,
                   ),
                   child: const Center(
-                    child: Icon(Icons.check_circle_rounded, color: Color(0xFF00E676), size: 36),
+                    child: HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, color: Color(0xFF00E676), size: 36),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -260,7 +260,7 @@ class _OrdersPageState extends State<OrdersPage> {
                   shape: BoxShape.circle,
                 ),
                 child: const Center(
-                  child: Icon(Icons.warning_amber_rounded, color: Colors.amber, size: 32),
+                  child: HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: Colors.amber, size: 32),
                 ),
               ),
               const SizedBox(height: 14),
@@ -630,7 +630,7 @@ class _OrdersPageState extends State<OrdersPage> {
                                       ),
                                     ),
                                     const SizedBox(width: 6),
-                                    const Icon(Icons.copy_rounded, size: 14, color: Color(0xFF00B0FF)),
+                                    const HugeIcon(icon: HugeIcons.strokeRoundedCopy01, size: 14, color: Color(0xFF00B0FF)),
                                   ],
                                 ),
                               ),
@@ -655,7 +655,7 @@ class _OrdersPageState extends State<OrdersPage> {
                         ),
                         const SizedBox(width: 4),
                         IconButton(
-                          icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 22),
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white70, size: 22),
                           onPressed: () => Navigator.pop(modalCtx),
                           tooltip: 'common.close'.tr(),
                           visualDensity: VisualDensity.compact,
@@ -693,7 +693,7 @@ class _OrdersPageState extends State<OrdersPage> {
                                 shape: BoxShape.circle,
                               ),
                               child: const Center(
-                                child: Icon(Icons.person_outline_rounded, color: Color(0xFF00B0FF), size: 22),
+                                child: HugeIcon(icon: HugeIcons.strokeRoundedUser, color: Color(0xFF00B0FF), size: 22),
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -800,7 +800,7 @@ class _OrdersPageState extends State<OrdersPage> {
                               children: [
                                 Row(
                                   children: [
-                                    const Icon(Icons.access_time_rounded, size: 15, color: Colors.white54),
+                                    const HugeIcon(icon: HugeIcons.strokeRoundedClock01, size: 15, color: Colors.white54),
                                     const SizedBox(width: 6),
                                     Text(
                                       'orders.date_and_time'.tr(),
@@ -820,7 +820,7 @@ class _OrdersPageState extends State<OrdersPage> {
                               children: [
                                 Row(
                                   children: [
-                                    const Icon(Icons.storefront_rounded, size: 15, color: Colors.white54),
+                                    const HugeIcon(icon: HugeIcons.strokeRoundedStore01, size: 15, color: Colors.white54),
                                     const SizedBox(width: 6),
                                     Text(
                                       'orders.order_source'.tr(),
@@ -866,7 +866,7 @@ class _OrdersPageState extends State<OrdersPage> {
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(Icons.payment_rounded, size: 15, color: Colors.white54),
+                                    const HugeIcon(icon: HugeIcons.strokeRoundedCreditCard, size: 15, color: Colors.white54),
                                     const SizedBox(width: 6),
                                     Text(
                                       'orders.payment_method'.tr(),
@@ -897,7 +897,7 @@ class _OrdersPageState extends State<OrdersPage> {
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(Icons.verified_outlined, size: 15, color: Colors.white54),
+                                    const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkBadge01, size: 15, color: Colors.white54),
                                     const SizedBox(width: 6),
                                     Text(
                                       'orders.payment_status'.tr(),
@@ -1113,7 +1113,7 @@ class _OrdersPageState extends State<OrdersPage> {
                                 children: [
                                   Row(
                                     children: [
-                                      const Icon(Icons.local_shipping_rounded, size: 16, color: Color(0xFFEC008C)),
+                                      const HugeIcon(icon: HugeIcons.strokeRoundedDeliveryTruck01, size: 16, color: Color(0xFFEC008C)),
                                       const SizedBox(width: 7),
                                       Expanded(
                                         child: Text(
@@ -1180,7 +1180,7 @@ class _OrdersPageState extends State<OrdersPage> {
                                           },
                                           child: const Padding(
                                             padding: EdgeInsets.all(4),
-                                            child: Icon(Icons.copy_rounded, size: 15, color: Colors.white70),
+                                            child: HugeIcon(icon: HugeIcons.strokeRoundedCopy01, size: 15, color: Colors.white70),
                                           ),
                                         ),
                                       ],
@@ -1208,7 +1208,7 @@ class _OrdersPageState extends State<OrdersPage> {
                             children: [
                               Row(
                                 children: [
-                                  const Icon(Icons.notes_rounded, size: 16, color: Colors.white54),
+                                  const HugeIcon(icon: HugeIcons.strokeRoundedNote, size: 16, color: Colors.white54),
                                   const SizedBox(width: 6),
                                   Text(
                                     'orders.notes_title'.tr(),
@@ -1299,7 +1299,7 @@ class _OrdersPageState extends State<OrdersPage> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(Icons.picture_as_pdf_rounded, size: 18, color: Color(0xFF00E5FF)),
+                                const HugeIcon(icon: HugeIcons.strokeRoundedPdf01, size: 18, color: Color(0xFF00E5FF)),
                                 const SizedBox(width: 8),
                                 Text(
                                   '${'export.download_receipt'.tr()} (PDF)',
@@ -1413,8 +1413,7 @@ class _OrdersPageState extends State<OrdersPage> {
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      Icon(
-                                        isQuickReady ? Icons.print_rounded : Icons.local_shipping_rounded,
+                                      HugeIcon(icon: isQuickReady ? HugeIcons.strokeRoundedPrinter : HugeIcons.strokeRoundedDeliveryTruck01,
                                         size: 18,
                                         color: accent,
                                       ),
@@ -1584,7 +1583,7 @@ class _OrdersPageState extends State<OrdersPage> {
                                     ),
                                     title: Row(
                                       children: [
-                                        const Icon(Icons.warning_amber_rounded, color: Colors.amber, size: 24),
+                                        const HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: Colors.amber, size: 24),
                                         const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
@@ -1621,7 +1620,7 @@ class _OrdersPageState extends State<OrdersPage> {
                                 }
                               },
                               icon: isUnpaid
-                                  ? const Icon(Icons.payments_rounded, color: Colors.black, size: 18)
+                                  ? const HugeIcon(icon: HugeIcons.strokeRoundedMoney03, color: Colors.black, size: 18)
                                   : const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkBadge01, color: Colors.white, size: 18),
                               label: Text(
                                 isUnpaid
@@ -1652,8 +1651,7 @@ class _OrdersPageState extends State<OrdersPage> {
                               children: [
                                 Row(
                                   children: [
-                                    const Icon(
-                                      Icons.inventory_2_outlined,
+                                    const HugeIcon(icon: HugeIcons.strokeRoundedPackage,
                                       color: Color(0xFFF59E0B),
                                       size: 16,
                                     ),
@@ -1692,7 +1690,7 @@ class _OrdersPageState extends State<OrdersPage> {
                                       ),
                                     ),
                                     onPressed: () => _handleConfirmReturnRestock(order, modalCtx),
-                                    icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
+                                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, size: 18),
                                     label: Text(
                                       'orders.confirm_return_restock_btn'.tr(),
                                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
@@ -1717,8 +1715,7 @@ class _OrdersPageState extends State<OrdersPage> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(
-                                  Icons.check_circle_rounded,
+                                const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02,
                                   color: Color(0xFF10B981),
                                   size: 16,
                                 ),
@@ -1778,7 +1775,7 @@ class _OrdersPageState extends State<OrdersPage> {
                               ),
                             ),
                             onPressed: () => _handleConfirmReturnRestock(order, modalCtx),
-                            icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
+                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, size: 18),
                             label: Text(
                               'orders.confirm_return_restock_btn'.tr(),
                               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
@@ -2260,7 +2257,7 @@ class _OrdersPageState extends State<OrdersPage> {
                             context,
                             'orders.connection_offline_toast'.tr(),
                             type: GlassToastType.warning,
-                            customIcon: Icons.wifi_off_rounded,
+                            customIcon: HugeIcons.strokeRoundedWifiOff01,
                           );
                         }
                       });
@@ -2440,8 +2437,7 @@ class _OrdersPageState extends State<OrdersPage> {
               color: const Color(0xFFF39C12).withValues(alpha: 0.18),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
-              Icons.wifi_off_rounded,
+            child: const HugeIcon(icon: HugeIcons.strokeRoundedWifiOff01,
               color: Color(0xFFF39C12),
               size: 16,
             ),
@@ -2494,8 +2490,7 @@ class _OrdersPageState extends State<OrdersPage> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    Icons.refresh_rounded,
+                  const HugeIcon(icon: HugeIcons.strokeRoundedRefresh,
                     color: Colors.white,
                     size: 14,
                   ),
@@ -2565,8 +2560,7 @@ class _OrdersPageState extends State<OrdersPage> {
                       ],
                     ),
                     child: const Center(
-                      child: Icon(
-                        Icons.wifi_off_rounded,
+                      child: HugeIcon(icon: HugeIcons.strokeRoundedWifiOff01,
                         color: Color(0xFFF39C12),
                         size: 32,
                       ),
@@ -2646,7 +2640,7 @@ class _OrdersPageState extends State<OrdersPage> {
                           : Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(Icons.refresh_rounded, size: 20),
+                                const HugeIcon(icon: HugeIcons.strokeRoundedRefresh, size: 20),
                                 const SizedBox(width: 8),
                                 Text(
                                   'orders.retry_button'.tr(),
@@ -2707,7 +2701,7 @@ class _OrdersPageState extends State<OrdersPage> {
             // 3. Scan & Verify Pickup QR
             Expanded(
               child: _buildQuickActionButton(
-                icon: Icons.qr_code_scanner_rounded,
+                icon: HugeIcons.strokeRoundedQrCode01,
                 color: const Color(0xFF00E5FF),
                 shortLabel: 'orders.action_scan_qr_short'.tr(),
                 title: 'orders.action_scan_qr_title'.tr(),
@@ -2789,8 +2783,7 @@ class _OrdersPageState extends State<OrdersPage> {
                 ),
               ),
               const SizedBox(width: 4),
-              Icon(
-                Icons.arrow_forward_ios_rounded,
+              HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01,
                 color: color.withValues(alpha: 0.45),
                 size: 12,
               ),
@@ -3139,7 +3132,7 @@ class _OrdersPageState extends State<OrdersPage> {
                             ),
                             title: Row(
                               children: [
-                                const Icon(Icons.warning_amber_rounded, color: Colors.amber, size: 24),
+                                const HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: Colors.amber, size: 24),
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
@@ -3250,7 +3243,7 @@ class _OrdersPageState extends State<OrdersPage> {
         ),
         child: Row(
           children: [
-            const Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 24),
+            const HugeIcon(icon: HugeIcons.strokeRoundedAlertCircle, color: Colors.redAccent, size: 24),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

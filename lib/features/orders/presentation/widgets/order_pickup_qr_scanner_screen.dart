@@ -376,7 +376,7 @@ class _OrderPickupQrScannerScreenState extends State<OrderPickupQrScannerScreen>
                       ? 'Cth: NB261123H4W8X3'
                       : 'Cth: NO261123K7M9P2 atau #K7M9P2',
                   hintStyle: const TextStyle(color: Colors.white30, fontSize: 13),
-                  prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF00E5FF), size: 20),
+                  prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Color(0xFF00E5FF), size: 20),
                   filled: true,
                   fillColor: Colors.white.withValues(alpha: 0.06),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -471,7 +471,7 @@ class _OrderPickupQrScannerScreenState extends State<OrderPickupQrScannerScreen>
                           color: Colors.amber.withValues(alpha: 0.12),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.videocam_off_rounded, color: Colors.amber, size: 36),
+                        child: const HugeIcon(icon: HugeIcons.strokeRoundedVideoOff, color: Colors.amber, size: 36),
                       ),
                       const SizedBox(height: 16),
                       const Text(
@@ -537,7 +537,7 @@ class _OrderPickupQrScannerScreenState extends State<OrderPickupQrScannerScreen>
                         },
                       ),
                       GlassNavPillItem(
-                        icon: Icons.cameraswitch_rounded,
+                        icon: HugeIcons.strokeRoundedCameraRotated01,
                         tooltip: 'Tukar Kamera',
                         onTap: () {
                           _controller.switchCamera();

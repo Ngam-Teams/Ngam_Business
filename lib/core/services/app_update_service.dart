@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:hugeicons/hugeicons.dart';
 import 'dart:convert';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
@@ -31,7 +32,7 @@ class AppReleaseInfo {
 }
 
 class AppUpdateService {
-  static const String fallbackVersion = '1.0.175';
+  static const String fallbackVersion = '1.0.176';
   static String? _cachedVersion;
   static bool _startupDialogShown = false;
   static String? _lastNotifiedVersion;
@@ -328,8 +329,7 @@ class AppUpdateService {
                         // Top header with glowing rocket icon & title
                         Row(
                           children: [
-                            const Icon(
-                              Icons.rocket_launch_rounded,
+                            const HugeIcon(icon: HugeIcons.strokeRoundedRocket01,
                               color: Color(0xFF38BDF8),
                               size: 22,
                             ),
@@ -395,8 +395,7 @@ class AppUpdateService {
                                     ),
                                   ),
                                   const SizedBox(width: 8),
-                                  const Icon(
-                                    Icons.arrow_forward_rounded,
+                                  const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01,
                                     size: 14,
                                     color: Color(0xFF0284C7),
                                   ),
@@ -433,7 +432,7 @@ class AppUpdateService {
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      const Icon(Icons.open_in_new_rounded, size: 13, color: Color(0xFF38BDF8)),
+                                      const HugeIcon(icon: HugeIcons.strokeRoundedLinkSquare02, size: 13, color: Color(0xFF38BDF8)),
                                       const SizedBox(width: 5),
                                       Text(
                                         'app_update.view_release'.tr(),
@@ -580,8 +579,7 @@ class AppUpdateService {
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          Icon(
-                                            kIsWeb ? Icons.refresh_rounded : Icons.download_rounded,
+                                          HugeIcon(icon: kIsWeb ? HugeIcons.strokeRoundedRefresh : HugeIcons.strokeRoundedDownload01,
                                             color: Colors.white,
                                             size: 16,
                                           ),

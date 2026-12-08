@@ -196,7 +196,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                 right: 20,
                 child: IconButton(
                   onPressed: () => Navigator.pop(ctx),
-                  icon: const Icon(Icons.close_rounded, color: Colors.white, size: 28),
+                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white, size: 28),
                 ),
               ),
             ],
@@ -322,7 +322,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
           ),
           child: Row(
             children: [
-              const Icon(Icons.search_rounded, color: Color(0xFF42A5F5), size: 19),
+              const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Color(0xFF42A5F5), size: 19),
               const SizedBox(width: 12),
               Expanded(
                 child: TextField(
@@ -350,7 +350,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
               ),
               if (_searchQuery.isNotEmpty)
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 18),
+                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 18),
                   onPressed: () {
                     _searchCtrl.clear();
                     setState(() {
@@ -502,8 +502,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          Icon(
-                            expanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+                          HugeIcon(icon: expanded ? HugeIcons.strokeRoundedArrowUp01 : HugeIcons.strokeRoundedArrowDown01,
                             color: expanded ? const Color(0xFF42A5F5) : Colors.white38,
                           ),
                         ],
@@ -868,7 +867,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                                 borderRadius: BorderRadius.circular(11),
                                 child: bytes != null
                                     ? Image.memory(bytes, fit: BoxFit.cover)
-                                    : const Icon(Icons.image_outlined, color: Colors.white54),
+                                    : const HugeIcon(icon: HugeIcons.strokeRoundedImage01, color: Colors.white54),
                               ),
                             ),
                             Positioned(
@@ -888,7 +887,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                                     color: Color(0xFFEF4444),
                                     shape: BoxShape.circle,
                                   ),
-                                  child: const Icon(Icons.close_rounded, size: 14, color: Colors.white),
+                                  child: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, size: 14, color: Colors.white),
                                 ),
                               ),
                             ),
@@ -1049,7 +1048,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
-                    icon: const Icon(Icons.add_rounded, size: 18),
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, size: 18),
                     label: Text('merchant_help.open_report_btn'.tr()),
                   ),
                 ],

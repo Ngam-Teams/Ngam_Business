@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
+import 'package:hugeicons/hugeicons.dart';
 enum GlassToastType { success, error, warning, info }
 
 /// Global glassmorphic toast helper
@@ -62,7 +63,7 @@ void showGlassToast(
                   if (resolvedIcon is IconData)
                     Icon(resolvedIcon, color: resolvedColor, size: 20)
                   else
-                    Icon(Icons.info_outline_rounded, color: resolvedColor, size: 20),
+                    HugeIcon(icon: HugeIcons.strokeRoundedInformationCircle, color: resolvedColor, size: 20),
                   const SizedBox(width: 12),
                 ],
                 Expanded(
@@ -97,15 +98,15 @@ Color _colorForType(GlassToastType type) {
   }
 }
 
-IconData _iconForType(GlassToastType type) {
+List<List<dynamic>> _iconForType(GlassToastType type) {
   switch (type) {
     case GlassToastType.success:
-      return Icons.check_circle_rounded;
+      return HugeIcons.strokeRoundedCheckmarkCircle02;
     case GlassToastType.error:
-      return Icons.error_outline_rounded;
+      return HugeIcons.strokeRoundedAlertCircle;
     case GlassToastType.warning:
-      return Icons.warning_amber_rounded;
+      return HugeIcons.strokeRoundedAlert02;
     case GlassToastType.info:
-      return Icons.info_outline_rounded;
+      return HugeIcons.strokeRoundedInformationCircle;
   }
 }

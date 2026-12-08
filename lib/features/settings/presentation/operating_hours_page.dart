@@ -482,8 +482,7 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                             children: [
                               Row(
                                 children: [
-                                  Icon(
-                                    _isRushMode ? Icons.pause_circle_filled_rounded : Icons.flash_on_rounded,
+                                  HugeIcon(icon: _isRushMode ? HugeIcons.strokeRoundedPauseCircle : HugeIcons.strokeRoundedFlash,
                                     color: _isRushMode ? Colors.redAccent : const Color(0xFF42A5F5),
                                     size: 22,
                                   ),
@@ -634,7 +633,7 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                         ),
                         TextButton.icon(
                           onPressed: _showAddHolidayModal,
-                          icon: const Icon(Icons.add_circle_outline, color: Color(0xFF42A5F5), size: 18),
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedAddCircle, color: Color(0xFF42A5F5), size: 18),
                           label: const Text('Tambah Cuti', style: TextStyle(color: Color(0xFF42A5F5), fontWeight: FontWeight.bold, fontSize: 13)),
                         ),
                       ],
@@ -697,7 +696,7 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                                 ),
                               ),
                               IconButton(
-                                icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
+                                icon: const HugeIcon(icon: HugeIcons.strokeRoundedDelete02, color: Colors.redAccent, size: 20),
                                 onPressed: () {
                                   setState(() {
                                     _specialHolidays.removeAt(idx);

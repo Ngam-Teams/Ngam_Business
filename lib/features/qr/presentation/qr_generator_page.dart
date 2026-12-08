@@ -413,7 +413,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                     color: const Color(0xFF10B981).withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 36),
+                  child: const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, color: Color(0xFF10B981), size: 36),
                 ),
                 const SizedBox(height: 12),
                 Text(
@@ -505,7 +505,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                           onPressed: () async {
                             await openSavedFile(savedPath);
                           },
-                          icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedLinkSquare02, size: 18),
                           label: Text('receipt.open_image_btn'.tr(), style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
                         ),
                       ),
@@ -527,7 +527,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                               showGlassToast(context, 'Muat turun semula dimulakan!');
                             }
                           },
-                          icon: const Icon(Icons.download_rounded, size: 18),
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedDownload01, size: 18),
                           label: Text('Muat Turun Semula', style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
                         ),
                       ),
@@ -548,7 +548,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                           Clipboard.setData(ClipboardData(text: _qrPayloadUrl));
                           showGlassToast(context, 'Pautan QR disalin!');
                         },
-                        icon: const Icon(Icons.copy_rounded, size: 16),
+                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedCopy01, size: 16),
                         label: Text('Salin Pautan', style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 12)),
                       ),
                     ),
@@ -678,7 +678,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                                   ? [BoxShadow(color: c.withValues(alpha: 0.6), blurRadius: 10, spreadRadius: 2)]
                                   : null,
                             ),
-                            child: isSelected ? const Icon(Icons.check, size: 20, color: Colors.white) : null,
+                            child: isSelected ? const HugeIcon(icon: HugeIcons.strokeRoundedTick01, size: 20, color: Colors.white) : null,
                           ),
                         );
                       }).toList(),
@@ -970,7 +970,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.link_rounded, color: Color(0xFF42A5F5), size: 14),
+                const HugeIcon(icon: HugeIcons.strokeRoundedLink01, color: Color(0xFF42A5F5), size: 14),
                 const SizedBox(width: 6),
                 Text(
                   'ngam.dev/@$_businessHandle',
@@ -1003,7 +1003,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
             onPressed: _isDownloading ? null : _captureAndSaveStandee,
             icon: _isDownloading
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                : const Icon(Icons.download_rounded, size: 20),
+                : const HugeIcon(icon: HugeIcons.strokeRoundedDownload01, size: 20),
             label: Text(
               _isDownloading ? 'Menjana Fail...' : 'Muat Turun Standee HD',
               style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 14),
@@ -1022,7 +1022,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
             Clipboard.setData(ClipboardData(text: _qrPayloadUrl));
             showGlassToast(context, 'Pautan QR disalin ke papan klip!');
           },
-          icon: const Icon(Icons.copy_rounded, size: 18),
+          icon: const HugeIcon(icon: HugeIcons.strokeRoundedCopy01, size: 18),
           label: Text('Salin URL', style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
         ),
       ],
@@ -1172,7 +1172,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.local_offer_rounded, color: Color(0xFFD97706), size: 14),
+                                const HugeIcon(icon: HugeIcons.strokeRoundedTag01, color: Color(0xFFD97706), size: 14),
                                 const SizedBox(width: 6),
                                 Text(
                                   _getPromoBadgeText(),
@@ -1229,7 +1229,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.camera_alt_outlined, size: 14, color: Color(0xFF64748B)),
+                            const HugeIcon(icon: HugeIcons.strokeRoundedCamera01, size: 14, color: Color(0xFF64748B)),
                             const SizedBox(width: 6),
                             Text(
                               _getInstructionText(),
@@ -1256,7 +1256,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.wifi, size: 14, color: Color(0xFF334155)),
+                                const HugeIcon(icon: HugeIcons.strokeRoundedWifi01, size: 14, color: Color(0xFF334155)),
                                 const SizedBox(width: 6),
                                 Text(
                                   _getWifiBadgeText(),
@@ -1552,8 +1552,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                   color: const Color(0xFF42A5F5).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(
-                  _isFnb ? Icons.table_restaurant_rounded : Icons.pin_drop_rounded,
+                child: HugeIcon(icon: _isFnb ? HugeIcons.strokeRoundedTable : HugeIcons.strokeRoundedLocation01,
                   color: const Color(0xFF42A5F5),
                   size: 20,
                 ),
@@ -1641,7 +1640,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                 ? 'Nama / Label Penuh'
                 : 'Nombor / Nama ${_stationLabelOptions.firstWhere((e) => e['id'] == _stationLabelType, orElse: () => _stationLabelOptions.first)['ms']}',
             controller: _tableCtrl,
-            icon: Icons.tag_rounded,
+            icon: HugeIcons.strokeRoundedTag01,
             hint: _stationLabelType == 'custom'
                 ? 'Contoh: Kerusi 1, Bilik VIP, Suite A'
                 : 'Contoh: 1, 14, A-02, VIP',
@@ -1992,7 +1991,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                       color: const Color(0xFF42A5F5).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(Icons.wifi_rounded, color: Color(0xFF42A5F5), size: 20),
+                    child: const HugeIcon(icon: HugeIcons.strokeRoundedWifi01, color: Color(0xFF42A5F5), size: 20),
                   ),
                   const SizedBox(width: 10),
                   Text(
@@ -2003,7 +2002,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
               ),
               TextButton.icon(
                 onPressed: _saveWifiToProfile,
-                icon: const Icon(Icons.check_rounded, size: 16, color: Color(0xFF42A5F5)),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedTick01, size: 16, color: Color(0xFF42A5F5)),
                 label: Text('Simpan', style: GoogleFonts.inter(color: const Color(0xFF42A5F5), fontWeight: FontWeight.bold, fontSize: 13)),
               ),
             ],
@@ -2013,7 +2012,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
           _buildInputField(
             label: 'Nama Rangkaian SSID',
             controller: _wifiSsidCtrl,
-            icon: Icons.router_rounded,
+            icon: HugeIcons.strokeRoundedRouter,
             hint: 'Contoh: Cafe_Guest_WiFi',
           ),
           const SizedBox(height: 14),
@@ -2021,11 +2020,11 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
           _buildInputField(
             label: 'Kata Laluan WiFi',
             controller: _wifiPasswordCtrl,
-            icon: Icons.lock_outline_rounded,
+            icon: HugeIcons.strokeRoundedLockPassword,
             hint: 'Masukkan kata laluan WiFi',
             obscureText: _obscureWifiPassword,
             suffixIcon: IconButton(
-              icon: Icon(_obscureWifiPassword ? Icons.visibility_off : Icons.visibility, color: Colors.white38, size: 20),
+              icon: HugeIcon(icon: _obscureWifiPassword ? HugeIcons.strokeRoundedViewOff : HugeIcons.strokeRoundedView, color: Colors.white38, size: 20),
               onPressed: () => setState(() => _obscureWifiPassword = !_obscureWifiPassword),
             ),
           ),
@@ -2053,7 +2052,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                   color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.discount_rounded, color: Color(0xFFF59E0B), size: 20),
+                child: const HugeIcon(icon: HugeIcons.strokeRoundedDiscount, color: Color(0xFFF59E0B), size: 20),
               ),
               const SizedBox(width: 10),
               Text(
@@ -2238,7 +2237,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                   ),
                 ),
                 if (isSelected)
-                  Icon(Icons.check_circle_rounded, color: _accentColor, size: 16),
+                  HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, color: _accentColor, size: 16),
               ],
             ),
             const SizedBox(height: 8),
@@ -2307,18 +2306,18 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
             _buildInputField(
               label: 'Nama Rangkaian SSID',
               controller: _wifiSsidCtrl,
-              icon: Icons.router_rounded,
+              icon: HugeIcons.strokeRoundedRouter,
               hint: 'Contoh: Cafe_Guest_WiFi',
             ),
             const SizedBox(height: 10),
             _buildInputField(
               label: 'Kata Laluan WiFi',
               controller: _wifiPasswordCtrl,
-              icon: Icons.lock_outline_rounded,
+              icon: HugeIcons.strokeRoundedLockPassword,
               hint: 'Masukkan kata laluan WiFi',
               obscureText: _obscureWifiPassword,
               suffixIcon: IconButton(
-                icon: Icon(_obscureWifiPassword ? Icons.visibility_off : Icons.visibility, color: Colors.white38, size: 20),
+                icon: HugeIcon(icon: _obscureWifiPassword ? HugeIcons.strokeRoundedViewOff : HugeIcons.strokeRoundedView, color: Colors.white38, size: 20),
                 onPressed: () => setState(() => _obscureWifiPassword = !_obscureWifiPassword),
               ),
             ),
@@ -2354,7 +2353,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
             _buildInputField(
               label: 'Teks Tagline / Mesej Standee',
               controller: _customTaglineCtrl,
-              icon: Icons.chat_bubble_outline_rounded,
+              icon: HugeIcons.strokeRoundedMessage01,
               hint: 'Contoh: Selamat Menikmati Hidangan!',
             ),
           ],
@@ -2382,7 +2381,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                   color: _accentColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.palette_rounded, color: Color(0xFF42A5F5), size: 20),
+                child: const HugeIcon(icon: HugeIcons.strokeRoundedPaintBoard, color: Color(0xFF42A5F5), size: 20),
               ),
               const SizedBox(width: 10),
               Text(
@@ -2423,7 +2422,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                         style: GoogleFonts.inter(color: _accentColor, fontSize: 11, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(width: 4),
-                      const Icon(Icons.edit_rounded, size: 12, color: Colors.white54),
+                      const HugeIcon(icon: HugeIcons.strokeRoundedPencilEdit02, size: 12, color: Colors.white54),
                     ],
                   ),
                 ),
@@ -2449,7 +2448,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                       shape: BoxShape.circle,
                       border: isSelected ? Border.all(color: Colors.white, width: 2.5) : Border.all(color: Colors.white24),
                     ),
-                    child: isSelected ? const Icon(Icons.check, size: 18, color: Colors.white) : null,
+                    child: isSelected ? const HugeIcon(icon: HugeIcons.strokeRoundedTick01, size: 18, color: Colors.white) : null,
                   ),
                 );
               }),
@@ -2463,7 +2462,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                     shape: BoxShape.circle,
                     border: Border.all(color: const Color(0xFF42A5F5), width: 1.5),
                   ),
-                  child: const Icon(Icons.add_rounded, size: 18, color: Color(0xFF42A5F5)),
+                  child: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, size: 18, color: Color(0xFF42A5F5)),
                 ),
               ),
             ],
@@ -2502,7 +2501,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                         style: GoogleFonts.inter(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(width: 4),
-                      const Icon(Icons.edit_rounded, size: 12, color: Colors.white54),
+                      const HugeIcon(icon: HugeIcons.strokeRoundedPencilEdit02, size: 12, color: Colors.white54),
                     ],
                   ),
                 ),
@@ -2535,7 +2534,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                           ? Border.all(color: Colors.white, width: 2.5)
                           : Border.all(color: Colors.white24),
                     ),
-                    child: isSelected ? const Icon(Icons.check, size: 18, color: Colors.white) : null,
+                    child: isSelected ? const HugeIcon(icon: HugeIcons.strokeRoundedTick01, size: 18, color: Colors.white) : null,
                   ),
                 );
               }),
@@ -2549,7 +2548,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                     shape: BoxShape.circle,
                     border: Border.all(color: const Color(0xFF42A5F5), width: 1.5),
                   ),
-                  child: const Icon(Icons.add_rounded, size: 18, color: Color(0xFF42A5F5)),
+                  child: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, size: 18, color: Color(0xFF42A5F5)),
                 ),
               ),
             ],

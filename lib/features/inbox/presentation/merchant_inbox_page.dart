@@ -732,7 +732,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                 ),
               ),
               ListTile(
-                leading: const Icon(Icons.reply_rounded, color: Color(0xFF42A5F5)),
+                leading: const HugeIcon(icon: HugeIcons.strokeRoundedArrowTurnBackward, color: Color(0xFF42A5F5)),
                 title: Text(
                   'inbox.action_reply'.tr(),
                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
@@ -744,7 +744,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
               ),
               if (!msg.isImage && !msg.isVideo && !msg.isFile && msg.content.isNotEmpty)
                 ListTile(
-                  leading: const Icon(Icons.copy_rounded, color: Colors.white70),
+                  leading: const HugeIcon(icon: HugeIcons.strokeRoundedCopy01, color: Colors.white70),
                   title: Text(
                     'inbox.action_copy'.tr(),
                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
@@ -757,7 +757,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                 ),
               if (msg.status == 'failed')
                 ListTile(
-                  leading: const Icon(Icons.refresh_rounded, color: Color(0xFFF59E0B)),
+                  leading: const HugeIcon(icon: HugeIcons.strokeRoundedRefresh, color: Color(0xFFF59E0B)),
                   title: Text(
                     'inbox.action_retry'.tr(),
                     style: const TextStyle(color: Color(0xFFF59E0B), fontWeight: FontWeight.w600),
@@ -769,7 +769,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                 ),
               if (isMerchant)
                 ListTile(
-                  leading: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
+                  leading: const HugeIcon(icon: HugeIcons.strokeRoundedDelete02, color: Colors.redAccent),
                   title: Text(
                     'inbox.action_delete_msg'.tr(),
                     style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w600),
@@ -1021,8 +1021,8 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                         ),
                                         child: Center(
                                           child: opt.materialIcon != null
-                                              ? Icon(
-                                                  opt.materialIcon,
+                                              ? HugeIcon(
+                                                  icon: opt.materialIcon!,
                                                   color: opt.color,
                                                   size: 16,
                                                 )
@@ -1138,7 +1138,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
           ),
         _GlassDropdownOption(
           label: 'inbox.refresh_chat'.tr(),
-          materialIcon: Icons.refresh_rounded,
+          materialIcon: HugeIcons.strokeRoundedRefresh,
           color: const Color(0xFFA78BFA),
           onTap: () => _selectConversation(conv.id, forceReload: true),
         ),
@@ -1334,7 +1334,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
             ),
             child: Row(
               children: [
-                Icon(Icons.search_rounded, color: Colors.white.withValues(alpha: 0.54), size: 19),
+                HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.white.withValues(alpha: 0.54), size: 19),
                 const SizedBox(width: 12),
                 Expanded(
                   child: TextField(
@@ -1359,7 +1359,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                 ),
                 if (_searchQuery.isNotEmpty)
                   IconButton(
-                    icon: Icon(Icons.close_rounded, color: Colors.white.withValues(alpha: 0.45), size: 18),
+                    icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white.withValues(alpha: 0.45), size: 18),
                     onPressed: () {
                       _searchController.clear();
                       setState(() => _searchQuery = '');
@@ -1534,7 +1534,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                           ),
                         ),
                       ),
-                      const Icon(Icons.arrow_forward_ios_rounded, size: 13, color: Color(0xFFFBBF24)),
+                      const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, size: 13, color: Color(0xFFFBBF24)),
                     ],
                   ),
                 ),
@@ -1633,10 +1633,10 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                             shape: BoxShape.circle,
                             border: Border.all(color: const Color(0xFF131322), width: 2),
                           ),
-                          child: Icon(
-                            conv.contextType == 'order'
-                                ? Icons.shopping_cart_rounded
-                                : Icons.calendar_today_rounded,
+                          child: HugeIcon(
+                            icon: conv.contextType == 'order'
+                                ? HugeIcons.strokeRoundedShoppingCart01
+                                : HugeIcons.strokeRoundedCalendar03,
                             size: 10,
                             color: Colors.black87,
                           ),
@@ -1695,8 +1695,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                       Row(
                         children: [
                           if (sentByMe && conv.lastMessage != null) ...[
-                            Icon(
-                              conv.lastMessageIsRead ? Icons.done_all_rounded : Icons.done_rounded,
+                            HugeIcon(icon: conv.lastMessageIsRead ? HugeIcons.strokeRoundedTickDouble01 : HugeIcons.strokeRoundedTick01,
                               size: 14,
                               color: conv.lastMessageIsRead
                                   ? const Color(0xFF00E5FF)
@@ -1786,7 +1785,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.waving_hand_rounded, color: Colors.white.withValues(alpha: 0.25), size: 36),
+                          HugeIcon(icon: HugeIcons.strokeRoundedHandGrip, color: Colors.white.withValues(alpha: 0.25), size: 36),
                           const SizedBox(height: 10),
                           Text(
                             'inbox.start_conversation_hint'.tr(),
@@ -2028,8 +2027,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                       onTap: () => _openMoreActionsDropdown(btnCtx, conv),
                                       child: const Padding(
                                         padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                        child: Icon(
-                                          Icons.more_vert_rounded,
+                                        child: HugeIcon(icon: HugeIcons.strokeRoundedMoreVertical,
                                           color: Colors.white,
                                           size: 20,
                                         ),
@@ -2093,7 +2091,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                 ),
                               ),
                               IconButton(
-                                icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 18),
+                                icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 18),
                                 onPressed: () => setState(() {
                                   _showThreadSearch = false;
                                   _threadSearchQuery = '';
@@ -2131,8 +2129,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                       .withValues(alpha: 0.16),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: Icon(
-                                  isBooking ? Icons.calendar_month_rounded : Icons.receipt_long_rounded,
+                                child: HugeIcon(icon: isBooking ? HugeIcons.strokeRoundedCalendar03 : HugeIcons.strokeRoundedInvoice01,
                                   color: isBooking ? const Color(0xFF10B981) : const Color(0xFFF9C80E),
                                   size: 15,
                                 ),
@@ -2161,8 +2158,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                 onPressed: (isAlreadyConfirmed || _isUpdatingStatus)
                                     ? null
                                     : () => _confirmContextAction(conv),
-                                icon: Icon(
-                                  isAlreadyConfirmed ? Icons.verified_rounded : Icons.check_rounded,
+                                icon: HugeIcon(icon: isAlreadyConfirmed ? HugeIcons.strokeRoundedCheckmarkBadge01 : HugeIcons.strokeRoundedTick01,
                                   size: 13,
                                 ),
                                 label: Text(actionLabel, style: const TextStyle(fontSize: 11)),
@@ -2288,7 +2284,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                 ),
                               ),
                               IconButton(
-                                icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 18),
+                                icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 18),
                                 onPressed: () => setState(() => _replyingTo = null),
                                 padding: EdgeInsets.zero,
                                 constraints: const BoxConstraints(),
@@ -2568,7 +2564,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                   fit: BoxFit.cover,
                                   errorBuilder: (_, __, ___) => const Padding(
                                     padding: EdgeInsets.all(16),
-                                    child: Icon(Icons.broken_image_rounded, color: Colors.white54),
+                                    child: HugeIcon(icon: HugeIcons.strokeRoundedImageNotFound01, color: Colors.white54),
                                   ),
                                 ),
                               ),
@@ -2645,12 +2641,11 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                               if (isMerchant) ...[
                                 const SizedBox(width: 4),
                                 if (msg.status == 'sending')
-                                  const Icon(Icons.access_time_rounded, size: 12, color: Colors.white70)
+                                  const HugeIcon(icon: HugeIcons.strokeRoundedClock01, size: 12, color: Colors.white70)
                                 else if (msg.status == 'failed')
-                                  const Icon(Icons.error_outline_rounded, size: 12, color: Colors.redAccent)
+                                  const HugeIcon(icon: HugeIcons.strokeRoundedAlertCircle, size: 12, color: Colors.redAccent)
                                 else
-                                  Icon(
-                                    msg.isRead ? Icons.done_all_rounded : Icons.done_rounded,
+                                  HugeIcon(icon: msg.isRead ? HugeIcons.strokeRoundedTickDouble01 : HugeIcons.strokeRoundedTick01,
                                     size: 13,
                                     color: msg.isRead ? const Color(0xFF00E5FF) : Colors.white70,
                                   ),
@@ -2669,7 +2664,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.refresh_rounded, size: 13, color: Colors.redAccent),
+                            const HugeIcon(icon: HugeIcons.strokeRoundedRefresh, size: 13, color: Colors.redAccent),
                             const SizedBox(width: 4),
                             Text(
                               'inbox.action_retry'.tr(),
@@ -2709,7 +2704,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
               ),
             ),
             IconButton(
-              icon: const Icon(Icons.close_rounded, color: Colors.white, size: 28),
+              icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white, size: 28),
               onPressed: () => Navigator.pop(ctx),
             ),
           ],
@@ -2800,7 +2795,7 @@ class _MerchantChatVideoPlayerState extends State<_MerchantChatVideoPlayer> {
             borderRadius: BorderRadius.circular(14),
           ),
           child: const Center(
-            child: Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 42),
+            child: HugeIcon(icon: HugeIcons.strokeRoundedPlayCircle, color: Colors.white, size: 42),
           ),
         ),
       );
@@ -2857,8 +2852,7 @@ class _MerchantChatVideoPlayerState extends State<_MerchantChatVideoPlayer> {
                         color: Colors.black54,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
-                        Icons.play_arrow_rounded,
+                      child: const HugeIcon(icon: HugeIcons.strokeRoundedPlay,
                         color: Colors.white,
                         size: 30,
                       ),
@@ -2877,7 +2871,7 @@ class _MerchantChatVideoPlayerState extends State<_MerchantChatVideoPlayer> {
 class _GlassDropdownOption {
   final String label;
   final dynamic hugeIcon;
-  final IconData? materialIcon;
+  final List<List<dynamic>>? materialIcon;
   final Color color;
   final VoidCallback onTap;
   final bool isDestructive;

@@ -501,8 +501,7 @@ class _StoreHubPageState extends State<StoreHubPage> {
                           else
                             IconButton(
                               onPressed: () => Navigator.pop(ctx),
-                              icon: Icon(
-                                Icons.close_rounded,
+                              icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01,
                                 color: Colors.white.withValues(alpha: 0.65),
                               ),
                               visualDensity: VisualDensity.compact,

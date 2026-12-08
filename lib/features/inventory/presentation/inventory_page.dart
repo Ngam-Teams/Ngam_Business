@@ -222,7 +222,7 @@ class _InventoryPageState extends State<InventoryPage> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.warning_amber_rounded, color: Color(0xFFFF9800), size: 22),
+                        const HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: Color(0xFFFF9800), size: 22),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
@@ -256,7 +256,7 @@ class _InventoryPageState extends State<InventoryPage> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.search_rounded, color: Colors.white54, size: 19),
+                        const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.white54, size: 19),
                         const SizedBox(width: 12),
                         Expanded(
                           child: TextField(
@@ -370,7 +370,7 @@ class _InventoryPageState extends State<InventoryPage> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.inventory_2_outlined, size: 54, color: Colors.white.withValues(alpha: 0.3)),
+                        HugeIcon(icon: HugeIcons.strokeRoundedPackage, size: 54, color: Colors.white.withValues(alpha: 0.3)),
                         const SizedBox(height: 14),
                         Text(
                           _searchQuery.isNotEmpty ? 'Tiada item sepadan dengan carian' : 'Tiada item dalam kategori ini',
@@ -424,12 +424,12 @@ class _InventoryPageState extends State<InventoryPage> {
                                                       fit: BoxFit.cover,
                                                       errorBuilder: (_, __, ___) => Container(
                                                         color: Colors.white.withValues(alpha: 0.05),
-                                                        child: const Icon(Icons.image, color: Colors.white24, size: 22),
+                                                        child: const HugeIcon(icon: HugeIcons.strokeRoundedImage01, color: Colors.white24, size: 22),
                                                       ),
                                                     )
                                                   : Container(
                                                       color: Colors.white.withValues(alpha: 0.05),
-                                                      child: const Icon(Icons.inventory_2_rounded, color: Colors.white24, size: 22),
+                                                      child: const HugeIcon(icon: HugeIcons.strokeRoundedPackage, color: Colors.white24, size: 22),
                                                     ),
                                             ),
                                           ),
@@ -516,8 +516,7 @@ class _InventoryPageState extends State<InventoryPage> {
                                             onTap: () => _showSetStockDialog(product),
                                             child: Row(
                                               children: [
-                                                Icon(
-                                                  Icons.inventory_2_outlined,
+                                                HugeIcon(icon: HugeIcons.strokeRoundedPackage,
                                                   size: 15,
                                                   color: isOut
                                                       ? Colors.redAccent
@@ -543,7 +542,7 @@ class _InventoryPageState extends State<InventoryPage> {
                                                   ),
                                                 ),
                                                 const SizedBox(width: 4),
-                                                const Icon(Icons.edit_rounded, size: 12, color: Colors.white30),
+                                                const HugeIcon(icon: HugeIcons.strokeRoundedPencilEdit02, size: 12, color: Colors.white30),
                                               ],
                                             ),
                                           ),
@@ -566,7 +565,7 @@ class _InventoryPageState extends State<InventoryPage> {
                                                       border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
                                                     ),
                                                     child: const Center(
-                                                      child: Icon(Icons.remove_rounded, color: Colors.white70, size: 18),
+                                                      child: HugeIcon(icon: HugeIcons.strokeRoundedRemove01, color: Colors.white70, size: 18),
                                                     ),
                                                   ),
                                                 ),
@@ -606,7 +605,7 @@ class _InventoryPageState extends State<InventoryPage> {
                                                       border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.4)),
                                                     ),
                                                     child: const Center(
-                                                      child: Icon(Icons.add_rounded, color: Color(0xFF42A5F5), size: 18),
+                                                      child: HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Color(0xFF42A5F5), size: 18),
                                                     ),
                                                   ),
                                                 ),

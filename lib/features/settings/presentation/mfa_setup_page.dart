@@ -140,7 +140,7 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Row(
           children: [
-            Icon(Icons.warning_amber_rounded, color: Colors.orangeAccent),
+            HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: Colors.orangeAccent),
             SizedBox(width: 10),
             Text('Matikan 2FA?', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
           ],
@@ -322,7 +322,7 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.check_circle_rounded, color: Color(0xFF44CF6C), size: 20),
+                const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, color: Color(0xFF44CF6C), size: 20),
                 const SizedBox(width: 10),
                 const Expanded(
                   child: Text(
@@ -353,7 +353,7 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             ),
-            icon: const Icon(Icons.lock_open_rounded, size: 18),
+            icon: const HugeIcon(icon: HugeIcons.strokeRoundedSquareUnlock01, size: 18),
             label: const Text('Nyahaktifkan Pengesahan Dua Faktor', style: TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
@@ -472,7 +472,7 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.copy_rounded, color: Colors.white70, size: 20),
+                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedCopy01, color: Colors.white70, size: 20),
                   tooltip: 'Salin Kunci Rahsia',
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: _secretKey!));
@@ -549,7 +549,7 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
                 : const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.verified_user_rounded, size: 20),
+                      HugeIcon(icon: HugeIcons.strokeRoundedSecurityCheck, size: 20),
                       SizedBox(width: 8),
                       Text(
                         'Sahkan & Aktifkan 2FA',

@@ -397,7 +397,7 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                                 ),
                               ),
                               if (isSelected)
-                                const Icon(Icons.check_circle_rounded, color: Color(0xFF42A5F5), size: 20),
+                                const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, color: Color(0xFF42A5F5), size: 20),
                             ],
                           ),
                         ),
@@ -711,7 +711,7 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.bolt_rounded, color: Color(0xFF10B981), size: 14),
+                          HugeIcon(icon: HugeIcons.strokeRoundedFlash, color: Color(0xFF10B981), size: 14),
                           SizedBox(width: 4),
                           Text(
                             'Instant Active',
@@ -785,7 +785,7 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
                     onPressed: _openRequestWithdrawalDialog,
-                    icon: const Icon(Icons.arrow_outward_rounded, size: 18),
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedArrowUpRight01, size: 18),
                     label: const Text(
                       'Request Instant Payout',
                       style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
@@ -810,7 +810,7 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                 dropdownColor: const Color(0xFF1B1B2C),
                 style: const TextStyle(color: Color(0xFF42A5F5), fontSize: 13, fontWeight: FontWeight.bold),
                 underline: const SizedBox(),
-                icon: const Icon(Icons.arrow_drop_down, color: Color(0xFF42A5F5)),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedArrowDown01, color: Color(0xFF42A5F5)),
                 items: ['Daily Auto-Payout', 'Weekly (Mondays)', 'Manual Only']
                     .map((s) => DropdownMenuItem(value: s, child: Text(s)))
                     .toList(),
@@ -835,7 +835,7 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
               ),
               TextButton.icon(
                 onPressed: _openAddBankDialog,
-                icon: const Icon(Icons.add_rounded, size: 16, color: Color(0xFF42A5F5)),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, size: 16, color: Color(0xFF42A5F5)),
                 label: const Text('Add Account', style: TextStyle(color: Color(0xFF42A5F5), fontSize: 13)),
               ),
             ],
@@ -955,8 +955,7 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                       : const Color(0xFFF9C80E).withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  isCompleted ? Icons.check_rounded : Icons.access_time_rounded,
+                child: HugeIcon(icon: isCompleted ? HugeIcons.strokeRoundedTick01 : HugeIcons.strokeRoundedClock01,
                   color: isCompleted ? const Color(0xFF10B981) : const Color(0xFFF9C80E),
                   size: 20,
                 ),
