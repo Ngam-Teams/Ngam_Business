@@ -1,6 +1,6 @@
 {
-  "version": "1.0.193",
-  "build_number": 173,
-  "released_at": "2026-12-09T05:16:33Z",
-  "changelog": "Tukar semua tab switcher (kecuali halaman Store) kepada gaya pil gelongsor berfros seperti halaman Tempahan Ngam dengan label ringkas & skrol mendatar supaya tiada pertindihan"
+  "version": "1.0.194",
+  "build_number": 174,
+  "released_at": "2026-12-09T05:39:22Z",
+  "changelog": "Sistem Payroll Malaysia lengkap (KWSP, PERKESO, SIP, PCB LHDN, HRD Corp, OT & Cuti Tanpa Gaji) dengan auto-sync Ngam Teams, slip gaji PDF rasmi, eksport CSV bank & kalkulator gaji interaktif"
 }
