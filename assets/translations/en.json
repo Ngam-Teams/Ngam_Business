@@ -145,7 +145,10 @@
     "send_via_wa": "Send via WhatsApp",
     "no_activity": "No recent activity recorded",
     "action_integrations": "Integrations\n& Apps",
-    "action_bookings": "Bookings & Appointments"
+    "action_bookings": "Bookings & Appointments",
+    "action_reserved": "Coming\nSoon",
+    "reserved_coming_soon": "This slot is reserved for upcoming features.",
+    "export_daily_z": "Export Daily Z-Report"
   },
   "orders": {
     "title": "Orders",

@@ -145,7 +145,10 @@
     "send_via_wa": "Hantar Menerusi WhatsApp",
     "no_activity": "Tiada aktiviti terkini direkodkan",
     "action_integrations": "Integrasi &\nAplikasi",
-    "action_bookings": "Tempahan & Janji Temu"
+    "action_bookings": "Tempahan & Janji Temu",
+    "action_reserved": "Akan\nDatang",
+    "reserved_coming_soon": "Ruang ini dikhaskan untuk ciri baharu akan datang.",
+    "export_daily_z": "Eksport Laporan Z Harian"
   },
   "orders": {
     "title": "Pesanan",

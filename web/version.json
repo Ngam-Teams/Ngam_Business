@@ -1,6 +1,6 @@
 {
-  "version": "1.0.189",
-  "build_number": 169,
-  "released_at": "2026-12-08T23:55:30Z",
-  "changelog": "Gelapkan sedikit bekas luar bottom sheet (#0B0E1A 0.24, border putih 0.14) sambil kekalkan lebih lut sinar berbanding elemen dalaman (#0B0E1A 0.40, border putih 0.20)"
+  "version": "1.0.190",
+  "build_number": 170,
+  "released_at": "2026-12-09T04:57:57Z",
+  "changelog": "Gabungkan fungsi Eksport Laporan Z ke dalam halaman Cash Drawer & Z-Report dan pindahkan slot simpanan (Akan Datang) ke hujung grid tindakan pantas"
 }

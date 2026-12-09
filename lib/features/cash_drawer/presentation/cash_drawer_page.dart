@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -9,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/services/audit_service.dart';
 import '../../../core/utils/file_saver/file_saver.dart';
 import '../../../widgets/glass_toast.dart';
+import '../../orders/data/orders_service.dart';
 import '../../settings/data/business_service.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
@@ -1129,6 +1131,184 @@ Status: Syif Ditutup & Disahkan ke Cloud
     );
   }
 
+  void _openDailyReportExport() {
+    final storeName = _businessName.trim().isNotEmpty ? _businessName.trim() : 'Kedai Kami';
+    final fmt = NumberFormat.currency(locale: 'ms_MY', symbol: 'RM ');
+    final dateStr = DateFormat('dd MMMM yyyy').format(DateTime.now());
+
+    showGlassModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) {
+        return FutureBuilder<List<OrderModel>>(
+          future: OrdersService().fetchOrders(),
+          builder: (context, snapshot) {
+            final orders = snapshot.data ?? [];
+            final today = DateTime.now();
+            final todayOrders = orders.where((o) =>
+                o.createdAt.year == today.year &&
+                o.createdAt.month == today.month &&
+                o.createdAt.day == today.day).toList();
+
+            final totalRev = todayOrders
+                .where((o) => o.status != 'cancelled')
+                .fold<double>(0.0, (sum, o) => sum + o.total);
+            final completedCount = todayOrders.where((o) => o.status == 'completed').length;
+            final pendingCount = todayOrders.where((o) => o.status == 'pending').length;
+
+            return Padding(
+              padding: const EdgeInsets.all(22),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF9C80E).withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const HugeIcon(
+                          icon: HugeIcons.strokeRoundedDownload04,
+                          color: Color(0xFFF9C80E),
+                          size: 22,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Ringkasan Jualan Harian (Z-Reading)',
+                              style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                            ),
+                            Text(
+                              '$storeName • $dateStr',
+                              style: const TextStyle(color: Colors.white54, fontSize: 12),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0B0E1A).withValues(alpha: 0.40),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
+                    ),
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text('Jumlah Jualan Hari Ini', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                            Text(fmt.format(totalRev), style: const TextStyle(color: Color(0xFF44CF6C), fontSize: 18, fontWeight: FontWeight.bold)),
+                          ],
+                        ),
+                        const Divider(height: 20, color: Colors.white12),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text('Jumlah Pesanan', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                            Text('${todayOrders.length} Pesanan', style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text('Selesai / Menunggu', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                            Text('$completedCount Selesai • $pendingCount Menunggu', style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            side: BorderSide(color: Colors.white.withValues(alpha: 0.20)),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                          ),
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedShare08, size: 18),
+                          label: Text('dashboard.copy_summary'.tr()),
+                          onPressed: () {
+                            final reportText = '''
+RINGKASAN JUALAN (Z-REPORT)
+Kedai: $storeName
+Tarikh: $dateStr
+Jumlah Jualan: ${fmt.format(totalRev)}
+Jumlah Pesanan: ${todayOrders.length}
+Selesai: $completedCount
+Menunggu: $pendingCount
+— Dijana oleh Ngam Business
+''';
+                            Clipboard.setData(ClipboardData(text: reportText));
+                            Navigator.pop(ctx);
+                            showGlassToast(context, 'dashboard.summary_copied'.tr());
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            foregroundColor: Colors.black,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                          ),
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedDownload01, size: 18),
+                          label: Text('dashboard.export_csv'.tr(), style: const TextStyle(fontWeight: FontWeight.bold)),
+                          onPressed: () async {
+                            String sanitizeCsv(dynamic value) {
+                              if (value == null) return '';
+                              var s = value.toString();
+                              if (s.startsWith('=') || s.startsWith('+') || s.startsWith('-') || s.startsWith('@') || s.startsWith('\t') || s.startsWith('\r')) {
+                                s = "'$s";
+                              }
+                              if (s.contains(',') || s.contains('"') || s.contains('\n') || s.contains('\r')) {
+                                s = '"${s.replaceAll('"', '""')}"';
+                              }
+                              return s;
+                            }
+
+                            final buffer = StringBuffer();
+                            buffer.writeln('ID_Pesanan,Tarikh,Pelanggan,Jumlah_RM,Status,Sumber');
+                            for (final o in todayOrders) {
+                              buffer.writeln('${sanitizeCsv(o.id)},${sanitizeCsv(o.createdAt.toIso8601String())},${sanitizeCsv(o.customerName ?? "Pelanggan")},${o.total.toStringAsFixed(2)},${sanitizeCsv(o.status)},${sanitizeCsv(o.source)}');
+                            }
+                            final safeDate = DateFormat('yyyy-MM-dd').format(today);
+                            await saveAndDownloadCsv(
+                              csvContent: buffer.toString(),
+                              fileName: 'Z_Report_$safeDate.csv',
+                            );
+                            if (ctx.mounted) Navigator.pop(ctx);
+                            if (context.mounted) {
+                              showGlassToast(context, 'dashboard.csv_downloaded'.tr());
+                            }
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isBalanced = _cashDiscrepancy.abs() < 0.005;
@@ -1138,6 +1318,11 @@ Status: Syif Ditutup & Disahkan ke Cloud
       title: 'Laci Tunai & Tutup Syif',
       subtitle: 'Wang runcit & Z-Report',
       actionItems: [
+        GlassNavPillItem(
+          icon: HugeIcons.strokeRoundedDownload04,
+          tooltip: 'dashboard.export_daily_z'.tr(),
+          onTap: _openDailyReportExport,
+        ),
         if (_isShiftOpen)
           GlassNavPillItem(
             icon: HugeIcons.strokeRoundedMoneyAdd02,

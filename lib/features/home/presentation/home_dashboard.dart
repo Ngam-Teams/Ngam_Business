@@ -1014,12 +1014,6 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
         onTap: () => _openWhatsAppMarketing(context),
       ),
       (
-        label: 'Eksport\nLaporan Z',
-        icon: HugeIcons.strokeRoundedDownload04,
-        color: const Color(0xFFF9C80E),
-        onTap: () => _openDailyReportExport(context),
-      ),
-      (
         label: 'dashboard.action_help_center'.tr(),
         icon: HugeIcons.strokeRoundedShield01,
         color: const Color(0xFF818CF8),
@@ -1044,6 +1038,12 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
         icon: HugeIcons.strokeRoundedGlobe02,
         color: const Color(0xFFA78BFA),
         onTap: () => context.push('/integrations'),
+      ),
+      (
+        label: 'dashboard.action_reserved'.tr(),
+        icon: HugeIcons.strokeRoundedSparkles,
+        color: Colors.white54,
+        onTap: () => showGlassToast(context, 'dashboard.reserved_coming_soon'.tr()),
       ),
     ];
 
@@ -1243,185 +1243,6 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
       context: context,
       isScrollControlled: true,
       builder: (ctx) => _WhatsAppBroadcastSheet(storeName: storeName, storeLink: storeLink),
-    );
-  }
-
-  void _openDailyReportExport(BuildContext context) async {
-    final profile = _businessProfile ?? BusinessService.cachedProfile;
-    final storeName = (profile?['business_name'] ?? profile?['name'] ?? profile?['title'] ?? 'Kedai Kami').toString().trim();
-    final fmt = NumberFormat.currency(locale: 'ms_MY', symbol: 'RM ');
-    final dateStr = DateFormat('dd MMMM yyyy').format(DateTime.now());
-
-    showGlassModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (ctx) {
-        return FutureBuilder<List<OrderModel>>(
-          future: OrdersService().fetchOrders(),
-          builder: (context, snapshot) {
-            final orders = snapshot.data ?? [];
-            final today = DateTime.now();
-            final todayOrders = orders.where((o) =>
-                o.createdAt.year == today.year &&
-                o.createdAt.month == today.month &&
-                o.createdAt.day == today.day).toList();
-
-            final totalRev = todayOrders
-                .where((o) => o.status != 'cancelled')
-                .fold<double>(0.0, (sum, o) => sum + o.total);
-            final completedCount = todayOrders.where((o) => o.status == 'completed').length;
-            final pendingCount = todayOrders.where((o) => o.status == 'pending').length;
-
-            return Padding(
-              padding: const EdgeInsets.all(22),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF9C80E).withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const HugeIcon(
-                          icon: HugeIcons.strokeRoundedDownload04,
-                          color: Color(0xFFF9C80E),
-                          size: 22,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Ringkasan Jualan Harian (Z-Reading)',
-                              style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
-                            ),
-                            Text(
-                              '$storeName • $dateStr',
-                              style: const TextStyle(color: Colors.white54, fontSize: 12),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-                    ),
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text('Jumlah Jualan Hari Ini', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                            Text(fmt.format(totalRev), style: const TextStyle(color: Color(0xFF44CF6C), fontSize: 18, fontWeight: FontWeight.bold)),
-                          ],
-                        ),
-                        const Divider(height: 20, color: Colors.white12),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text('Jumlah Pesanan', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                            Text('${todayOrders.length} Pesanan', style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text('Selesai / Menunggu', style: TextStyle(color: Colors.white54, fontSize: 12)),
-                            Text('$completedCount Selesai • $pendingCount Menunggu', style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            side: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                          ),
-                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedShare08, size: 18),
-                          label: Text('dashboard.copy_summary'.tr()),
-                          onPressed: () {
-                            final reportText = '''
- RINGKASAN JUALAN (Z-REPORT)
- Kedai: $storeName
- Tarikh: $dateStr
- Jumlah Jualan: ${fmt.format(totalRev)}
- Jumlah Pesanan: ${todayOrders.length}
- Selesai: $completedCount
-⏳ Menunggu: $pendingCount
-— Dijana oleh Ngam Business
-''';
-                            Clipboard.setData(ClipboardData(text: reportText));
-                            Navigator.pop(ctx);
-                            showGlassToast(context, 'dashboard.summary_copied'.tr());
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(
-                            foregroundColor: Colors.black,
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                          ),
-                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedDownload01, size: 18),
-                          label: Text('dashboard.export_csv'.tr(), style: const TextStyle(fontWeight: FontWeight.bold)),
-                          onPressed: () async {
-                            String sanitizeCsv(dynamic value) {
-                              if (value == null) return '';
-                              var s = value.toString();
-                              if (s.startsWith('=') || s.startsWith('+') || s.startsWith('-') || s.startsWith('@') || s.startsWith('\t') || s.startsWith('\r')) {
-                                s = "'$s";
-                              }
-                              if (s.contains(',') || s.contains('"') || s.contains('\n') || s.contains('\r')) {
-                                s = '"${s.replaceAll('"', '""')}"';
-                              }
-                              return s;
-                            }
-
-                            final buffer = StringBuffer();
-                            buffer.writeln('ID_Pesanan,Tarikh,Pelanggan,Jumlah_RM,Status,Sumber');
-                            for (final o in todayOrders) {
-                              buffer.writeln('${sanitizeCsv(o.id)},${sanitizeCsv(o.createdAt.toIso8601String())},${sanitizeCsv(o.customerName ?? "Pelanggan")},${o.total.toStringAsFixed(2)},${sanitizeCsv(o.status)},${sanitizeCsv(o.source)}');
-                            }
-                            final safeDate = DateFormat('yyyy-MM-dd').format(today);
-                            await saveAndDownloadCsv(
-                              csvContent: buffer.toString(),
-                              fileName: 'Z_Report_$safeDate.csv',
-                            );
-                            if (ctx.mounted) Navigator.pop(ctx);
-                            if (context.mounted) {
-                              showGlassToast(context, 'dashboard.csv_downloaded'.tr());
-                            }
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
     );
   }
 }
