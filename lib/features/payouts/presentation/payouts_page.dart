@@ -639,11 +639,9 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
       ],
       bottomTabBar: TabBar(
         controller: _tabController,
-        isScrollable: true,
-        tabAlignment: TabAlignment.start,
         tabs: const [
-          Tab(text: 'Overview & Accounts'),
-          Tab(text: 'Settlement History'),
+          Tab(text: 'Overview'),
+          Tab(text: 'History'),
         ],
       ),
       body: TabBarView(

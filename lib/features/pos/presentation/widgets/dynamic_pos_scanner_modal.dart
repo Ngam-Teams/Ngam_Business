@@ -12,6 +12,7 @@ import '../../../../core/utils/camera_cleanup.dart';
 import '../../../../core/utils/ngam_ref.dart';
 import '../../../../core/utils/web_qr_decoder/web_qr_decoder.dart';
 import '../../../../widgets/glass_nav_button.dart';
+import '../../../../widgets/glass_pill_tab_bar.dart';
 import '../../../../widgets/glass_toast.dart';
 import '../../../customers/data/membership_service.dart';
 import '../../../promotions/data/voucher_service.dart';
@@ -1006,33 +1007,36 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
 
   Widget _buildSheetTab(int idx, String label) {
     final active = _activeTab == idx;
-    return Padding(
-      padding: const EdgeInsets.only(right: 20),
+    return Expanded(
       child: GestureDetector(
         onTap: () => setState(() => _activeTab = idx),
         behavior: HitTestBehavior.opaque,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
+          duration: const Duration(milliseconds: 220),
           curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.only(top: 6, bottom: 10),
+          padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 8),
           decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: active ? const Color(0xFF42A5F5) : Colors.transparent,
-                width: 2.5,
-              ),
-            ),
+            color: active ? Colors.white.withValues(alpha: 0.15) : Colors.transparent,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: active
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.22),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : null,
           ),
           child: Text(
             label,
+            textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: active
-                  ? const Color(0xFF42A5F5)
-                  : Colors.white.withValues(alpha: 0.65),
-              fontSize: 13.5,
-              fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+              color: active ? Colors.white : Colors.white.withValues(alpha: 0.55),
+              fontSize: 13,
+              fontWeight: active ? FontWeight.w700 : FontWeight.w600,
             ),
           ),
         ),
@@ -1103,63 +1107,18 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
   }
 
   Widget _buildTabBar() {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: Colors.white.withValues(alpha: 0.10),
-            width: 1.0,
-          ),
-        ),
-      ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        child: Row(
-          children: [
-            _tabItem(0, 'Imbas Pintar', HugeIcons.strokeRoundedFocusPoint),
-            _tabItem(1, 'Pilih Ahli', HugeIcons.strokeRoundedUserIdVerification),
-            _tabItem(2, '+ Daftar Walk-in', HugeIcons.strokeRoundedUserAdd01),
-            _tabItem(3, 'Baucar & Ganjaran', HugeIcons.strokeRoundedTicket01),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _tabItem(int index, String label, List<List<dynamic>> icon) {
-    final isSel = _activeTab == index;
     return Padding(
-      padding: const EdgeInsets.only(right: 20),
-      child: GestureDetector(
-        onTap: () => setState(() => _activeTab = index),
-        behavior: HitTestBehavior.opaque,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.only(top: 6, bottom: 10),
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: isSel ? const Color(0xFF42A5F5) : Colors.transparent,
-                width: 2.5,
-              ),
-            ),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: isSel
-                  ? const Color(0xFF42A5F5)
-                  : Colors.white.withValues(alpha: 0.65),
-              fontSize: 13.5,
-              fontWeight: isSel ? FontWeight.w700 : FontWeight.w500,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+      child: GlassPillTabBar(
+        scrollable: true,
+        selectedIndex: _activeTab,
+        onTap: (index) => setState(() => _activeTab = index),
+        items: const [
+          GlassPillTabItem(label: 'Imbas', icon: HugeIcons.strokeRoundedFocusPoint),
+          GlassPillTabItem(label: 'Ahli', icon: HugeIcons.strokeRoundedUserIdVerification),
+          GlassPillTabItem(label: 'Daftar', icon: HugeIcons.strokeRoundedUserAdd01),
+          GlassPillTabItem(label: 'Baucar', icon: HugeIcons.strokeRoundedTicket01),
+        ],
       ),
     );
   }

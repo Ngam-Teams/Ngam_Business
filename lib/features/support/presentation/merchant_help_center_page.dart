@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/services/app_update_service.dart';
 import '../../../widgets/glass_nav_button.dart';
+import '../../../widgets/glass_pill_tab_bar.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../settings/data/business_service.dart';
 import '../data/merchant_support_service.dart';
@@ -238,62 +239,23 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
   }
 
   Widget _buildTabSwitcher() {
-    return Container(
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: Colors.white.withValues(alpha: 0.10),
-            width: 1.0,
-          ),
+    return GlassPillTabBar(
+      selectedIndex: _activeTab,
+      onTap: (idx) => setState(() => _activeTab = idx),
+      items: [
+        GlassPillTabItem(
+          label: 'merchant_help.tab_faq'.tr(),
+          icon: HugeIcons.strokeRoundedHelpCircle,
         ),
-      ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        child: Row(
-          children: [
-            _tabItem(0, 'merchant_help.tab_faq'.tr(), HugeIcons.strokeRoundedHelpCircle),
-            _tabItem(1, 'merchant_help.tab_report'.tr(), HugeIcons.strokeRoundedAlert02),
-            _tabItem(2, 'merchant_help.tab_tickets'.tr(), HugeIcons.strokeRoundedTicket02),
-          ],
+        GlassPillTabItem(
+          label: 'merchant_help.tab_report'.tr(),
+          icon: HugeIcons.strokeRoundedAlert02,
         ),
-      ),
-    );
-  }
-
-  Widget _tabItem(int idx, String label, dynamic icon) {
-    final selected = _activeTab == idx;
-    return Padding(
-      padding: const EdgeInsets.only(right: 20),
-      child: GestureDetector(
-        onTap: () => setState(() => _activeTab = idx),
-        behavior: HitTestBehavior.opaque,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.only(top: 6, bottom: 10),
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: selected ? const Color(0xFF42A5F5) : Colors.transparent,
-                width: 2.5,
-              ),
-            ),
-          ),
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: selected
-                  ? const Color(0xFF42A5F5)
-                  : Colors.white.withValues(alpha: 0.65),
-              fontSize: 13.5,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            ),
-          ),
+        GlassPillTabItem(
+          label: 'merchant_help.tab_tickets'.tr(),
+          icon: HugeIcons.strokeRoundedTicket02,
         ),
-      ),
+      ],
     );
   }
 

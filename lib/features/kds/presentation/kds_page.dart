@@ -473,35 +473,36 @@ class _KdsPageState extends State<KdsPage> {
                   child: Column(
                     children: [
                       Container(
-                        height: 36,
+                        height: 46,
+                        margin: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+                        padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          border: Border(
-                            bottom: BorderSide(
-                              color: Colors.white.withValues(alpha: 0.10),
-                              width: 1.0,
-                            ),
-                          ),
+                          color: Colors.white.withValues(alpha: 0.06),
+                          borderRadius: BorderRadius.circular(25),
+                          border: Border.all(color: Colors.white10),
                         ),
                         child: TabBar(
-                          isScrollable: true,
-                          tabAlignment: TabAlignment.start,
                           dividerColor: Colors.transparent,
-                          indicatorColor: const Color(0xFF42A5F5),
-                          indicatorSize: TabBarIndicatorSize.label,
-                          indicator: const UnderlineTabIndicator(
-                            borderSide: BorderSide(
-                              color: Color(0xFF42A5F5),
-                              width: 2.5,
-                            ),
+                          indicatorSize: TabBarIndicatorSize.tab,
+                          indicator: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.22),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                           ),
-                          labelColor: const Color(0xFF42A5F5),
-                          unselectedLabelColor: Colors.white.withValues(alpha: 0.65),
-                          labelStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
-                          unselectedLabelStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500),
-                          labelPadding: const EdgeInsets.only(right: 20),
+                          labelColor: Colors.white,
+                          unselectedLabelColor: Colors.white.withValues(alpha: 0.55),
+                          labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                          unselectedLabelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                          splashBorderRadius: BorderRadius.circular(20),
                           tabs: [
                             Tab(text: 'New (${incomingTickets.length})'),
-                            Tab(text: 'Preparing (${cookingTickets.length})'),
+                            Tab(text: 'Prep (${cookingTickets.length})'),
                             Tab(text: 'Ready (${readyTickets.length})'),
                           ],
                         ),

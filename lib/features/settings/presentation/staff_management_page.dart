@@ -598,6 +598,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
         controller: _tabController,
         isScrollable: true,
         tabAlignment: TabAlignment.start,
+        labelPadding: const EdgeInsets.symmetric(horizontal: 14),
         tabs: [
           Tab(text: 'staff.tab_crew'.tr()),
           Tab(text: 'staff.tab_leave'.tr()),

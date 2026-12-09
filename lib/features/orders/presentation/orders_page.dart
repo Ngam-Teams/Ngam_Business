@@ -23,6 +23,7 @@ import '../../../core/services/sound_service.dart';
 import 'widgets/order_pickup_qr_scanner_screen.dart';
 import 'widgets/easyparcel_ship_modal.dart';
 import '../../../widgets/glass_toast.dart';
+import '../../../widgets/glass_pill_tab_bar.dart';
 import '../../inbox/data/merchant_dispute_service.dart';
 import '../../inbox/presentation/merchant_dispute_room_page.dart';
 
@@ -2099,104 +2100,21 @@ class _OrdersPageState extends State<OrdersPage> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // Top Underline Tab Switcher: Pesanan (Orders) vs Tempahan (Bookings)
-        Container(
-          margin: const EdgeInsets.only(bottom: 10),
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: Colors.white.withValues(alpha: 0.10),
-                width: 1.0,
+        // Top Sliding Pill Tab Switcher: Pesanan (Orders) vs Tempahan (Bookings)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: GlassPillTabBar(
+            selectedIndex: _selectedMainTab,
+            onTap: (i) => setState(() => _selectedMainTab = i),
+            items: [
+              GlassPillTabItem(
+                label: 'orders.title'.tr(),
+                icon: HugeIcons.strokeRoundedInvoice01,
               ),
-            ),
-          ),
-          child: Row(
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(right: 20),
-                child: GestureDetector(
-                  onTap: () => setState(() => _selectedMainTab = 0),
-                  behavior: HitTestBehavior.opaque,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    curve: Curves.easeOutCubic,
-                    padding: const EdgeInsets.only(top: 6, bottom: 10),
-                    decoration: BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(
-                          color: _selectedMainTab == 0
-                              ? const Color(0xFF42A5F5)
-                              : Colors.transparent,
-                          width: 2.5,
-                        ),
-                      ),
-                    ),
-                    child: Text(
-                      'orders.title'.tr(),
-                      style: TextStyle(
-                        color: _selectedMainTab == 0
-                            ? const Color(0xFF42A5F5)
-                            : Colors.white.withValues(alpha: 0.65),
-                        fontSize: 13.5,
-                        fontWeight: _selectedMainTab == 0
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(right: 20),
-                child: GestureDetector(
-                  onTap: () => setState(() => _selectedMainTab = 1),
-                  behavior: HitTestBehavior.opaque,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    curve: Curves.easeOutCubic,
-                    padding: const EdgeInsets.only(top: 6, bottom: 10),
-                    decoration: BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(
-                          color: _selectedMainTab == 1
-                              ? const Color(0xFF42A5F5)
-                              : Colors.transparent,
-                          width: 2.5,
-                        ),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'appointments.title'.tr(),
-                          style: TextStyle(
-                            color: _selectedMainTab == 1
-                                ? const Color(0xFF42A5F5)
-                                : Colors.white.withValues(alpha: 0.65),
-                            fontSize: 13.5,
-                            fontWeight: _selectedMainTab == 1
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                          ),
-                        ),
-                        if (_activeBookingsCount > 0) ...[
-                          const SizedBox(width: 5),
-                          Text(
-                            _activeBookingsCount > 99 ? '99+' : '$_activeBookingsCount',
-                            style: TextStyle(
-                              color: _selectedMainTab == 1
-                                  ? const Color(0xFF42A5F5).withValues(alpha: 0.85)
-                                  : Colors.white.withValues(alpha: 0.42),
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
+              GlassPillTabItem(
+                label: 'appointments.title'.tr(),
+                icon: HugeIcons.strokeRoundedCalendar01,
+                badgeCount: _activeBookingsCount,
               ),
             ],
           ),

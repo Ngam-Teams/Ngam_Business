@@ -418,11 +418,9 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
       ],
       bottomTabBar: TabBar(
         controller: _tabController,
-        isScrollable: true,
-        tabAlignment: TabAlignment.start,
         tabs: const [
-          Tab(text: 'Gaji Bulan Ini (Run)'),
-          Tab(text: 'Tetapan Komisen'),
+          Tab(text: 'Gaji'),
+          Tab(text: 'Komisen'),
         ],
       ),
       body: _loading

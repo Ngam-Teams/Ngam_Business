@@ -675,47 +675,64 @@ class FloatingTopBar extends StatelessWidget {
               children: [
                 topRow,
                 const SizedBox(height: 8),
-                Container(
-                  height: 36,
-                  decoration: BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(25),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                    child: Container(
+                      height: 46,
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
                         color: effectiveDark
-                            ? Colors.white.withValues(alpha: 0.10)
-                            : Colors.black.withValues(alpha: 0.08),
-                        width: 1.0,
+                            ? const Color(0xFF0B0E1A).withValues(alpha: 0.72)
+                            : Colors.white.withValues(alpha: 0.85),
+                        borderRadius: BorderRadius.circular(25),
+                        border: Border.all(
+                          color: effectiveDark
+                              ? Colors.white10
+                              : Colors.black.withValues(alpha: 0.06),
+                        ),
                       ),
-                    ),
-                  ),
-                  child: Theme(
-                    data: Theme.of(context).copyWith(
-                      tabBarTheme: TabBarThemeData(
-                        dividerColor: Colors.transparent,
-                        indicatorColor: const Color(0xFF42A5F5),
-                        indicatorSize: TabBarIndicatorSize.label,
-                        indicator: const UnderlineTabIndicator(
-                          borderSide: BorderSide(
-                            color: Color(0xFF42A5F5),
-                            width: 2.5,
+                      child: Theme(
+                        data: Theme.of(context).copyWith(
+                          tabBarTheme: TabBarThemeData(
+                            dividerColor: Colors.transparent,
+                            indicatorSize: TabBarIndicatorSize.tab,
+                            indicator: BoxDecoration(
+                              color: effectiveDark
+                                  ? Colors.white.withValues(alpha: 0.15)
+                                  : Colors.white,
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(
+                                    alpha: effectiveDark ? 0.22 : 0.06,
+                                  ),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            labelColor: effectiveDark
+                                ? Colors.white
+                                : const Color(0xFF0F172A),
+                            unselectedLabelColor: effectiveDark
+                                ? Colors.white.withValues(alpha: 0.55)
+                                : const Color(0xFF64748B),
+                            labelStyle: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            unselectedLabelStyle: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            splashBorderRadius: BorderRadius.circular(20),
                           ),
                         ),
-                        labelColor: const Color(0xFF42A5F5),
-                        unselectedLabelColor: effectiveDark
-                            ? Colors.white.withValues(alpha: 0.65)
-                            : const Color(0xFF64748B),
-                        labelStyle: const TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        unselectedLabelStyle: const TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w500,
-                        ),
-                        labelPadding: const EdgeInsets.only(right: 20),
-                        tabAlignment: TabAlignment.start,
+                        child: bottomTabBar!,
                       ),
                     ),
-                    child: bottomTabBar!,
                   ),
                 ),
               ],
