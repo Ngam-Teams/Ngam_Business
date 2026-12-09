@@ -639,10 +639,8 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
       ],
       bottomTabBar: TabBar(
         controller: _tabController,
-        indicatorColor: const Color(0xFF42A5F5),
-        indicatorWeight: 3,
-        labelColor: Colors.white,
-        unselectedLabelColor: Colors.white54,
+        isScrollable: true,
+        tabAlignment: TabAlignment.start,
         tabs: const [
           Tab(text: 'Overview & Accounts'),
           Tab(text: 'Settlement History'),

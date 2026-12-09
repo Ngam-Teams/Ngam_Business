@@ -1,6 +1,6 @@
 {
-  "version": "1.0.190",
-  "build_number": 170,
-  "released_at": "2026-12-09T04:57:57Z",
-  "changelog": "Gabungkan fungsi Eksport Laporan Z ke dalam halaman Cash Drawer & Z-Report dan pindahkan slot simpanan (Akan Datang) ke hujung grid tindakan pantas"
+  "version": "1.0.191",
+  "build_number": 171,
+  "released_at": "2026-12-09T05:00:19Z",
+  "changelog": "Seragamkan tab switcher GlassScaffold mengikut gaya bersih halaman Store (font 13.5, tinggi 36px, garisan biru #42A5F5) dan ringkaskan subjudul Store kepada Manage your store operations"
 }

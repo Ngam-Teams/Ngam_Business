@@ -418,9 +418,8 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
       ],
       bottomTabBar: TabBar(
         controller: _tabController,
-        indicatorColor: const Color(0xFF42A5F5),
-        labelColor: const Color(0xFF42A5F5),
-        unselectedLabelColor: Colors.white54,
+        isScrollable: true,
+        tabAlignment: TabAlignment.start,
         tabs: const [
           Tab(text: 'Gaji Bulan Ini (Run)'),
           Tab(text: 'Tetapan Komisen'),

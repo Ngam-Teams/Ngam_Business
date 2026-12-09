@@ -594,25 +594,16 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
           onTap: () => context.push('/payroll'),
         ),
       ],
-      bottomTabBar: PreferredSize(
-        preferredSize: const Size.fromHeight(44),
-        child: TabBar(
-          controller: _tabController,
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
-          indicatorColor: const Color(0xFF42A5F5),
-          indicatorWeight: 2.5,
-          labelColor: const Color(0xFF42A5F5),
-          unselectedLabelColor: Colors.white54,
-          labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-          unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.normal, fontSize: 13),
-          tabs: [
-            Tab(text: 'staff.tab_crew'.tr()),
-            Tab(text: 'staff.tab_leave'.tr()),
-            Tab(text: 'staff.tab_attendance'.tr()),
-            Tab(text: 'staff.tab_announcements'.tr()),
-          ],
-        ),
+      bottomTabBar: TabBar(
+        controller: _tabController,
+        isScrollable: true,
+        tabAlignment: TabAlignment.start,
+        tabs: [
+          Tab(text: 'staff.tab_crew'.tr()),
+          Tab(text: 'staff.tab_leave'.tr()),
+          Tab(text: 'staff.tab_attendance'.tr()),
+          Tab(text: 'staff.tab_announcements'.tr()),
+        ],
       ),
       floatingActionButton: _tabController.index == 0
           ? FloatingActionButton.extended(

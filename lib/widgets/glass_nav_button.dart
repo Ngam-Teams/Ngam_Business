@@ -671,28 +671,51 @@ class FloatingTopBar extends StatelessWidget {
           ? topRow
           : Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 topRow,
                 const SizedBox(height: 8),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(100),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(100),
+                Container(
+                  height: 36,
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
                         color: effectiveDark
-                            ? Colors.white.withValues(alpha: 0.08)
-                            : Colors.white.withValues(alpha: 0.75),
-                        border: Border.all(
-                          color: effectiveDark
-                              ? Colors.white.withValues(alpha: 0.15)
-                              : Colors.black.withValues(alpha: 0.08),
-                          width: 1.0,
-                        ),
+                            ? Colors.white.withValues(alpha: 0.10)
+                            : Colors.black.withValues(alpha: 0.08),
+                        width: 1.0,
                       ),
-                      child: bottomTabBar,
                     ),
+                  ),
+                  child: Theme(
+                    data: Theme.of(context).copyWith(
+                      tabBarTheme: TabBarThemeData(
+                        dividerColor: Colors.transparent,
+                        indicatorColor: const Color(0xFF42A5F5),
+                        indicatorSize: TabBarIndicatorSize.label,
+                        indicator: const UnderlineTabIndicator(
+                          borderSide: BorderSide(
+                            color: Color(0xFF42A5F5),
+                            width: 2.5,
+                          ),
+                        ),
+                        labelColor: const Color(0xFF42A5F5),
+                        unselectedLabelColor: effectiveDark
+                            ? Colors.white.withValues(alpha: 0.65)
+                            : const Color(0xFF64748B),
+                        labelStyle: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        unselectedLabelStyle: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        labelPadding: const EdgeInsets.only(right: 20),
+                        tabAlignment: TabAlignment.start,
+                      ),
+                    ),
+                    child: bottomTabBar!,
                   ),
                 ),
               ],
