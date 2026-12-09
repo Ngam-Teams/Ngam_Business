@@ -472,15 +472,39 @@ class _KdsPageState extends State<KdsPage> {
                   length: 3,
                   child: Column(
                     children: [
-                      TabBar(
-                        indicatorColor: const Color(0xFFF9C80E),
-                        labelColor: Colors.white,
-                        unselectedLabelColor: Colors.white54,
-                        tabs: [
-                          Tab(text: 'New (${incomingTickets.length})'),
-                          Tab(text: 'Preparing (${cookingTickets.length})'),
-                          Tab(text: 'Ready (${readyTickets.length})'),
-                        ],
+                      Container(
+                        height: 36,
+                        decoration: BoxDecoration(
+                          border: Border(
+                            bottom: BorderSide(
+                              color: Colors.white.withValues(alpha: 0.10),
+                              width: 1.0,
+                            ),
+                          ),
+                        ),
+                        child: TabBar(
+                          isScrollable: true,
+                          tabAlignment: TabAlignment.start,
+                          dividerColor: Colors.transparent,
+                          indicatorColor: const Color(0xFF42A5F5),
+                          indicatorSize: TabBarIndicatorSize.label,
+                          indicator: const UnderlineTabIndicator(
+                            borderSide: BorderSide(
+                              color: Color(0xFF42A5F5),
+                              width: 2.5,
+                            ),
+                          ),
+                          labelColor: const Color(0xFF42A5F5),
+                          unselectedLabelColor: Colors.white.withValues(alpha: 0.65),
+                          labelStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+                          unselectedLabelStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500),
+                          labelPadding: const EdgeInsets.only(right: 20),
+                          tabs: [
+                            Tab(text: 'New (${incomingTickets.length})'),
+                            Tab(text: 'Preparing (${cookingTickets.length})'),
+                            Tab(text: 'Ready (${readyTickets.length})'),
+                          ],
+                        ),
                       ),
                       Expanded(
                         child: TabBarView(

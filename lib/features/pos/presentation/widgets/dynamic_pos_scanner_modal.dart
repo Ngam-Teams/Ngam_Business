@@ -1006,27 +1006,33 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
 
   Widget _buildSheetTab(int idx, String label) {
     final active = _activeTab == idx;
-    return Expanded(
+    return Padding(
+      padding: const EdgeInsets.only(right: 20),
       child: GestureDetector(
         onTap: () => setState(() => _activeTab = idx),
         behavior: HitTestBehavior.opaque,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.only(top: 6, bottom: 10),
           decoration: BoxDecoration(
-            color: active ? const Color(0xFF00E5FF).withValues(alpha: 0.16) : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
-            border: active ? Border.all(color: const Color(0xFF00E5FF).withValues(alpha: 0.45)) : null,
+            border: Border(
+              bottom: BorderSide(
+                color: active ? const Color(0xFF42A5F5) : Colors.transparent,
+                width: 2.5,
+              ),
+            ),
           ),
           child: Text(
             label,
-            textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: active ? const Color(0xFF00E5FF) : Colors.white60,
-              fontSize: 11.5,
-              fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+              color: active
+                  ? const Color(0xFF42A5F5)
+                  : Colors.white.withValues(alpha: 0.65),
+              fontSize: 13.5,
+              fontWeight: active ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
         ),
@@ -1098,59 +1104,60 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
 
   Widget _buildTabBar() {
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-      padding: const EdgeInsets.all(4),
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(14),
+        border: Border(
+          bottom: BorderSide(
+            color: Colors.white.withValues(alpha: 0.10),
+            width: 1.0,
+          ),
+        ),
       ),
-      child: Row(
-        children: [
-          _tabItem(0, 'Imbas Pintar', HugeIcons.strokeRoundedFocusPoint),
-          _tabItem(1, 'Pilih Ahli', HugeIcons.strokeRoundedUserIdVerification),
-          _tabItem(2, '+ Daftar Walk-in', HugeIcons.strokeRoundedUserAdd01),
-          _tabItem(3, 'Baucar & Ganjaran', HugeIcons.strokeRoundedTicket01),
-        ],
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        child: Row(
+          children: [
+            _tabItem(0, 'Imbas Pintar', HugeIcons.strokeRoundedFocusPoint),
+            _tabItem(1, 'Pilih Ahli', HugeIcons.strokeRoundedUserIdVerification),
+            _tabItem(2, '+ Daftar Walk-in', HugeIcons.strokeRoundedUserAdd01),
+            _tabItem(3, 'Baucar & Ganjaran', HugeIcons.strokeRoundedTicket01),
+          ],
+        ),
       ),
     );
   }
 
   Widget _tabItem(int index, String label, List<List<dynamic>> icon) {
     final isSel = _activeTab == index;
-    return Expanded(
+    return Padding(
+      padding: const EdgeInsets.only(right: 20),
       child: GestureDetector(
         onTap: () => setState(() => _activeTab = index),
+        behavior: HitTestBehavior.opaque,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.only(top: 6, bottom: 10),
           decoration: BoxDecoration(
-            color: isSel ? const Color(0xFF00C853).withValues(alpha: 0.2) : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
-            border: isSel
-                ? Border.all(color: const Color(0xFF00C853).withValues(alpha: 0.5))
-                : null,
+            border: Border(
+              bottom: BorderSide(
+                color: isSel ? const Color(0xFF42A5F5) : Colors.transparent,
+                width: 2.5,
+              ),
+            ),
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              HugeIcon(icon: icon,
-                size: 14,
-                color: isSel ? const Color(0xFF00C853) : Colors.white60,
-              ),
-              const SizedBox(width: 5),
-              Flexible(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    color: isSel ? Colors.white : Colors.white60,
-                    fontSize: 11,
-                    fontWeight: isSel ? FontWeight.bold : FontWeight.w500,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
+          child: Text(
+            label,
+            style: TextStyle(
+              color: isSel
+                  ? const Color(0xFF42A5F5)
+                  : Colors.white.withValues(alpha: 0.65),
+              fontSize: 13.5,
+              fontWeight: isSel ? FontWeight.w700 : FontWeight.w500,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
       ),

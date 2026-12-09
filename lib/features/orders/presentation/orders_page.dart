@@ -2099,113 +2099,97 @@ class _OrdersPageState extends State<OrdersPage> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // Top Segmented Switcher: Pesanan (Orders) vs Tempahan (Bookings)
+        // Top Underline Tab Switcher: Pesanan (Orders) vs Tempahan (Bookings)
         Container(
-          margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.all(4),
+          margin: const EdgeInsets.only(bottom: 10),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border(
+              bottom: BorderSide(
+                color: Colors.white.withValues(alpha: 0.10),
+                width: 1.0,
+              ),
+            ),
           ),
           child: Row(
             children: [
-              Expanded(
+              Padding(
+                padding: const EdgeInsets.only(right: 20),
                 child: GestureDetector(
                   onTap: () => setState(() => _selectedMainTab = 0),
                   behavior: HitTestBehavior.opaque,
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    curve: Curves.easeOutCubic,
+                    padding: const EdgeInsets.only(top: 6, bottom: 10),
                     decoration: BoxDecoration(
-                      color: _selectedMainTab == 0 ? const Color(0xFF42A5F5) : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: _selectedMainTab == 0
-                          ? [
-                              BoxShadow(
-                                color: const Color(0xFF42A5F5).withValues(alpha: 0.3),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              )
-                            ]
-                          : null,
+                      border: Border(
+                        bottom: BorderSide(
+                          color: _selectedMainTab == 0
+                              ? const Color(0xFF42A5F5)
+                              : Colors.transparent,
+                          width: 2.5,
+                        ),
+                      ),
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const HugeIcon(
-                          icon: HugeIcons.strokeRoundedInvoice01,
-                          color: Colors.white,
-                          size: 16,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'orders.title'.tr(),
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
+                    child: Text(
+                      'orders.title'.tr(),
+                      style: TextStyle(
+                        color: _selectedMainTab == 0
+                            ? const Color(0xFF42A5F5)
+                            : Colors.white.withValues(alpha: 0.65),
+                        fontSize: 13.5,
+                        fontWeight: _selectedMainTab == 0
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),
               ),
-              Expanded(
+              Padding(
+                padding: const EdgeInsets.only(right: 20),
                 child: GestureDetector(
                   onTap: () => setState(() => _selectedMainTab = 1),
                   behavior: HitTestBehavior.opaque,
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    curve: Curves.easeOutCubic,
+                    padding: const EdgeInsets.only(top: 6, bottom: 10),
                     decoration: BoxDecoration(
-                      color: _selectedMainTab == 1 ? const Color(0xFF42A5F5) : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: _selectedMainTab == 1
-                          ? [
-                              BoxShadow(
-                                color: const Color(0xFF42A5F5).withValues(alpha: 0.3),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              )
-                            ]
-                          : null,
+                      border: Border(
+                        bottom: BorderSide(
+                          color: _selectedMainTab == 1
+                              ? const Color(0xFF42A5F5)
+                              : Colors.transparent,
+                          width: 2.5,
+                        ),
+                      ),
                     ),
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        const HugeIcon(
-                          icon: HugeIcons.strokeRoundedCalendar01,
-                          color: Colors.white,
-                          size: 16,
-                        ),
-                        const SizedBox(width: 8),
                         Text(
                           'appointments.title'.tr(),
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                            fontSize: 13,
+                          style: TextStyle(
+                            color: _selectedMainTab == 1
+                                ? const Color(0xFF42A5F5)
+                                : Colors.white.withValues(alpha: 0.65),
+                            fontSize: 13.5,
+                            fontWeight: _selectedMainTab == 1
+                                ? FontWeight.w700
+                                : FontWeight.w500,
                           ),
                         ),
                         if (_activeBookingsCount > 0) ...[
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                            decoration: BoxDecoration(
+                          const SizedBox(width: 5),
+                          Text(
+                            _activeBookingsCount > 99 ? '99+' : '$_activeBookingsCount',
+                            style: TextStyle(
                               color: _selectedMainTab == 1
-                                  ? Colors.white.withValues(alpha: 0.25)
-                                  : const Color(0xFFEF4444),
-                              borderRadius: BorderRadius.circular(99),
-                            ),
-                            child: Text(
-                              _activeBookingsCount > 99 ? '99+' : '$_activeBookingsCount',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w800,
-                              ),
+                                  ? const Color(0xFF42A5F5).withValues(alpha: 0.85)
+                                  : Colors.white.withValues(alpha: 0.42),
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],

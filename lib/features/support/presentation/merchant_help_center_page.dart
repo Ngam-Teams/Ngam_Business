@@ -239,57 +239,58 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
 
   Widget _buildTabSwitcher() {
     return Container(
-      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white10),
+        border: Border(
+          bottom: BorderSide(
+            color: Colors.white.withValues(alpha: 0.10),
+            width: 1.0,
+          ),
+        ),
       ),
-      child: Row(
-        children: [
-          _tabItem(0, 'merchant_help.tab_faq'.tr(), HugeIcons.strokeRoundedHelpCircle),
-          _tabItem(1, 'merchant_help.tab_report'.tr(), HugeIcons.strokeRoundedAlert02),
-          _tabItem(2, 'merchant_help.tab_tickets'.tr(), HugeIcons.strokeRoundedTicket02),
-        ],
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        child: Row(
+          children: [
+            _tabItem(0, 'merchant_help.tab_faq'.tr(), HugeIcons.strokeRoundedHelpCircle),
+            _tabItem(1, 'merchant_help.tab_report'.tr(), HugeIcons.strokeRoundedAlert02),
+            _tabItem(2, 'merchant_help.tab_tickets'.tr(), HugeIcons.strokeRoundedTicket02),
+          ],
+        ),
       ),
     );
   }
 
   Widget _tabItem(int idx, String label, dynamic icon) {
     final selected = _activeTab == idx;
-    return Expanded(
+    return Padding(
+      padding: const EdgeInsets.only(right: 20),
       child: GestureDetector(
         onTap: () => setState(() => _activeTab = idx),
         behavior: HitTestBehavior.opaque,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.only(top: 6, bottom: 10),
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFF42A5F5) : Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
+            border: Border(
+              bottom: BorderSide(
+                color: selected ? const Color(0xFF42A5F5) : Colors.transparent,
+                width: 2.5,
+              ),
+            ),
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              HugeIcon(
-                icon: icon,
-                size: 16,
-                color: selected ? Colors.white : Colors.white60,
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                    color: selected ? Colors.white : Colors.white70,
-                  ),
-                ),
-              ),
-            ],
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: selected
+                  ? const Color(0xFF42A5F5)
+                  : Colors.white.withValues(alpha: 0.65),
+              fontSize: 13.5,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            ),
           ),
         ),
       ),
