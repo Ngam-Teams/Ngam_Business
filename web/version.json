@@ -1,6 +1,6 @@
 {
-  "version": "1.0.194",
-  "build_number": 174,
-  "released_at": "2026-12-09T05:39:22Z",
-  "changelog": "Sistem Payroll Malaysia lengkap (KWSP, PERKESO, SIP, PCB LHDN, HRD Corp, OT & Cuti Tanpa Gaji) dengan auto-sync Ngam Teams, slip gaji PDF rasmi, eksport CSV bank & kalkulator gaji interaktif"
+  "version": "1.0.195",
+  "build_number": 175,
+  "released_at": "2026-12-09T12:03:00Z",
+  "changelog": "Tambah penukar tab berfros (Syif Semasa & Sejarah) dalam Laci Tunai, penamaan syif pintar dengan rujukan harian (SHFYYMMDD-01 tanpa #), kad sejarah lengkap & butiran Z-Report boleh muat turun/WhatsApp"
 }
