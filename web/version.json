@@ -1,6 +1,6 @@
 {
-  "version": "1.0.204",
-  "build_number": 184,
-  "released_at": "2026-12-10T09:27:36Z",
-  "changelog": "Lengkapkan terjemahan Bahasa Melayu & Inggeris (l10n) untuk semua teks pada skrin Log Masuk, Daftar Perniagaan & Lupa Kata Laluan"
+  "version": "1.0.205",
+  "build_number": 185,
+  "released_at": "2026-12-10T11:28:41Z",
+  "changelog": "Seragamkan label kategori (Automotif, Kecantikan & Dandanan) serta papar ikon 3D Clay pada 11 kad kategori utama dalam halaman Jenis Perniagaan supaya 100% selari dengan aplikasi Ngam"
 }
