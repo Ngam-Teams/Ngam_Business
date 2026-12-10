@@ -894,7 +894,7 @@ class _LoginPageState extends State<LoginPage>
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'MERCHANT LOGIN',
+                'auth.login_title'.tr().toUpperCase(),
                 textAlign: TextAlign.center,
                 style: GoogleFonts.outfit(
                   fontSize: 26,
@@ -905,7 +905,7 @@ class _LoginPageState extends State<LoginPage>
               ),
               const SizedBox(height: 4),
               Text(
-                'Access your business dashboard and manage orders.',
+                'auth.login_subtitle'.tr(),
                 textAlign: TextAlign.center,
                 style: GoogleFonts.inter(
                   fontSize: 12.5,
@@ -917,7 +917,7 @@ class _LoginPageState extends State<LoginPage>
 
               // Email Address
               Text(
-                'EMAIL ADDRESS',
+                'auth.email_label'.tr().toUpperCase(),
                 style: GoogleFonts.inter(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w700,
@@ -947,7 +947,7 @@ class _LoginPageState extends State<LoginPage>
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'PASSWORD',
+                    'auth.password_label'.tr().toUpperCase(),
                     style: GoogleFonts.inter(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w700,
@@ -1013,7 +1013,7 @@ class _LoginPageState extends State<LoginPage>
                           ),
                         )
                       : Text(
-                          'SIGN IN',
+                          'auth.login_button'.tr().toUpperCase(),
                           style: GoogleFonts.outfit(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w800,
@@ -1038,13 +1038,13 @@ class _LoginPageState extends State<LoginPage>
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    "Don't have an account? ",
+                    '${'auth.no_account'.tr()} ',
                     style: GoogleFonts.inter(fontSize: 12.5, color: textSecondary),
                   ),
                   GestureDetector(
                     onTap: () => _switchMode(AuthScreenMode.register),
                     child: Text(
-                      'Sign Up',
+                      'auth.sign_up_link'.tr(),
                       style: GoogleFonts.inter(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
@@ -1518,7 +1518,7 @@ class _LoginPageState extends State<LoginPage>
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'CREATE BUSINESS',
+                      'auth.signup_title'.tr().toUpperCase(),
                       textAlign: TextAlign.center,
                       style: GoogleFonts.outfit(
                         fontSize: 24,
@@ -1529,7 +1529,7 @@ class _LoginPageState extends State<LoginPage>
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Join Ngam Business and start managing your store.',
+                      'auth.signup_subtitle'.tr(),
                       textAlign: TextAlign.center,
                       style: GoogleFonts.inter(
                         fontSize: 12.5,
@@ -1541,7 +1541,7 @@ class _LoginPageState extends State<LoginPage>
 
                     // Field 1: Business Name
                     Text(
-                      'BUSINESS NAME',
+                      'auth.business_name_label'.tr(),
                       style: GoogleFonts.inter(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w700,
@@ -1556,7 +1556,7 @@ class _LoginPageState extends State<LoginPage>
                       style: GoogleFonts.inter(color: textPrimary, fontSize: 13.5),
                       textCapitalization: TextCapitalization.words,
                       decoration: _inputDecoration(
-                        hintText: 'e.g. My Awesome Shop',
+                        hintText: 'auth.business_name_hint'.tr(),
                         prefixIcon: HugeIcons.strokeRoundedStore01,
                       ),
                       validator: (val) =>
@@ -1570,7 +1570,7 @@ class _LoginPageState extends State<LoginPage>
 
                     // Field 2: Business Email Address
                     Text(
-                      'EMAIL ADDRESS',
+                      'auth.email_label'.tr().toUpperCase(),
                       style: GoogleFonts.inter(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w700,
@@ -1597,7 +1597,7 @@ class _LoginPageState extends State<LoginPage>
 
                     // Field 3: Password
                     Text(
-                      'PASSWORD',
+                      'auth.password_label'.tr().toUpperCase(),
                       style: GoogleFonts.inter(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w700,
@@ -1653,7 +1653,7 @@ class _LoginPageState extends State<LoginPage>
                                 ),
                               )
                             : Text(
-                                'CREATE ACCOUNT',
+                                'auth.signup_button'.tr().toUpperCase(),
                                 style: GoogleFonts.outfit(
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w800,
@@ -1677,13 +1677,13 @@ class _LoginPageState extends State<LoginPage>
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          'Already have an account? ',
+                          '${'auth.have_account'.tr()} ',
                           style: GoogleFonts.inter(fontSize: 12.5, color: textSecondary),
                         ),
                         GestureDetector(
                           onTap: () => _switchMode(AuthScreenMode.login),
                           child: Text(
-                            'Sign In',
+                            'auth.sign_in_link'.tr(),
                             style: GoogleFonts.inter(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
@@ -1757,7 +1757,7 @@ class _LoginPageState extends State<LoginPage>
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
             ),
             child: Text(
-              'PROCEED TO SIGN IN',
+              'auth.proceed_sign_in'.tr(),
               style: GoogleFonts.outfit(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w800,
@@ -1900,7 +1900,7 @@ class _LoginPageState extends State<LoginPage>
 
           // Field Label
           Text(
-            _forgotMode == 'phone' ? 'NOMBOR TELEFON BERDAFTAR' : 'EMAIL ADDRESS',
+            _forgotMode == 'phone' ? 'NOMBOR TELEFON BERDAFTAR' : 'auth.email_label'.tr().toUpperCase(),
             style: GoogleFonts.inter(
               fontSize: 10.5,
               fontWeight: FontWeight.w700,
@@ -1992,7 +1992,7 @@ class _LoginPageState extends State<LoginPage>
                   const HugeIcon(icon: HugeIcons.strokeRoundedArrowLeft01, size: 14, color: textSecondary),
                   const SizedBox(width: 6),
                   Text(
-                    'Back to Sign In',
+                    'auth.back_to_login'.tr(),
                     style: GoogleFonts.inter(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
@@ -2096,7 +2096,7 @@ class _LoginPageState extends State<LoginPage>
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
             ),
             child: Text(
-              'BACK TO SIGN IN',
+              'auth.back_to_login'.tr().toUpperCase(),
               style: GoogleFonts.outfit(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w800,
@@ -2238,7 +2238,7 @@ class _LoginPageState extends State<LoginPage>
             ),
             const SizedBox(width: 10),
             Text(
-              'Continue with Google',
+              'auth.continue_google'.tr(),
               style: GoogleFonts.inter(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w600,

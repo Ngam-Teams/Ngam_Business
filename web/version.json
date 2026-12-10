@@ -1,6 +1,6 @@
 {
-  "version": "1.0.203",
-  "build_number": 183,
-  "released_at": "2026-12-10T09:07:27Z",
-  "changelog": "Seragamkan pil bahasa & tema di skrin Log Masuk kepada tinggi 44px tanpa garisan pemisah tengah mengikut gaya butang bar atas Ngam"
+  "version": "1.0.204",
+  "build_number": 184,
+  "released_at": "2026-12-10T09:27:36Z",
+  "changelog": "Lengkapkan terjemahan Bahasa Melayu & Inggeris (l10n) untuk semua teks pada skrin Log Masuk, Daftar Perniagaan & Lupa Kata Laluan"
 }
