@@ -1,6 +1,6 @@
 {
-  "version": "1.0.199",
-  "build_number": 179,
-  "released_at": "2026-12-10T08:38:30Z",
-  "changelog": "Baiki saiz prefixIcon pada skrin Login/Daftar/Carian Kategori, seragamkan bottom sheet Pilih Kategori Perniagaan dengan glassmorphism, dan tukar ikon kategori kepada ikon 3D Clay"
+  "version": "1.0.200",
+  "build_number": 180,
+  "released_at": "2026-12-10T08:53:39Z",
+  "changelog": "Tukar Map Picker dalam Profil Perniagaan kepada gaya gelap Ngam Maps dengan butang navigasi, kotak carian & bottom sheet glassmorphism seragam"
 }

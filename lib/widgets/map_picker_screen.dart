@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
@@ -36,7 +37,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
   LatLng _currentCenter = const LatLng(3.140853, 101.693207); // Default KL
   LatLng? _userGpsLocation;
   bool _isLocating = false;
-  MapLayerType _currentLayer = MapLayerType.voyager;
+  MapLayerType _currentLayer = MapLayerType.darkMatter;
   late AnimationController _pulseController;
 
   // Search Autocomplete State
@@ -836,73 +837,77 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                       ),
                       const SizedBox(width: 10),
 
-                      // Search Bar Capsule (Tap to expand or type)
+                      // Search Bar Capsule (Ngam Maps Glassmorphism 44px)
                       Expanded(
-                        child: Container(
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(26),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.12),
-                                blurRadius: 12,
-                                offset: const Offset(0, 3),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              const SizedBox(width: 16),
-                              const HugeIcon(icon: HugeIcons.strokeRoundedSearch01,
-                                color: Color(0xFF00B14F),
-                                size: 19,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: TextField(
-                                  controller: _searchController,
-                                  focusNode: _searchFocusNode,
-                                  onChanged: _onSearchChanged,
-                                  style: const TextStyle(color: Color(0xFF1C1C1E), fontSize: 13.5, fontWeight: FontWeight.w500),
-                                  decoration: InputDecoration(
-                                    hintText: 'Cari alamat, jalan, atau kawasan...',
-                                    hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 13.5),
-                                    filled: false,
-                                    fillColor: Colors.transparent,
-                                    isDense: true,
-                                    contentPadding: EdgeInsets.zero,
-                                    border: InputBorder.none,
-                                    enabledBorder: InputBorder.none,
-                                    focusedBorder: InputBorder.none,
-                                    errorBorder: InputBorder.none,
-                                    disabledBorder: InputBorder.none,
-                                    focusedErrorBorder: InputBorder.none,
-                                  ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(26),
+                          child: BackdropFilter(
+                            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                            child: Container(
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF0B0E1A).withValues(alpha: 0.72),
+                                borderRadius: BorderRadius.circular(26),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.14),
+                                  width: 1.0,
                                 ),
                               ),
-                              if (_isSearching)
-                                const Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: 10),
-                                  child: SizedBox(
-                                    width: 14,
-                                    height: 14,
-                                    child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF00B14F)),
+                              child: Row(
+                                children: [
+                                  const SizedBox(width: 14),
+                                  const HugeIcon(
+                                    icon: HugeIcons.strokeRoundedSearch01,
+                                    color: Color(0xFF42A5F5),
+                                    size: 18,
                                   ),
-                                )
-                              else if (_searchController.text.isNotEmpty)
-                                IconButton(
-                                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.grey, size: 18),
-                                  onPressed: () {
-                                    _searchController.clear();
-                                    setState(() {
-                                      _searchResults = [];
-                                    });
-                                  },
-                                  padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                                ),
-                            ],
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: TextField(
+                                      controller: _searchController,
+                                      focusNode: _searchFocusNode,
+                                      onChanged: _onSearchChanged,
+                                      style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w500),
+                                      decoration: InputDecoration(
+                                        hintText: 'Cari alamat, jalan, atau kawasan...',
+                                        hintStyle: const TextStyle(color: Colors.white54, fontSize: 13.5),
+                                        filled: false,
+                                        fillColor: Colors.transparent,
+                                        isDense: true,
+                                        contentPadding: EdgeInsets.zero,
+                                        border: InputBorder.none,
+                                        enabledBorder: InputBorder.none,
+                                        focusedBorder: InputBorder.none,
+                                        errorBorder: InputBorder.none,
+                                        disabledBorder: InputBorder.none,
+                                        focusedErrorBorder: InputBorder.none,
+                                      ),
+                                    ),
+                                  ),
+                                  if (_isSearching)
+                                    const Padding(
+                                      padding: EdgeInsets.symmetric(horizontal: 10),
+                                      child: SizedBox(
+                                        width: 14,
+                                        height: 14,
+                                        child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF42A5F5)),
+                                      ),
+                                    )
+                                  else if (_searchController.text.isNotEmpty)
+                                    IconButton(
+                                      icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white60, size: 18),
+                                      onPressed: () {
+                                        _searchController.clear();
+                                        setState(() {
+                                          _searchResults = [];
+                                        });
+                                      },
+                                      padding: EdgeInsets.zero,
+                                      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                                    ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -974,21 +979,21 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
 
             // ── 4. Map Action Controls (Floating Above Bottom Sheet) ──
             Positioned(
-              bottom: 175,
+              bottom: 188,
               left: 16,
               right: 16,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  // GrabMaps Attribution Badge (Bottom Left)
-                  const NgamMapsAttributionBadge(isDark: false),
+                  // NgamMaps Attribution Badge (Bottom Left)
+                  const NgamMapsAttributionBadge(isDark: true),
 
                   // GPS / Crosshair Button (Bottom Right)
                   _buildCircularWhiteBtn(
-                    size: 46,
+                    size: 44,
                     icon: HugeIcons.strokeRoundedGps01,
-                    iconColor: const Color(0xFF1C1C1E),
+                    iconColor: Colors.white,
                     isLoading: _isLocating,
                     onTap: () => _locateMe(isAuto: false),
                     tooltip: 'Lokasi Saya',
@@ -997,140 +1002,161 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
               ),
             ),
 
-            // ── 5. Grab-Style Bottom Destination Sheet ──────────
+            // ── 5. Ngam Glassmorphism Bottom Destination Sheet ──
             Positioned(
               bottom: 0,
               left: 0,
               right: 0,
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 20,
-                      offset: const Offset(0, -6),
-                    ),
-                  ],
-                ),
-                child: SafeArea(
-                  top: false,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Drag Handle Pill
-                      Container(
-                        width: 44,
-                        height: 4,
-                        margin: const EdgeInsets.only(bottom: 14),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFD1D1D6),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
+              child: ClipRRect(
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 22),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0B0E1A).withValues(alpha: 0.24),
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.14),
+                        width: 1.0,
                       ),
-
-                      // Location Detail Row (Grab Screenshot 2 Style)
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.30),
+                          blurRadius: 20,
+                          offset: const Offset(0, -4),
+                        ),
+                      ],
+                    ),
+                    child: SafeArea(
+                      top: false,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
+                          // Drag Handle Pill
                           Container(
-                            padding: const EdgeInsets.all(7),
-                            decoration: const BoxDecoration(
-                              color: Color(0xFFE8F8EE),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const HugeIcon(icon: HugeIcons.strokeRoundedLocation01,
-                              color: Color(0xFF00B14F),
-                              size: 20,
+                            width: 44,
+                            height: 4,
+                            margin: const EdgeInsets.only(bottom: 14),
+                            decoration: BoxDecoration(
+                              color: Colors.white24,
+                              borderRadius: BorderRadius.circular(2),
                             ),
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
+
+                          // Location Detail Card (g2 glassmorphism inner card)
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF0B0E1A).withValues(alpha: 0.40),
+                              borderRadius: BorderRadius.circular(18),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.20),
+                              ),
+                            ),
+                            child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        _currentAddressTitle,
+                                Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF42A5F5).withValues(alpha: 0.16),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const HugeIcon(
+                                    icon: HugeIcons.strokeRoundedLocation01,
+                                    color: Color(0xFF42A5F5),
+                                    size: 19,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              _currentAddressTitle,
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 14.5,
+                                                fontWeight: FontWeight.w700,
+                                                letterSpacing: -0.2,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                          if (_isReverseGeocoding) ...[
+                                            const SizedBox(width: 6),
+                                            const SizedBox(
+                                              width: 12,
+                                              height: 12,
+                                              child: CircularProgressIndicator(strokeWidth: 1.8, color: Color(0xFF42A5F5)),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        '0km • $_currentAddressSubtitle',
                                         style: const TextStyle(
-                                          color: Color(0xFF1C1C1E),
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w700,
-                                          letterSpacing: -0.3,
+                                          color: Colors.white60,
+                                          fontSize: 12,
+                                          height: 1.25,
                                         ),
-                                        maxLines: 1,
+                                        maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                       ),
-                                    ),
-                                    if (_isReverseGeocoding) ...[
-                                      const SizedBox(width: 6),
-                                      const SizedBox(
-                                        width: 12,
-                                        height: 12,
-                                        child: CircularProgressIndicator(strokeWidth: 1.8, color: Color(0xFF00B14F)),
-                                      ),
                                     ],
-                                  ],
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  '0km • $_currentAddressSubtitle',
-                                  style: TextStyle(
-                                    color: Colors.grey.shade600,
-                                    fontSize: 12,
-                                    height: 1.25,
                                   ),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                IconButton(
+                                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedMoreVertical, color: Colors.white60),
+                                  onPressed: _showLayerSelector,
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                                 ),
                               ],
                             ),
                           ),
-                          IconButton(
-                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedMoreVertical, color: Colors.grey),
-                            onPressed: _showLayerSelector,
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                          const SizedBox(height: 14),
+
+                          // Confirm Location CTA Button
+                          SizedBox(
+                            width: double.infinity,
+                            height: 50,
+                            child: ElevatedButton(
+                              onPressed: () {
+                                if (Navigator.of(context).canPop()) {
+                                  Navigator.pop(context, _currentCenter);
+                                } else {
+                                  GlassNavButton.safeNavBack(context, fallbackRoute: '/business-profile');
+                                }
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF42A5F5),
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(25),
+                                ),
+                              ),
+                              child: const Text(
+                                'Choose This Destination',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: -0.2,
+                                ),
+                              ),
+                            ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16),
-
-                      // Big Grab Green Pill CTA Button: "Choose This Destination"
-                      SizedBox(
-                        width: double.infinity,
-                        height: 52,
-                        child: ElevatedButton(
-                          onPressed: () {
-                            if (Navigator.of(context).canPop()) {
-                              Navigator.pop(context, _currentCenter);
-                            } else {
-                              GlassNavButton.safeNavBack(context, fallbackRoute: '/business-profile');
-                            }
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF00B14F), // Vibrant Grab Green
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(26),
-                            ),
-                          ),
-                          child: const Text(
-                            'Choose This Destination',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: -0.2,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -1146,39 +1172,42 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
     required List<List<dynamic>> icon,
     required VoidCallback onTap,
     required String tooltip,
-    Color iconColor = const Color(0xFF1C1C1E),
-    double size = 42,
+    Color iconColor = Colors.white,
+    double size = 44,
     bool isLoading = false,
   }) {
+    final effectiveIconColor = iconColor == const Color(0xFF1C1C1E) ? Colors.white : iconColor;
     return Tooltip(
       message: tooltip,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(size / 2),
-          child: Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.14),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
+      child: ClipOval(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(size / 2),
+              child: Container(
+                width: size,
+                height: size,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0B0E1A).withValues(alpha: 0.72),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.14),
+                    width: 1.0,
+                  ),
                 ),
-              ],
-            ),
-            child: Center(
-              child: isLoading
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF00B14F)),
-                    )
-                  : HugeIcon(icon: icon, color: iconColor, size: 20),
+                child: Center(
+                  child: isLoading
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF42A5F5)),
+                        )
+                      : HugeIcon(icon: icon, color: effectiveIconColor, size: 20),
+                ),
+              ),
             ),
           ),
         ),
