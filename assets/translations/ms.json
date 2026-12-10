@@ -2724,6 +2724,12 @@
     "override_room_label": "No. Bilik / Unit Ditetapkan (Opsyenal)",
     "override_room_hint": "cth. Unit 12-05 / Bilik 204",
     "override_pin_label": "Kod PIN / Akses Tetamu Ini (Opsyenal)",
-    "override_pin_hint": "Biarkan kosong untuk guna kod lalai"
+    "override_pin_hint": "Biarkan kosong untuk guna kod lalai",
+    "unlock_timing_label": "Masa Buka Kod Akses",
+    "unlock_immediate": "Terus dibuka",
+    "unlock_30m": "30 min sebelum",
+    "unlock_60m": "1 jam sebelum",
+    "unlock_120m": "2 jam sebelum",
+    "unlock_24h": "24 jam sebelum"
   }
 }

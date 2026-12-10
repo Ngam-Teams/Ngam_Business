@@ -2,5 +2,5 @@
   "version": "1.0.197",
   "build_number": 177,
   "released_at": "2026-12-10T04:06:00Z",
-  "changelog": "Tambah tetapan Kaedah & Panduan Daftar Masuk Penginapan (Kaunter Resepsionis, Self Check-in Kunci Pintar PIN, Peti Kunci/Lockbox, Jumpa Hos) termasuk WiFi & info parkir dalam Pengurusan Bilik & Penginapan"
+  "changelog": "Tambah pilihan Masa Buka Kod Akses automatik (Terus dibuka, 30 min, 1 jam, 2 jam atau 24 jam sebelum waktu daftar masuk) dalam editor Panduan Daftar Masuk Penginapan"
 }

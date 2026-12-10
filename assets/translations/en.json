@@ -2724,6 +2724,12 @@
     "override_room_label": "Assigned Room / Unit No. (Optional)",
     "override_room_hint": "e.g. Unit 12-05 / Room 204",
     "override_pin_label": "Guest PIN / Access Code (Optional)",
-    "override_pin_hint": "Leave blank to use default code"
+    "override_pin_hint": "Leave blank to use default code",
+    "unlock_timing_label": "Access Code Unlock Timing",
+    "unlock_immediate": "Immediately",
+    "unlock_30m": "30 min before",
+    "unlock_60m": "1 hr before",
+    "unlock_120m": "2 hrs before",
+    "unlock_24h": "24 hrs before"
   }
 }

@@ -319,6 +319,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
   Future<void> _openCheckinGuideEditor() async {
     final cfg = _checkinConfig;
     String method = (cfg['method'] ?? 'reception').toString();
+    int unlockBeforeMinutes =
+        int.tryParse((cfg['unlock_before_minutes'] ?? '30').toString()) ?? 30;
     final codeCtrl = TextEditingController(text: (cfg['access_code'] ?? '').toString());
     final locCtrl = TextEditingController(text: (cfg['lockbox_location'] ?? '').toString());
     final instCtrl = TextEditingController(text: (cfg['instructions'] ?? '').toString());
@@ -331,6 +333,13 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
       ('smart_lock', 'checkin_guide.method_smart_lock'.tr(), HugeIcons.strokeRoundedLockPassword),
       ('lockbox', 'checkin_guide.method_lockbox'.tr(), HugeIcons.strokeRoundedKey01),
       ('meet_host', 'checkin_guide.method_meet_host'.tr(), HugeIcons.strokeRoundedUserGroup),
+    ];
+    final unlockTimings = [
+      (0, 'checkin_guide.unlock_immediate'.tr()),
+      (30, 'checkin_guide.unlock_30m'.tr()),
+      (60, 'checkin_guide.unlock_60m'.tr()),
+      (120, 'checkin_guide.unlock_120m'.tr()),
+      (1440, 'checkin_guide.unlock_24h'.tr()),
     ];
 
     await showModalBottomSheet<void>(
@@ -443,6 +452,46 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                         hint: 'checkin_guide.access_code_hint'.tr(),
                       ),
                     ],
+                    const SizedBox(height: 14),
+                    Text(
+                      'checkin_guide.unlock_timing_label'.tr(),
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: unlockTimings.map((t) {
+                        final active = unlockBeforeMinutes == t.$1;
+                        return GestureDetector(
+                          onTap: () => setModal(() => unlockBeforeMinutes = t.$1),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: active
+                                  ? _accent.withValues(alpha: 0.22)
+                                  : Colors.white.withValues(alpha: 0.05),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: active ? _accent : Colors.white.withValues(alpha: 0.12),
+                              ),
+                            ),
+                            child: Text(
+                              t.$2,
+                              style: TextStyle(
+                                color: active ? Colors.white : Colors.white70,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
                     if (needsLockboxLoc) ...[
                       const SizedBox(height: 12),
                       _checkinField(
@@ -499,6 +548,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                         onPressed: () async {
                           final payload = <String, dynamic>{
                             'method': method,
+                            'unlock_before_minutes': unlockBeforeMinutes,
                             'access_code': codeCtrl.text.trim(),
                             'lockbox_location': locCtrl.text.trim(),
                             'instructions': instCtrl.text.trim(),
