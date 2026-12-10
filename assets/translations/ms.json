@@ -2730,6 +2730,10 @@
     "unlock_30m": "30 min sebelum",
     "unlock_60m": "1 jam sebelum",
     "unlock_120m": "2 jam sebelum",
-    "unlock_24h": "24 jam sebelum"
+    "unlock_24h": "24 jam sebelum",
+    "main_entrance_code_label": "Kod PIN Pintu Utama / Lobi (Pilihan)",
+    "main_entrance_code_hint": "cth. 1234# (kosongkan jika tiada)",
+    "lockbox_code_label": "Kod PIN Peti Kunci / Lockbox (Pilihan)",
+    "lockbox_code_hint": "cth. 8899 (kosongkan jika tiada)"
   }
 }

@@ -2730,6 +2730,10 @@
     "unlock_30m": "30 min before",
     "unlock_60m": "1 hr before",
     "unlock_120m": "2 hrs before",
-    "unlock_24h": "24 hrs before"
+    "unlock_24h": "24 hrs before",
+    "main_entrance_code_label": "Main Entrance / Lobby PIN (Optional)",
+    "main_entrance_code_hint": "e.g. 1234# (leave blank if none)",
+    "lockbox_code_label": "Lockbox / Keybox PIN (Optional)",
+    "lockbox_code_hint": "e.g. 8899 (leave blank if none)"
   }
 }

@@ -321,7 +321,13 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     String method = (cfg['method'] ?? 'reception').toString();
     int unlockBeforeMinutes =
         int.tryParse((cfg['unlock_before_minutes'] ?? '30').toString()) ?? 30;
+    final mainEntranceCtrl = TextEditingController(
+      text: (cfg['main_entrance_code'] ?? '').toString(),
+    );
     final codeCtrl = TextEditingController(text: (cfg['access_code'] ?? '').toString());
+    final lockboxCodeCtrl = TextEditingController(
+      text: (cfg['lockbox_code'] ?? '').toString(),
+    );
     final locCtrl = TextEditingController(text: (cfg['lockbox_location'] ?? '').toString());
     final instCtrl = TextEditingController(text: (cfg['instructions'] ?? '').toString());
     final wifiNameCtrl = TextEditingController(text: (cfg['wifi_name'] ?? '').toString());
@@ -447,9 +453,21 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                     if (needsCode) ...[
                       const SizedBox(height: 14),
                       _checkinField(
+                        controller: mainEntranceCtrl,
+                        label: 'checkin_guide.main_entrance_code_label'.tr(),
+                        hint: 'checkin_guide.main_entrance_code_hint'.tr(),
+                      ),
+                      const SizedBox(height: 12),
+                      _checkinField(
                         controller: codeCtrl,
                         label: 'checkin_guide.access_code_label'.tr(),
                         hint: 'checkin_guide.access_code_hint'.tr(),
+                      ),
+                      const SizedBox(height: 12),
+                      _checkinField(
+                        controller: lockboxCodeCtrl,
+                        label: 'checkin_guide.lockbox_code_label'.tr(),
+                        hint: 'checkin_guide.lockbox_code_hint'.tr(),
                       ),
                     ],
                     const SizedBox(height: 14),
@@ -549,7 +567,9 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                           final payload = <String, dynamic>{
                             'method': method,
                             'unlock_before_minutes': unlockBeforeMinutes,
+                            'main_entrance_code': mainEntranceCtrl.text.trim(),
                             'access_code': codeCtrl.text.trim(),
+                            'lockbox_code': lockboxCodeCtrl.text.trim(),
                             'lockbox_location': locCtrl.text.trim(),
                             'instructions': instCtrl.text.trim(),
                             'wifi_name': wifiNameCtrl.text.trim(),
