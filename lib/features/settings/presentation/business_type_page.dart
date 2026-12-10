@@ -443,7 +443,6 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
                     itemCount: BusinessTypeCatalog.mainCategories.length,
                     itemBuilder: (context, idx) {
                       final cat = BusinessTypeCatalog.mainCategories[idx];
-                      final color = BusinessTypeCatalog.categoryColor(cat);
                       final count = BusinessTypeCatalog.countForCategory(cat);
                       final hasActive = activeItem?.categoryGroup == cat;
                       return InkWell(
@@ -467,20 +466,11 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
                             children: [
                               Row(
                                 children: [
-                                  Container(
+                                  Image.asset(
+                                    BusinessTypeCatalog.categoryClayAsset(cat),
                                     width: 38,
                                     height: 38,
-                                    decoration: BoxDecoration(
-                                      color: color.withValues(alpha: 0.16),
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Center(
-                                      child: HugeIcon(
-                                        icon: BusinessTypeCatalog.categoryIcon(cat),
-                                        color: color,
-                                        size: 19,
-                                      ),
-                                    ),
+                                    fit: BoxFit.contain,
                                   ),
                                   const Spacer(),
                                   HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01,

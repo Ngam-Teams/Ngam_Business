@@ -1,6 +1,6 @@
 {
-  "version": "1.0.201",
-  "build_number": 181,
-  "released_at": "2026-12-10T09:04:35Z",
-  "changelog": "Tambah suis Buka 24 Jam (24/7) pada Waktu Operasi Harian Profil Perniagaan dan tukar paparan masa PG/P/M kepada format AM/PM yang kemas"
+  "version": "1.0.202",
+  "build_number": 182,
+  "released_at": "2026-12-10T09:05:37Z",
+  "changelog": "Tukar ikon kategori dalam halaman Jenis & Kategori Perniagaan kepada ikon 3D Clay"
 }
