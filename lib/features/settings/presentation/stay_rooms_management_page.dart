@@ -1803,6 +1803,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
             ),
           ),
           _buildCheckinGuideCard(),
+          _buildPropertyGalleryCard(),
+          _buildStayPoliciesCard(),
           if (_rooms.isEmpty)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
@@ -1856,6 +1858,736 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
           if (widget.footer != null) widget.footer!,
         ],
       ),
+    );
+  }
+
+  List<Map<String, dynamic>> get _propertyGallery {
+    final raw = _operatingHours['property_gallery'];
+    if (raw is! List) return const [];
+    return raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+  }
+
+  Map<String, dynamic> get _stayPolicies {
+    final raw = _operatingHours['stay_policies'];
+    if (raw is Map) return Map<String, dynamic>.from(raw);
+    return const {'cancellation': 'flexible', 'security_deposit': 0};
+  }
+
+  Future<bool> _persistOperatingHoursKey(
+    String key,
+    dynamic value,
+    String successToastKey,
+  ) async {
+    if (_businessId == null) return false;
+    setState(() => _isSaving = true);
+    try {
+      final merged = Map<String, dynamic>.from(_operatingHours);
+      merged[key] = value;
+
+      final existing = await _client
+          .from('business_settings')
+          .select('business_id')
+          .eq('business_id', _businessId!)
+          .maybeSingle();
+
+      if (existing != null) {
+        await _client
+            .from('business_settings')
+            .update({'operating_hours': merged})
+            .eq('business_id', _businessId!);
+      } else {
+        await _client.from('business_settings').insert({
+          'business_id': _businessId!,
+          'operating_hours': merged,
+        });
+      }
+
+      if (mounted) {
+        setState(() => _operatingHours = merged);
+        showGlassToast(context, successToastKey.tr());
+      }
+      return true;
+    } catch (e) {
+      debugPrint('[StayRoomsManagementBody] persist $key error: $e');
+      if (mounted) {
+        showGlassToast(context, _profile.saveFailedKey.tr(), isError: true);
+      }
+      return false;
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  String _galleryCategoryLabel(String catKey, String customLabel) {
+    if (catKey == 'custom' && customLabel.trim().isNotEmpty) {
+      return customLabel.trim();
+    }
+    return 'stay_gallery.cat_$catKey'.tr();
+  }
+
+  Widget _buildPropertyGalleryCard() {
+    final photos = _propertyGallery;
+    return GestureDetector(
+      onTap: _openPropertyGalleryEditor,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: _cardDark,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: _accent.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Center(
+                    child: HugeIcon(
+                      icon: HugeIcons.strokeRoundedImage02,
+                      color: _accent,
+                      size: 19,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'stay_gallery.card_title'.tr(),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        photos.isEmpty
+                            ? 'stay_gallery.card_subtitle_empty'.tr()
+                            : 'stay_gallery.card_subtitle_count'.tr(args: ['${photos.length}']),
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.62),
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: _accent.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    'stay_gallery.manage_btn'.tr(),
+                    style: TextStyle(
+                      color: _accent,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (photos.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 62,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: photos.length > 8 ? 8 : photos.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  itemBuilder: (_, i) {
+                    final p = photos[i];
+                    final url = (p['url'] ?? '').toString();
+                    final label = _galleryCategoryLabel(
+                      (p['category'] ?? 'custom').toString(),
+                      (p['custom_label'] ?? '').toString(),
+                    );
+                    return Stack(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: NgamNetworkImage(
+                            imageUrl: url,
+                            width: 84,
+                            height: 62,
+                            fit: BoxFit.cover,
+                            cacheWidth: 200,
+                          ),
+                        ),
+                        Positioned(
+                          left: 4,
+                          right: 4,
+                          bottom: 4,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.65),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 9,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openPropertyGalleryEditor() async {
+    final List<Map<String, dynamic>> draft =
+        _propertyGallery.map((e) => Map<String, dynamic>.from(e)).toList();
+    String selectedCat = 'living_room';
+    final customCtrl = TextEditingController();
+    final captionCtrl = TextEditingController();
+    bool isUploading = false;
+
+    const categories = [
+      'exterior',
+      'living_room',
+      'bedroom',
+      'bathroom',
+      'kitchen',
+      'dining',
+      'balcony_view',
+      'pool_outdoor',
+      'parking',
+      'custom',
+    ];
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF11131F),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (modalCtx, setModal) {
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                16,
+                20,
+                MediaQuery.of(modalCtx).viewInsets.bottom + 24,
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(modalCtx).size.height * 0.85,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Colors.white24,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      'stay_gallery.editor_title'.tr(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'stay_gallery.category_label'.tr(),
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: categories.map((c) {
+                        final active = selectedCat == c;
+                        return GestureDetector(
+                          onTap: () => setModal(() => selectedCat = c),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: active
+                                  ? _accent.withValues(alpha: 0.24)
+                                  : Colors.white.withValues(alpha: 0.05),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: active ? _accent : Colors.white12,
+                              ),
+                            ),
+                            child: Text(
+                              'stay_gallery.cat_$c'.tr(),
+                              style: TextStyle(
+                                color: active ? Colors.white : Colors.white70,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                    if (selectedCat == 'custom') ...[
+                      const SizedBox(height: 10),
+                      _checkinField(
+                        controller: customCtrl,
+                        label: 'stay_gallery.cat_custom'.tr(),
+                        hint: 'stay_gallery.custom_label_hint'.tr(),
+                      ),
+                    ],
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _checkinField(
+                            controller: captionCtrl,
+                            label: 'stay_gallery.caption_hint'.tr(),
+                            hint: 'stay_gallery.caption_hint'.tr(),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        SizedBox(
+                          height: 48,
+                          child: ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: _accent,
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            onPressed: isUploading
+                                ? null
+                                : () async {
+                                    final picked = await ImagePicker().pickImage(
+                                      source: ImageSource.gallery,
+                                    );
+                                    if (picked == null) return;
+                                    setModal(() => isUploading = true);
+                                    try {
+                                      final bytes = await picked.readAsBytes();
+                                      final lower = picked.name.toLowerCase();
+                                      final mime = lower.endsWith('.png')
+                                          ? 'image/png'
+                                          : (lower.endsWith('.webp')
+                                              ? 'image/webp'
+                                              : 'image/jpeg');
+                                      final url = await R2StorageService().uploadMedia(
+                                        bytes: bytes,
+                                        fileName: picked.name,
+                                        folder: 'stay_gallery',
+                                        mimeType: mime,
+                                      );
+                                      if (url != null && url.isNotEmpty) {
+                                        draft.add({
+                                          'id': DateTime.now().millisecondsSinceEpoch.toString(),
+                                          'url': url,
+                                          'category': selectedCat,
+                                          'custom_label': selectedCat == 'custom'
+                                              ? customCtrl.text.trim()
+                                              : '',
+                                          'caption': captionCtrl.text.trim(),
+                                        });
+                                        captionCtrl.clear();
+                                        await _persistOperatingHoursKey(
+                                          'property_gallery',
+                                          draft,
+                                          'stay_gallery.saved_toast',
+                                        );
+                                      }
+                                    } finally {
+                                      if (modalCtx.mounted) {
+                                        setModal(() => isUploading = false);
+                                      }
+                                    }
+                                  },
+                            icon: isUploading
+                                ? const SizedBox(
+                                    width: 14,
+                                    height: 14,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : const HugeIcon(
+                                    icon: HugeIcons.strokeRoundedImageAdd02,
+                                    color: Colors.white,
+                                    size: 16,
+                                  ),
+                            label: Text(
+                              isUploading
+                                  ? 'stay_gallery.uploading'.tr()
+                                  : 'stay_gallery.add_photo_btn'.tr(),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Flexible(
+                      child: draft.isEmpty
+                          ? Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 20),
+                              child: Center(
+                                child: Text(
+                                  'stay_gallery.empty_state'.tr(),
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: Colors.white54,
+                                    fontSize: 12.5,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : GridView.builder(
+                              shrinkWrap: true,
+                              gridDelegate:
+                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 3,
+                                crossAxisSpacing: 8,
+                                mainAxisSpacing: 8,
+                                childAspectRatio: 1.15,
+                              ),
+                              itemCount: draft.length,
+                              itemBuilder: (_, idx) {
+                                final item = draft[idx];
+                                final lbl = _galleryCategoryLabel(
+                                  (item['category'] ?? 'custom').toString(),
+                                  (item['custom_label'] ?? '').toString(),
+                                );
+                                return Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(12),
+                                      child: NgamNetworkImage(
+                                        imageUrl: (item['url'] ?? '').toString(),
+                                        fit: BoxFit.cover,
+                                        cacheWidth: 240,
+                                      ),
+                                    ),
+                                    Positioned(
+                                      top: 4,
+                                      right: 4,
+                                      child: GestureDetector(
+                                        onTap: () async {
+                                          setModal(() => draft.removeAt(idx));
+                                          await _persistOperatingHoursKey(
+                                            'property_gallery',
+                                            draft,
+                                            'stay_gallery.saved_toast',
+                                          );
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.all(4),
+                                          decoration: BoxDecoration(
+                                            color: Colors.black.withValues(alpha: 0.72),
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: const HugeIcon(
+                                            icon: HugeIcons.strokeRoundedDelete02,
+                                            color: Colors.redAccent,
+                                            size: 13,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    Positioned(
+                                      left: 4,
+                                      right: 4,
+                                      bottom: 4,
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.black.withValues(alpha: 0.68),
+                                          borderRadius: BorderRadius.circular(6),
+                                        ),
+                                        child: Text(
+                                          lbl,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 9.5,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildStayPoliciesCard() {
+    final pol = _stayPolicies;
+    final String cancel = (pol['cancellation'] ?? 'flexible').toString();
+    final num dep = (pol['security_deposit'] is num)
+        ? pol['security_deposit'] as num
+        : (num.tryParse((pol['security_deposit'] ?? '0').toString()) ?? 0);
+    final String policyLabel = 'stay_policies.policy_$cancel'.tr();
+    final String depLabel = dep > 0
+        ? 'stay_policies.deposit_badge'.tr(args: [dep.toStringAsFixed(0)])
+        : 'stay_policies.no_deposit'.tr();
+
+    return GestureDetector(
+      onTap: _openStayPoliciesEditor,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: _cardDark,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: _accent.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Center(
+                child: HugeIcon(
+                  icon: HugeIcons.strokeRoundedShield01,
+                  color: _accent,
+                  size: 19,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'stay_policies.card_title'.tr(),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '$policyLabel • $depLabel',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.62),
+                      fontSize: 11.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            HugeIcon(
+              icon: HugeIcons.strokeRoundedArrowRight01,
+              color: Colors.white54,
+              size: 18,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openStayPoliciesEditor() async {
+    final pol = _stayPolicies;
+    String cancel = (pol['cancellation'] ?? 'flexible').toString();
+    final depCtrl = TextEditingController(
+      text: ((pol['security_deposit'] ?? 0).toString()),
+    );
+
+    const policies = ['flexible', 'moderate', 'strict'];
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF11131F),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (modalCtx, setModal) {
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                16,
+                20,
+                MediaQuery.of(modalCtx).viewInsets.bottom + 24,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.white24,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    'stay_policies.editor_title'.tr(),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    'stay_policies.cancel_policy_label'.tr(),
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ...policies.map((p) {
+                    final active = cancel == p;
+                    return GestureDetector(
+                      onTap: () => setModal(() => cancel = p),
+                      child: Container(
+                        width: double.infinity,
+                        margin: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 11,
+                        ),
+                        decoration: BoxDecoration(
+                          color: active
+                              ? _accent.withValues(alpha: 0.20)
+                              : Colors.white.withValues(alpha: 0.04),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: active ? _accent : Colors.white12,
+                          ),
+                        ),
+                        child: Text(
+                          'stay_policies.policy_$p'.tr(),
+                          style: TextStyle(
+                            color: active ? Colors.white : Colors.white70,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                  const SizedBox(height: 8),
+                  _checkinField(
+                    controller: depCtrl,
+                    label: 'stay_policies.deposit_label'.tr(),
+                    hint: 'stay_policies.deposit_hint'.tr(),
+                  ),
+                  const SizedBox(height: 18),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _accent,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      onPressed: () async {
+                        final depVal = double.tryParse(depCtrl.text.trim()) ?? 0;
+                        final ok = await _persistOperatingHoursKey(
+                          'stay_policies',
+                          {
+                            'cancellation': cancel,
+                            'security_deposit': depVal < 0 ? 0 : depVal,
+                          },
+                          'stay_policies.saved_toast',
+                        );
+                        if (ok && modalCtx.mounted) {
+                          Navigator.of(modalCtx).pop();
+                        }
+                      },
+                      child: Text(
+                        'stay_policies.save_btn'.tr(),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
   }
 
