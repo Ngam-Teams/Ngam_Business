@@ -1390,7 +1390,9 @@
     "quota_orders_fmt": "{} / {} pesanan",
     "quota_unlimited": "{} Tanpa Had",
     "badge_current": "SEMASA",
-    "btn_current_active": "Pelan Aktif Semasa"
+    "btn_current_active": "Pelan Aktif Semasa",
+    "f_starter_hybrid_fee": "3.5% komisen platform pada payout online (RM0 caj tersembunyi pelanggan)",
+    "f_pro_hybrid_fee": "0% komisen platform untuk semua payout"
   },
   "audit_logs": {
     "title": "Jejak Audit & Keselamatan",

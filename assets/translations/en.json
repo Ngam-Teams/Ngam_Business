@@ -1390,7 +1390,9 @@
     "quota_orders_fmt": "{} / {} orders",
     "quota_unlimited": "{} Unlimited",
     "badge_current": "CURRENT",
-    "btn_current_active": "Current Active Plan"
+    "btn_current_active": "Current Active Plan",
+    "f_starter_hybrid_fee": "3.5% platform fee on online payouts (RM0 hidden fees for customers)",
+    "f_pro_hybrid_fee": "0% platform commission on all payouts"
   },
   "audit_logs": {
     "title": "Audit Trails & Security",

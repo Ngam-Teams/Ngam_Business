@@ -345,6 +345,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
               billingNote: 'subscription.starter_billing_note'.tr(),
               tagline: 'subscription.starter_tagline'.tr(),
               features: [
+                'subscription.f_starter_hybrid_fee'.tr(),
                 'subscription.f_starter_1'.tr(),
                 'subscription.f_starter_2'.tr(),
                 'subscription.f_starter_3'.tr(),
@@ -372,6 +373,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
               tagline: 'subscription.pro_tagline'.tr(),
               isHighlighted: true,
               features: [
+                'subscription.f_pro_hybrid_fee'.tr(),
                 'subscription.f_pro_1'.tr(),
                 'subscription.f_pro_2'.tr(),
                 'subscription.f_pro_3'.tr(),

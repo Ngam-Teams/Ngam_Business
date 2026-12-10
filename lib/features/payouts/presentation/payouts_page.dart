@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../core/config/platform_fee_config.dart';
 import '../../../core/utils/file_saver/file_saver.dart';
 import '../../../core/utils/ngam_ref.dart';
 import '../../settings/data/business_service.dart';
@@ -424,6 +425,9 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
 
                           final targetBank = _bankAccounts.firstWhere((b) => b['id'] == selectedBankId);
                           final nwRef = NgamRef.withdrawal(null);
+                          final planTier = BusinessService.cachedProfile?['subscription_tier']?.toString();
+                          final computedFee = PlatformFeeConfig.computePayoutFee(amt, planTier);
+                          final netAmt = (amt - computedFee).clamp(0.0, amt);
                           setState(() {
                             _availableBalance -= amt;
                             _settlementHistory.insert(0, {
@@ -432,14 +436,19 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                               'bankName': targetBank['bankName'],
                               'accountNumber': targetBank['accountNumber'],
                               'amount': amt,
-                              'fee': 0.00,
+                              'fee': computedFee,
                               'status': PayoutStatus.processing,
                               'reference': nwRef,
                             });
                           });
 
                           Navigator.pop(ctx);
-                          showGlassToast(context, 'Payout of RM ${amt.toStringAsFixed(2)} requested via DuitNow!');
+                          showGlassToast(
+                            context,
+                            computedFee > 0
+                                ? 'Payout RM ${netAmt.toStringAsFixed(2)} (Fee RM ${computedFee.toStringAsFixed(2)}) requested via DuitNow!'
+                                : 'Payout of RM ${amt.toStringAsFixed(2)} (0% fee) requested via DuitNow!',
+                          );
                         },
                         child: const Text(
                           'Confirm & Transfer Now',

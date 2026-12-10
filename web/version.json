@@ -1,6 +1,6 @@
 {
-  "version": "1.0.206",
-  "build_number": 186,
-  "released_at": "2026-12-10T12:18:36Z",
-  "changelog": "Tambah Galeri Foto Premis berlabel (Ruang Tamu, Bilik Tidur, Bilik Air, Dapur, Kolam, Label Khas) serta Polisi Pembatalan & Deposit Keselamatan dalam Pengurusan Bilik & Penginapan"
+  "version": "1.0.207",
+  "build_number": 187,
+  "released_at": "2026-12-10T17:55:00Z",
+  "changelog": "Laksanakan Model Pendapatan Hibrid Ngam: Starter RM0/bln (3.5% komisen payout, RM0 caj tersembunyi pelanggan) dan Pro/Enterprise (0% komisen payout) dalam PlatformFeeConfig, Payouts & Pelan Langganan"
 }
