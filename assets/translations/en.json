@@ -1176,6 +1176,8 @@
     "halal_badge": "HALAL",
     "halal_desc": "Displays a Halal verified badge on customer app search and explore pages",
     "daily_hours_title": "Daily Operating Hours",
+    "open_24_hours": "Open 24 Hours (24/7)",
+    "open_24_hours_desc": "Your store is shown as open 24/7 on Ngam",
     "opening_time_label": "Opening Time",
     "closing_time_label": "Closing Time",
     "booking_slot_duration": "Booking Slot Duration",

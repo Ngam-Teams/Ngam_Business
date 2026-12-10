@@ -64,6 +64,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
   bool _isHalal = false;
   TimeOfDay _openTime = const TimeOfDay(hour: 9, minute: 0);
   TimeOfDay _closeTime = const TimeOfDay(hour: 22, minute: 0);
+  bool _is24Hours = false;
   int _slotDuration = 30;
   int _estimatedWaitMinutes = 15;
   final _chairsController = TextEditingController(text: '1');
@@ -196,6 +197,8 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
         _existingOperatingHours = Map<String, dynamic>.from(opHours);
         final openStr = opHours['open_time'] as String?;
         final closeStr = opHours['close_time'] as String?;
+        _is24Hours = opHours['is_24_hours'] == true ||
+            (openStr == '00:00' && (closeStr == '23:59' || closeStr == '00:00'));
         if (openStr != null && openStr.contains(':')) {
           final parts = openStr.split(':');
           _openTime = TimeOfDay(hour: int.tryParse(parts[0]) ?? 9, minute: int.tryParse(parts[1]) ?? 0);
@@ -354,8 +357,9 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
       if (_selectedIndustry != null) 'business_type': _selectedIndustry,
       if (categoryGroup != null) 'category_group': categoryGroup,
       if (bookingMode != null) 'booking_mode': bookingMode,
-      'open_time': _formatTimeOfDay(_openTime),
-      'close_time': _formatTimeOfDay(_closeTime),
+      'is_24_hours': _is24Hours,
+      'open_time': _is24Hours ? '00:00' : _formatTimeOfDay(_openTime),
+      'close_time': _is24Hours ? '23:59' : _formatTimeOfDay(_closeTime),
       'days': _existingOperatingHours['days'] ??
           ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
       'service_modes': serviceModesList,
@@ -727,35 +731,106 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                           const Divider(color: Color(0x1AFFFFFF), height: 1),
                           const SizedBox(height: 20),
 
-                          // Operating Hours Pickers
-                          Text(
-                            'business_profile.daily_hours_title'.tr(),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
+                          // Operating Hours Pickers + 24/7 Toggle
                           Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Expanded(
-                                child: _buildTimePickerTile(
-                                  label: 'business_profile.opening_time_label'.tr(),
-                                  time: _openTime,
-                                  onTap: () => _selectTime(true),
+                              Text(
+                                'business_profile.daily_hours_title'.tr(),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: _buildTimePickerTile(
-                                  label: 'business_profile.closing_time_label'.tr(),
-                                  time: _closeTime,
-                                  onTap: () => _selectTime(false),
-                                ),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    '24/7',
+                                    style: TextStyle(
+                                      color: _is24Hours
+                                          ? const Color(0xFF44CF6C)
+                                          : Colors.white54,
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Switch.adaptive(
+                                    value: _is24Hours,
+                                    activeColor: const Color(0xFF44CF6C),
+                                    onChanged: (val) => setState(() => _is24Hours = val),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
+                          const SizedBox(height: 10),
+                          if (_is24Hours)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF44CF6C).withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: const Color(0xFF44CF6C).withValues(alpha: 0.35),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  const HugeIcon(
+                                    icon: HugeIcons.strokeRoundedClock01,
+                                    color: Color(0xFF44CF6C),
+                                    size: 18,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'business_profile.open_24_hours'.tr(),
+                                          style: const TextStyle(
+                                            color: Color(0xFF44CF6C),
+                                            fontSize: 13.5,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          'business_profile.open_24_hours_desc'.tr(),
+                                          style: const TextStyle(
+                                            color: Colors.white60,
+                                            fontSize: 11.5,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          else
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _buildTimePickerTile(
+                                    label: 'business_profile.opening_time_label'.tr(),
+                                    time: _openTime,
+                                    onTap: () => _selectTime(true),
+                                  ),
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: _buildTimePickerTile(
+                                    label: 'business_profile.closing_time_label'.tr(),
+                                    time: _closeTime,
+                                    onTap: () => _selectTime(false),
+                                  ),
+                                ),
+                              ],
+                            ),
                           const SizedBox(height: 20),
                           const Divider(color: Color(0x1AFFFFFF), height: 1),
                           const SizedBox(height: 20),
@@ -2130,7 +2205,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  time.format(context),
+                  '${time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod}:${time.minute.toString().padLeft(2, '0')} ${time.period == DayPeriod.pm ? 'PM' : 'AM'}',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 15,
