@@ -475,7 +475,7 @@ class GlassTitlePill extends StatelessWidget {
     final textSecondary =
         effectiveDark ? Colors.white70 : const Color(0xFF64748B);
     final bool hasSubtitle = subtitle != null && subtitle!.trim().isNotEmpty;
-    final double effectiveHeight = height;
+    final double effectiveHeight = hasSubtitle ? (height < 48.0 ? 48.0 : height) : height;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(100),
@@ -516,13 +516,13 @@ class GlassTitlePill extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: textPrimary,
-                  fontSize: hasSubtitle ? 13.0 : 15.0,
+                  fontSize: hasSubtitle ? 13.5 : 15,
                   fontWeight: FontWeight.w800,
-                  height: 1.1,
                   letterSpacing: -0.2,
                 ),
               ),
-              if (hasSubtitle)
+              if (hasSubtitle) ...[
+                const SizedBox(height: 1),
                 Text(
                   subtitle!,
                   maxLines: 1,
@@ -531,9 +531,9 @@ class GlassTitlePill extends StatelessWidget {
                     color: textSecondary,
                     fontSize: 10.5,
                     fontWeight: FontWeight.w500,
-                    height: 1.1,
                   ),
                 ),
+              ],
             ],
           ),
         ),
