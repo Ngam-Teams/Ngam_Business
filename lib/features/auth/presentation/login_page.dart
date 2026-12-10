@@ -1075,13 +1075,8 @@ class _LoginPageState extends State<LoginPage>
                   : const <BusinessTypeItem>[]);
           final maxH = MediaQuery.of(ctx).size.height * 0.80;
 
-          return Container(
+          return SizedBox(
             height: maxH,
-            decoration: BoxDecoration(
-              color: const Color(0xFF10121E),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-            ),
             child: SafeArea(
               top: false,
               child: Column(
@@ -1141,7 +1136,14 @@ class _LoginPageState extends State<LoginPage>
                       decoration: InputDecoration(
                         hintText: 'business_type.search_hint'.tr(),
                         hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
-                        prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.white54, size: 19),
+                        prefixIcon: const SizedBox(
+                          width: 42,
+                          height: 42,
+                          child: Center(
+                            child: HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.white54, size: 18),
+                          ),
+                        ),
+                        prefixIconConstraints: const BoxConstraints(minWidth: 42, minHeight: 42),
                         suffixIcon: query.isNotEmpty
                             ? IconButton(
                                 icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 18),
@@ -1152,15 +1154,15 @@ class _LoginPageState extends State<LoginPage>
                               )
                             : null,
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.06),
+                        fillColor: const Color(0xFF0B0E1A).withValues(alpha: 0.40),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+                          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.20)),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+                          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.20)),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -1183,7 +1185,6 @@ class _LoginPageState extends State<LoginPage>
                             itemCount: BusinessTypeCatalog.mainCategories.length,
                             itemBuilder: (_, idx) {
                               final cat = BusinessTypeCatalog.mainCategories[idx];
-                              final color = BusinessTypeCatalog.categoryColor(cat);
                               final count = BusinessTypeCatalog.countForCategory(cat);
                               final hasActive = currentSelectedItem?.categoryGroup == cat;
                               return InkWell(
@@ -1193,13 +1194,13 @@ class _LoginPageState extends State<LoginPage>
                                   padding: const EdgeInsets.all(13),
                                   decoration: BoxDecoration(
                                     color: hasActive
-                                        ? brandGreen.withValues(alpha: 0.12)
-                                        : Colors.white.withValues(alpha: 0.045),
+                                        ? brandGreen.withValues(alpha: 0.16)
+                                        : const Color(0xFF0B0E1A).withValues(alpha: 0.40),
                                     borderRadius: BorderRadius.circular(18),
                                     border: Border.all(
                                       color: hasActive
                                           ? brandGreen
-                                          : Colors.white.withValues(alpha: 0.09),
+                                          : Colors.white.withValues(alpha: 0.20),
                                       width: hasActive ? 1.3 : 1.0,
                                     ),
                                   ),
@@ -1209,20 +1210,11 @@ class _LoginPageState extends State<LoginPage>
                                     children: [
                                       Row(
                                         children: [
-                                          Container(
+                                          Image.asset(
+                                            BusinessTypeCatalog.categoryClayAsset(cat),
                                             width: 36,
                                             height: 36,
-                                            decoration: BoxDecoration(
-                                              color: color.withValues(alpha: 0.16),
-                                              borderRadius: BorderRadius.circular(11),
-                                            ),
-                                            child: Center(
-                                              child: HugeIcon(
-                                                icon: BusinessTypeCatalog.categoryIcon(cat),
-                                                color: color,
-                                                size: 18,
-                                              ),
-                                            ),
+                                            fit: BoxFit.contain,
                                           ),
                                           const Spacer(),
                                           HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01,
@@ -2145,8 +2137,15 @@ class _LoginPageState extends State<LoginPage>
       filled: true,
       fillColor: Colors.white.withValues(alpha: 0.05),
       prefixIcon: prefixIcon != null
-          ? HugeIcon(icon: prefixIcon, color: textSecondary, size: 18)
+          ? SizedBox(
+              width: 42,
+              height: 42,
+              child: Center(
+                child: HugeIcon(icon: prefixIcon, color: textSecondary, size: 18),
+              ),
+            )
           : null,
+      prefixIconConstraints: const BoxConstraints(minWidth: 42, minHeight: 42),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       suffixIcon: isPassword
           ? IconButton(

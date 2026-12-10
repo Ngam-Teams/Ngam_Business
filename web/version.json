@@ -1,6 +1,6 @@
 {
-  "version": "1.0.198",
-  "build_number": 178,
-  "released_at": "2026-12-10T05:17:52Z",
-  "changelog": "Sokong berbilang kod PIN daftar masuk (Kod Pintu Masuk Utama/Lobi, Kod Pintu Bilik/Unit & Kod Peti Kunci/Lockbox) dalam editor Panduan Daftar Masuk Penginapan"
+  "version": "1.0.199",
+  "build_number": 179,
+  "released_at": "2026-12-10T08:38:30Z",
+  "changelog": "Baiki saiz prefixIcon pada skrin Login/Daftar/Carian Kategori, seragamkan bottom sheet Pilih Kategori Perniagaan dengan glassmorphism, dan tukar ikon kategori kepada ikon 3D Clay"
 }

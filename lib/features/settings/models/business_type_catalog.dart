@@ -76,6 +76,35 @@ class BusinessTypeCatalog {
     }
   }
 
+  static String categoryClayAsset(String cat) {
+    switch (cat) {
+      case 'fnb':
+        return 'assets/icons/clay/fnb.png';
+      case 'retail':
+        return 'assets/icons/clay/retail.png';
+      case 'beauty':
+        return 'assets/icons/clay/beauty.png';
+      case 'stay':
+        return 'assets/icons/clay/stay.png';
+      case 'automotive':
+        return 'assets/icons/clay/workshop.png';
+      case 'home_services':
+        return 'assets/icons/clay/home_services.png';
+      case 'health':
+        return 'assets/icons/clay/health.png';
+      case 'sports':
+        return 'assets/icons/clay/sports.png';
+      case 'pets':
+        return 'assets/icons/clay/pets.png';
+      case 'education':
+        return 'assets/icons/clay/education.png';
+      case 'professional':
+        return 'assets/icons/clay/professional.png';
+      default:
+        return 'assets/icons/clay/more.png';
+    }
+  }
+
   static Color categoryColor(String cat) {
     switch (cat) {
       case 'fnb':
