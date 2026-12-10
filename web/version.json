@@ -1,6 +1,6 @@
 {
-  "version": "1.0.197",
-  "build_number": 177,
-  "released_at": "2026-12-10T04:06:00Z",
+  "version": "1.0.198",
+  "build_number": 178,
+  "released_at": "2026-12-10T05:17:52Z",
   "changelog": "Sokong berbilang kod PIN daftar masuk (Kod Pintu Masuk Utama/Lobi, Kod Pintu Bilik/Unit & Kod Peti Kunci/Lockbox) dalam editor Panduan Daftar Masuk Penginapan"
 }
