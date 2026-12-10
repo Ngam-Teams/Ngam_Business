@@ -1,6 +1,6 @@
 {
-  "version": "1.0.202",
-  "build_number": 182,
-  "released_at": "2026-12-10T09:05:37Z",
-  "changelog": "Tukar ikon kategori dalam halaman Jenis & Kategori Perniagaan kepada ikon 3D Clay"
+  "version": "1.0.203",
+  "build_number": 183,
+  "released_at": "2026-12-10T09:07:27Z",
+  "changelog": "Seragamkan pil bahasa & tema di skrin Log Masuk kepada tinggi 44px tanpa garisan pemisah tengah mengikut gaya butang bar atas Ngam"
 }

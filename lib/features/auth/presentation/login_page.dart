@@ -576,60 +576,80 @@ class _LoginPageState extends State<LoginPage>
                 top: 24,
                 right: 28,
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(50),
                   child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                    filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
                     child: Container(
+                      height: 44.0,
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.06),
-                        borderRadius: BorderRadius.circular(24),
+                        color: Colors.white.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(50),
                         border: Border.all(
                           color: Colors.white.withValues(alpha: 0.15),
-                          width: 1,
+                          width: 1.0,
                         ),
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           // Language button
-                          IconButton(
-                            tooltip: 'auth.tooltip_language'.tr(),
-                            icon: const HugeIcon(
-                              icon: HugeIcons.strokeRoundedTranslate,
-                              color: textPrimary,
-                              size: 18,
+                          Tooltip(
+                            message: 'auth.tooltip_language'.tr(),
+                            child: Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(50),
+                                onTap: () {
+                                  final newLocale = context.locale.languageCode == 'en'
+                                      ? const Locale('ms')
+                                      : const Locale('en');
+                                  context.setLocale(newLocale);
+                                  setState(() {
+                                    _locale = newLocale.languageCode;
+                                  });
+                                },
+                                child: const SizedBox(
+                                  width: 36.0,
+                                  height: 44.0,
+                                  child: Center(
+                                    child: HugeIcon(
+                                      icon: HugeIcons.strokeRoundedTranslate,
+                                      color: textPrimary,
+                                      size: 19,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
-                            onPressed: () {
-                              final newLocale = context.locale.languageCode == 'en'
-                                  ? const Locale('ms')
-                                  : const Locale('en');
-                              context.setLocale(newLocale);
-                              setState(() {
-                                _locale = newLocale.languageCode;
-                              });
-                            },
-                          ),
-                          Container(
-                            width: 1,
-                            height: 16,
-                            color: Colors.white.withValues(alpha: 0.2),
                           ),
                           // Theme button
-                          IconButton(
-                            tooltip: 'auth.tooltip_theme'.tr(),
-                            icon: HugeIcon(
-                              icon: _isDark
-                                  ? HugeIcons.strokeRoundedSun01
-                                  : HugeIcons.strokeRoundedMoon02,
-                              color: textPrimary,
-                              size: 18,
+                          Tooltip(
+                            message: 'auth.tooltip_theme'.tr(),
+                            child: Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(50),
+                                onTap: () {
+                                  setState(() {
+                                    _isDark = !_isDark;
+                                  });
+                                },
+                                child: SizedBox(
+                                  width: 36.0,
+                                  height: 44.0,
+                                  child: Center(
+                                    child: HugeIcon(
+                                      icon: _isDark
+                                          ? HugeIcons.strokeRoundedSun01
+                                          : HugeIcons.strokeRoundedMoon02,
+                                      color: textPrimary,
+                                      size: 19,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
-                            onPressed: () {
-                              setState(() {
-                                _isDark = !_isDark;
-                              });
-                            },
                           ),
                         ],
                       ),
