@@ -2697,5 +2697,33 @@
     "amenity_pet_playtime": "Masa Bermain Harian",
     "amenity_pet_filtered_water": "Air Bertapis",
     "amenity_pet_daily_update": "Kemaskini Foto & Video Harian"
+  },
+  "checkin_guide": {
+    "section_title": "Kaedah & Panduan Daftar Masuk",
+    "section_sub": "Cara tetamu masuk ke bilik atau unit apabila tiba",
+    "method_label": "Kaedah Daftar Masuk",
+    "method_reception": "Kaunter Resepsionis",
+    "method_smart_lock": "Kunci Pintar (PIN)",
+    "method_lockbox": "Peti Kunci / Lockbox",
+    "method_meet_host": "Jumpa Hos",
+    "access_code_label": "Kod PIN Pintu / Lockbox Lalai",
+    "access_code_hint": "cth. 4829# (Biarkan kosong jika set ikut tempahan)",
+    "lockbox_loc_label": "Lokasi Peti Kunci / Peti Surat",
+    "lockbox_loc_hint": "cth. Peti surat B-12-05 di lobi tingkat G",
+    "instructions_label": "Langkah Daftar Masuk (Step-by-step)",
+    "instructions_hint": "cth. Naik lif B ke tingkat 12, imbas kad di lobi, masukkan PIN...",
+    "wifi_name_label": "Nama WiFi (SSID)",
+    "wifi_pass_label": "Kata Laluan WiFi",
+    "parking_label": "Maklumat Parkir",
+    "parking_hint": "cth. Lot Pelawat P2 (Percuma dengan kad akses)",
+    "save_btn": "Simpan Panduan Daftar Masuk",
+    "saved_toast": "Panduan daftar masuk berjaya disimpan!",
+    "edit_btn": "Tetapkan",
+    "not_configured": "Ketik Tetapkan untuk simpan PIN, lockbox, kaunter, atau info WiFi untuk tetamu.",
+    "override_dialog_title": "Sahkan Tempahan & Akses Tetamu",
+    "override_room_label": "No. Bilik / Unit Ditetapkan (Opsyenal)",
+    "override_room_hint": "cth. Unit 12-05 / Bilik 204",
+    "override_pin_label": "Kod PIN / Akses Tetamu Ini (Opsyenal)",
+    "override_pin_hint": "Biarkan kosong untuk guna kod lalai"
   }
 }

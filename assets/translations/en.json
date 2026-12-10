@@ -2697,5 +2697,33 @@
     "amenity_pet_playtime": "Daily Playtime",
     "amenity_pet_filtered_water": "Filtered Water",
     "amenity_pet_daily_update": "Daily Photo & Video Update"
+  },
+  "checkin_guide": {
+    "section_title": "Check-in Method & Guide",
+    "section_sub": "How guests access their room or unit upon arrival",
+    "method_label": "Check-in Method",
+    "method_reception": "Reception Desk",
+    "method_smart_lock": "Smart Lock (PIN)",
+    "method_lockbox": "Lockbox / Keybox",
+    "method_meet_host": "Meet Host",
+    "access_code_label": "Default Door PIN / Lockbox Code",
+    "access_code_hint": "e.g. 4829# (Leave blank if set per booking)",
+    "lockbox_loc_label": "Lockbox / Mailbox Location",
+    "lockbox_loc_hint": "e.g. Mailbox B-12-05 at Ground Floor Lobby",
+    "instructions_label": "Step-by-step Check-in Instructions",
+    "instructions_hint": "e.g. Take lift B to level 12, tap keycard at lobby door, enter PIN...",
+    "wifi_name_label": "WiFi Name (SSID)",
+    "wifi_pass_label": "WiFi Password",
+    "parking_label": "Parking Info",
+    "parking_hint": "e.g. Visitor Lot P2 (Free with access card)",
+    "save_btn": "Save Check-in Guide",
+    "saved_toast": "Check-in guide saved!",
+    "edit_btn": "Configure",
+    "not_configured": "Tap Configure to set PIN, lockbox, reception, or WiFi instructions for guests.",
+    "override_dialog_title": "Confirm Stay & Guest Access",
+    "override_room_label": "Assigned Room / Unit No. (Optional)",
+    "override_room_hint": "e.g. Unit 12-05 / Room 204",
+    "override_pin_label": "Guest PIN / Access Code (Optional)",
+    "override_pin_hint": "Leave blank to use default code"
   }
 }

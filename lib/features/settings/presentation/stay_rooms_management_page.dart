@@ -269,6 +269,385 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     }
   }
 
+  Map<String, dynamic> get _checkinConfig {
+    final raw = _operatingHours['checkin_config'];
+    if (raw is Map) return Map<String, dynamic>.from(raw);
+    return const {};
+  }
+
+  Future<bool> _persistCheckinConfig(Map<String, dynamic> config) async {
+    if (_businessId == null) return false;
+    setState(() => _isSaving = true);
+    try {
+      final merged = Map<String, dynamic>.from(_operatingHours);
+      merged['checkin_config'] = config;
+
+      final existing = await _client
+          .from('business_settings')
+          .select('business_id')
+          .eq('business_id', _businessId!)
+          .maybeSingle();
+
+      if (existing != null) {
+        await _client
+            .from('business_settings')
+            .update({'operating_hours': merged})
+            .eq('business_id', _businessId!);
+      } else {
+        await _client.from('business_settings').insert({
+          'business_id': _businessId!,
+          'operating_hours': merged,
+        });
+      }
+
+      if (mounted) {
+        setState(() => _operatingHours = merged);
+        showGlassToast(context, 'checkin_guide.saved_toast'.tr());
+      }
+      return true;
+    } catch (e) {
+      debugPrint('[StayRoomsManagementBody] checkin config save error: $e');
+      if (mounted) {
+        showGlassToast(context, _profile.saveFailedKey.tr(), isError: true);
+      }
+      return false;
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  Future<void> _openCheckinGuideEditor() async {
+    final cfg = _checkinConfig;
+    String method = (cfg['method'] ?? 'reception').toString();
+    final codeCtrl = TextEditingController(text: (cfg['access_code'] ?? '').toString());
+    final locCtrl = TextEditingController(text: (cfg['lockbox_location'] ?? '').toString());
+    final instCtrl = TextEditingController(text: (cfg['instructions'] ?? '').toString());
+    final wifiNameCtrl = TextEditingController(text: (cfg['wifi_name'] ?? '').toString());
+    final wifiPassCtrl = TextEditingController(text: (cfg['wifi_password'] ?? '').toString());
+    final parkCtrl = TextEditingController(text: (cfg['parking_info'] ?? '').toString());
+
+    final methods = [
+      ('reception', 'checkin_guide.method_reception'.tr(), HugeIcons.strokeRoundedStore01),
+      ('smart_lock', 'checkin_guide.method_smart_lock'.tr(), HugeIcons.strokeRoundedLockPassword),
+      ('lockbox', 'checkin_guide.method_lockbox'.tr(), HugeIcons.strokeRoundedKey01),
+      ('meet_host', 'checkin_guide.method_meet_host'.tr(), HugeIcons.strokeRoundedUserGroup),
+    ];
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF11131F),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (modalCtx, setModal) {
+            final needsCode = method == 'smart_lock' || method == 'lockbox';
+            final needsLockboxLoc = method == 'lockbox';
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                16,
+                20,
+                MediaQuery.of(modalCtx).viewInsets.bottom + 24,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 42,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Colors.white24,
+                          borderRadius: BorderRadius.circular(100),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'checkin_guide.section_title'.tr(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'checkin_guide.section_sub'.tr(),
+                      style: const TextStyle(color: Colors.white54, fontSize: 12),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'checkin_guide.method_label'.tr(),
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: methods.map((m) {
+                        final active = method == m.$1;
+                        return GestureDetector(
+                          onTap: () => setModal(() => method = m.$1),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 9,
+                            ),
+                            decoration: BoxDecoration(
+                              color: active
+                                  ? _accent.withValues(alpha: 0.22)
+                                  : Colors.white.withValues(alpha: 0.05),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: active ? _accent : Colors.white12,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                HugeIcon(
+                                  icon: m.$3,
+                                  size: 15,
+                                  color: active ? _accentSoft : Colors.white60,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  m.$2,
+                                  style: TextStyle(
+                                    color: active ? Colors.white : Colors.white70,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                    if (needsCode) ...[
+                      const SizedBox(height: 14),
+                      _checkinField(
+                        controller: codeCtrl,
+                        label: 'checkin_guide.access_code_label'.tr(),
+                        hint: 'checkin_guide.access_code_hint'.tr(),
+                      ),
+                    ],
+                    if (needsLockboxLoc) ...[
+                      const SizedBox(height: 12),
+                      _checkinField(
+                        controller: locCtrl,
+                        label: 'checkin_guide.lockbox_loc_label'.tr(),
+                        hint: 'checkin_guide.lockbox_loc_hint'.tr(),
+                      ),
+                    ],
+                    const SizedBox(height: 12),
+                    _checkinField(
+                      controller: instCtrl,
+                      label: 'checkin_guide.instructions_label'.tr(),
+                      hint: 'checkin_guide.instructions_hint'.tr(),
+                      maxLines: 3,
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _checkinField(
+                            controller: wifiNameCtrl,
+                            label: 'checkin_guide.wifi_name_label'.tr(),
+                            hint: 'Homestay_5G',
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _checkinField(
+                            controller: wifiPassCtrl,
+                            label: 'checkin_guide.wifi_pass_label'.tr(),
+                            hint: '••••••••',
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    _checkinField(
+                      controller: parkCtrl,
+                      label: 'checkin_guide.parking_label'.tr(),
+                      hint: 'checkin_guide.parking_hint'.tr(),
+                    ),
+                    const SizedBox(height: 20),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _accent,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        onPressed: () async {
+                          final payload = <String, dynamic>{
+                            'method': method,
+                            'access_code': codeCtrl.text.trim(),
+                            'lockbox_location': locCtrl.text.trim(),
+                            'instructions': instCtrl.text.trim(),
+                            'wifi_name': wifiNameCtrl.text.trim(),
+                            'wifi_password': wifiPassCtrl.text.trim(),
+                            'parking_info': parkCtrl.text.trim(),
+                            'updated_at': DateTime.now().toIso8601String(),
+                          };
+                          final ok = await _persistCheckinConfig(payload);
+                          if (ok && modalCtx.mounted) {
+                            Navigator.of(modalCtx).pop();
+                          }
+                        },
+                        child: Text(
+                          'checkin_guide.save_btn'.tr(),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 14.5,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _checkinField({
+    required TextEditingController controller,
+    required String label,
+    required String hint,
+    int maxLines = 1,
+  }) {
+    return TextField(
+      controller: controller,
+      maxLines: maxLines,
+      style: const TextStyle(color: Colors.white, fontSize: 13.5),
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hint,
+        labelStyle: const TextStyle(color: Colors.white60, fontSize: 12),
+        hintStyle: const TextStyle(color: Colors.white30, fontSize: 12),
+        filled: true,
+        fillColor: Colors.white.withValues(alpha: 0.05),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(13),
+          borderSide: const BorderSide(color: Colors.white12),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(13),
+          borderSide: const BorderSide(color: Colors.white12),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(13),
+          borderSide: BorderSide(color: _accent),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCheckinGuideCard() {
+    final cfg = _checkinConfig;
+    final method = (cfg['method'] ?? '').toString();
+    final hasConfig = method.isNotEmpty;
+    final methodLabel = method == 'smart_lock'
+        ? 'checkin_guide.method_smart_lock'.tr()
+        : (method == 'lockbox'
+            ? 'checkin_guide.method_lockbox'.tr()
+            : (method == 'meet_host'
+                ? 'checkin_guide.method_meet_host'.tr()
+                : 'checkin_guide.method_reception'.tr()));
+
+    return Container(
+      margin: const EdgeInsets.only(top: 12, bottom: 14),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: _cardDark,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: const Color(0xFF10B981).withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: const HugeIcon(
+              icon: HugeIcons.strokeRoundedKey01,
+              color: Color(0xFF10B981),
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'checkin_guide.section_title'.tr(),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  hasConfig
+                      ? methodLabel
+                      : 'checkin_guide.not_configured'.tr(),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: hasConfig ? const Color(0xFF34D399) : Colors.white54,
+                    fontSize: 11.5,
+                    fontWeight: hasConfig ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          TextButton(
+            onPressed: _openCheckinGuideEditor,
+            style: TextButton.styleFrom(
+              backgroundColor: _accent.withValues(alpha: 0.18),
+              foregroundColor: _accentSoft,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(11),
+              ),
+            ),
+            child: Text(
+              'checkin_guide.edit_btn'.tr(),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   String _fmtMoney(num v) =>
       v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(2);
 
@@ -1353,7 +1732,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          _buildCheckinGuideCard(),
           if (_rooms.isEmpty)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
