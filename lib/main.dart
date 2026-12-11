@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'core/services/resilient_asset_loader.dart';
 import 'package:hugeicons/hugeicons.dart';
 // =============================================================================
 // main.dart
@@ -113,6 +114,7 @@ void main() async {
     EasyLocalization(
       supportedLocales: const [Locale('en'), Locale('ms')],
       path: 'assets/translations',
+      assetLoader: const ResilientAssetLoader(),
       fallbackLocale: const Locale('ms'),
       startLocale: const Locale('ms'),
       useOnlyLangCode: true,

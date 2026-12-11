@@ -1,6 +1,6 @@
 {
-  "version": "1.0.214",
-  "build_number": 194,
-  "released_at": "2026-12-11T10:24:44Z",
-  "changelog": "Perkemas halaman Profil Perniagaan: tanda & sahkan medan wajib (*), buang medan Negara bertindih, dan susun SSM/SST/Laman Web dalam seksyen boleh kembang Maklumat Tambahan"
+  "version": "1.0.215",
+  "build_number": 195,
+  "released_at": "2026-12-11T10:49:57Z",
+  "changelog": "Baiki skrin kelabu 'Unable to load asset: assets/translations/ms.json' pada Web/PWA melalui ResilientAssetLoader dengan cuba semula automatik & fallback selamat"
 }
