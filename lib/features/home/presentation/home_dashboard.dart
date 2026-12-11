@@ -251,8 +251,11 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
             final isPortrait = orientation == Orientation.portrait || (height > width && width < 960);
             final isLandscape = !isPortrait && (orientation == Orientation.landscape || width > height);
 
+            final hasName = (_businessProfile?['name'] ?? '').toString().trim().isNotEmpty;
+            final hasAddress = (_businessProfile?['address_line'] ?? '').toString().trim().isNotEmpty;
+            final hasPhone = (_businessProfile?['phone'] ?? '').toString().trim().isNotEmpty;
             final showBanner = !_loadingBusiness &&
-                (!hasLocation || (_businessProfile?['address_line'] ?? '').isEmpty);
+                (!hasLocation || !hasName || !hasAddress || !hasPhone);
 
             // In landscape or wide screens: ALWAYS keep Recent Activity & Quick Actions SIDE-BY-SIDE!
             if (isLandscape) {
@@ -519,7 +522,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                         shape: BoxShape.circle,
                       ),
                       child: const HugeIcon(
-                        icon: HugeIcons.strokeRoundedLocation01,
+                        icon: HugeIcons.strokeRoundedStore01,
                         color: Color(0xFFF9C80E),
                         size: 20,
                       ),
@@ -559,9 +562,9 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     ),
-                    child: const Text(
-                      'Add Details',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                    child: Text(
+                      'dashboard.location_banner_btn'.tr(),
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                     ),
                   ),
                 ),
@@ -577,7 +580,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                   shape: BoxShape.circle,
                 ),
                 child: const HugeIcon(
-                  icon: HugeIcons.strokeRoundedLocation01,
+                  icon: HugeIcons.strokeRoundedStore01,
                   color: Color(0xFFF9C80E),
                   size: 22,
                 ),
@@ -618,9 +621,9 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 ),
-                child: const Text(
-                  'Add Details',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                child: Text(
+                  'dashboard.location_banner_btn'.tr(),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                 ),
               ),
             ],
