@@ -6,6 +6,7 @@ import '../../../core/config/platform_fee_config.dart';
 import '../../../core/utils/file_saver/file_saver.dart';
 import '../../../core/utils/ngam_ref.dart';
 import '../../settings/data/business_service.dart';
+import '../../settings/presentation/business_kyc_page.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
@@ -216,6 +217,38 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
   void dispose() {
     _tabController.dispose();
     super.dispose();
+  }
+
+  /// Pembayaran hanya dibenarkan selepas KYC (IC/SSM) disahkan admin.
+  Future<void> _guardedRequestWithdrawal() async {
+    String status = 'unverified';
+    String? businessId;
+    try {
+      final profile = BusinessService.cachedProfile ?? await BusinessService().getBusinessProfile();
+      businessId = profile?['id']?.toString();
+      if (businessId != null) {
+        final row = await Supabase.instance.client
+            .from('businesses')
+            .select('kyc_status')
+            .eq('id', businessId)
+            .maybeSingle();
+        status = (row?['kyc_status'] ?? 'unverified').toString();
+      }
+    } catch (_) {}
+    if (!mounted) return;
+    if (status == 'verified') {
+      _openRequestWithdrawalDialog();
+      return;
+    }
+    showGlassToast(
+      context,
+      (status == 'pending' ? 'payouts.kyc_pending' : 'payouts.kyc_required').tr(),
+      isError: status != 'pending',
+    );
+    if (status != 'pending' && businessId != null) {
+      Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => BusinessKycPage(businessId: businessId!)));
+    }
   }
 
   void _openRequestWithdrawalDialog() {
@@ -782,7 +815,7 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                       elevation: 0,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
-                    onPressed: _openRequestWithdrawalDialog,
+                    onPressed: _guardedRequestWithdrawal,
                     icon: const HugeIcon(icon: HugeIcons.strokeRoundedArrowUpRight01, size: 18),
                     label: const Text(
                       'Request Instant Payout',

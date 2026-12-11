@@ -1,8 +1,8 @@
 {
-  "version": "1.0.217",
-  "build_number": 197,
-  "released_at": "2026-12-11T11:59:05Z",
+  "version": "1.0.218",
+  "build_number": 198,
+  "released_at": "2026-12-11T12:01:27Z",
   "changelog": [
-    "Tambah Pengesahan Identiti (KYC): IC atau SSM dengan dokumen peribadi selamat"
+    "Lencana Peniaga Disahkan (KYC) dan pembayaran memerlukan KYC disahkan"
   ]
 }

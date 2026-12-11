@@ -781,7 +781,9 @@
     "request_payout": "Request Manual Payout",
     "auto_settlement_note": "Automatic daily payout is settled every midnight directly to your registered bank account.",
     "settlement_history": "Bank Settlement History",
-    "payout_requested": "Payout transfer initiated successfully"
+    "payout_requested": "Payout transfer initiated successfully",
+    "kyc_required": "Verify your identity (KYC) before requesting a payout.",
+    "kyc_pending": "Your KYC is under review. Payouts unlock once verified."
   },
   "payroll": {
     "title": "Staff Payroll",
