@@ -28,6 +28,8 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
   final _nameCtrl = TextEditingController();
   final _icCtrl = TextEditingController();
   final _ssmCtrl = TextEditingController();
+  final _licenceCtrl = TextEditingController();
+  bool _consent = false;
 
   String _entity = 'individual';
   String _status = 'none';
@@ -53,6 +55,7 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
     _nameCtrl.dispose();
     _icCtrl.dispose();
     _ssmCtrl.dispose();
+    _licenceCtrl.dispose();
     super.dispose();
   }
 
@@ -70,6 +73,8 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
         _nameCtrl.text = row['owner_full_name'] ?? '';
         _icCtrl.text = row['ic_number'] ?? '';
         _ssmCtrl.text = row['ssm_number'] ?? '';
+        _licenceCtrl.text = row['licence_no'] ?? '';
+        _consent = row['consent_at'] != null;
         _icFront.existingPath = row['ic_front_path'];
         _icBack.existingPath = row['ic_back_path'];
         _selfie.existingPath = row['selfie_path'];
@@ -123,6 +128,10 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
     if (_locked) return;
     if (!_formKey.currentState!.validate()) return;
     final isSsm = _entity == 'ssm';
+    if (!_consent) {
+      showGlassToast(context, 'kyc.consent_required'.tr(), isError: true);
+      return;
+    }
     final missing = isSsm
         ? !_hasDoc(_ssmCert) || !_hasDoc(_icFront)
         : (!_hasDoc(_icFront) || !_hasDoc(_icBack) || !_hasDoc(_selfie));
@@ -144,6 +153,8 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
         'owner_full_name': _nameCtrl.text.trim(),
         'ic_number': _icCtrl.text.trim(),
         'ssm_number': isSsm ? _ssmCtrl.text.trim() : null,
+        'licence_no': _licenceCtrl.text.trim().isEmpty ? null : _licenceCtrl.text.trim(),
+        'consent_at': DateTime.now().toUtc().toIso8601String(),
         'ic_front_path': front,
         'ic_back_path': back,
         'selfie_path': selfie,
@@ -204,6 +215,28 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
                       _docTile('kyc.doc_ic_back'.tr(), _icBack),
                       _docTile('kyc.doc_selfie'.tr(), _selfie, camera: true),
                     ],
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      controller: _licenceCtrl,
+                      enabled: !_locked,
+                      style: const TextStyle(color: Colors.white),
+                      decoration: InputDecoration(
+                        labelText: 'kyc.licence_no'.tr(),
+                        hintText: 'kyc.licence_hint'.tr(),
+                        filled: true,
+                        fillColor: Colors.white.withValues(alpha: 0.05),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    CheckboxListTile(
+                      value: _consent,
+                      onChanged: _locked ? null : (v) => setState(() => _consent = v ?? false),
+                      controlAffinity: ListTileControlAffinity.leading,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text('kyc.consent'.tr(),
+                          style: const TextStyle(color: Colors.white70, fontSize: 12.5, height: 1.4)),
+                    ),
                     const SizedBox(height: 20),
                     SizedBox(
                       width: double.infinity,

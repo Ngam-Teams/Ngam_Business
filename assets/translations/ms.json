@@ -1212,7 +1212,9 @@
     "gmaps_success_toast": "Lokasi berjaya diimport! Alamat & koordinat GPS dikemas kini.",
     "gmaps_coords_only_toast": "Koordinat GPS berjaya diimport! ({}, {})",
     "gmaps_short_link_web_error": "Pautan pendek (maps.app.goo.gl) disekat oleh pelayar web. Buka pautan itu & salin URL penuh, atau guna Pin Lokasi di Peta.",
-    "gmaps_not_found_error": "Koordinat tidak ditemui dalam pautan tersebut. Cuba URL penuh Google Maps atau Pin Lokasi di Peta."
+    "gmaps_not_found_error": "Koordinat tidak ditemui dalam pautan tersebut. Cuba URL penuh Google Maps atau Pin Lokasi di Peta.",
+    "email_required": "Emel wajib diisi",
+    "email_invalid": "Masukkan alamat emel yang sah"
   },
   "operating_hours": {
     "title": "Waktu Operasi",
@@ -2859,6 +2861,10 @@
     "submit_error": "Gagal menghantar. Sila cuba lagi.",
     "status_pending": "Menunggu semakan",
     "status_verified": "Disahkan",
-    "status_rejected": "Ditolak. Sila betulkan dan hantar semula."
+    "status_rejected": "Ditolak. Sila betulkan dan hantar semula.",
+    "consent": "Saya mengesahkan maklumat ini benar dan membenarkan Ngam mengumpul serta memproses dokumen identiti saya untuk pengesahan mengikut PDPA 2010 dan Terma Peniaga.",
+    "consent_required": "Sila setuju dengan persetujuan untuk teruskan",
+    "licence_no": "No. lesen / permit industri (pilihan)",
+    "licence_hint": "cth: MOTAC, lesen PBT, halal JAKIM"
   }
 }

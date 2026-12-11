@@ -1212,7 +1212,9 @@
     "gmaps_success_toast": "Location imported! Address & GPS coordinates updated.",
     "gmaps_coords_only_toast": "GPS coordinates imported! ({}, {})",
     "gmaps_short_link_web_error": "Short links (maps.app.goo.gl) cannot be expanded in browser. Open the link and copy the full URL or tap Pin Location on Map.",
-    "gmaps_not_found_error": "Could not extract coordinates from that link. Try the full Google Maps URL or Pin Location on Map."
+    "gmaps_not_found_error": "Could not extract coordinates from that link. Try the full Google Maps URL or Pin Location on Map.",
+    "email_required": "Email is required",
+    "email_invalid": "Enter a valid email address"
   },
   "operating_hours": {
     "title": "Operating Hours",
@@ -2859,6 +2861,10 @@
     "submit_error": "Failed to submit. Please try again.",
     "status_pending": "Pending review",
     "status_verified": "Verified",
-    "status_rejected": "Rejected. Please fix and resubmit."
+    "status_rejected": "Rejected. Please fix and resubmit.",
+    "consent": "I confirm the information is true and I consent to Ngam collecting and processing my identity documents for verification under the PDPA 2010 and the Merchant Terms.",
+    "consent_required": "Please accept the consent to continue",
+    "licence_no": "Industry licence / permit no. (optional)",
+    "licence_hint": "e.g. MOTAC, PBT licence, JAKIM halal"
   }
 }

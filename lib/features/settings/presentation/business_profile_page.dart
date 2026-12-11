@@ -678,11 +678,19 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                           ),
                           const SizedBox(height: 16),
                           _buildTextField(
-                            label: 'business_profile.email_label'.tr(),
+                            label: '${'business_profile.email_label'.tr()} *',
                             controller: _emailController,
                             icon: HugeIcons.strokeRoundedMail01,
                             keyboardType: TextInputType.emailAddress,
                             hint: 'business_profile.email_hint'.tr(),
+                            validator: (val) {
+                              final t = (val ?? '').trim();
+                              if (t.isEmpty) return 'business_profile.email_required'.tr();
+                              if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(t)) {
+                                return 'business_profile.email_invalid'.tr();
+                              }
+                              return null;
+                            },
                           ),
                         ]),
 
