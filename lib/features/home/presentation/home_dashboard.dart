@@ -251,9 +251,9 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
             final isPortrait = orientation == Orientation.portrait || (height > width && width < 960);
             final isLandscape = !isPortrait && (orientation == Orientation.landscape || width > height);
 
-            final hasName = (_businessProfile?['name'] ?? '').toString().trim().isNotEmpty;
+            final hasName = (_businessProfile?['business_name'] ?? '').toString().trim().isNotEmpty;
             final hasAddress = (_businessProfile?['address_line'] ?? '').toString().trim().isNotEmpty;
-            final hasPhone = (_businessProfile?['phone'] ?? '').toString().trim().isNotEmpty;
+            final hasPhone = (_businessProfile?['business_phone'] ?? '').toString().trim().isNotEmpty;
             final showBanner = !_loadingBusiness &&
                 (!hasLocation || !hasName || !hasAddress || !hasPhone);
 

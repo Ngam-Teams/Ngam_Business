@@ -1,6 +1,8 @@
 {
-  "version": "1.0.215",
-  "build_number": 195,
-  "released_at": "2026-12-11T10:49:57Z",
-  "changelog": "Baiki skrin kelabu 'Unable to load asset: assets/translations/ms.json' pada Web/PWA melalui ResilientAssetLoader dengan cuba semula automatik & fallback selamat"
+  "version": "1.0.216",
+  "build_number": 196,
+  "released_at": "2026-12-11T11:09:42Z",
+  "changelog": [
+    "Baiki banner Tetapkan Kedai Anda masih muncul walaupun maklumat wajib dah diisi"
+  ]
 }
