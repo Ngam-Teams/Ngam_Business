@@ -864,6 +864,19 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     final descCtrl = TextEditingController(
       text: (target?['description'] ?? '').toString(),
     );
+    final checkinMethod =
+        (_checkinConfig['method'] ?? 'reception').toString().toLowerCase();
+    final showRoomAccessSection =
+        checkinMethod == 'smart_lock' || checkinMethod == 'lockbox';
+    final roomAccessCodeCtrl = TextEditingController(
+      text: (target?['access_code'] ?? '').toString(),
+    );
+    final roomLockboxCodeCtrl = TextEditingController(
+      text: (target?['lockbox_code'] ?? '').toString(),
+    );
+    final roomLockboxLocCtrl = TextEditingController(
+      text: (target?['lockbox_location'] ?? '').toString(),
+    );
 
     int maxGuests =
         (target?['max_guests'] as num?)?.toInt() ?? _defaultCapacity(unitMode);
@@ -1416,6 +1429,93 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                             ),
                             const SizedBox(height: 16),
 
+                            if (showRoomAccessSection) ...[
+                              Container(
+                                padding: const EdgeInsets.all(14),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF00E5FF)
+                                      .withValues(alpha: 0.06),
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: const Color(0xFF00E5FF)
+                                        .withValues(alpha: 0.22),
+                                  ),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        const HugeIcon(
+                                          icon: HugeIcons.strokeRoundedKey01,
+                                          size: 16,
+                                          color: Color(0xFF00E5FF),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            'stay_rooms.room_access_section_title'
+                                                .tr(),
+                                            style: const TextStyle(
+                                              color: Color(0xFF00E5FF),
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'stay_rooms.room_access_section_hint'
+                                          .tr(),
+                                      style: const TextStyle(
+                                        color: Colors.white60,
+                                        fontSize: 11,
+                                        height: 1.35,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    if (checkinMethod == 'smart_lock') ...[
+                                      _fieldLabel(
+                                        'checkin_guide.access_code_label'.tr(),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      _buildDarkInput(
+                                        controller: roomAccessCodeCtrl,
+                                        hint:
+                                            'checkin_guide.access_code_hint'
+                                                .tr(),
+                                      ),
+                                    ] else if (checkinMethod == 'lockbox') ...[
+                                      _fieldLabel(
+                                        'checkin_guide.lockbox_code_label'.tr(),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      _buildDarkInput(
+                                        controller: roomLockboxCodeCtrl,
+                                        hint:
+                                            'checkin_guide.lockbox_code_hint'
+                                                .tr(),
+                                      ),
+                                      const SizedBox(height: 10),
+                                      _fieldLabel(
+                                        'checkin_guide.lockbox_loc_label'.tr(),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      _buildDarkInput(
+                                        controller: roomLockboxLocCtrl,
+                                        hint:
+                                            'checkin_guide.lockbox_loc_hint'
+                                                .tr(),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                            ],
+
                             _fieldLabel('stay_rooms.field_desc'.tr()),
                             const SizedBox(height: 6),
                             _buildDarkInput(
@@ -1458,6 +1558,12 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                               target!['modules'] as Map,
                                             )
                                           : <String, dynamic>{};
+                                  final cleanRoomPin =
+                                      roomAccessCodeCtrl.text.trim();
+                                  final cleanRoomLockbox =
+                                      roomLockboxCodeCtrl.text.trim();
+                                  final cleanRoomLockboxLoc =
+                                      roomLockboxLocCtrl.text.trim();
                                   Navigator.pop(ctx, {
                                     'id': target?['id']?.toString() ??
                                         'room_${DateTime.now().millisecondsSinceEpoch}',
@@ -1481,6 +1587,12 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                     'check_out_time': checkOutTime,
                                     'amenities': selectedAmenities.toList(),
                                     'modules': existingModules,
+                                    if (cleanRoomPin.isNotEmpty)
+                                      'access_code': cleanRoomPin,
+                                    if (cleanRoomLockbox.isNotEmpty)
+                                      'lockbox_code': cleanRoomLockbox,
+                                    if (cleanRoomLockboxLoc.isNotEmpty)
+                                      'lockbox_location': cleanRoomLockboxLoc,
                                     if (imageUrl.isNotEmpty)
                                       'image_url': imageUrl,
                                     if (descCtrl.text.trim().isNotEmpty)
@@ -1517,6 +1629,9 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     nightRateCtrl.dispose();
     weekendRateCtrl.dispose();
     descCtrl.dispose();
+    roomAccessCodeCtrl.dispose();
+    roomLockboxCodeCtrl.dispose();
+    roomLockboxLocCtrl.dispose();
 
     if (saved == null) return;
     final updated = _rooms.map((c) => Map<String, dynamic>.from(c)).toList();
@@ -2751,6 +2866,9 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                 ),
               for (final ak in amenities.take(3))
                 chip(_profile.amenityLabelKey(ak).tr(), Colors.white70),
+              if ((r['access_code']?.toString().trim().isNotEmpty ?? false) ||
+                  (r['lockbox_code']?.toString().trim().isNotEmpty ?? false))
+                chip('stay_rooms.custom_pin_badge'.tr(), const Color(0xFF00E5FF)),
               if (!isActive)
                 chip('stay_rooms.badge_maintenance'.tr(), Colors.redAccent),
             ],

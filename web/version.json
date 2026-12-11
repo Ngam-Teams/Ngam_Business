@@ -1,6 +1,6 @@
 {
-  "version": "1.0.207",
-  "build_number": 187,
-  "released_at": "2026-12-10T17:55:00Z",
-  "changelog": "Laksanakan Model Pendapatan Hibrid Ngam: Starter RM0/bln (3.5% komisen payout, RM0 caj tersembunyi pelanggan) dan Pro/Enterprise (0% komisen payout) dalam PlatformFeeConfig, Payouts & Pelan Langganan"
+  "version": "1.0.208",
+  "build_number": 188,
+  "released_at": "2026-12-11T04:12:34Z",
+  "changelog": "Tambah medan Kod Akses / Lockbox khusus setiap bilik (auto muncul bila Smart Lock atau Lockbox diaktifkan) beserta lencana PIN Khas pada kad bilik"
 }
