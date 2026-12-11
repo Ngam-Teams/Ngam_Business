@@ -278,7 +278,16 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
 
   Future<void> _saveProfile() async {
     if (!_formKey.currentState!.validate()) {
-      showGlassToast(context, 'business_profile.business_name_required'.tr(), isError: true);
+      final msg = _nameController.text.trim().isEmpty
+          ? 'business_profile.business_name_required'.tr()
+          : (_phoneController.text.trim().isEmpty
+              ? 'business_profile.phone_required'.tr()
+              : 'business_profile.address_required'.tr());
+      showGlassToast(context, msg, isError: true);
+      return;
+    }
+    if (_latitude == null || _longitude == null) {
+      showGlassToast(context, 'business_profile.map_pin_required'.tr(), isError: true);
       return;
     }
 
@@ -555,7 +564,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                         ),
                         const SizedBox(height: 16),
                         _buildCardContainer([
-                          // Business Name (Unlocked & Editable)
+                          // Business Name (Required)
                           _buildTextField(
                             label: 'business_profile.business_name_label'.tr(),
                             controller: _nameController,
@@ -575,30 +584,57 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
 
                           const SizedBox(height: 16),
 
-                          // Industry Selector (fnb, barber, retail, services)
+                          // Industry Selector (fnb, barber, retail, services, stay)
                           _buildIndustrySelector(),
 
-                          const SizedBox(height: 16),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _buildTextField(
-                                  label: 'business_profile.ssm_label'.tr(),
-                                  controller: _regNoController,
-                                  icon: HugeIcons.strokeRoundedBuilding03,
-                                  hint: 'business_profile.ssm_hint'.tr(),
+                          const SizedBox(height: 10),
+                          Theme(
+                            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                            child: ExpansionTile(
+                              tilePadding: EdgeInsets.zero,
+                              childrenPadding: const EdgeInsets.only(top: 10),
+                              iconColor: Colors.white54,
+                              collapsedIconColor: Colors.white54,
+                              title: Text(
+                                'business_profile.optional_details_title'.tr(),
+                                style: const TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: _buildTextField(
-                                  label: 'business_profile.sst_label'.tr(),
-                                  controller: _sstNoController,
-                                  icon: HugeIcons.strokeRoundedInvoice01,
-                                  hint: 'business_profile.sst_hint'.tr(),
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: _buildTextField(
+                                        label: 'business_profile.ssm_label'.tr(),
+                                        controller: _regNoController,
+                                        icon: HugeIcons.strokeRoundedBuilding03,
+                                        hint: 'business_profile.ssm_hint'.tr(),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 14),
+                                    Expanded(
+                                      child: _buildTextField(
+                                        label: 'business_profile.sst_label'.tr(),
+                                        controller: _sstNoController,
+                                        icon: HugeIcons.strokeRoundedInvoice01,
+                                        hint: 'business_profile.sst_hint'.tr(),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                            ],
+                                const SizedBox(height: 14),
+                                _buildTextField(
+                                  label: 'business_profile.website_label'.tr(),
+                                  controller: _websiteController,
+                                  icon: HugeIcons.strokeRoundedGlobe02,
+                                  keyboardType: TextInputType.url,
+                                  hint: 'business_profile.website_hint'.tr(),
+                                ),
+                              ],
+                            ),
                           ),
                         ]),
 
@@ -613,11 +649,17 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                         const SizedBox(height: 16),
                         _buildCardContainer([
                           _buildTextField(
-                            label: 'business_profile.phone_label'.tr(),
+                            label: '${'business_profile.phone_label'.tr()} *',
                             controller: _phoneController,
                             icon: HugeIcons.strokeRoundedCall02,
                             keyboardType: TextInputType.phone,
                             hint: 'business_profile.phone_hint'.tr(),
+                            validator: (val) {
+                              if (val == null || val.trim().isEmpty) {
+                                return 'business_profile.phone_required'.tr();
+                              }
+                              return null;
+                            },
                           ),
                           const SizedBox(height: 16),
                           _buildTextField(
@@ -627,21 +669,13 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                             keyboardType: TextInputType.emailAddress,
                             hint: 'business_profile.email_hint'.tr(),
                           ),
-                          const SizedBox(height: 16),
-                          _buildTextField(
-                            label: 'business_profile.website_label'.tr(),
-                            controller: _websiteController,
-                            icon: HugeIcons.strokeRoundedGlobe02,
-                            keyboardType: TextInputType.url,
-                            hint: 'business_profile.website_hint'.tr(),
-                          ),
                         ]),
 
                         const SizedBox(height: 28),
 
                         // Section 3: Physical Address & Map Location Pin
                         _buildSectionHeader(
-                          title: 'business_profile.location_title'.tr(),
+                          title: '${'business_profile.location_title'.tr()} *',
                           subtitle: 'business_profile.location_subtitle'.tr(),
                           icon: HugeIcons.strokeRoundedLocation01,
                         ),
@@ -650,10 +684,16 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                           _buildGoogleMapsImportBox(),
                           const SizedBox(height: 16),
                           _buildTextField(
-                            label: 'business_profile.street_label'.tr(),
+                            label: '${'business_profile.street_label'.tr()} *',
                             controller: _addressLineController,
                             icon: HugeIcons.strokeRoundedLocation01,
                             hint: 'business_profile.street_hint'.tr(),
+                            validator: (val) {
+                              if (val == null || val.trim().isEmpty) {
+                                return 'business_profile.address_required'.tr();
+                              }
+                              return null;
+                            },
                           ),
                           const SizedBox(height: 16),
                           Row(
@@ -681,22 +721,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                             ],
                           ),
                           const SizedBox(height: 16),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _buildStateDropdown(),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: _buildTextField(
-                                  label: 'business_profile.country_label'.tr(),
-                                  controller: _countryController,
-                                  icon: HugeIcons.strokeRoundedGlobal,
-                                  hint: 'business_profile.country_default'.tr(),
-                                ),
-                              ),
-                            ],
-                          ),
+                          _buildStateDropdown(),
                           const SizedBox(height: 20),
                           const Divider(color: Color(0x1AFFFFFF), height: 1),
                           const SizedBox(height: 16),

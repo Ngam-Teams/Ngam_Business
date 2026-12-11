@@ -1,6 +1,6 @@
 {
-  "version": "1.0.213",
-  "build_number": 193,
-  "released_at": "2026-12-11T10:15:32Z",
-  "changelog": "Kemas kini sepanduk Tetapkan Kedai Anda di Ringkasan (umum untuk semua maklumat wajib: nama, telefon, alamat & lokasi peta) beserta terjemahan penuh butang Lengkapkan Maklumat"
+  "version": "1.0.214",
+  "build_number": 194,
+  "released_at": "2026-12-11T10:24:44Z",
+  "changelog": "Perkemas halaman Profil Perniagaan: tanda & sahkan medan wajib (*), buang medan Negara bertindih, dan susun SSM/SST/Laman Web dalam seksyen boleh kembang Maklumat Tambahan"
 }
