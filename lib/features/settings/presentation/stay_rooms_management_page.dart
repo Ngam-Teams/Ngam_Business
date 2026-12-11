@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:http/http.dart' as http;
 import 'package:hugeicons/hugeicons.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -3292,6 +3293,55 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
       return count;
     }
 
+    final icalCtrl = TextEditingController(
+      text: (room['ical_url'] ?? '').toString().trim(),
+    );
+    bool isSyncingIcal = false;
+
+    List<Map<String, dynamic>> parseIcalRanges(String icsBody) {
+      final out = <Map<String, dynamic>>[];
+      final lines = icsBody.replaceAll('\r\n', '\n').split('\n');
+      String? curStart;
+      String? curEnd;
+      bool inEvent = false;
+      String? toIso(String raw) {
+        final m = RegExp(r'(\d{4})(\d{2})(\d{2})').firstMatch(raw);
+        if (m == null) return null;
+        return '${m.group(1)}-${m.group(2)}-${m.group(3)}';
+      }
+      final todayIso = fmtIso(DateTime.now());
+      for (final rawLine in lines) {
+        final line = rawLine.trim();
+        if (line == 'BEGIN:VEVENT') {
+          inEvent = true;
+          curStart = null;
+          curEnd = null;
+        } else if (line == 'END:VEVENT') {
+          if (inEvent && curStart != null) {
+            final endIso = curEnd ?? curStart;
+            if (endIso.compareTo(todayIso) >= 0) {
+              out.add({
+                'start': curStart,
+                'end': endIso,
+                'units': 1,
+                'source': 'ical',
+              });
+            }
+          }
+          inEvent = false;
+        } else if (inEvent) {
+          if (line.startsWith('DTSTART')) {
+            final idx = line.indexOf(':');
+            if (idx > 0) curStart = toIso(line.substring(idx + 1));
+          } else if (line.startsWith('DTEND')) {
+            final idx = line.indexOf(':');
+            if (idx > 0) curEnd = toIso(line.substring(idx + 1));
+          }
+        }
+      }
+      return out;
+    }
+
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -3299,9 +3349,13 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModal) {
-            return Container(
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(ctx).viewInsets.bottom,
+              ),
+              child: Container(
               constraints: BoxConstraints(
-                maxHeight: MediaQuery.of(ctx).size.height * 0.78,
+                maxHeight: MediaQuery.of(ctx).size.height * 0.85,
               ),
               decoration: BoxDecoration(
                 color: _cardDark,
@@ -3346,7 +3400,125 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                         height: 1.35,
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
+                    // iCal Auto-Sync Card
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF00E5FF).withValues(alpha: 0.06),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: const Color(0xFF00E5FF).withValues(alpha: 0.22),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'stay_rooms.ical_sync_title'.tr(),
+                            style: const TextStyle(
+                              color: Color(0xFF00E5FF),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          _buildDarkInput(
+                            controller: icalCtrl,
+                            hint: 'stay_rooms.ical_url_hint'.tr(),
+                          ),
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 40,
+                            child: ElevatedButton.icon(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF0EA5E9),
+                                foregroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              onPressed: isSyncingIcal
+                                  ? null
+                                  : () async {
+                                      final urlStr = icalCtrl.text.trim();
+                                      final uri = Uri.tryParse(urlStr);
+                                      if (uri == null || !uri.hasScheme) {
+                                        showGlassToast(
+                                          ctx,
+                                          'stay_rooms.ical_sync_failed'.tr(),
+                                          isError: true,
+                                        );
+                                        return;
+                                      }
+                                      setModal(() => isSyncingIcal = true);
+                                      try {
+                                        final resp = await http
+                                            .get(uri)
+                                            .timeout(const Duration(seconds: 12));
+                                        if (resp.statusCode != 200) {
+                                          throw Exception('HTTP ${resp.statusCode}');
+                                        }
+                                        final parsed = parseIcalRanges(resp.body);
+                                        setModal(() {
+                                          ranges.removeWhere((r) => r['source'] == 'ical');
+                                          ranges.addAll(parsed);
+                                        });
+                                        final updated = _rooms
+                                            .map((c) => Map<String, dynamic>.from(c))
+                                            .toList();
+                                        updated[roomIndex]['ical_url'] = urlStr;
+                                        updated[roomIndex]['blocked_dates'] =
+                                            List<Map<String, dynamic>>.from(ranges);
+                                        await _persistRooms(updated);
+                                        if (ctx.mounted) {
+                                          showGlassToast(
+                                            ctx,
+                                            'stay_rooms.ical_sync_success'
+                                                .tr(args: ['${parsed.length}']),
+                                          );
+                                        }
+                                      } catch (_) {
+                                        if (ctx.mounted) {
+                                          showGlassToast(
+                                            ctx,
+                                            'stay_rooms.ical_sync_failed'.tr(),
+                                            isError: true,
+                                          );
+                                        }
+                                      } finally {
+                                        if (ctx.mounted) {
+                                          setModal(() => isSyncingIcal = false);
+                                        }
+                                      }
+                                    },
+                              icon: isSyncingIcal
+                                  ? const SizedBox(
+                                      width: 15,
+                                      height: 15,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : const HugeIcon(
+                                      icon: HugeIcons.strokeRoundedRefresh,
+                                      size: 16,
+                                    ),
+                              label: Text(
+                                'stay_rooms.ical_sync_btn'.tr(),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 12.5,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     SizedBox(
                       width: double.infinity,
                       height: 46,
@@ -3524,10 +3696,12 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                   ],
                 ),
               ),
+              ),
             );
           },
         );
       },
     );
+    icalCtrl.dispose();
   }
 }

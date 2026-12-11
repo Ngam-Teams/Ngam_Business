@@ -1,6 +1,6 @@
 {
-  "version": "1.0.211",
-  "build_number": 191,
-  "released_at": "2026-12-11T09:38:21Z",
-  "changelog": "Hadkan Sekat Tarikh (Block Dates) mengikut bilangan unit sebenar bilik (tak boleh sekat lebih daripada jumlah unit) beserta paparan baki unit kosong secara langsung"
+  "version": "1.0.212",
+  "build_number": 192,
+  "released_at": "2026-12-11T10:06:56Z",
+  "changelog": "Tambah iCal Auto-Sync (.ics untuk Airbnb/Agoda/Booking.com) dalam Sekat Tarikh dan butang Tukar Bilik / PIN manual terus dalam butiran tempahan"
 }

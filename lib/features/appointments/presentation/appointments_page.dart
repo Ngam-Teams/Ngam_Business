@@ -944,6 +944,108 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
     }
   }
 
+  Future<void> _openChangeRoomDialog(Map<String, dynamic> appt) async {
+    final bookingId = appt['id']?.toString() ?? '';
+    if (bookingId.isEmpty) return;
+    final rawMeta = appt['raw_metadata'] is Map
+        ? Map<String, dynamic>.from(appt['raw_metadata'] as Map)
+        : (appt['booking_metadata'] is Map
+            ? Map<String, dynamic>.from(appt['booking_metadata'] as Map)
+            : <String, dynamic>{});
+    final roomCtrl = TextEditingController(
+      text: (rawMeta['checkin_room_no'] ?? '').toString().trim(),
+    );
+    final pinCtrl = TextEditingController(
+      text: (rawMeta['checkin_access_code'] ?? '').toString().trim(),
+    );
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dCtx) => AlertDialog(
+        backgroundColor: const Color(0xFF161922),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          'stay_rooms.change_room_title'.tr(),
+          style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: roomCtrl,
+              style: const TextStyle(color: Colors.white),
+              decoration: InputDecoration(
+                hintText: 'stay_rooms.change_room_hint'.tr(),
+                hintStyle: const TextStyle(color: Colors.white38),
+                filled: true,
+                fillColor: Colors.white.withValues(alpha: 0.06),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: pinCtrl,
+              style: const TextStyle(color: Colors.white),
+              decoration: InputDecoration(
+                hintText: 'stay_rooms.change_room_pin_hint'.tr(),
+                hintStyle: const TextStyle(color: Colors.white38),
+                filled: true,
+                fillColor: Colors.white.withValues(alpha: 0.06),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dCtx, false),
+            child: Text('common.cancel'.tr()),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dCtx, true),
+            child: Text('stay_rooms.save_changes_btn'.tr()),
+          ),
+        ],
+      ),
+    );
+    final newRoom = roomCtrl.text.trim();
+    final newPin = pinCtrl.text.trim();
+    roomCtrl.dispose();
+    pinCtrl.dispose();
+    if (saved != true) return;
+
+    final updatedMeta = Map<String, dynamic>.from(rawMeta);
+    if (newRoom.isNotEmpty) {
+      updatedMeta['checkin_room_no'] = newRoom;
+    } else {
+      updatedMeta.remove('checkin_room_no');
+    }
+    if (newPin.isNotEmpty) {
+      updatedMeta['checkin_access_code'] = newPin;
+    } else {
+      updatedMeta.remove('checkin_access_code');
+    }
+    try {
+      await Supabase.instance.client
+          .from('bookings')
+          .update({'booking_metadata': updatedMeta})
+          .eq('id', bookingId);
+      appt['raw_metadata'] = updatedMeta;
+      appt['booking_metadata'] = updatedMeta;
+      if (mounted) {
+        showGlassToast(context, 'stay_rooms.change_room_saved'.tr());
+        setState(() {});
+      }
+    } catch (e) {
+      debugPrint('[AppointmentsPage] change room error: $e');
+    }
+  }
+
   void _showBookingDetailsModal(Map<String, dynamic> appt) {
     showGlassModalBottomSheet(
       context: context,
@@ -1290,6 +1392,48 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                       ),
                     ),
                   ],
+
+                  ...() {
+                    final rMeta = appt['raw_metadata'] is Map
+                        ? appt['raw_metadata'] as Map
+                        : (appt['booking_metadata'] is Map
+                            ? appt['booking_metadata'] as Map
+                            : const {});
+                    final isStay = rMeta['room_id'] != null ||
+                        rMeta['room_name'] != null ||
+                        rMeta['nights_count'] != null;
+                    if (!isStay) return const <Widget>[];
+                    final assignedNo = (rMeta['checkin_room_no'] ?? '').toString().trim();
+                    return <Widget>[
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFF00E5FF),
+                            side: BorderSide(
+                              color: const Color(0xFF00E5FF).withValues(alpha: 0.45),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          onPressed: () {
+                            Navigator.pop(modalCtx);
+                            _openChangeRoomDialog(appt);
+                          },
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedKey01, size: 17),
+                          label: Text(
+                            assignedNo.isNotEmpty
+                                ? '${'stay_rooms.change_room_btn'.tr()} ($assignedNo)'
+                                : 'stay_rooms.change_room_btn'.tr(),
+                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                          ),
+                        ),
+                      ),
+                    ];
+                  }(),
 
                   const SizedBox(height: 20),
 
