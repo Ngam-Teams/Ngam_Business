@@ -1,8 +1,8 @@
 {
-  "version": "1.0.216",
-  "build_number": 196,
-  "released_at": "2026-12-11T11:09:42Z",
+  "version": "1.0.217",
+  "build_number": 197,
+  "released_at": "2026-12-11T11:59:05Z",
   "changelog": [
-    "Baiki banner Tetapkan Kedai Anda masih muncul walaupun maklumat wajib dah diisi"
+    "Tambah Pengesahan Identiti (KYC): IC atau SSM dengan dokumen peribadi selamat"
   ]
 }

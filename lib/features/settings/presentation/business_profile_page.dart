@@ -13,6 +13,7 @@ import 'package:latlong2/latlong.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../../widgets/map_picker_screen.dart';
 import '../data/business_service.dart';
+import 'business_kyc_page.dart';
 import '../models/business_type_catalog.dart';
 import '../../../widgets/glass_nav_button.dart';
 
@@ -636,6 +637,20 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                               ],
                             ),
                           ),
+                          if (_businessId != null) ...[
+                            const SizedBox(height: 10),
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(Icons.verified_user_outlined, color: Color(0xFFFFC400)),
+                              title: Text('kyc.entry_title'.tr(),
+                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                              subtitle: Text('kyc.entry_sub'.tr(),
+                                  style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                              trailing: const Icon(Icons.chevron_right, color: Colors.white54),
+                              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                                  builder: (_) => BusinessKycPage(businessId: _businessId!))),
+                            ),
+                          ],
                         ]),
 
                         const SizedBox(height: 28),
