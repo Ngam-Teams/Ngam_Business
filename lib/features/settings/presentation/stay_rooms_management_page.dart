@@ -457,18 +457,22 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                         label: 'checkin_guide.main_entrance_code_label'.tr(),
                         hint: 'checkin_guide.main_entrance_code_hint'.tr(),
                       ),
-                      const SizedBox(height: 12),
-                      _checkinField(
-                        controller: codeCtrl,
-                        label: 'checkin_guide.access_code_label'.tr(),
-                        hint: 'checkin_guide.access_code_hint'.tr(),
-                      ),
-                      const SizedBox(height: 12),
-                      _checkinField(
-                        controller: lockboxCodeCtrl,
-                        label: 'checkin_guide.lockbox_code_label'.tr(),
-                        hint: 'checkin_guide.lockbox_code_hint'.tr(),
-                      ),
+                      if (method == 'smart_lock') ...[
+                        const SizedBox(height: 12),
+                        _checkinField(
+                          controller: codeCtrl,
+                          label: 'checkin_guide.access_code_label'.tr(),
+                          hint: 'checkin_guide.access_code_hint'.tr(),
+                        ),
+                      ],
+                      if (method == 'lockbox') ...[
+                        const SizedBox(height: 12),
+                        _checkinField(
+                          controller: lockboxCodeCtrl,
+                          label: 'checkin_guide.lockbox_code_label'.tr(),
+                          hint: 'checkin_guide.lockbox_code_hint'.tr(),
+                        ),
+                      ],
                     ],
                     const SizedBox(height: 14),
                     Text(
@@ -866,17 +870,6 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     );
     final checkinMethod =
         (_checkinConfig['method'] ?? 'reception').toString().toLowerCase();
-    final showRoomAccessSection =
-        checkinMethod == 'smart_lock' || checkinMethod == 'lockbox';
-    final roomAccessCodeCtrl = TextEditingController(
-      text: (target?['access_code'] ?? '').toString(),
-    );
-    final roomLockboxCodeCtrl = TextEditingController(
-      text: (target?['lockbox_code'] ?? '').toString(),
-    );
-    final roomLockboxLocCtrl = TextEditingController(
-      text: (target?['lockbox_location'] ?? '').toString(),
-    );
 
     int maxGuests =
         (target?['max_guests'] as num?)?.toInt() ?? _defaultCapacity(unitMode);
@@ -890,6 +883,48 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
         : 0;
     int unitsCount =
         (target?['units_count'] as num?)?.toInt() ?? _defaultUnitsCount(unitMode);
+
+    final List<Map<String, dynamic>> rawExistingUnits =
+        target?['unit_list'] is List
+            ? (target!['unit_list'] as List)
+                .whereType<Map>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList()
+            : <Map<String, dynamic>>[];
+    final List<Map<String, dynamic>> unitDrafts = [];
+    void syncUnitDrafts(int count) {
+      final safeCount = count.clamp(1, 99);
+      while (unitDrafts.length < safeCount) {
+        final idx = unitDrafts.length;
+        final existing = idx < rawExistingUnits.length ? rawExistingUnits[idx] : null;
+        final legacyPin = idx == 0 ? (target?['access_code'] ?? '').toString() : '';
+        final legacyLockbox = idx == 0 ? (target?['lockbox_code'] ?? '').toString() : '';
+        final legacyLockboxLoc = idx == 0 ? (target?['lockbox_location'] ?? '').toString() : '';
+        unitDrafts.add({
+          'unit_no_ctrl': TextEditingController(
+            text: (existing?['unit_no'] ?? '').toString(),
+          ),
+          'pin_ctrl': TextEditingController(
+            text: (existing?['pin'] ?? legacyPin).toString(),
+          ),
+          'lockbox_ctrl': TextEditingController(
+            text: (existing?['lockbox_code'] ?? legacyLockbox).toString(),
+          ),
+          'lockbox_loc_ctrl': TextEditingController(
+            text: (existing?['lockbox_location'] ?? legacyLockboxLoc).toString(),
+          ),
+          'status': (existing?['status'] ?? 'available').toString(),
+        });
+      }
+      while (unitDrafts.length > safeCount) {
+        final removed = unitDrafts.removeLast();
+        (removed['unit_no_ctrl'] as TextEditingController).dispose();
+        (removed['pin_ctrl'] as TextEditingController).dispose();
+        (removed['lockbox_ctrl'] as TextEditingController).dispose();
+        (removed['lockbox_loc_ctrl'] as TextEditingController).dispose();
+      }
+    }
+    syncUnitDrafts(unitsCount);
     String checkInTime =
         (target?['check_in_time'] ?? '15:00').toString().trim();
     String checkOutTime =
@@ -1373,8 +1408,10 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                               value: unitsCount,
                               min: 1,
                               max: 99,
-                              onChanged: (v) =>
-                                  setModalState(() => unitsCount = v),
+                              onChanged: (v) => setModalState(() {
+                                unitsCount = v;
+                                syncUnitDrafts(v);
+                              }),
                             ),
                             const SizedBox(height: 18),
 
@@ -1429,92 +1466,219 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                             ),
                             const SizedBox(height: 16),
 
-                            if (showRoomAccessSection) ...[
-                              Container(
-                                padding: const EdgeInsets.all(14),
-                                decoration: BoxDecoration(
+                            Container(
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF00E5FF)
+                                    .withValues(alpha: 0.06),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
                                   color: const Color(0xFF00E5FF)
-                                      .withValues(alpha: 0.06),
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(
-                                    color: const Color(0xFF00E5FF)
-                                        .withValues(alpha: 0.22),
-                                  ),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        const HugeIcon(
-                                          icon: HugeIcons.strokeRoundedKey01,
-                                          size: 16,
-                                          color: Color(0xFF00E5FF),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Expanded(
-                                          child: Text(
-                                            'stay_rooms.room_access_section_title'
-                                                .tr(),
-                                            style: const TextStyle(
-                                              color: Color(0xFF00E5FF),
-                                              fontSize: 12.5,
-                                              fontWeight: FontWeight.w800,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      'stay_rooms.room_access_section_hint'
-                                          .tr(),
-                                      style: const TextStyle(
-                                        color: Colors.white60,
-                                        fontSize: 11,
-                                        height: 1.35,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 12),
-                                    if (checkinMethod == 'smart_lock') ...[
-                                      _fieldLabel(
-                                        'checkin_guide.access_code_label'.tr(),
-                                      ),
-                                      const SizedBox(height: 6),
-                                      _buildDarkInput(
-                                        controller: roomAccessCodeCtrl,
-                                        hint:
-                                            'checkin_guide.access_code_hint'
-                                                .tr(),
-                                      ),
-                                    ] else if (checkinMethod == 'lockbox') ...[
-                                      _fieldLabel(
-                                        'checkin_guide.lockbox_code_label'.tr(),
-                                      ),
-                                      const SizedBox(height: 6),
-                                      _buildDarkInput(
-                                        controller: roomLockboxCodeCtrl,
-                                        hint:
-                                            'checkin_guide.lockbox_code_hint'
-                                                .tr(),
-                                      ),
-                                      const SizedBox(height: 10),
-                                      _fieldLabel(
-                                        'checkin_guide.lockbox_loc_label'.tr(),
-                                      ),
-                                      const SizedBox(height: 6),
-                                      _buildDarkInput(
-                                        controller: roomLockboxLocCtrl,
-                                        hint:
-                                            'checkin_guide.lockbox_loc_hint'
-                                                .tr(),
-                                      ),
-                                    ],
-                                  ],
+                                      .withValues(alpha: 0.22),
                                 ),
                               ),
-                              const SizedBox(height: 16),
-                            ],
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      const HugeIcon(
+                                        icon: HugeIcons.strokeRoundedKey01,
+                                        size: 16,
+                                        color: Color(0xFF00E5FF),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          'stay_rooms.unit_list_title'.tr(),
+                                          style: const TextStyle(
+                                            color: Color(0xFF00E5FF),
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'stay_rooms.unit_list_hint'.tr(),
+                                    style: const TextStyle(
+                                      color: Colors.white60,
+                                      fontSize: 11,
+                                      height: 1.35,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  ...List.generate(unitDrafts.length, (uIdx) {
+                                    final draft = unitDrafts[uIdx];
+                                    final uStatus =
+                                        (draft['status'] ?? 'available')
+                                            .toString();
+                                    final statusOptions = <(String, String, Color)>[
+                                      (
+                                        'available',
+                                        'stay_rooms.unit_status_available'.tr(),
+                                        const Color(0xFF22C55E),
+                                      ),
+                                      (
+                                        'cleaning',
+                                        'stay_rooms.unit_status_cleaning'.tr(),
+                                        const Color(0xFFF59E0B),
+                                      ),
+                                      (
+                                        'maintenance',
+                                        'stay_rooms.unit_status_maintenance'
+                                            .tr(),
+                                        const Color(0xFFEF4444),
+                                      ),
+                                    ];
+                                    return Container(
+                                      margin: EdgeInsets.only(
+                                        bottom:
+                                            uIdx < unitDrafts.length - 1 ? 10 : 0,
+                                      ),
+                                      padding: const EdgeInsets.all(11),
+                                      decoration: BoxDecoration(
+                                        color:
+                                            Colors.white.withValues(alpha: 0.04),
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.08),
+                                        ),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                  horizontal: 8,
+                                                  vertical: 3,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color: _accent
+                                                      .withValues(alpha: 0.18),
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                ),
+                                                child: Text(
+                                                  '#${uIdx + 1}',
+                                                  style: const TextStyle(
+                                                    color: _accentSoft,
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w800,
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Expanded(
+                                                child: Wrap(
+                                                  spacing: 5,
+                                                  runSpacing: 5,
+                                                  alignment: WrapAlignment.end,
+                                                  children:
+                                                      statusOptions.map((opt) {
+                                                    final active =
+                                                        uStatus == opt.$1;
+                                                    return GestureDetector(
+                                                      onTap: () =>
+                                                          setModalState(() {
+                                                        draft['status'] = opt.$1;
+                                                      }),
+                                                      child: Container(
+                                                        padding: const EdgeInsets
+                                                            .symmetric(
+                                                          horizontal: 8,
+                                                          vertical: 4,
+                                                        ),
+                                                        decoration:
+                                                            BoxDecoration(
+                                                          color: active
+                                                              ? opt.$3.withValues(
+                                                                  alpha: 0.22,
+                                                                )
+                                                              : Colors.white
+                                                                  .withValues(
+                                                                  alpha: 0.05,
+                                                                ),
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(8),
+                                                          border: Border.all(
+                                                            color: active
+                                                                ? opt.$3
+                                                                : Colors.white
+                                                                    .withValues(
+                                                                    alpha: 0.1,
+                                                                  ),
+                                                          ),
+                                                        ),
+                                                        child: Text(
+                                                          opt.$2,
+                                                          style: TextStyle(
+                                                            color: active
+                                                                ? opt.$3
+                                                                : Colors
+                                                                    .white60,
+                                                            fontSize: 10.5,
+                                                            fontWeight:
+                                                                FontWeight.w700,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    );
+                                                  }).toList(),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 8),
+                                          _buildDarkInput(
+                                            controller: draft['unit_no_ctrl']
+                                                as TextEditingController,
+                                            hint: 'stay_rooms.unit_no_hint'.tr(),
+                                          ),
+                                          if (checkinMethod == 'smart_lock') ...[
+                                            const SizedBox(height: 8),
+                                            _buildDarkInput(
+                                              controller: draft['pin_ctrl']
+                                                  as TextEditingController,
+                                              hint:
+                                                  'stay_rooms.unit_pin_hint'.tr(),
+                                            ),
+                                          ] else if (checkinMethod ==
+                                              'lockbox') ...[
+                                            const SizedBox(height: 8),
+                                            _buildDarkInput(
+                                              controller: draft['lockbox_ctrl']
+                                                  as TextEditingController,
+                                              hint:
+                                                  'stay_rooms.unit_lockbox_hint'
+                                                      .tr(),
+                                            ),
+                                            const SizedBox(height: 8),
+                                            _buildDarkInput(
+                                              controller:
+                                                  draft['lockbox_loc_ctrl']
+                                                      as TextEditingController,
+                                              hint:
+                                                  'stay_rooms.unit_lockbox_loc_hint'
+                                                      .tr(),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                    );
+                                  }),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 16),
 
                             _fieldLabel('stay_rooms.field_desc'.tr()),
                             const SizedBox(height: 6),
@@ -1558,12 +1722,46 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                               target!['modules'] as Map,
                                             )
                                           : <String, dynamic>{};
-                                  final cleanRoomPin =
-                                      roomAccessCodeCtrl.text.trim();
-                                  final cleanRoomLockbox =
-                                      roomLockboxCodeCtrl.text.trim();
-                                  final cleanRoomLockboxLoc =
-                                      roomLockboxLocCtrl.text.trim();
+                                  final builtUnitList = unitDrafts.map((d) {
+                                    final uNo =
+                                        (d['unit_no_ctrl'] as TextEditingController)
+                                            .text
+                                            .trim();
+                                    final uPin =
+                                        (d['pin_ctrl'] as TextEditingController)
+                                            .text
+                                            .trim();
+                                    final uLb = (d['lockbox_ctrl']
+                                            as TextEditingController)
+                                        .text
+                                        .trim();
+                                    final uLbLoc = (d['lockbox_loc_ctrl']
+                                            as TextEditingController)
+                                        .text
+                                        .trim();
+                                    return <String, dynamic>{
+                                      'unit_no': uNo,
+                                      'status': (d['status'] ?? 'available')
+                                          .toString(),
+                                      if (uPin.isNotEmpty) 'pin': uPin,
+                                      if (uLb.isNotEmpty) 'lockbox_code': uLb,
+                                      if (uLbLoc.isNotEmpty)
+                                        'lockbox_location': uLbLoc,
+                                    };
+                                  }).toList();
+                                  final firstUnit = builtUnitList.isNotEmpty
+                                      ? builtUnitList.first
+                                      : const <String, dynamic>{};
+                                  final firstPin =
+                                      (firstUnit['pin'] ?? '').toString().trim();
+                                  final firstLb =
+                                      (firstUnit['lockbox_code'] ?? '')
+                                          .toString()
+                                          .trim();
+                                  final firstLbLoc =
+                                      (firstUnit['lockbox_location'] ?? '')
+                                          .toString()
+                                          .trim();
                                   Navigator.pop(ctx, {
                                     'id': target?['id']?.toString() ??
                                         'room_${DateTime.now().millisecondsSinceEpoch}',
@@ -1583,16 +1781,17 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                             ? bathrooms
                                             : 0,
                                     'units_count': unitsCount,
+                                    'unit_list': builtUnitList,
                                     'check_in_time': checkInTime,
                                     'check_out_time': checkOutTime,
                                     'amenities': selectedAmenities.toList(),
                                     'modules': existingModules,
-                                    if (cleanRoomPin.isNotEmpty)
-                                      'access_code': cleanRoomPin,
-                                    if (cleanRoomLockbox.isNotEmpty)
-                                      'lockbox_code': cleanRoomLockbox,
-                                    if (cleanRoomLockboxLoc.isNotEmpty)
-                                      'lockbox_location': cleanRoomLockboxLoc,
+                                    if (firstPin.isNotEmpty)
+                                      'access_code': firstPin,
+                                    if (firstLb.isNotEmpty)
+                                      'lockbox_code': firstLb,
+                                    if (firstLbLoc.isNotEmpty)
+                                      'lockbox_location': firstLbLoc,
                                     if (imageUrl.isNotEmpty)
                                       'image_url': imageUrl,
                                     if (descCtrl.text.trim().isNotEmpty)
@@ -1629,9 +1828,12 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     nightRateCtrl.dispose();
     weekendRateCtrl.dispose();
     descCtrl.dispose();
-    roomAccessCodeCtrl.dispose();
-    roomLockboxCodeCtrl.dispose();
-    roomLockboxLocCtrl.dispose();
+    for (final d in unitDrafts) {
+      (d['unit_no_ctrl'] as TextEditingController).dispose();
+      (d['pin_ctrl'] as TextEditingController).dispose();
+      (d['lockbox_ctrl'] as TextEditingController).dispose();
+      (d['lockbox_loc_ctrl'] as TextEditingController).dispose();
+    }
 
     if (saved == null) return;
     final updated = _rooms.map((c) => Map<String, dynamic>.from(c)).toList();
@@ -2866,6 +3068,34 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                 ),
               for (final ak in amenities.take(3))
                 chip(_profile.amenityLabelKey(ak).tr(), Colors.white70),
+              if (r['unit_list'] is List) ...() {
+                final uList = (r['unit_list'] as List).whereType<Map>().toList();
+                final cleaningCnt = uList
+                    .where((u) => (u['status'] ?? 'available') == 'cleaning')
+                    .length;
+                final maintCnt = uList
+                    .where((u) => (u['status'] ?? 'available') == 'maintenance')
+                    .length;
+                final availCnt = uList.length - cleaningCnt - maintCnt;
+                return <Widget>[
+                  if (cleaningCnt > 0 || maintCnt > 0)
+                    chip(
+                      'stay_rooms.units_available_badge'
+                          .tr(args: ['$availCnt', '${uList.length}']),
+                      const Color(0xFF22C55E),
+                    ),
+                  if (cleaningCnt > 0)
+                    chip(
+                      'stay_rooms.units_cleaning_badge'.tr(args: ['$cleaningCnt']),
+                      const Color(0xFFF59E0B),
+                    ),
+                  if (maintCnt > 0)
+                    chip(
+                      'stay_rooms.units_maintenance_badge'.tr(args: ['$maintCnt']),
+                      const Color(0xFFEF4444),
+                    ),
+                ];
+              }(),
               if ((r['access_code']?.toString().trim().isNotEmpty ?? false) ||
                   (r['lockbox_code']?.toString().trim().isNotEmpty ?? false))
                 chip('stay_rooms.custom_pin_badge'.tr(), const Color(0xFF00E5FF)),
