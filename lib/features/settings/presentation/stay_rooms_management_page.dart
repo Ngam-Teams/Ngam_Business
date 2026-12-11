@@ -3269,6 +3269,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
   Future<void> _openBlockDatesSheet(int roomIndex) async {
     if (roomIndex < 0 || roomIndex >= _rooms.length) return;
     final room = _rooms[roomIndex];
+    final int totalUnits = ((room['units_count'] as num?)?.toInt() ?? 1).clamp(1, 99);
     final List<Map<String, dynamic>> ranges = room['blocked_dates'] is List
         ? (room['blocked_dates'] as List)
             .whereType<Map>()
@@ -3278,6 +3279,18 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
 
     String fmtIso(DateTime d) =>
         '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+    int blockedCountOn(String isoDate) {
+      int count = 0;
+      for (final r in ranges) {
+        final s = (r['start'] ?? '').toString().trim();
+        final e = (r['end'] ?? '').toString().trim();
+        if (s.isNotEmpty && e.isNotEmpty && isoDate.compareTo(s) >= 0 && isoDate.compareTo(e) <= 0) {
+          count += ((r['units'] as num?)?.toInt() ?? 1).clamp(1, 99);
+        }
+      }
+      return count;
+    }
 
     await showModalBottomSheet<void>(
       context: context,
@@ -3353,10 +3366,39 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                             lastDate: now.add(const Duration(days: 365)),
                           );
                           if (picked == null) return;
+                          // Validate that no date in the picked range exceeds totalUnits
+                          DateTime cursor = DateTime(
+                            picked.start.year,
+                            picked.start.month,
+                            picked.start.day,
+                          );
+                          final endDay = DateTime(
+                            picked.end.year,
+                            picked.end.month,
+                            picked.end.day,
+                          );
+                          while (!cursor.isAfter(endDay)) {
+                            final iso = fmtIso(cursor);
+                            final alreadyBlocked = blockedCountOn(iso);
+                            if (alreadyBlocked >= totalUnits) {
+                              if (ctx.mounted) {
+                                showGlassToast(
+                                  ctx,
+                                  'stay_rooms.block_dates_full_error'.tr(
+                                    args: [iso, '$alreadyBlocked', '$totalUnits'],
+                                  ),
+                                  isError: true,
+                                );
+                              }
+                              return;
+                            }
+                            cursor = cursor.add(const Duration(days: 1));
+                          }
                           setModal(() {
                             ranges.add({
                               'start': fmtIso(picked.start),
                               'end': fmtIso(picked.end),
+                              'units': 1,
                             });
                           });
                           final updated = _rooms
@@ -3399,6 +3441,10 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                               const SizedBox(height: 8),
                           itemBuilder: (_, i) {
                             final rMap = ranges[i];
+                            final sIso = (rMap['start'] ?? '').toString().trim();
+                            final blockedOnStart = blockedCountOn(sIso);
+                            final remaining = (totalUnits - blockedOnStart).clamp(0, totalUnits);
+                            final isFull = remaining == 0;
                             return Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 12,
@@ -3420,13 +3466,35 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                   ),
                                   const SizedBox(width: 10),
                                   Expanded(
-                                    child: Text(
-                                      '${rMap['start']} → ${rMap['end']}',
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          '${rMap['start']} → ${rMap['end']}',
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          isFull
+                                              ? 'stay_rooms.block_dates_full_badge'.tr(
+                                                  args: ['$blockedOnStart', '$totalUnits'],
+                                                )
+                                              : 'stay_rooms.block_dates_remaining_badge'.tr(
+                                                  args: ['$remaining', '$totalUnits'],
+                                                ),
+                                          style: TextStyle(
+                                            color: isFull
+                                                ? Colors.redAccent
+                                                : const Color(0xFFF59E0B),
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                   IconButton(

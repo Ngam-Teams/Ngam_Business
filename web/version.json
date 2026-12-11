@@ -1,6 +1,6 @@
 {
-  "version": "1.0.210",
-  "build_number": 190,
-  "released_at": "2026-12-11T09:28:51Z",
-  "changelog": "Baiki ralat binaan const TextStyle, tambah fungsi Sekat Tarikh (Block Dates), suis status unit 1-tekan terus pada kad bilik, dan medan Deposit Keselamatan dipulangkan"
+  "version": "1.0.211",
+  "build_number": 191,
+  "released_at": "2026-12-11T09:38:21Z",
+  "changelog": "Hadkan Sekat Tarikh (Block Dates) mengikut bilangan unit sebenar bilik (tak boleh sekat lebih daripada jumlah unit) beserta paparan baki unit kosong secara langsung"
 }
