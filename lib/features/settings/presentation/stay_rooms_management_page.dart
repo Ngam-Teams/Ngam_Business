@@ -865,6 +865,13 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
           ? _fmtMoney(target['weekend_rate'] as num)
           : '',
     );
+    final securityDepositCtrl = TextEditingController(
+      text: target != null &&
+              target['security_deposit'] != null &&
+              ((target['security_deposit'] as num?) ?? 0) > 0
+          ? _fmtMoney(target['security_deposit'] as num)
+          : '',
+    );
     final descCtrl = TextEditingController(
       text: (target?['description'] ?? '').toString(),
     );
@@ -1568,7 +1575,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                                 ),
                                                 child: Text(
                                                   '#${uIdx + 1}',
-                                                  style: const TextStyle(
+                                                  style: TextStyle(
                                                     color: _accentSoft,
                                                     fontSize: 11,
                                                     fontWeight: FontWeight.w800,
@@ -1680,6 +1687,17 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                             ),
                             const SizedBox(height: 16),
 
+                            _fieldLabel('stay_rooms.field_security_deposit'.tr()),
+                            const SizedBox(height: 6),
+                            _buildDarkInput(
+                              controller: securityDepositCtrl,
+                              hint: 'stay_rooms.field_security_deposit_hint'.tr(),
+                              keyboardType: const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+
                             _fieldLabel('stay_rooms.field_desc'.tr()),
                             const SizedBox(height: 6),
                             _buildDarkInput(
@@ -1716,12 +1734,21 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                   final weekendRate = double.tryParse(
                                           weekendRateCtrl.text.trim()) ??
                                       0.0;
+                                  final securityDeposit = double.tryParse(
+                                          securityDepositCtrl.text.trim()) ??
+                                      0.0;
                                   final existingModules =
                                       target?['modules'] is Map
                                           ? Map<String, dynamic>.from(
                                               target!['modules'] as Map,
                                             )
                                           : <String, dynamic>{};
+                                  final existingBlockedDates =
+                                      target?['blocked_dates'] is List
+                                          ? List<dynamic>.from(
+                                              target!['blocked_dates'] as List,
+                                            )
+                                          : const <dynamic>[];
                                   final builtUnitList = unitDrafts.map((d) {
                                     final uNo =
                                         (d['unit_no_ctrl'] as TextEditingController)
@@ -1772,6 +1799,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                     'night_rate': nightRate,
                                     'weekend_rate':
                                         weekendRate > 0 ? weekendRate : 0.0,
+                                    if (securityDeposit > 0)
+                                      'security_deposit': securityDeposit,
                                     'max_guests': maxGuests,
                                     'bedrooms': _profile.showBedroomsAndBathrooms
                                         ? bedrooms
@@ -1782,6 +1811,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                             : 0,
                                     'units_count': unitsCount,
                                     'unit_list': builtUnitList,
+                                    if (existingBlockedDates.isNotEmpty)
+                                      'blocked_dates': existingBlockedDates,
                                     'check_in_time': checkInTime,
                                     'check_out_time': checkOutTime,
                                     'amenities': selectedAmenities.toList(),
@@ -1827,6 +1858,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     bedCtrl.dispose();
     nightRateCtrl.dispose();
     weekendRateCtrl.dispose();
+    securityDepositCtrl.dispose();
     descCtrl.dispose();
     for (final d in unitDrafts) {
       (d['unit_no_ctrl'] as TextEditingController).dispose();
@@ -3096,6 +3128,21 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                     ),
                 ];
               }(),
+              if (((r['security_deposit'] as num?)?.toDouble() ?? 0.0) > 0)
+                chip(
+                  'stay_rooms.deposit_badge'.tr(
+                    args: [_fmtMoney((r['security_deposit'] as num).toDouble())],
+                  ),
+                  const Color(0xFFA78BFA),
+                ),
+              if (r['blocked_dates'] is List &&
+                  (r['blocked_dates'] as List).isNotEmpty)
+                chip(
+                  'stay_rooms.block_dates_badge'.tr(
+                    args: ['${(r['blocked_dates'] as List).length}'],
+                  ),
+                  const Color(0xFFF97316),
+                ),
               if ((r['access_code']?.toString().trim().isNotEmpty ?? false) ||
                   (r['lockbox_code']?.toString().trim().isNotEmpty ?? false))
                 chip('stay_rooms.custom_pin_badge'.tr(), const Color(0xFF00E5FF)),
@@ -3103,10 +3150,79 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                 chip('stay_rooms.badge_maintenance'.tr(), Colors.redAccent),
             ],
           ),
+          if (r['unit_list'] is List && (r['unit_list'] as List).isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              'stay_rooms.quick_status_hint'.tr(),
+              style: const TextStyle(
+                color: Colors.white54,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: List.generate((r['unit_list'] as List).length, (uIdx) {
+                final u = (r['unit_list'] as List)[uIdx];
+                if (u is! Map) return const SizedBox.shrink();
+                final uNo = (u['unit_no'] ?? '').toString().trim();
+                final labelNo = uNo.isNotEmpty ? uNo : '#${uIdx + 1}';
+                final st = (u['status'] ?? 'available').toString();
+                final Color stColor = st == 'cleaning'
+                    ? const Color(0xFFF59E0B)
+                    : (st == 'maintenance'
+                        ? const Color(0xFFEF4444)
+                        : const Color(0xFF22C55E));
+                final String stText = st == 'cleaning'
+                    ? 'stay_rooms.unit_status_cleaning'.tr()
+                    : (st == 'maintenance'
+                        ? 'stay_rooms.unit_status_maintenance'.tr()
+                        : 'stay_rooms.unit_status_available'.tr());
+                return GestureDetector(
+                  onTap: () => _cycleUnitStatus(index, uIdx),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: stColor.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: stColor.withValues(alpha: 0.4),
+                      ),
+                    ),
+                    child: Text(
+                      '$labelNo • $stText',
+                      style: TextStyle(
+                        color: stColor,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ],
           const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: 4,
             children: [
+              TextButton.icon(
+                onPressed: () => _openBlockDatesSheet(index),
+                icon: const HugeIcon(
+                  icon: HugeIcons.strokeRoundedCalendar03,
+                  size: 16,
+                ),
+                label: Text('stay_rooms.block_dates_btn'.tr()),
+                style: TextButton.styleFrom(
+                  foregroundColor: const Color(0xFFF97316),
+                ),
+              ),
               TextButton.icon(
                 onPressed: () => openRoomEditor(editIndex: index),
                 icon: const HugeIcon(icon: HugeIcons.strokeRoundedPencilEdit02, size: 16),
@@ -3115,7 +3231,6 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                   foregroundColor: _accentSoft,
                 ),
               ),
-              const SizedBox(width: 4),
               TextButton.icon(
                 onPressed: () => _deleteRoom(index),
                 icon: const HugeIcon(icon: HugeIcons.strokeRoundedDelete02, size: 16),
@@ -3128,6 +3243,223 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
           ),
         ],
       ),
+    );
+  }
+
+  Future<void> _cycleUnitStatus(int roomIndex, int unitIndex) async {
+    if (roomIndex < 0 || roomIndex >= _rooms.length) return;
+    final updated = _rooms.map((c) => Map<String, dynamic>.from(c)).toList();
+    final room = updated[roomIndex];
+    if (room['unit_list'] is! List) return;
+    final uList = (room['unit_list'] as List)
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+    if (unitIndex < 0 || unitIndex >= uList.length) return;
+    final curr = (uList[unitIndex]['status'] ?? 'available').toString();
+    final next = curr == 'available'
+        ? 'cleaning'
+        : (curr == 'cleaning' ? 'maintenance' : 'available');
+    uList[unitIndex]['status'] = next;
+    room['unit_list'] = uList;
+    HapticFeedback.lightImpact();
+    await _persistRooms(updated);
+  }
+
+  Future<void> _openBlockDatesSheet(int roomIndex) async {
+    if (roomIndex < 0 || roomIndex >= _rooms.length) return;
+    final room = _rooms[roomIndex];
+    final List<Map<String, dynamic>> ranges = room['blocked_dates'] is List
+        ? (room['blocked_dates'] as List)
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList()
+        : <Map<String, dynamic>>[];
+
+    String fmtIso(DateTime d) =>
+        '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setModal) {
+            return Container(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(ctx).size.height * 0.78,
+              ),
+              decoration: BoxDecoration(
+                color: _cardDark,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(28),
+                ),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.1),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Colors.white24,
+                          borderRadius: BorderRadius.circular(100),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      'stay_rooms.block_dates_title'.tr(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'stay_rooms.block_dates_hint'.tr(),
+                      style: const TextStyle(
+                        color: Colors.white60,
+                        fontSize: 12,
+                        height: 1.35,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 46,
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFF97316),
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        onPressed: () async {
+                          final now = DateTime.now();
+                          final picked = await showDateRangePicker(
+                            context: ctx,
+                            firstDate: DateTime(now.year, now.month, now.day),
+                            lastDate: now.add(const Duration(days: 365)),
+                          );
+                          if (picked == null) return;
+                          setModal(() {
+                            ranges.add({
+                              'start': fmtIso(picked.start),
+                              'end': fmtIso(picked.end),
+                            });
+                          });
+                          final updated = _rooms
+                              .map((c) => Map<String, dynamic>.from(c))
+                              .toList();
+                          updated[roomIndex]['blocked_dates'] =
+                              List<Map<String, dynamic>>.from(ranges);
+                          await _persistRooms(updated);
+                        },
+                        icon: const HugeIcon(
+                          icon: HugeIcons.strokeRoundedCalendar03,
+                          size: 18,
+                        ),
+                        label: Text(
+                          'stay_rooms.block_dates_add_btn'.tr(),
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    if (ranges.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        child: Center(
+                          child: Text(
+                            'stay_rooms.block_dates_empty'.tr(),
+                            style: const TextStyle(
+                              color: Colors.white54,
+                              fontSize: 12.5,
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      Flexible(
+                        child: ListView.separated(
+                          shrinkWrap: true,
+                          itemCount: ranges.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 8),
+                          itemBuilder: (_, i) {
+                            final rMap = ranges[i];
+                            return Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.05),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.08),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  const HugeIcon(
+                                    icon: HugeIcons.strokeRoundedCalendar03,
+                                    size: 16,
+                                    color: Color(0xFFF97316),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      '${rMap['start']} → ${rMap['end']}',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                  IconButton(
+                                    icon: const HugeIcon(
+                                      icon: HugeIcons.strokeRoundedDelete02,
+                                      size: 18,
+                                      color: Colors.redAccent,
+                                    ),
+                                    onPressed: () async {
+                                      setModal(() => ranges.removeAt(i));
+                                      final updated = _rooms
+                                          .map((c) =>
+                                              Map<String, dynamic>.from(c))
+                                          .toList();
+                                      updated[roomIndex]['blocked_dates'] =
+                                          List<Map<String, dynamic>>.from(
+                                              ranges);
+                                      await _persistRooms(updated);
+                                    },
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }
