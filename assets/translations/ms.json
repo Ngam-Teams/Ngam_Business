@@ -2755,7 +2755,9 @@
     "amenity_pet_food": "Termasuk Kibbles / Makanan",
     "amenity_pet_playtime": "Masa Bermain Harian",
     "amenity_pet_filtered_water": "Air Bertapis",
-    "amenity_pet_daily_update": "Kemaskini Foto & Video Harian"
+    "amenity_pet_daily_update": "Kemaskini Foto & Video Harian",
+    "extra_photos_label": "Foto tambahan bilik ({})",
+    "add_multi_photos": "Tambah foto"
   },
   "checkin_guide": {
     "section_title": "Kaedah & Panduan Daftar Masuk",

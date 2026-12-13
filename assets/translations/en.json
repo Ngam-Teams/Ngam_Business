@@ -2755,7 +2755,9 @@
     "amenity_pet_food": "Kibbles / Meals Included",
     "amenity_pet_playtime": "Daily Playtime",
     "amenity_pet_filtered_water": "Filtered Water",
-    "amenity_pet_daily_update": "Daily Photo & Video Update"
+    "amenity_pet_daily_update": "Daily Photo & Video Update",
+    "extra_photos_label": "Extra room photos ({})",
+    "add_multi_photos": "Add photos"
   },
   "checkin_guide": {
     "section_title": "Check-in Method & Guide",

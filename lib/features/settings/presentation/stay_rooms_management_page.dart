@@ -1078,7 +1078,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
         : 0;
     int bathrooms = _profile.showBedroomsAndBathrooms
         ? ((target?['bathrooms'] as num?)?.toInt() ??
-            (unitMode == 'whole_unit' ? 2 : 1))
+            (unitMode == 'whole_unit' ? 2 : 0))
         : 0;
     int unitsCount =
         (target?['units_count'] as num?)?.toInt() ?? _defaultUnitsCount(unitMode);
@@ -1130,6 +1130,12 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
         (target?['check_out_time'] ?? '12:00').toString().trim();
     final bool isActive = target?['is_active'] ?? true;
     String imageUrl = (target?['image_url'] ?? '').toString().trim();
+    final List<String> roomGalleryUrls = (target?['gallery_urls'] is List)
+        ? (target!['gallery_urls'] as List)
+            .map((e) => e.toString().trim())
+            .where((u) => u.isNotEmpty)
+            .toList()
+        : <String>[];
     bool isUploadingImg = false;
 
     final Set<String> selectedAmenities = {
@@ -1252,7 +1258,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                             bedrooms =
                                                 newMode == 'whole_unit' ? 3 : 1;
                                             bathrooms =
-                                                newMode == 'whole_unit' ? 2 : 1;
+                                                newMode == 'whole_unit' ? 2 : 0;
                                           }
                                           nightRateCtrl.text =
                                               _defaultRateText(newMode);
@@ -1414,6 +1420,115 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                             ),
                             const SizedBox(height: 16),
 
+                            // Tambahan foto bilik (boleh pilih banyak serentak)
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    'stay_rooms.extra_photos_label'
+                                        .tr(args: ['${roomGalleryUrls.length}']),
+                                    style: const TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                TextButton.icon(
+                                  onPressed: isUploadingImg
+                                      ? null
+                                      : () async {
+                                          final picked = await ImagePicker()
+                                              .pickMultiImage();
+                                          if (picked.isEmpty) return;
+                                          setModalState(
+                                              () => isUploadingImg = true);
+                                          try {
+                                            for (final f in picked) {
+                                              final bytes =
+                                                  await f.readAsBytes();
+                                              final lower =
+                                                  f.name.toLowerCase();
+                                              final mime = lower.endsWith('.png')
+                                                  ? 'image/png'
+                                                  : (lower.endsWith('.webp')
+                                                      ? 'image/webp'
+                                                      : 'image/jpeg');
+                                              final url = await R2StorageService()
+                                                  .uploadMedia(
+                                                bytes: bytes,
+                                                fileName: f.name,
+                                                folder: 'stay_rooms',
+                                                mimeType: mime,
+                                              );
+                                              if (url.isNotEmpty) {
+                                                roomGalleryUrls.add(url);
+                                              }
+                                            }
+                                          } finally {
+                                            if (ctx.mounted) {
+                                              setModalState(
+                                                  () => isUploadingImg = false);
+                                            }
+                                          }
+                                        },
+                                  icon: Icon(Icons.add_photo_alternate_outlined,
+                                      size: 16, color: _accent),
+                                  label: Text(
+                                    'stay_rooms.add_multi_photos'.tr(),
+                                    style: TextStyle(
+                                      color: _accent,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            if (roomGalleryUrls.isNotEmpty) ...[
+                              const SizedBox(height: 6),
+                              SizedBox(
+                                height: 74,
+                                child: ListView.separated(
+                                  scrollDirection: Axis.horizontal,
+                                  itemCount: roomGalleryUrls.length,
+                                  separatorBuilder: (_, __) =>
+                                      const SizedBox(width: 8),
+                                  itemBuilder: (_, idx) => Stack(
+                                    children: [
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(10),
+                                        child: NgamNetworkImage(
+                                          imageUrl: roomGalleryUrls[idx],
+                                          width: 74,
+                                          height: 74,
+                                          cacheWidth: 200,
+                                          fit: BoxFit.cover,
+                                        ),
+                                      ),
+                                      Positioned(
+                                        top: 3,
+                                        right: 3,
+                                        child: GestureDetector(
+                                          onTap: () => setModalState(() =>
+                                              roomGalleryUrls.removeAt(idx)),
+                                          child: Container(
+                                            padding: const EdgeInsets.all(3),
+                                            decoration: const BoxDecoration(
+                                              color: Colors.black87,
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: const Icon(Icons.close,
+                                                size: 12, color: Colors.white),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                            ],
                             _fieldLabel(_profile.fieldNameKey.tr()),
                             const SizedBox(height: 6),
                             _buildDarkInput(
@@ -1582,20 +1697,22 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                   setModalState(() => maxGuests = v),
                             ),
                             if (_profile.showBedroomsAndBathrooms) ...[
-                              const SizedBox(height: 8),
-                              _buildStepperTile(
-                                label: 'stay_rooms.field_bedrooms'.tr(),
-                                value: bedrooms,
-                                min: 1,
-                                max: 15,
-                                onChanged: (v) =>
-                                    setModalState(() => bedrooms = v),
-                              ),
+                              if (unitMode == 'whole_unit') ...[
+                                const SizedBox(height: 8),
+                                _buildStepperTile(
+                                  label: 'stay_rooms.field_bedrooms'.tr(),
+                                  value: bedrooms,
+                                  min: 1,
+                                  max: 15,
+                                  onChanged: (v) =>
+                                      setModalState(() => bedrooms = v),
+                                ),
+                              ],
                               const SizedBox(height: 8),
                               _buildStepperTile(
                                 label: 'stay_rooms.field_bathrooms'.tr(),
                                 value: bathrooms,
-                                min: 1,
+                                min: 0,
                                 max: 15,
                                 onChanged: (v) =>
                                     setModalState(() => bathrooms = v),
@@ -2017,6 +2134,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                       'lockbox_location': firstLbLoc,
                                     if (imageUrl.isNotEmpty)
                                       'image_url': imageUrl,
+                                    if (roomGalleryUrls.isNotEmpty)
+                                      'gallery_urls': roomGalleryUrls,
                                     if (descCtrl.text.trim().isNotEmpty)
                                       'description': descCtrl.text.trim(),
                                     'is_active': isActive,
@@ -2668,35 +2787,39 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                             onPressed: isUploading
                                 ? null
                                 : () async {
-                                    final picked = await ImagePicker().pickImage(
-                                      source: ImageSource.gallery,
-                                    );
-                                    if (picked == null) return;
+                                    final pickedList = await ImagePicker().pickMultiImage();
+                                    if (pickedList.isEmpty) return;
                                     setModal(() => isUploading = true);
                                     try {
-                                      final bytes = await picked.readAsBytes();
-                                      final lower = picked.name.toLowerCase();
-                                      final mime = lower.endsWith('.png')
-                                          ? 'image/png'
-                                          : (lower.endsWith('.webp')
-                                              ? 'image/webp'
-                                              : 'image/jpeg');
-                                      final url = await R2StorageService().uploadMedia(
-                                        bytes: bytes,
-                                        fileName: picked.name,
-                                        folder: 'stay_gallery',
-                                        mimeType: mime,
-                                      );
-                                      if (url != null && url.isNotEmpty) {
-                                        draft.add({
-                                          'id': DateTime.now().millisecondsSinceEpoch.toString(),
-                                          'url': url,
-                                          'category': selectedCat,
-                                          'custom_label': selectedCat == 'custom'
-                                              ? customCtrl.text.trim()
-                                              : '',
-                                          'caption': captionCtrl.text.trim(),
-                                        });
+                                      bool addedAny = false;
+                                      for (final picked in pickedList) {
+                                        final bytes = await picked.readAsBytes();
+                                        final lower = picked.name.toLowerCase();
+                                        final mime = lower.endsWith('.png')
+                                            ? 'image/png'
+                                            : (lower.endsWith('.webp')
+                                                ? 'image/webp'
+                                                : 'image/jpeg');
+                                        final url = await R2StorageService().uploadMedia(
+                                          bytes: bytes,
+                                          fileName: picked.name,
+                                          folder: 'stay_gallery',
+                                          mimeType: mime,
+                                        );
+                                        if (url.isNotEmpty) {
+                                          draft.add({
+                                            'id': '${DateTime.now().microsecondsSinceEpoch}',
+                                            'url': url,
+                                            'category': selectedCat,
+                                            'custom_label': selectedCat == 'custom'
+                                                ? customCtrl.text.trim()
+                                                : '',
+                                            'caption': captionCtrl.text.trim(),
+                                          });
+                                          addedAny = true;
+                                        }
+                                      }
+                                      if (addedAny) {
                                         captionCtrl.clear();
                                         await _persistOperatingHoursKey(
                                           'property_gallery',
