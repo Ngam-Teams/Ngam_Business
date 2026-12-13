@@ -1,8 +1,8 @@
 {
-  "version": "1.0.223",
-  "build_number": 203,
-  "released_at": "2026-12-13T04:01:43Z",
+  "version": "1.0.224",
+  "build_number": 204,
+  "released_at": "2026-12-13T04:19:17Z",
   "changelog": [
-    "Stay: muat naik berbilang foto untuk setiap bilik & galeri premis, bilik air mula dari 0 & sembunyi bilik tidur untuk mod bilik"
+    "Keselamatan: asingkan PIN pintu, kod lockbox & kata laluan Wi-Fi ke jadual stay_room_secrets (RLS ketat)"
   ]
 }
