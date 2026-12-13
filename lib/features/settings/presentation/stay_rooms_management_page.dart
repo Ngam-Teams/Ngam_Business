@@ -182,6 +182,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
         if (row != null && row['operating_hours'] is Map) {
           _operatingHours =
               Map<String, dynamic>.from(row['operating_hours'] as Map);
+          await _mergeSecretsFromDb(_operatingHours);
           final rawRooms = _operatingHours['rooms'];
           if (rawRooms is List) {
             _rooms = rawRooms
@@ -226,12 +227,141 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     }
   }
 
+  /// Asingkan PIN, kod lockbox & kata laluan Wi-Fi daripada operating_hours
+  /// supaya tidak terdedah secara awam, dan simpan dalam jadual `stay_room_secrets`.
+  Future<Map<String, dynamic>> _stripAndPersistSecrets(
+    Map<String, dynamic> opHours,
+  ) async {
+    final cleaned = Map<String, dynamic>.from(opHours);
+    final checkinSec = <String, dynamic>{};
+    final roomSec = <String, dynamic>{};
+
+    if (cleaned['checkin_config'] is Map) {
+      final cc = Map<String, dynamic>.from(cleaned['checkin_config'] as Map);
+      for (final k in const ['access_code', 'lockbox_code', 'lockbox_location', 'wifi_password']) {
+        final v = (cc.remove(k) ?? '').toString().trim();
+        if (v.isNotEmpty) checkinSec[k] = v;
+      }
+      if (cc['unlock_before_minutes'] != null) {
+        checkinSec['unlock_before_minutes'] = cc['unlock_before_minutes'];
+      }
+      cleaned['checkin_config'] = cc;
+    }
+
+    if (cleaned['rooms'] is List) {
+      final cleanRooms = <Map<String, dynamic>>[];
+      for (final item in (cleaned['rooms'] as List).whereType<Map>()) {
+        final r = Map<String, dynamic>.from(item);
+        final rid = (r['id'] ?? r['name'] ?? '').toString().trim();
+        final rSec = <String, dynamic>{};
+        for (final k in const ['pin', 'lockbox_code', 'lockbox_location']) {
+          final v = (r.remove(k) ?? '').toString().trim();
+          if (v.isNotEmpty) rSec[k] = v;
+        }
+        if (r['unit_list'] is List) {
+          final cleanUnits = <Map<String, dynamic>>[];
+          final uSecMap = <String, dynamic>{};
+          for (final uItem in (r['unit_list'] as List).whereType<Map>()) {
+            final u = Map<String, dynamic>.from(uItem);
+            final uno = (u['unit_no'] ?? '').toString().trim();
+            final uSec = <String, dynamic>{};
+            for (final k in const ['pin', 'lockbox_code', 'lockbox_location']) {
+              final v = (u.remove(k) ?? '').toString().trim();
+              if (v.isNotEmpty) uSec[k] = v;
+            }
+            if (uno.isNotEmpty && uSec.isNotEmpty) uSecMap[uno] = uSec;
+            cleanUnits.add(u);
+          }
+          r['unit_list'] = cleanUnits;
+          if (uSecMap.isNotEmpty) rSec['units'] = uSecMap;
+        }
+        if (rid.isNotEmpty && rSec.isNotEmpty) roomSec[rid] = rSec;
+        cleanRooms.add(r);
+      }
+      cleaned['rooms'] = cleanRooms;
+    }
+
+    if (_businessId != null) {
+      try {
+        await _client.from('stay_room_secrets').upsert({
+          'business_id': _businessId!,
+          'checkin_secrets': checkinSec,
+          'room_secrets': roomSec,
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        });
+      } catch (e) {
+        debugPrint('[StayRooms] stay_room_secrets upsert notice: $e');
+      }
+    }
+    return cleaned;
+  }
+
+  Future<void> _mergeSecretsFromDb(Map<String, dynamic> opHours) async {
+    if (_businessId == null) return;
+    try {
+      final sec = await _client
+          .from('stay_room_secrets')
+          .select('checkin_secrets, room_secrets')
+          .eq('business_id', _businessId!)
+          .maybeSingle();
+      if (sec == null) return;
+      final cSec = sec['checkin_secrets'] is Map
+          ? Map<String, dynamic>.from(sec['checkin_secrets'] as Map)
+          : const <String, dynamic>{};
+      final rSec = sec['room_secrets'] is Map
+          ? Map<String, dynamic>.from(sec['room_secrets'] as Map)
+          : const <String, dynamic>{};
+
+      if (cSec.isNotEmpty) {
+        final cc = opHours['checkin_config'] is Map
+            ? Map<String, dynamic>.from(opHours['checkin_config'] as Map)
+            : <String, dynamic>{};
+        cc.addAll(cSec);
+        opHours['checkin_config'] = cc;
+      }
+
+      if (rSec.isNotEmpty && opHours['rooms'] is List) {
+        final mergedRooms = <Map<String, dynamic>>[];
+        for (final item in (opHours['rooms'] as List).whereType<Map>()) {
+          final r = Map<String, dynamic>.from(item);
+          final rid = (r['id'] ?? r['name'] ?? '').toString().trim();
+          final rs = rSec[rid];
+          if (rs is Map) {
+            for (final k in const ['pin', 'lockbox_code', 'lockbox_location']) {
+              if (rs[k] != null) r[k] = rs[k];
+            }
+            final uSecMap = rs['units'];
+            if (uSecMap is Map && r['unit_list'] is List) {
+              r['unit_list'] = (r['unit_list'] as List).map((uItem) {
+                if (uItem is! Map) return uItem;
+                final u = Map<String, dynamic>.from(uItem);
+                final uno = (u['unit_no'] ?? '').toString().trim();
+                final us = uSecMap[uno];
+                if (us is Map) {
+                  for (final k in const ['pin', 'lockbox_code', 'lockbox_location']) {
+                    if (us[k] != null) u[k] = us[k];
+                  }
+                }
+                return u;
+              }).toList();
+            }
+          }
+          mergedRooms.add(r);
+        }
+        opHours['rooms'] = mergedRooms;
+      }
+    } catch (e) {
+      debugPrint('[StayRooms] stay_room_secrets load notice: $e');
+    }
+  }
+
   Future<bool> _persistRooms(List<Map<String, dynamic>> updated) async {
     if (_businessId == null) return false;
     setState(() => _isSaving = true);
     try {
-      final merged = Map<String, dynamic>.from(_operatingHours);
-      merged['rooms'] = updated;
+      final mergedRaw = Map<String, dynamic>.from(_operatingHours);
+      mergedRaw['rooms'] = updated;
+      final merged = await _stripAndPersistSecrets(mergedRaw);
 
       final existing = await _client
           .from('business_settings')
@@ -280,8 +410,9 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     if (_businessId == null) return false;
     setState(() => _isSaving = true);
     try {
-      final merged = Map<String, dynamic>.from(_operatingHours);
-      merged['checkin_config'] = config;
+      final mergedRaw = Map<String, dynamic>.from(_operatingHours);
+      mergedRaw['checkin_config'] = config;
+      final merged = await _stripAndPersistSecrets(mergedRaw);
 
       final existing = await _client
           .from('business_settings')

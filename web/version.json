@@ -1,7 +1,7 @@
 {
-  "version": "1.0.224",
-  "build_number": 204,
-  "released_at": "2026-12-13T04:19:17Z",
+  "version": "1.0.225",
+  "build_number": 205,
+  "released_at": "2026-12-13T04:20:13Z",
   "changelog": [
     "Keselamatan: asingkan PIN pintu, kod lockbox & kata laluan Wi-Fi ke jadual stay_room_secrets (RLS ketat)"
   ]
