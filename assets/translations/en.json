@@ -2547,7 +2547,7 @@
     "opt_stay_addon_desc": "Grooming, spa, airport transfer, late checkout, or custom service",
     "opt_stay_whole_unit_title": "Whole Unit (Homestay / Villa / Chalet)",
     "opt_stay_whole_unit_desc": "Entire house, villa, or chalet rented per night with full privacy",
-    "opt_stay_room_type_title": "Room / Suite Type",
+    "opt_stay_room_type_title": "Room Type",
     "opt_stay_room_type_desc": "Hotel room, suite, or roomstay with nightly rate & unit inventory",
     "opt_pet_cabin_title": "Boarding Cabin / Condo",
     "opt_pet_cabin_desc": "Standard cat condo or ventilated cabin with nightly rate & unit inventory",
@@ -2625,7 +2625,7 @@
     "mode_label": "Listing Mode",
     "mode_whole_unit": "Whole Unit",
     "mode_whole_unit_sub": "Homestay / Villa / Chalet",
-    "mode_room": "Room / Suite",
+    "mode_room": "Room",
     "mode_room_sub": "Hotel / Resort / Roomstay",
     "photo_label": "Room / Unit Photo",
     "photo_upload_hint": "Tap to upload photo",
@@ -2834,7 +2834,10 @@
     "deposit_badge": "RM{} deposit",
     "no_deposit": "No deposit",
     "save_btn": "Save Policies",
-    "saved_toast": "Stay policies saved!"
+    "saved_toast": "Stay policies saved!",
+    "cancel_flexible_short": "Flexible (Free cancel 24h)",
+    "cancel_moderate_short": "Moderate (Free cancel 3d)",
+    "cancel_strict_short": "Strict (Non-refundable)"
   },
   "kyc": {
     "title": "Identity Verification",
@@ -2868,5 +2871,10 @@
     "consent_required": "Please accept the consent to continue",
     "licence_no": "Industry licence / permit no. (optional)",
     "licence_hint": "e.g. MOTAC, PBT licence, JAKIM halal"
+  },
+  "stay_checkin": {
+    "guide_title": "Check-in Method & Guide",
+    "setup_btn": "Tap to set up PIN / lockbox",
+    "edit_btn": "Configured • Tap to edit"
   }
 }

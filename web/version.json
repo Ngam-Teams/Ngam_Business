@@ -1,8 +1,8 @@
 {
-  "version": "1.0.227",
-  "build_number": 207,
-  "released_at": "2026-12-13T13:18:48Z",
+  "version": "1.0.228",
+  "build_number": 208,
+  "released_at": "2026-12-13T14:42:26Z",
   "changelog": [
-    "Stay: pemilih jenis katil piawai (Single, Super Single, Double, Queen, King, Super King, Double Decker, Sofa Bed, Floor Mattress) dalam Pengurusan Bilik"
+    "Stay Business: baiki kunci l10n kad atas (stay_checkin & stay_policies), tukar Room/Suite ke Room, dan kemaskan butang Sekat Tarikh/Sunting/Padam dalam satu baris"
   ]
 }

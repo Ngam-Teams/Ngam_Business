@@ -2547,7 +2547,7 @@
     "opt_stay_addon_desc": "Grooming, spa, pengangkutan, daftar keluar lewat atau servis lain",
     "opt_stay_whole_unit_title": "Unit Penuh (Homestay / Vila / Chalet)",
     "opt_stay_whole_unit_desc": "Seluruh rumah, vila atau chalet disewa semalam dengan privasi penuh",
-    "opt_stay_room_type_title": "Jenis Bilik / Suite",
+    "opt_stay_room_type_title": "Jenis Bilik",
     "opt_stay_room_type_desc": "Bilik hotel, suite atau roomstay dengan kadar semalam & bilangan unit",
     "opt_pet_cabin_title": "Kabin / Kondo Penginapan",
     "opt_pet_cabin_desc": "Kondo kucing standard atau kabin berhawa dengan kadar semalam & bilangan unit",
@@ -2625,7 +2625,7 @@
     "mode_label": "Mod Penginapan",
     "mode_whole_unit": "Unit Penuh",
     "mode_whole_unit_sub": "Homestay / Vila / Chalet",
-    "mode_room": "Bilik / Suite",
+    "mode_room": "Bilik",
     "mode_room_sub": "Hotel / Resort / Roomstay",
     "photo_label": "Foto Bilik / Unit",
     "photo_upload_hint": "Tekan untuk muat naik foto",
@@ -2834,7 +2834,10 @@
     "deposit_badge": "Deposit RM{}",
     "no_deposit": "Tiada deposit",
     "save_btn": "Simpan Polisi",
-    "saved_toast": "Polisi penginapan berjaya disimpan!"
+    "saved_toast": "Polisi penginapan berjaya disimpan!",
+    "cancel_flexible_short": "Fleksibel (Batal percuma 24j)",
+    "cancel_moderate_short": "Sederhana (Batal percuma 3h)",
+    "cancel_strict_short": "Ketat (Tiada pulangan wang)"
   },
   "kyc": {
     "title": "Pengesahan Identiti",
@@ -2868,5 +2871,10 @@
     "consent_required": "Sila setuju dengan persetujuan untuk teruskan",
     "licence_no": "No. lesen / permit industri (pilihan)",
     "licence_hint": "cth: MOTAC, lesen PBT, halal JAKIM"
+  },
+  "stay_checkin": {
+    "guide_title": "Kaedah & Panduan Daftar Masuk",
+    "setup_btn": "Ketik untuk tetapkan PIN / lockbox",
+    "edit_btn": "Ditetapkan • Ketik untuk sunting"
   }
 }

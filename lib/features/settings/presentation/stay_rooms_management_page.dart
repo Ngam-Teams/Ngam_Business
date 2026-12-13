@@ -3676,35 +3676,114 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
             ),
           ],
           const SizedBox(height: 12),
-          Wrap(
-            alignment: WrapAlignment.end,
-            spacing: 4,
+          Row(
             children: [
-              TextButton.icon(
-                onPressed: () => _openBlockDatesSheet(index),
-                icon: const HugeIcon(
-                  icon: HugeIcons.strokeRoundedCalendar03,
-                  size: 16,
-                ),
-                label: Text('stay_rooms.block_dates_btn'.tr()),
-                style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFFF97316),
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => _openBlockDatesSheet(index),
+                  child: Container(
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF97316).withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(11),
+                      border: Border.all(
+                        color: const Color(0xFFF97316).withValues(alpha: 0.32),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const HugeIcon(
+                          icon: HugeIcons.strokeRoundedCalendar03,
+                          color: Color(0xFFF97316),
+                          size: 14,
+                        ),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
+                            'stay_rooms.block_dates_btn'.tr(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFFF97316),
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-              TextButton.icon(
-                onPressed: () => openRoomEditor(editIndex: index),
-                icon: const HugeIcon(icon: HugeIcons.strokeRoundedPencilEdit02, size: 16),
-                label: Text('common.edit'.tr()),
-                style: TextButton.styleFrom(
-                  foregroundColor: _accentSoft,
+              const SizedBox(width: 8),
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => openRoomEditor(editIndex: index),
+                  child: Container(
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: _accent.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(11),
+                      border: Border.all(
+                        color: _accent.withValues(alpha: 0.35),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        HugeIcon(
+                          icon: HugeIcons.strokeRoundedPencilEdit02,
+                          color: _accentSoft,
+                          size: 14,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          'common.edit'.tr(),
+                          style: TextStyle(
+                            color: _accentSoft,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-              TextButton.icon(
-                onPressed: () => _deleteRoom(index),
-                icon: const HugeIcon(icon: HugeIcons.strokeRoundedDelete02, size: 16),
-                label: Text('common.delete'.tr()),
-                style: TextButton.styleFrom(
-                  foregroundColor: Colors.redAccent,
+              const SizedBox(width: 8),
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => _deleteRoom(index),
+                  child: Container(
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEF4444).withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(11),
+                      border: Border.all(
+                        color: const Color(0xFFEF4444).withValues(alpha: 0.32),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const HugeIcon(
+                          icon: HugeIcons.strokeRoundedDelete02,
+                          color: Color(0xFFEF4444),
+                          size: 14,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          'common.delete'.tr(),
+                          style: const TextStyle(
+                            color: Color(0xFFEF4444),
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ],
