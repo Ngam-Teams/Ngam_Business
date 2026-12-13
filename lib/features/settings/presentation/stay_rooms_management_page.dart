@@ -1249,6 +1249,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                 .toList()
             : <Map<String, dynamic>>[];
     final List<Map<String, dynamic>> unitDrafts = [];
+    final Set<int> revealedUnitPins = {};
     void syncUnitDrafts(int count) {
       final safeCount = count.clamp(1, 99);
       while (unitDrafts.length < safeCount) {
@@ -2176,30 +2177,88 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                               ),
                                             ],
                                           ),
-                                          const SizedBox(height: 8),
+                                          const SizedBox(height: 10),
+                                          Text(
+                                            'stay_rooms.unit_no_label'.tr(),
+                                            style: const TextStyle(
+                                              color: Colors.white60,
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
                                           _buildDarkInput(
                                             controller: draft['unit_no_ctrl']
                                                 as TextEditingController,
                                             hint: 'stay_rooms.unit_no_hint'.tr(),
                                           ),
-                                          if (checkinMethod == 'smart_lock') ...[
-                                            const SizedBox(height: 8),
-                                            _buildDarkInput(
-                                              controller: draft['pin_ctrl']
-                                                  as TextEditingController,
-                                              hint:
-                                                  'stay_rooms.unit_pin_hint'.tr(),
+                                          const SizedBox(height: 8),
+                                          Text(
+                                            checkinMethod == 'lockbox'
+                                                ? 'stay_rooms.unit_lockbox_label'.tr()
+                                                : 'stay_rooms.unit_pin_label'.tr(),
+                                            style: const TextStyle(
+                                              color: Colors.white60,
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w700,
                                             ),
-                                          ] else if (checkinMethod ==
-                                              'lockbox') ...[
-                                            const SizedBox(height: 8),
-                                            _buildDarkInput(
-                                              controller: draft['lockbox_ctrl']
-                                                  as TextEditingController,
-                                              hint:
-                                                  'stay_rooms.unit_lockbox_hint'
-                                                      .tr(),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          TextField(
+                                            controller: (checkinMethod == 'lockbox'
+                                                ? draft['lockbox_ctrl']
+                                                : draft['pin_ctrl']) as TextEditingController,
+                                            obscureText: !revealedUnitPins.contains(uIdx),
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 13.5,
+                                              fontWeight: FontWeight.w600,
                                             ),
+                                            decoration: InputDecoration(
+                                              hintText: checkinMethod == 'lockbox'
+                                                  ? 'stay_rooms.unit_lockbox_hint'.tr()
+                                                  : 'stay_rooms.unit_pin_hint'.tr(),
+                                              hintStyle: TextStyle(
+                                                color: Colors.white.withValues(alpha: 0.35),
+                                                fontSize: 13,
+                                              ),
+                                              filled: true,
+                                              fillColor: Colors.white.withValues(alpha: 0.05),
+                                              contentPadding: const EdgeInsets.symmetric(
+                                                horizontal: 12,
+                                                vertical: 11,
+                                              ),
+                                              border: OutlineInputBorder(
+                                                borderRadius: BorderRadius.circular(12),
+                                                borderSide: BorderSide(
+                                                  color: Colors.white.withValues(alpha: 0.10),
+                                                ),
+                                              ),
+                                              enabledBorder: OutlineInputBorder(
+                                                borderRadius: BorderRadius.circular(12),
+                                                borderSide: BorderSide(
+                                                  color: Colors.white.withValues(alpha: 0.10),
+                                                ),
+                                              ),
+                                              suffixIcon: IconButton(
+                                                onPressed: () => setModalState(() {
+                                                  if (revealedUnitPins.contains(uIdx)) {
+                                                    revealedUnitPins.remove(uIdx);
+                                                  } else {
+                                                    revealedUnitPins.add(uIdx);
+                                                  }
+                                                }),
+                                                icon: Icon(
+                                                  revealedUnitPins.contains(uIdx)
+                                                      ? Icons.visibility_off_outlined
+                                                      : Icons.visibility_outlined,
+                                                  color: Colors.white54,
+                                                  size: 18,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          if (checkinMethod == 'lockbox') ...[
                                             const SizedBox(height: 8),
                                             _buildDarkInput(
                                               controller:

@@ -2757,7 +2757,10 @@
     "amenity_pet_filtered_water": "Air Bertapis",
     "amenity_pet_daily_update": "Kemaskini Foto & Video Harian",
     "extra_photos_label": "Foto tambahan bilik ({})",
-    "add_multi_photos": "Tambah foto"
+    "add_multi_photos": "Tambah foto",
+    "unit_no_label": "No. Bilik / Unit",
+    "unit_pin_label": "PIN / Kod Akses (Pilihan)",
+    "unit_lockbox_label": "Kod Lockbox (Pilihan)"
   },
   "checkin_guide": {
     "section_title": "Kaedah & Panduan Daftar Masuk",

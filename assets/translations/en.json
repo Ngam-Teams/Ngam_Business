@@ -2757,7 +2757,10 @@
     "amenity_pet_filtered_water": "Filtered Water",
     "amenity_pet_daily_update": "Daily Photo & Video Update",
     "extra_photos_label": "Extra room photos ({})",
-    "add_multi_photos": "Add photos"
+    "add_multi_photos": "Add photos",
+    "unit_no_label": "Room / Unit No.",
+    "unit_pin_label": "PIN / Access Code (Optional)",
+    "unit_lockbox_label": "Lockbox Code (Optional)"
   },
   "checkin_guide": {
     "section_title": "Check-in Method & Guide",

@@ -1,8 +1,8 @@
 {
-  "version": "1.0.228",
-  "build_number": 208,
-  "released_at": "2026-12-13T14:42:26Z",
+  "version": "1.0.229",
+  "build_number": 209,
+  "released_at": "2026-12-13T14:48:11Z",
   "changelog": [
-    "Stay Business: baiki kunci l10n kad atas (stay_checkin & stay_policies), tukar Room/Suite ke Room, dan kemaskan butang Sekat Tarikh/Sunting/Padam dalam satu baris"
+    "Stay Business: label jelas No. Bilik/Unit & medan PIN/Kod Akses bertutup dengan ikon mata untuk setiap unit"
   ]
 }
