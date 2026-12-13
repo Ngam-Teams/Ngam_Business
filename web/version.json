@@ -1,7 +1,7 @@
 {
-  "version": "1.0.220",
-  "build_number": 200,
-  "released_at": "2026-12-13T03:51:30Z",
+  "version": "1.0.221",
+  "build_number": 201,
+  "released_at": "2026-12-13T03:51:48Z",
   "changelog": [
     "Stay: susunan 4 kad atas dalam grid 2x2 (potret) dan 4 sebaris (landskap)"
   ]

@@ -639,6 +639,197 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     );
   }
 
+
+  Widget _buildGridTile({
+    required dynamic icon,
+    required Color iconColor,
+    required String title,
+    required String subtitle,
+    VoidCallback? onTap,
+    Gradient? gradient,
+    Color? borderColor,
+    Widget? trailing,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(13),
+        decoration: BoxDecoration(
+          color: gradient == null ? _cardDark : null,
+          gradient: gradient,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: borderColor ?? Colors.white.withValues(alpha: 0.08),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: iconColor.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Center(
+                    child: HugeIcon(icon: icon, color: iconColor, size: 17),
+                  ),
+                ),
+                const Spacer(),
+                if (trailing != null)
+                  trailing
+                else if (onTap != null)
+                  Icon(Icons.chevron_right_rounded,
+                      color: Colors.white.withValues(alpha: 0.45), size: 18),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                height: 1.2,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              subtitle,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white60,
+                fontSize: 11,
+                height: 1.25,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTopOverviewGrid(int totalUnits, double lowestRate) {
+    final photos = _propertyGallery;
+    final checkinConfigured =
+        (_checkinConfig['method'] ?? '').toString().trim().isNotEmpty;
+    final cancelKey =
+        (_stayPolicies['cancellation'] ?? 'flexible').toString();
+
+    final card1 = _buildGridTile(
+      icon: _profile.primaryIcon,
+      iconColor: _accent,
+      title: 'stay_rooms.summary_units_types'
+          .tr(args: ['${_rooms.length}', '$totalUnits']),
+      subtitle: lowestRate > 0
+          ? 'stay_rooms.summary_from_night'.tr(args: [_fmtMoney(lowestRate)])
+          : _profile.pageSubtitleKey.tr(),
+      gradient: LinearGradient(
+        colors: [
+          _accent.withValues(alpha: 0.18),
+          _accentDark.withValues(alpha: 0.06),
+        ],
+      ),
+      borderColor: _accent.withValues(alpha: 0.34),
+      trailing: _isSaving
+          ? SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: _accent,
+              ),
+            )
+          : null,
+    );
+
+    final card2 = _buildGridTile(
+      icon: HugeIcons.strokeRoundedKey01,
+      iconColor: const Color(0xFF10B981),
+      title: 'stay_checkin.guide_title'.tr(),
+      subtitle: checkinConfigured
+          ? 'stay_checkin.edit_btn'.tr()
+          : 'stay_checkin.setup_btn'.tr(),
+      onTap: _openCheckinGuideEditor,
+    );
+
+    final card3 = _buildGridTile(
+      icon: HugeIcons.strokeRoundedImage01,
+      iconColor: _accent,
+      title: 'stay_gallery.card_title'.tr(),
+      subtitle: photos.isEmpty
+          ? 'stay_gallery.card_subtitle_empty'.tr()
+          : 'stay_gallery.card_subtitle_count'.tr(args: ['${photos.length}']),
+      onTap: _openPropertyGalleryEditor,
+    );
+
+    final card4 = _buildGridTile(
+      icon: HugeIcons.strokeRoundedShield01,
+      iconColor: _accent,
+      title: 'stay_policies.card_title'.tr(),
+      subtitle: 'stay_policies.cancel_${cancelKey}_short'.tr(),
+      onTap: _openStayPoliciesEditor,
+    );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isLandscape = constraints.maxWidth >= 700 ||
+              MediaQuery.orientationOf(context) == Orientation.landscape;
+          if (isLandscape) {
+            return IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: card1),
+                  const SizedBox(width: 10),
+                  Expanded(child: card2),
+                  const SizedBox(width: 10),
+                  Expanded(child: card3),
+                  const SizedBox(width: 10),
+                  Expanded(child: card4),
+                ],
+              ),
+            );
+          }
+          return Column(
+            children: [
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: card1),
+                    const SizedBox(width: 10),
+                    Expanded(child: card2),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: card3),
+                    const SizedBox(width: 10),
+                    Expanded(child: card4),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
   Widget _buildCheckinGuideCard() {
     final cfg = _checkinConfig;
     final method = (cfg['method'] ?? '').toString();
@@ -2083,78 +2274,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
         ),
         padding: widget.padding,
         children: [
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  _accent.withValues(alpha: 0.18),
-                  _accentDark.withValues(alpha: 0.06),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: _accent.withValues(alpha: 0.34)),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: _accent.withValues(alpha: 0.22),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: HugeIcon(
-                    icon: _profile.primaryIcon,
-                    color: _accent,
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'stay_rooms.summary_units_types'.tr(
-                          args: ['${_rooms.length}', '$totalUnits'],
-                        ),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        lowestRate > 0
-                            ? 'stay_rooms.summary_from_night'
-                                .tr(args: [_fmtMoney(lowestRate)])
-                            : _profile.pageSubtitleKey.tr(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (_isSaving)
-                  SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: _accent,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          _buildCheckinGuideCard(),
-          _buildPropertyGalleryCard(),
-          _buildStayPoliciesCard(),
+          _buildTopOverviewGrid(totalUnits, lowestRate),
           if (_rooms.isEmpty)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
