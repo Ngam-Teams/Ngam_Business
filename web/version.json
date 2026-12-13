@@ -1,8 +1,8 @@
 {
-  "version": "1.0.225",
-  "build_number": 205,
-  "released_at": "2026-12-13T04:20:13Z",
+  "version": "1.0.226",
+  "build_number": 206,
+  "released_at": "2026-12-13T13:17:48Z",
   "changelog": [
-    "Keselamatan: asingkan PIN pintu, kod lockbox & kata laluan Wi-Fi ke jadual stay_room_secrets (RLS ketat)"
+    "Stay: pemilih jenis katil piawai (Single, Super Single, Double, Queen, King, Super King, Double Decker, Sofa Bed, Floor Mattress) dalam Pengurusan Bilik"
   ]
 }
