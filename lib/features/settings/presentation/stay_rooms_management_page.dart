@@ -1176,6 +1176,33 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     final bedCtrl = TextEditingController(
       text: target?['bed_type']?.toString() ?? '',
     );
+    // Pilihan jenis katil piawai (seragam untuk semua hos & pelanggan)
+    const List<String> standardBedTypes = [
+      'Single',
+      'Super Single',
+      'Double',
+      'Queen',
+      'King',
+      'Super King',
+      'Double Decker',
+      'Sofa Bed',
+      'Floor Mattress',
+    ];
+    final Map<String, int> bedCounts = {};
+    if (target?['bed_counts'] is Map) {
+      (target!['bed_counts'] as Map).forEach((k, v) {
+        final n = (v as num?)?.toInt() ?? 0;
+        if (n > 0) bedCounts[k.toString()] = n;
+      });
+    }
+    void syncBedText() {
+      final parts = <String>[];
+      for (final bt in standardBedTypes) {
+        final c = bedCounts[bt] ?? 0;
+        if (c > 0) parts.add('$c $bt');
+      }
+      bedCtrl.text = parts.join(', ');
+    }
     final nightRateCtrl = TextEditingController(
       text: target != null && target['night_rate'] != null
           ? _fmtMoney((target['night_rate'] as num?) ?? 150)
@@ -1674,6 +1701,71 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                               controller: bedCtrl,
                               hint: _profile.fieldLayoutHintKey.tr(),
                             ),
+                            if (!_profile.isPetHotel) ...[
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                children: standardBedTypes.map((bt) {
+                                  final count = bedCounts[bt] ?? 0;
+                                  final active = count > 0;
+                                  return GestureDetector(
+                                    onTap: () => setModalState(() {
+                                      bedCounts[bt] = count + 1;
+                                      syncBedText();
+                                    }),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 6,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: active
+                                            ? _accent.withValues(alpha: 0.22)
+                                            : Colors.white.withValues(alpha: 0.05),
+                                        borderRadius: BorderRadius.circular(100),
+                                        border: Border.all(
+                                          color: active
+                                              ? _accent
+                                              : Colors.white.withValues(alpha: 0.10),
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            active ? '$count× $bt' : '+ $bt',
+                                            style: TextStyle(
+                                              color: active ? Colors.white : Colors.white70,
+                                              fontSize: 11.5,
+                                              fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+                                            ),
+                                          ),
+                                          if (active) ...[
+                                            const SizedBox(width: 5),
+                                            GestureDetector(
+                                              onTap: () => setModalState(() {
+                                                if (count <= 1) {
+                                                  bedCounts.remove(bt);
+                                                } else {
+                                                  bedCounts[bt] = count - 1;
+                                                }
+                                                syncBedText();
+                                              }),
+                                              child: const Icon(
+                                                Icons.remove_circle_outline,
+                                                size: 14,
+                                                color: Colors.white70,
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
+                              ),
+                            ],
                             const SizedBox(height: 16),
 
                             Row(
@@ -2236,6 +2328,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                     'unit_mode': unitMode,
                                     'name': cleanName,
                                     'bed_type': bedCtrl.text.trim(),
+                                    if (bedCounts.isNotEmpty) 'bed_counts': bedCounts,
                                     'night_rate': nightRate,
                                     'weekend_rate':
                                         weekendRate > 0 ? weekendRate : 0.0,

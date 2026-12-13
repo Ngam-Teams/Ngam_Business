@@ -1,7 +1,7 @@
 {
-  "version": "1.0.226",
-  "build_number": 206,
-  "released_at": "2026-12-13T13:17:48Z",
+  "version": "1.0.227",
+  "build_number": 207,
+  "released_at": "2026-12-13T13:18:48Z",
   "changelog": [
     "Stay: pemilih jenis katil piawai (Single, Super Single, Double, Queen, King, Super King, Double Decker, Sofa Bed, Floor Mattress) dalam Pengurusan Bilik"
   ]
