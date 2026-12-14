@@ -165,7 +165,7 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
       await _load();
     } catch (e) {
       debugPrint('KYC submit error: $e');
-      if (mounted) showGlassToast(context, 'kyc.submit_error'.tr(), isError: true);
+      if (mounted) showGlassToast(context, '${'kyc.submit_error'.tr()} ($e)', isError: true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }

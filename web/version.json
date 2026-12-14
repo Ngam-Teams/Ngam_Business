@@ -1,8 +1,8 @@
 {
-  "version": "1.0.229",
-  "build_number": 209,
-  "released_at": "2026-12-13T14:48:11Z",
+  "version": "1.0.230",
+  "build_number": 210,
+  "released_at": "2026-12-14T10:07:12Z",
   "changelog": [
-    "Stay Business: label jelas No. Bilik/Unit & medan PIN/Kod Akses bertutup dengan ikon mata untuk setiap unit"
+    "KYC: papar butiran ralat sebenar jika penghantaran gagal untuk mudahkan semakan"
   ]
 }
