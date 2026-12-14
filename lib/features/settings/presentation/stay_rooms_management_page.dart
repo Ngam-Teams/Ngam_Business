@@ -1203,6 +1203,31 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
       }
       bedCtrl.text = parts.join(', ');
     }
+    // Susunan Bilik Tidur untuk mod Unit Penuh (tanpa harga per bilik)
+    final List<TextEditingController> bedroomLayoutCtrls = [];
+    final List<Map<String, dynamic>> existingBedroomLayouts =
+        target?['bedroom_layouts'] is List
+            ? (target!['bedroom_layouts'] as List)
+                .whereType<Map>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList()
+            : <Map<String, dynamic>>[];
+    void syncBedroomLayoutCtrls(int count) {
+      final safe = count.clamp(0, 15);
+      while (bedroomLayoutCtrls.length < safe) {
+        final i = bedroomLayoutCtrls.length;
+        final initText = i < existingBedroomLayouts.length
+            ? (existingBedroomLayouts[i]['beds'] ?? '').toString()
+            : '';
+        bedroomLayoutCtrls.add(TextEditingController(text: initText));
+      }
+      while (bedroomLayoutCtrls.length > safe) {
+        bedroomLayoutCtrls.removeLast().dispose();
+      }
+    }
+    if (unitMode == 'whole_unit' && _profile.showBedroomsAndBathrooms) {
+      syncBedroomLayoutCtrls(bedrooms);
+    }
     final nightRateCtrl = TextEditingController(
       text: target != null && target['night_rate'] != null
           ? _fmtMoney((target['night_rate'] as num?) ?? 150)
@@ -1928,8 +1953,70 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                   value: bedrooms,
                                   min: 1,
                                   max: 15,
-                                  onChanged: (v) =>
-                                      setModalState(() => bedrooms = v),
+                                  onChanged: (v) => setModalState(() {
+                                    bedrooms = v;
+                                    syncBedroomLayoutCtrls(v);
+                                  }),
+                                ),
+                                const SizedBox(height: 10),
+                                Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.04),
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color: _accent.withValues(alpha: 0.25),
+                                    ),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'stay_rooms.bedroom_layouts_title'.tr(),
+                                        style: TextStyle(
+                                          color: _accentSoft,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        'stay_rooms.bedroom_layouts_sub'.tr(),
+                                        style: const TextStyle(
+                                          color: Colors.white54,
+                                          fontSize: 11,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      for (int bi = 0; bi < bedroomLayoutCtrls.length; bi++) ...[
+                                        Padding(
+                                          padding: const EdgeInsets.only(bottom: 8),
+                                          child: Row(
+                                            children: [
+                                              SizedBox(
+                                                width: 68,
+                                                child: Text(
+                                                  'stay_rooms.bedroom_item_label'
+                                                      .tr(args: ['${bi + 1}']),
+                                                  style: const TextStyle(
+                                                    color: Colors.white70,
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                                ),
+                                              ),
+                                              Expanded(
+                                                child: _buildDarkInput(
+                                                  controller: bedroomLayoutCtrls[bi],
+                                                  hint: 'stay_rooms.bedroom_beds_hint'.tr(),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
                                 ),
                               ],
                               const SizedBox(height: 8),
@@ -2388,6 +2475,15 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                     'name': cleanName,
                                     'bed_type': bedCtrl.text.trim(),
                                     if (bedCounts.isNotEmpty) 'bed_counts': bedCounts,
+                                    if (unitMode == 'whole_unit' && bedroomLayoutCtrls.isNotEmpty)
+                                      'bedroom_layouts': [
+                                        for (int bi = 0; bi < bedroomLayoutCtrls.length; bi++)
+                                          if (bedroomLayoutCtrls[bi].text.trim().isNotEmpty)
+                                            {
+                                              'name': 'stay_rooms.bedroom_item_label'.tr(args: ['${bi + 1}']),
+                                              'beds': bedroomLayoutCtrls[bi].text.trim(),
+                                            },
+                                      ],
                                     'night_rate': nightRate,
                                     'weekend_rate':
                                         weekendRate > 0 ? weekendRate : 0.0,
@@ -2450,6 +2546,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
 
     nameCtrl.dispose();
     bedCtrl.dispose();
+    for (final c in bedroomLayoutCtrls) { c.dispose(); }
     nightRateCtrl.dispose();
     weekendRateCtrl.dispose();
     securityDepositCtrl.dispose();

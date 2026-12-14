@@ -2760,7 +2760,11 @@
     "add_multi_photos": "Add photos",
     "unit_no_label": "Room / Unit No.",
     "unit_pin_label": "PIN / Access Code (Optional)",
-    "unit_lockbox_label": "Lockbox Code (Optional)"
+    "unit_lockbox_label": "Lockbox Code (Optional)",
+    "bedroom_layouts_title": "Bedroom Arrangements",
+    "bedroom_layouts_sub": "List beds per bedroom for guests (no per-room pricing)",
+    "bedroom_item_label": "Room {}",
+    "bedroom_beds_hint": "e.g. 1 King, 2 Single"
   },
   "checkin_guide": {
     "section_title": "Check-in Method & Guide",

@@ -2760,7 +2760,11 @@
     "add_multi_photos": "Tambah foto",
     "unit_no_label": "No. Bilik / Unit",
     "unit_pin_label": "PIN / Kod Akses (Pilihan)",
-    "unit_lockbox_label": "Kod Lockbox (Pilihan)"
+    "unit_lockbox_label": "Kod Lockbox (Pilihan)",
+    "bedroom_layouts_title": "Susunan Bilik Tidur",
+    "bedroom_layouts_sub": "Senaraikan katil setiap bilik untuk tetamu (tanpa harga per bilik)",
+    "bedroom_item_label": "Bilik {}",
+    "bedroom_beds_hint": "cth. 1 King, 2 Single"
   },
   "checkin_guide": {
     "section_title": "Kaedah & Panduan Daftar Masuk",

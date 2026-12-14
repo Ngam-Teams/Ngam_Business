@@ -1,8 +1,8 @@
 {
-  "version": "1.0.231",
-  "build_number": 211,
-  "released_at": "2026-12-14T17:11:48Z",
+  "version": "1.0.232",
+  "build_number": 212,
+  "released_at": "2026-12-14T18:10:02Z",
   "changelog": [
-    "Perkhidmatan: ubah bottom sheet Apa yang anda ingin tambah kepada grid 2 lajur glassmorphism dengan ikon & tajuk ringkas (tanpa simbol &)"
+    "Stay Business: tambah bahagian Susunan Bilik Tidur (katil setiap bilik tanpa harga per bilik) untuk mod Unit Penuh"
   ]
 }
