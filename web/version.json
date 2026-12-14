@@ -1,8 +1,8 @@
 {
-  "version": "1.0.230",
-  "build_number": 210,
-  "released_at": "2026-12-14T10:07:12Z",
+  "version": "1.0.231",
+  "build_number": 211,
+  "released_at": "2026-12-14T17:11:48Z",
   "changelog": [
-    "KYC: papar butiran ralat sebenar jika penghantaran gagal untuk mudahkan semakan"
+    "Perkhidmatan: ubah bottom sheet Apa yang anda ingin tambah kepada grid 2 lajur glassmorphism dengan ikon & tajuk ringkas (tanpa simbol &)"
   ]
 }

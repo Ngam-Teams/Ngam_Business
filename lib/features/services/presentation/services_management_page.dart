@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -716,32 +717,91 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                 ),
                 const SizedBox(height: 16),
                 Flexible(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ...primaryOptions.map((opt) => _buildAddOptionTile(ctx, opt)),
-                        if (siblingOptions.isNotEmpty && parentLabel != null) ...[
-                          Padding(
-                            padding: const EdgeInsets.only(top: 6, bottom: 10, left: 4),
-                            child: Text(
-                              'services_hub.parent_siblings_label'.tr(args: [parentLabel]),
-                              style: const TextStyle(
-                                color: Colors.white60,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.2,
+                  child: Builder(builder: (_) {
+                    final allOpts = [
+                      ...primaryOptions,
+                      ...siblingOptions,
+                      escapeOption,
+                    ];
+                    String cleanLabel(String raw) {
+                      var t = raw.split('&').first.split('(').first.trim();
+                      return t.isEmpty ? raw : t;
+                    }
+                    return GridView.builder(
+                      shrinkWrap: true,
+                      physics: const BouncingScrollPhysics(),
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        mainAxisSpacing: 10,
+                        crossAxisSpacing: 10,
+                        childAspectRatio: 1.55,
+                      ),
+                      itemCount: allOpts.length,
+                      itemBuilder: (_, idx) {
+                        final opt = allOpts[idx];
+                        return GestureDetector(
+                          onTap: () {
+                            Navigator.of(ctx).pop();
+                            opt.onTap();
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.06),
+                              borderRadius: BorderRadius.circular(18),
+                              border: Border.all(
+                                color: opt.isPrimary
+                                    ? opt.color.withValues(alpha: 0.45)
+                                    : Colors.white.withValues(alpha: 0.12),
                               ),
                             ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      width: 36,
+                                      height: 36,
+                                      decoration: BoxDecoration(
+                                        color: opt.color.withValues(alpha: 0.16),
+                                        borderRadius: BorderRadius.circular(11),
+                                      ),
+                                      child: Center(
+                                        child: HugeIcon(
+                                          icon: opt.icon,
+                                          color: opt.color,
+                                          size: 18,
+                                        ),
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    Icon(
+                                      Icons.chevron_right_rounded,
+                                      color: Colors.white.withValues(alpha: 0.45),
+                                      size: 18,
+                                    ),
+                                  ],
+                                ),
+                                Text(
+                                  cleanLabel(opt.title),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w700,
+                                    height: 1.2,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                          ...siblingOptions.map((opt) => _buildAddOptionTile(ctx, opt)),
-                        ],
-                        const SizedBox(height: 4),
-                        _buildAddOptionTile(ctx, escapeOption),
-                      ],
-                    ),
-                  ),
+                        );
+                      },
+                    );
+                  }),
                 ),
               ],
             ),
