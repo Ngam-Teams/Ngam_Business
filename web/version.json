@@ -1,8 +1,8 @@
 {
-  "version": "1.0.232",
-  "build_number": 212,
-  "released_at": "2026-12-14T18:10:02Z",
+  "version": "1.0.233",
+  "build_number": 213,
+  "released_at": "2026-12-14T18:18:37Z",
   "changelog": [
-    "Stay Business: tambah bahagian Susunan Bilik Tidur (katil setiap bilik tanpa harga per bilik) untuk mod Unit Penuh"
+    "Baiki ralat binaan susunan pembolehubah bedrooms dalam stay_rooms_management_page.dart"
   ]
 }

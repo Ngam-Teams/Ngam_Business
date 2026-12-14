@@ -1225,9 +1225,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
         bedroomLayoutCtrls.removeLast().dispose();
       }
     }
-    if (unitMode == 'whole_unit' && _profile.showBedroomsAndBathrooms) {
-      syncBedroomLayoutCtrls(bedrooms);
-    }
+
     final nightRateCtrl = TextEditingController(
       text: target != null && target['night_rate'] != null
           ? _fmtMoney((target['night_rate'] as num?) ?? 150)
@@ -1259,6 +1257,9 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
         ? ((target?['bedrooms'] as num?)?.toInt() ??
             (unitMode == 'whole_unit' ? 3 : 1))
         : 0;
+    if (unitMode == 'whole_unit' && _profile.showBedroomsAndBathrooms) {
+      syncBedroomLayoutCtrls(bedrooms);
+    }
     int bathrooms = _profile.showBedroomsAndBathrooms
         ? ((target?['bathrooms'] as num?)?.toInt() ??
             (unitMode == 'whole_unit' ? 2 : 0))
