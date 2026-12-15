@@ -1,8 +1,8 @@
 {
-  "version": "1.0.237",
-  "build_number": 217,
-  "released_at": "2026-12-15T15:30:20Z",
+  "version": "1.0.238",
+  "build_number": 218,
+  "released_at": "2026-12-15T15:52:50Z",
   "changelog": [
-    "Stay Business: seni bina bilik boleh guna semula untuk Unit Penuh (mod Studio vs Berbilang Bilik dengan editor anak bilik penuh tanpa harga/PIN)"
+    "Baiki ralat binaan _openChildRoomEditor (fieldMaxCapacityKey, amenityKeys, _buildDarkInput)"
   ]
 }

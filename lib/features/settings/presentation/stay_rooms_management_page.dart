@@ -1408,7 +1408,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                       ),
                       const SizedBox(height: 14),
                       _buildStepperTile(
-                        label: _profile.fieldCapacityKey.tr(),
+                        label: _profile.fieldMaxCapacityKey.tr(),
                         value: maxGuests, min: 1, max: 15,
                         onChanged: (v) => setModal(() => maxGuests = v),
                       ),
@@ -1423,11 +1423,11 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                       const SizedBox(height: 6),
                       Wrap(
                         spacing: 6, runSpacing: 6,
-                        children: _profile.amenities.map((am) {
-                          final on = amenities.contains(am.id);
+                        children: _profile.amenityKeys.map((ak) {
+                          final on = amenities.contains(ak);
                           return GestureDetector(
                             onTap: () => setModal(() {
-                              if (on) amenities.remove(am.id); else amenities.add(am.id);
+                              if (on) amenities.remove(ak); else amenities.add(ak);
                             }),
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -1436,7 +1436,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                 borderRadius: BorderRadius.circular(100),
                                 border: Border.all(color: on ? _accent : Colors.white.withValues(alpha: 0.10)),
                               ),
-                              child: Text(am.labelKey.tr(),
+                              child: Text(_profile.amenityLabelKey(ak).tr(),
                                   style: TextStyle(color: on ? Colors.white : Colors.white70, fontSize: 11.5, fontWeight: FontWeight.w600)),
                             ),
                           );
@@ -1445,7 +1445,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                       const SizedBox(height: 14),
                       _fieldLabel('stay_rooms.field_description'.tr()),
                       const SizedBox(height: 6),
-                      _buildDarkInput(controller: descCtrl, hint: 'stay_rooms.field_description_hint'.tr(), maxLines: 2),
+                      _buildDarkInput(controller: descCtrl, hint: 'stay_rooms.field_description_hint'.tr()),
                       const SizedBox(height: 18),
                       GestureDetector(
                         onTap: () {
