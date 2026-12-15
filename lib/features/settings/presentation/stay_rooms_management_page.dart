@@ -1153,6 +1153,345 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     }
   }
 
+  /// Editor penuh untuk anak bilik dalam Unit Penuh (semua atribut bilik tanpa harga & PIN)
+  Future<Map<String, dynamic>?> _openChildRoomEditor({
+    Map<String, dynamic>? existing,
+    required int defaultIndex,
+  }) async {
+    final nameCtrl = TextEditingController(
+      text: (existing?['name'] ?? '').toString().trim().isNotEmpty
+          ? existing!['name'].toString()
+          : 'stay_rooms.bedroom_item_label'.tr(args: ['$defaultIndex']),
+    );
+    final bedCtrl = TextEditingController(
+      text: (existing?['bed_type'] ?? existing?['beds'] ?? '').toString(),
+    );
+    final descCtrl = TextEditingController(
+      text: (existing?['description'] ?? '').toString(),
+    );
+    String imageUrl = (existing?['image_url'] ?? '').toString().trim();
+    final List<String> galleryUrls = (existing?['gallery_urls'] is List)
+        ? (existing!['gallery_urls'] as List)
+            .map((e) => e.toString().trim())
+            .where((u) => u.isNotEmpty)
+            .toList()
+        : <String>[];
+    int maxGuests = (existing?['max_guests'] as num?)?.toInt() ?? 2;
+    int bathrooms = (existing?['bathrooms'] as num?)?.toInt() ?? 0;
+    final Set<String> amenities = (existing?['amenities'] is List)
+        ? (existing!['amenities'] as List).map((e) => e.toString()).toSet()
+        : <String>{'ac'};
+
+    const List<String> stdBeds = [
+      'Single', 'Super Single', 'Double', 'Queen', 'King',
+      'Super King', 'Double Decker', 'Sofa Bed', 'Floor Mattress',
+    ];
+    final Map<String, int> bedCounts = {};
+    if (existing?['bed_counts'] is Map) {
+      (existing!['bed_counts'] as Map).forEach((k, v) {
+        final n = (v as num?)?.toInt() ?? 0;
+        if (n > 0) bedCounts[k.toString()] = n;
+      });
+    }
+    void syncBeds() {
+      final parts = <String>[];
+      for (final bt in stdBeds) {
+        final c = bedCounts[bt] ?? 0;
+        if (c > 0) parts.add('$c $bt');
+      }
+      bedCtrl.text = parts.join(', ');
+    }
+
+    bool isUploading = false;
+    final result = await showModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModal) => Container(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.88),
+          padding: EdgeInsets.fromLTRB(
+            20, 14, 20, MediaQuery.of(ctx).viewInsets.bottom + 20,
+          ),
+          decoration: const BoxDecoration(
+            color: Color(0xFF141726),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40, height: 4,
+                margin: const EdgeInsets.only(bottom: 14),
+                decoration: BoxDecoration(
+                  color: Colors.white24,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      existing == null
+                          ? 'stay_rooms.child_room_add_title'.tr()
+                          : 'stay_rooms.child_room_edit_title'.tr(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    icon: const Icon(Icons.close_rounded, color: Colors.white54),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          GestureDetector(
+                            onTap: isUploading ? null : () async {
+                              final f = await ImagePicker().pickImage(source: ImageSource.gallery);
+                              if (f == null) return;
+                              setModal(() => isUploading = true);
+                              try {
+                                final bytes = await f.readAsBytes();
+                                final l = f.name.toLowerCase();
+                                final mime = l.endsWith('.png') ? 'image/png' : (l.endsWith('.webp') ? 'image/webp' : 'image/jpeg');
+                                final url = await R2StorageService().uploadMedia(
+                                  bytes: bytes, fileName: f.name, folder: 'stay_rooms', mimeType: mime,
+                                );
+                                if (url.isNotEmpty) imageUrl = url;
+                              } finally {
+                                if (ctx.mounted) setModal(() => isUploading = false);
+                              }
+                            },
+                            child: Container(
+                              width: 76, height: 76,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.06),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: _accent.withValues(alpha: 0.4)),
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: imageUrl.isNotEmpty
+                                  ? NgamNetworkImage(imageUrl: imageUrl, fit: BoxFit.cover, cacheWidth: 200)
+                                  : Icon(Icons.add_a_photo_outlined, color: _accentSoft, size: 24),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'stay_rooms.extra_photos_label'.tr(args: ['${galleryUrls.length}']),
+                                  style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w700),
+                                ),
+                                const SizedBox(height: 6),
+                                GestureDetector(
+                                  onTap: isUploading ? null : () async {
+                                    final picked = await ImagePicker().pickMultiImage();
+                                    if (picked.isEmpty) return;
+                                    setModal(() => isUploading = true);
+                                    try {
+                                      for (final f in picked) {
+                                        final bytes = await f.readAsBytes();
+                                        final l = f.name.toLowerCase();
+                                        final mime = l.endsWith('.png') ? 'image/png' : (l.endsWith('.webp') ? 'image/webp' : 'image/jpeg');
+                                        final url = await R2StorageService().uploadMedia(
+                                          bytes: bytes, fileName: f.name, folder: 'stay_rooms', mimeType: mime,
+                                        );
+                                        if (url.isNotEmpty) galleryUrls.add(url);
+                                      }
+                                    } finally {
+                                      if (ctx.mounted) setModal(() => isUploading = false);
+                                    }
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                    decoration: BoxDecoration(
+                                      color: _accent.withValues(alpha: 0.16),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Text(
+                                      isUploading ? '...' : 'stay_rooms.add_multi_photos'.tr(),
+                                      style: TextStyle(color: _accentSoft, fontSize: 12, fontWeight: FontWeight.w700),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (galleryUrls.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          height: 60,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            itemCount: galleryUrls.length,
+                            separatorBuilder: (_, __) => const SizedBox(width: 6),
+                            itemBuilder: (_, idx) => Stack(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: NgamNetworkImage(imageUrl: galleryUrls[idx], width: 60, height: 60, cacheWidth: 160, fit: BoxFit.cover),
+                                ),
+                                Positioned(
+                                  top: 2, right: 2,
+                                  child: GestureDetector(
+                                    onTap: () => setModal(() => galleryUrls.removeAt(idx)),
+                                    child: Container(
+                                      padding: const EdgeInsets.all(2),
+                                      decoration: const BoxDecoration(color: Colors.black87, shape: BoxShape.circle),
+                                      child: const Icon(Icons.close, size: 11, color: Colors.white),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 14),
+                      _fieldLabel('stay_rooms.child_room_name_label'.tr()),
+                      const SizedBox(height: 6),
+                      _buildDarkInput(controller: nameCtrl, hint: 'stay_rooms.child_room_name_hint'.tr()),
+                      const SizedBox(height: 14),
+                      _fieldLabel(_profile.fieldLayoutKey.tr()),
+                      const SizedBox(height: 6),
+                      _buildDarkInput(controller: bedCtrl, hint: 'stay_rooms.bedroom_beds_hint'.tr()),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 6, runSpacing: 6,
+                        children: stdBeds.map((bt) {
+                          final c = bedCounts[bt] ?? 0;
+                          final active = c > 0;
+                          return GestureDetector(
+                            onTap: () => setModal(() { bedCounts[bt] = c + 1; syncBeds(); }),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: active ? _accent.withValues(alpha: 0.22) : Colors.white.withValues(alpha: 0.05),
+                                borderRadius: BorderRadius.circular(100),
+                                border: Border.all(color: active ? _accent : Colors.white.withValues(alpha: 0.10)),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(active ? '$c× $bt' : '+ $bt',
+                                      style: TextStyle(color: active ? Colors.white : Colors.white70, fontSize: 11.5, fontWeight: FontWeight.w700)),
+                                  if (active) ...[
+                                    const SizedBox(width: 4),
+                                    GestureDetector(
+                                      onTap: () => setModal(() {
+                                        if (c <= 1) bedCounts.remove(bt); else bedCounts[bt] = c - 1;
+                                        syncBeds();
+                                      }),
+                                      child: const Icon(Icons.remove_circle_outline, size: 14, color: Colors.white70),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 14),
+                      _buildStepperTile(
+                        label: _profile.fieldCapacityKey.tr(),
+                        value: maxGuests, min: 1, max: 15,
+                        onChanged: (v) => setModal(() => maxGuests = v),
+                      ),
+                      const SizedBox(height: 8),
+                      _buildStepperTile(
+                        label: 'stay_rooms.field_bathrooms'.tr(),
+                        value: bathrooms, min: 0, max: 5,
+                        onChanged: (v) => setModal(() => bathrooms = v),
+                      ),
+                      const SizedBox(height: 14),
+                      _fieldLabel('stay_rooms.amenities_title'.tr()),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 6, runSpacing: 6,
+                        children: _profile.amenities.map((am) {
+                          final on = amenities.contains(am.id);
+                          return GestureDetector(
+                            onTap: () => setModal(() {
+                              if (on) amenities.remove(am.id); else amenities.add(am.id);
+                            }),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: on ? _accent.withValues(alpha: 0.22) : Colors.white.withValues(alpha: 0.05),
+                                borderRadius: BorderRadius.circular(100),
+                                border: Border.all(color: on ? _accent : Colors.white.withValues(alpha: 0.10)),
+                              ),
+                              child: Text(am.labelKey.tr(),
+                                  style: TextStyle(color: on ? Colors.white : Colors.white70, fontSize: 11.5, fontWeight: FontWeight.w600)),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 14),
+                      _fieldLabel('stay_rooms.field_description'.tr()),
+                      const SizedBox(height: 6),
+                      _buildDarkInput(controller: descCtrl, hint: 'stay_rooms.field_description_hint'.tr(), maxLines: 2),
+                      const SizedBox(height: 18),
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.of(ctx).pop({
+                            'name': nameCtrl.text.trim().isNotEmpty
+                                ? nameCtrl.text.trim()
+                                : 'stay_rooms.bedroom_item_label'.tr(args: ['$defaultIndex']),
+                            'bed_type': bedCtrl.text.trim(),
+                            'beds': bedCtrl.text.trim(),
+                            if (bedCounts.isNotEmpty) 'bed_counts': Map<String, int>.from(bedCounts),
+                            if (imageUrl.isNotEmpty) 'image_url': imageUrl,
+                            if (galleryUrls.isNotEmpty) 'gallery_urls': List<String>.from(galleryUrls),
+                            'max_guests': maxGuests,
+                            'bathrooms': bathrooms,
+                            'amenities': amenities.toList(),
+                            if (descCtrl.text.trim().isNotEmpty) 'description': descCtrl.text.trim(),
+                          });
+                        },
+                        child: Container(
+                          width: double.infinity, height: 48,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: _accent,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Text(
+                            'common.save'.tr(),
+                            style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    nameCtrl.dispose();
+    bedCtrl.dispose();
+    descCtrl.dispose();
+    return result;
+  }
+
   Future<void> openRoomEditor({
     Map<String, dynamic>? existing,
     int? editIndex,
@@ -1206,6 +1545,18 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     // Susunan Bilik Tidur untuk mod Unit Penuh (tanpa harga per bilik)
     final List<TextEditingController> bedroomLayoutCtrls = [];
     final List<String> bedroomLayoutImgs = [];
+    bool isStudio = target?['is_studio'] == true;
+    final List<Map<String, dynamic>> childRooms = (target?['child_rooms'] is List)
+        ? (target!['child_rooms'] as List)
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList()
+        : (target?['bedroom_layouts'] is List
+            ? (target!['bedroom_layouts'] as List)
+                .whereType<Map>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList()
+            : <Map<String, dynamic>>[]);
     final List<Map<String, dynamic>> existingBedroomLayouts =
         target?['bedroom_layouts'] is List
             ? (target!['bedroom_layouts'] as List)
@@ -1954,135 +2305,200 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                             ),
                             if (_profile.showBedroomsAndBathrooms) ...[
                               if (unitMode == 'whole_unit') ...[
-                                const SizedBox(height: 8),
-                                _buildStepperTile(
-                                  label: 'stay_rooms.field_bedrooms'.tr(),
-                                  value: bedrooms,
-                                  min: 1,
-                                  max: 15,
-                                  onChanged: (v) => setModalState(() {
-                                    bedrooms = v;
-                                    syncBedroomLayoutCtrls(v);
-                                  }),
-                                ),
                                 const SizedBox(height: 10),
-                                Container(
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.04),
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(
-                                      color: _accent.withValues(alpha: 0.25),
-                                    ),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'stay_rooms.bedroom_layouts_title'.tr(),
-                                        style: TextStyle(
-                                          color: _accentSoft,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        'stay_rooms.bedroom_layouts_sub'.tr(),
-                                        style: const TextStyle(
-                                          color: Colors.white54,
-                                          fontSize: 11,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      for (int bi = 0; bi < bedroomLayoutCtrls.length; bi++) ...[
-                                        Padding(
-                                          padding: const EdgeInsets.only(bottom: 8),
-                                          child: Row(
-                                            children: [
-                                              GestureDetector(
-                                                onTap: isUploadingImg
-                                                    ? null
-                                                    : () async {
-                                                        final f = await ImagePicker().pickImage(
-                                                          source: ImageSource.gallery,
-                                                        );
-                                                        if (f == null) return;
-                                                        setModalState(() => isUploadingImg = true);
-                                                        try {
-                                                          final bytes = await f.readAsBytes();
-                                                          final lower = f.name.toLowerCase();
-                                                          final mime = lower.endsWith('.png')
-                                                              ? 'image/png'
-                                                              : (lower.endsWith('.webp')
-                                                                  ? 'image/webp'
-                                                                  : 'image/jpeg');
-                                                          final url = await R2StorageService().uploadMedia(
-                                                            bytes: bytes,
-                                                            fileName: f.name,
-                                                            folder: 'stay_rooms',
-                                                            mimeType: mime,
-                                                          );
-                                                          if (url.isNotEmpty && bi < bedroomLayoutImgs.length) {
-                                                            bedroomLayoutImgs[bi] = url;
-                                                          }
-                                                        } finally {
-                                                          if (ctx.mounted) {
-                                                            setModalState(() => isUploadingImg = false);
-                                                          }
-                                                        }
-                                                      },
-                                                child: Container(
-                                                  width: 44,
-                                                  height: 44,
-                                                  margin: const EdgeInsets.only(right: 8),
-                                                  decoration: BoxDecoration(
-                                                    color: Colors.white.withValues(alpha: 0.06),
-                                                    borderRadius: BorderRadius.circular(10),
-                                                    border: Border.all(
-                                                      color: Colors.white.withValues(alpha: 0.14),
-                                                    ),
-                                                  ),
-                                                  clipBehavior: Clip.antiAlias,
-                                                  child: (bi < bedroomLayoutImgs.length &&
-                                                          bedroomLayoutImgs[bi].isNotEmpty)
-                                                      ? NgamNetworkImage(
-                                                          imageUrl: bedroomLayoutImgs[bi],
-                                                          fit: BoxFit.cover,
-                                                          cacheWidth: 140,
-                                                        )
-                                                      : Icon(
-                                                          Icons.add_a_photo_outlined,
-                                                          size: 16,
-                                                          color: _accentSoft,
-                                                        ),
+                                Row(
+                                  children: [
+                                    for (final m in [
+                                      (true, 'stay_rooms.whole_unit_studio'.tr()),
+                                      (false, 'stay_rooms.whole_unit_multi_bedroom'.tr()),
+                                    ])
+                                      Expanded(
+                                        child: Padding(
+                                          padding: EdgeInsets.only(right: m.$1 ? 8 : 0),
+                                          child: GestureDetector(
+                                            onTap: () => setModalState(() => isStudio = m.$1),
+                                            child: Container(
+                                              height: 40,
+                                              alignment: Alignment.center,
+                                              decoration: BoxDecoration(
+                                                color: isStudio == m.$1
+                                                    ? _accent.withValues(alpha: 0.22)
+                                                    : Colors.white.withValues(alpha: 0.05),
+                                                borderRadius: BorderRadius.circular(12),
+                                                border: Border.all(
+                                                  color: isStudio == m.$1
+                                                      ? _accent
+                                                      : Colors.white.withValues(alpha: 0.10),
                                                 ),
                                               ),
-                                              SizedBox(
-                                                width: 58,
-                                                child: Text(
-                                                  'stay_rooms.bedroom_item_label'
-                                                      .tr(args: ['${bi + 1}']),
-                                                  style: const TextStyle(
-                                                    color: Colors.white70,
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.w700,
-                                                  ),
+                                              child: Text(
+                                                m.$2,
+                                                style: TextStyle(
+                                                  color: isStudio == m.$1 ? Colors.white : Colors.white70,
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w700,
                                                 ),
                                               ),
-                                              Expanded(
-                                                child: _buildDarkInput(
-                                                  controller: bedroomLayoutCtrls[bi],
-                                                  hint: 'stay_rooms.bedroom_beds_hint'.tr(),
-                                                ),
-                                              ),
-                                            ],
+                                            ),
                                           ),
                                         ),
-                                      ],
-                                    ],
-                                  ),
+                                      ),
+                                  ],
                                 ),
+                                if (!isStudio) ...[
+                                  const SizedBox(height: 10),
+                                  Container(
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(alpha: 0.04),
+                                      borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(color: _accent.withValues(alpha: 0.25)),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    'stay_rooms.bedroom_layouts_title'.tr(),
+                                                    style: TextStyle(
+                                                      color: _accentSoft,
+                                                      fontSize: 12.5,
+                                                      fontWeight: FontWeight.w800,
+                                                    ),
+                                                  ),
+                                                  Text(
+                                                    'stay_rooms.bedroom_layouts_sub'.tr(),
+                                                    style: const TextStyle(color: Colors.white54, fontSize: 11),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            GestureDetector(
+                                              onTap: () async {
+                                                final created = await _openChildRoomEditor(
+                                                  defaultIndex: childRooms.length + 1,
+                                                );
+                                                if (created != null && ctx.mounted) {
+                                                  setModalState(() {
+                                                    childRooms.add(created);
+                                                    bedrooms = childRooms.length;
+                                                  });
+                                                }
+                                              },
+                                              child: Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                                                decoration: BoxDecoration(
+                                                  color: _accent,
+                                                  borderRadius: BorderRadius.circular(10),
+                                                ),
+                                                child: Row(
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    const Icon(Icons.add_rounded, size: 15, color: Colors.white),
+                                                    const SizedBox(width: 4),
+                                                    Text(
+                                                      'stay_rooms.add_child_room_btn'.tr(),
+                                                      style: const TextStyle(
+                                                        color: Colors.white,
+                                                        fontSize: 11.5,
+                                                        fontWeight: FontWeight.w700,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        if (childRooms.isNotEmpty) ...[
+                                          const SizedBox(height: 10),
+                                          for (int ci = 0; ci < childRooms.length; ci++)
+                                            Container(
+                                              margin: const EdgeInsets.only(bottom: 8),
+                                              padding: const EdgeInsets.all(10),
+                                              decoration: BoxDecoration(
+                                                color: Colors.white.withValues(alpha: 0.05),
+                                                borderRadius: BorderRadius.circular(12),
+                                                border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                                              ),
+                                              child: Row(
+                                                children: [
+                                                  Container(
+                                                    width: 44, height: 44,
+                                                    decoration: BoxDecoration(
+                                                      color: _accent.withValues(alpha: 0.14),
+                                                      borderRadius: BorderRadius.circular(10),
+                                                    ),
+                                                    clipBehavior: Clip.antiAlias,
+                                                    child: (childRooms[ci]['image_url'] ?? '').toString().isNotEmpty
+                                                        ? NgamNetworkImage(
+                                                            imageUrl: childRooms[ci]['image_url'].toString(),
+                                                            fit: BoxFit.cover,
+                                                            cacheWidth: 140,
+                                                          )
+                                                        : Icon(Icons.bed_outlined, color: _accentSoft, size: 20),
+                                                  ),
+                                                  const SizedBox(width: 10),
+                                                  Expanded(
+                                                    child: GestureDetector(
+                                                      onTap: () async {
+                                                        final updated = await _openChildRoomEditor(
+                                                          existing: childRooms[ci],
+                                                          defaultIndex: ci + 1,
+                                                        );
+                                                        if (updated != null && ctx.mounted) {
+                                                          setModalState(() => childRooms[ci] = updated);
+                                                        }
+                                                      },
+                                                      child: Column(
+                                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                                        children: [
+                                                          Text(
+                                                            (childRooms[ci]['name'] ?? 'Bilik ${ci + 1}').toString(),
+                                                            maxLines: 1,
+                                                            overflow: TextOverflow.ellipsis,
+                                                            style: const TextStyle(
+                                                              color: Colors.white,
+                                                              fontSize: 13,
+                                                              fontWeight: FontWeight.w700,
+                                                            ),
+                                                          ),
+                                                          Text(
+                                                            [
+                                                              if ((childRooms[ci]['bed_type'] ?? childRooms[ci]['beds'] ?? '').toString().isNotEmpty)
+                                                                (childRooms[ci]['bed_type'] ?? childRooms[ci]['beds']).toString(),
+                                                              if (((childRooms[ci]['bathrooms'] as num?)?.toInt() ?? 0) > 0)
+                                                                'stay_rooms.private_bath_badge'.tr(),
+                                                            ].join(' • '),
+                                                            maxLines: 1,
+                                                            overflow: TextOverflow.ellipsis,
+                                                            style: const TextStyle(color: Colors.white60, fontSize: 11.5),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  IconButton(
+                                                    visualDensity: VisualDensity.compact,
+                                                    onPressed: () => setModalState(() {
+                                                      childRooms.removeAt(ci);
+                                                      bedrooms = childRooms.length;
+                                                    }),
+                                                    icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 18),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ],
                               const SizedBox(height: 8),
                               _buildStepperTile(
@@ -2537,6 +2953,9 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                         'room_${DateTime.now().millisecondsSinceEpoch}',
                                     'stay_kind': _profile.id,
                                     'unit_mode': unitMode,
+                                    if (unitMode == 'whole_unit') 'is_studio': isStudio,
+                                    if (unitMode == 'whole_unit' && !isStudio && childRooms.isNotEmpty)
+                                      'child_rooms': childRooms,
                                     'name': cleanName,
                                     'bed_type': bedCtrl.text.trim(),
                                     if (bedCounts.isNotEmpty) 'bed_counts': bedCounts,

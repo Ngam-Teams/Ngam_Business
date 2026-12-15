@@ -2764,7 +2764,15 @@
     "bedroom_layouts_title": "Susunan Bilik Tidur",
     "bedroom_layouts_sub": "Senaraikan katil setiap bilik untuk tetamu (tanpa harga per bilik)",
     "bedroom_item_label": "Bilik {}",
-    "bedroom_beds_hint": "cth. 1 King, 2 Single"
+    "bedroom_beds_hint": "cth. 1 King, 2 Single",
+    "whole_unit_studio": "Studio / Terbuka",
+    "whole_unit_multi_bedroom": "Berbilang Bilik",
+    "add_child_room_btn": "Tambah Bilik",
+    "child_room_add_title": "Tambah Bilik Tidur",
+    "child_room_edit_title": "Sunting Bilik Tidur",
+    "child_room_name_label": "Nama Bilik Tidur",
+    "child_room_name_hint": "cth. Bilik Utama, Bilik 2",
+    "private_bath_badge": "Bilik Air Peribadi"
   },
   "checkin_guide": {
     "section_title": "Kaedah & Panduan Daftar Masuk",

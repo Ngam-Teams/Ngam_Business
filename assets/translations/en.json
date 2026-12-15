@@ -2764,7 +2764,15 @@
     "bedroom_layouts_title": "Bedroom Arrangements",
     "bedroom_layouts_sub": "List beds per bedroom for guests (no per-room pricing)",
     "bedroom_item_label": "Room {}",
-    "bedroom_beds_hint": "e.g. 1 King, 2 Single"
+    "bedroom_beds_hint": "e.g. 1 King, 2 Single",
+    "whole_unit_studio": "Studio / Open-plan",
+    "whole_unit_multi_bedroom": "Multi-Bedroom",
+    "add_child_room_btn": "Add Room",
+    "child_room_add_title": "Add Bedroom",
+    "child_room_edit_title": "Edit Bedroom",
+    "child_room_name_label": "Bedroom Name",
+    "child_room_name_hint": "e.g. Master Bedroom, Bedroom 2",
+    "private_bath_badge": "Private Bath"
   },
   "checkin_guide": {
     "section_title": "Check-in Method & Guide",
