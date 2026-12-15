@@ -1367,7 +1367,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                       const SizedBox(height: 6),
                       _buildDarkInput(controller: nameCtrl, hint: 'stay_rooms.child_room_name_hint'.tr()),
                       const SizedBox(height: 14),
-                      _fieldLabel(_profile.fieldLayoutKey.tr()),
+                      _fieldLabel('stay_rooms.bed_layout_label'.tr()),
                       const SizedBox(height: 6),
                       _buildDarkInput(controller: bedCtrl, hint: 'stay_rooms.bedroom_beds_hint'.tr()),
                       const SizedBox(height: 8),
@@ -2071,7 +2071,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                               ),
                               const SizedBox(height: 12),
                             ],
-                            _fieldLabel(_profile.fieldNameKey.tr()),
+                            _fieldLabel((unitMode == 'whole_unit' ? 'stay_rooms.unit_name_label' : 'stay_rooms.room_name_label').tr()),
                             const SizedBox(height: 6),
                             _buildDarkInput(
                               controller: nameCtrl,
@@ -2079,7 +2079,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                             ),
                             const SizedBox(height: 14),
 
-                            _fieldLabel(_profile.fieldLayoutKey.tr()),
+                            _fieldLabel('stay_rooms.bed_layout_label'.tr()),
                             const SizedBox(height: 6),
                             _buildDarkInput(
                               controller: bedCtrl,
@@ -2399,7 +2399,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                                 child: Row(
                                                   mainAxisSize: MainAxisSize.min,
                                                   children: [
-                                                    const Icon(Icons.add_rounded, size: 15, color: Colors.white),
+                                                    const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, size: 15, color: Colors.white),
                                                     const SizedBox(width: 4),
                                                     Text(
                                                       'stay_rooms.add_child_room_btn'.tr(),
@@ -2418,43 +2418,44 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                         if (childRooms.isNotEmpty) ...[
                                           const SizedBox(height: 10),
                                           for (int ci = 0; ci < childRooms.length; ci++)
-                                            Container(
-                                              margin: const EdgeInsets.only(bottom: 8),
-                                              padding: const EdgeInsets.all(10),
-                                              decoration: BoxDecoration(
-                                                color: Colors.white.withValues(alpha: 0.05),
-                                                borderRadius: BorderRadius.circular(12),
-                                                border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
-                                              ),
-                                              child: Row(
-                                                children: [
-                                                  Container(
-                                                    width: 44, height: 44,
-                                                    decoration: BoxDecoration(
-                                                      color: _accent.withValues(alpha: 0.14),
-                                                      borderRadius: BorderRadius.circular(10),
+                                            GestureDetector(
+                                              behavior: HitTestBehavior.opaque,
+                                              onTap: () async {
+                                                final updated = await _openChildRoomEditor(
+                                                  existing: childRooms[ci],
+                                                  defaultIndex: ci + 1,
+                                                );
+                                                if (updated != null && ctx.mounted) {
+                                                  setModalState(() => childRooms[ci] = updated);
+                                                }
+                                              },
+                                              child: Container(
+                                                margin: const EdgeInsets.only(bottom: 8),
+                                                padding: const EdgeInsets.all(10),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white.withValues(alpha: 0.05),
+                                                  borderRadius: BorderRadius.circular(12),
+                                                  border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                                                ),
+                                                child: Row(
+                                                  children: [
+                                                    Container(
+                                                      width: 44, height: 44,
+                                                      decoration: BoxDecoration(
+                                                        color: _accent.withValues(alpha: 0.14),
+                                                        borderRadius: BorderRadius.circular(10),
+                                                      ),
+                                                      clipBehavior: Clip.antiAlias,
+                                                      child: (childRooms[ci]['image_url'] ?? '').toString().isNotEmpty
+                                                          ? NgamNetworkImage(
+                                                              imageUrl: childRooms[ci]['image_url'].toString(),
+                                                              fit: BoxFit.cover,
+                                                              cacheWidth: 140,
+                                                            )
+                                                          : Center(child: HugeIcon(icon: HugeIcons.strokeRoundedBed, color: _accentSoft, size: 20)),
                                                     ),
-                                                    clipBehavior: Clip.antiAlias,
-                                                    child: (childRooms[ci]['image_url'] ?? '').toString().isNotEmpty
-                                                        ? NgamNetworkImage(
-                                                            imageUrl: childRooms[ci]['image_url'].toString(),
-                                                            fit: BoxFit.cover,
-                                                            cacheWidth: 140,
-                                                          )
-                                                        : Icon(Icons.bed_outlined, color: _accentSoft, size: 20),
-                                                  ),
-                                                  const SizedBox(width: 10),
-                                                  Expanded(
-                                                    child: GestureDetector(
-                                                      onTap: () async {
-                                                        final updated = await _openChildRoomEditor(
-                                                          existing: childRooms[ci],
-                                                          defaultIndex: ci + 1,
-                                                        );
-                                                        if (updated != null && ctx.mounted) {
-                                                          setModalState(() => childRooms[ci] = updated);
-                                                        }
-                                                      },
+                                                    const SizedBox(width: 10),
+                                                    Expanded(
                                                       child: Column(
                                                         crossAxisAlignment: CrossAxisAlignment.start,
                                                         children: [
@@ -2482,16 +2483,26 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                                         ],
                                                       ),
                                                     ),
-                                                  ),
-                                                  IconButton(
-                                                    visualDensity: VisualDensity.compact,
-                                                    onPressed: () => setModalState(() {
-                                                      childRooms.removeAt(ci);
-                                                      bedrooms = childRooms.length;
-                                                    }),
-                                                    icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 18),
-                                                  ),
-                                                ],
+                                                    GestureDetector(
+                                                      onTap: () => setModalState(() {
+                                                        childRooms.removeAt(ci);
+                                                        bedrooms = childRooms.length;
+                                                      }),
+                                                      child: Container(
+                                                        padding: const EdgeInsets.all(7),
+                                                        decoration: BoxDecoration(
+                                                          color: Colors.redAccent.withValues(alpha: 0.12),
+                                                          borderRadius: BorderRadius.circular(8),
+                                                        ),
+                                                        child: const HugeIcon(
+                                                          icon: HugeIcons.strokeRoundedDelete02,
+                                                          color: Colors.redAccent,
+                                                          size: 16,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
                                               ),
                                             ),
                                         ],
