@@ -1,8 +1,8 @@
 {
-  "version": "1.0.235",
-  "build_number": 215,
-  "released_at": "2026-12-15T14:37:54Z",
+  "version": "1.0.236",
+  "build_number": 216,
+  "released_at": "2026-12-15T15:21:43Z",
   "changelog": [
-    "Stay Business: muat naik foto bagi setiap bilik dalam Susunan Bilik Tidur (mod Unit Penuh)"
+    "Stay Business: seni bina bilik boleh guna semula untuk Unit Penuh (mod Studio vs Berbilang Bilik dengan editor anak bilik penuh tanpa harga/PIN)"
   ]
 }
