@@ -1,8 +1,8 @@
 {
-  "version": "1.0.233",
-  "build_number": 213,
-  "released_at": "2026-12-14T18:18:37Z",
+  "version": "1.0.234",
+  "build_number": 214,
+  "released_at": "2026-12-15T14:29:41Z",
   "changelog": [
-    "Baiki ralat binaan susunan pembolehubah bedrooms dalam stay_rooms_management_page.dart"
+    "Prestasi PWA: aktifkan WebAssembly (--wasm), tree-shake font ikon, preconnect/preload, inisialisasi main() serentak & mampatkan aset besar"
   ]
 }

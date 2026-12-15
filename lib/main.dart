@@ -31,16 +31,15 @@ void main() async {
   _bizLifecycleListener ??= AppLifecycleListener(
     onResume: WebImageRecovery.notifyAppResumed,
   );
-  await EasyLocalization.ensureInitialized();
   setCleanUrlStrategy();
   AppUpdateService.getAppVersion();
-
-  // Initialize network connectivity monitoring
   NetworkStatusService.instance.initialize();
 
-  try {
-    await dotenv.load(fileName: '.env');
-  } catch (_) {}
+  // Jalankan EasyLocalization & .env secara serentak untuk percepatkan permulaan PWA
+  await Future.wait([
+    EasyLocalization.ensureInitialized(),
+    dotenv.load(fileName: '.env').catchError((_) {}),
+  ]);
 
   final String url = dotenv.env['SUPABASE_URL'] ?? 'https://rsueaoglsdxhzpupjljd.supabase.co';
   final String key = dotenv.env['SUPABASE_ANON_KEY'] ?? 'sb_publishable_qP4whY5B6wxIasWOVGoPCw_vrhOXj_J';
