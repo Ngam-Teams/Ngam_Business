@@ -1205,6 +1205,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     }
     // Susunan Bilik Tidur untuk mod Unit Penuh (tanpa harga per bilik)
     final List<TextEditingController> bedroomLayoutCtrls = [];
+    final List<String> bedroomLayoutImgs = [];
     final List<Map<String, dynamic>> existingBedroomLayouts =
         target?['bedroom_layouts'] is List
             ? (target!['bedroom_layouts'] as List)
@@ -1219,10 +1220,15 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
         final initText = i < existingBedroomLayouts.length
             ? (existingBedroomLayouts[i]['beds'] ?? '').toString()
             : '';
+        final initImg = i < existingBedroomLayouts.length
+            ? (existingBedroomLayouts[i]['image_url'] ?? '').toString()
+            : '';
         bedroomLayoutCtrls.add(TextEditingController(text: initText));
+        bedroomLayoutImgs.add(initImg);
       }
       while (bedroomLayoutCtrls.length > safe) {
         bedroomLayoutCtrls.removeLast().dispose();
+        if (bedroomLayoutImgs.isNotEmpty) bedroomLayoutImgs.removeLast();
       }
     }
 
@@ -1994,8 +2000,66 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                           padding: const EdgeInsets.only(bottom: 8),
                                           child: Row(
                                             children: [
+                                              GestureDetector(
+                                                onTap: isUploadingImg
+                                                    ? null
+                                                    : () async {
+                                                        final f = await ImagePicker().pickImage(
+                                                          source: ImageSource.gallery,
+                                                        );
+                                                        if (f == null) return;
+                                                        setModalState(() => isUploadingImg = true);
+                                                        try {
+                                                          final bytes = await f.readAsBytes();
+                                                          final lower = f.name.toLowerCase();
+                                                          final mime = lower.endsWith('.png')
+                                                              ? 'image/png'
+                                                              : (lower.endsWith('.webp')
+                                                                  ? 'image/webp'
+                                                                  : 'image/jpeg');
+                                                          final url = await R2StorageService().uploadMedia(
+                                                            bytes: bytes,
+                                                            fileName: f.name,
+                                                            folder: 'stay_rooms',
+                                                            mimeType: mime,
+                                                          );
+                                                          if (url.isNotEmpty && bi < bedroomLayoutImgs.length) {
+                                                            bedroomLayoutImgs[bi] = url;
+                                                          }
+                                                        } finally {
+                                                          if (ctx.mounted) {
+                                                            setModalState(() => isUploadingImg = false);
+                                                          }
+                                                        }
+                                                      },
+                                                child: Container(
+                                                  width: 44,
+                                                  height: 44,
+                                                  margin: const EdgeInsets.only(right: 8),
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.white.withValues(alpha: 0.06),
+                                                    borderRadius: BorderRadius.circular(10),
+                                                    border: Border.all(
+                                                      color: Colors.white.withValues(alpha: 0.14),
+                                                    ),
+                                                  ),
+                                                  clipBehavior: Clip.antiAlias,
+                                                  child: (bi < bedroomLayoutImgs.length &&
+                                                          bedroomLayoutImgs[bi].isNotEmpty)
+                                                      ? NgamNetworkImage(
+                                                          imageUrl: bedroomLayoutImgs[bi],
+                                                          fit: BoxFit.cover,
+                                                          cacheWidth: 140,
+                                                        )
+                                                      : Icon(
+                                                          Icons.add_a_photo_outlined,
+                                                          size: 16,
+                                                          color: _accentSoft,
+                                                        ),
+                                                ),
+                                              ),
                                               SizedBox(
-                                                width: 68,
+                                                width: 58,
                                                 child: Text(
                                                   'stay_rooms.bedroom_item_label'
                                                       .tr(args: ['${bi + 1}']),
@@ -2479,10 +2543,13 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                     if (unitMode == 'whole_unit' && bedroomLayoutCtrls.isNotEmpty)
                                       'bedroom_layouts': [
                                         for (int bi = 0; bi < bedroomLayoutCtrls.length; bi++)
-                                          if (bedroomLayoutCtrls[bi].text.trim().isNotEmpty)
+                                          if (bedroomLayoutCtrls[bi].text.trim().isNotEmpty ||
+                                              (bi < bedroomLayoutImgs.length && bedroomLayoutImgs[bi].isNotEmpty))
                                             {
                                               'name': 'stay_rooms.bedroom_item_label'.tr(args: ['${bi + 1}']),
                                               'beds': bedroomLayoutCtrls[bi].text.trim(),
+                                              if (bi < bedroomLayoutImgs.length && bedroomLayoutImgs[bi].isNotEmpty)
+                                                'image_url': bedroomLayoutImgs[bi],
                                             },
                                       ],
                                     'night_rate': nightRate,

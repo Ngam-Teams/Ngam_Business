@@ -1,8 +1,8 @@
 {
-  "version": "1.0.234",
-  "build_number": 214,
-  "released_at": "2026-12-15T14:29:41Z",
+  "version": "1.0.235",
+  "build_number": 215,
+  "released_at": "2026-12-15T14:37:54Z",
   "changelog": [
-    "Prestasi PWA: aktifkan WebAssembly (--wasm), tree-shake font ikon, preconnect/preload, inisialisasi main() serentak & mampatkan aset besar"
+    "Stay Business: muat naik foto bagi setiap bilik dalam Susunan Bilik Tidur (mod Unit Penuh)"
   ]
 }
