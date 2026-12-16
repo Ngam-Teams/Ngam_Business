@@ -1698,7 +1698,12 @@
     "portal_badge": "NGAM BUSINESS",
     "portal_tagline": "One smart business platform for unlimited order management,\ninventory, POS system, and sales analytics.",
     "portal_copyright": "© 2026 Ngam Business System\nSmart Merchant & POS Platform",
-    "tooltip_theme": "Theme"
+    "tooltip_theme": "Theme",
+    "pw_rule_min8": "At least 8 characters",
+    "pw_rule_lower": "Lowercase letter (a-z)",
+    "pw_rule_upper": "Uppercase letter (A-Z)",
+    "pw_rule_digit": "Number (0-9)",
+    "pw_requirements_error": "Please fulfill all password requirements above."
   },
   "business_type": {
     "title": "Business Type & Category",

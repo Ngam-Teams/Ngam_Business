@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/services/app_update_service.dart';
 import '../../settings/models/business_type_catalog.dart';
 import '../data/auth_service.dart';
+import '../../../widgets/password_strength_checklist.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
 
 // =============================================================================
@@ -1618,11 +1619,14 @@ class _LoginPageState extends State<LoginPage>
                         onToggle: () => setState(() => _regObscurePassword = !_regObscurePassword),
                       ),
                       validator: (val) {
-                        if (val == null || val.isEmpty) return 'Sila masukkan kata laluan';
-                        if (val.length < 6) return 'Kata laluan sekurang-kurangnya 6 aksara';
+                        if (val == null || val.isEmpty) return 'auth.val_enter_password'.tr();
+                        if (!PasswordRequirements.isValid(val)) {
+                          return 'auth.pw_requirements_error'.tr();
+                        }
                         return null;
                       },
                     ),
+                    PasswordStrengthChecklist(controller: _regPasswordController),
                     const SizedBox(height: 24),
 
                     // Error Message

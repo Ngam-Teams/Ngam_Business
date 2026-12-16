@@ -1,6 +1,6 @@
 {
-  "version": "1.0.242",
-  "build_number": 222,
-  "released_at": "2026-12-16T15:49:49Z",
-  "changelog": "Polished Appointments/Bookings card footer UI (fixed Terima button overflow, clean price/deposit row, circular quick-contact icons, concise Imbas QR label)"
+  "version": "1.0.243",
+  "build_number": 223,
+  "released_at": "2026-12-16T19:18:00Z",
+  "changelog": "Tambah senarai semak kekuatan kata laluan masa nyata (merah X / hijau ✓ untuk 8 aksara, huruf kecil, huruf besar & nombor) pada skrin pendaftaran Ngam Business."
 }

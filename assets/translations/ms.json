@@ -1698,7 +1698,12 @@
     "portal_badge": "NGAM BUSINESS",
     "portal_tagline": "Satu platform perniagaan pintar untuk pengurusan pesanan,\ninventori, sistem POS dan analitik jualan tanpa had.",
     "portal_copyright": "© 2026 Sistem Ngam Business\nPlatform Peniaga Pintar & POS",
-    "tooltip_theme": "Tema"
+    "tooltip_theme": "Tema",
+    "pw_rule_min8": "Minimum 8 aksara",
+    "pw_rule_lower": "Huruf kecil (a-z)",
+    "pw_rule_upper": "Huruf besar (A-Z)",
+    "pw_rule_digit": "Nombor (0-9)",
+    "pw_requirements_error": "Sila penuhi semua syarat kata laluan di atas."
   },
   "business_type": {
     "title": "Jenis & Kategori Perniagaan",
