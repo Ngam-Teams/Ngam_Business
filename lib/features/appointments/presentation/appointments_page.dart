@@ -1946,13 +1946,389 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
     }
   }
 
+  Future<void> _shareDirectBookingLink() async {
+    try {
+      final profile = BusinessService.cachedProfile ?? await BusinessService().getBusinessProfile();
+      final bizId = (_businessId ?? profile?['id']?.toString() ?? '').trim();
+      if (bizId.isEmpty) return;
+      final handle = (profile?['business_handle'] ?? profile?['handle'] ?? '').toString().trim();
+      final url = handle.isNotEmpty
+          ? 'https://ngam.my/@$handle'
+          : 'https://ngam.my/store/${Uri.encodeComponent(bizId)}';
+      await Clipboard.setData(ClipboardData(text: url));
+      if (!mounted) return;
+      showGlassToast(
+        context,
+        'appointments.share_booking_link_copied'.tr(),
+        type: GlassToastType.success,
+      );
+    } catch (e) {
+      debugPrint('[AppointmentsPage] share booking link error: $e');
+    }
+  }
+
+  Future<void> _openBlockDatesSheet() async {
+    DateTime checkIn = DateTime.now();
+    DateTime checkOut = DateTime.now().add(const Duration(days: 1));
+    final unitCtrl = TextEditingController();
+    final noteCtrl = TextEditingController();
+    bool isSaving = false;
+
+    String fmtIso(DateTime d) =>
+        '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF141824),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) {
+          final nights = checkOut.difference(checkIn).inDays.clamp(1, 365);
+          return Padding(
+            padding: EdgeInsets.fromLTRB(
+              20,
+              20,
+              20,
+              MediaQuery.of(ctx).viewInsets.bottom + 24,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const HugeIcon(
+                        icon: HugeIcons.strokeRoundedCalendarBlock01,
+                        color: Color(0xFFF59E0B),
+                        size: 22,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'appointments.block_dates_title'.tr(),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'appointments.block_dates_subtitle'.tr(),
+                    style: const TextStyle(color: Colors.white60, fontSize: 12.5),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () async {
+                            final picked = await showDatePicker(
+                              context: ctx,
+                              initialDate: checkIn,
+                              firstDate: DateTime.now().subtract(const Duration(days: 1)),
+                              lastDate: DateTime.now().add(const Duration(days: 365)),
+                            );
+                            if (picked != null) {
+                              setModalState(() {
+                                checkIn = picked;
+                                if (!checkOut.isAfter(checkIn)) {
+                                  checkOut = checkIn.add(const Duration(days: 1));
+                                }
+                              });
+                            }
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.06),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'appointments.block_checkin_label'.tr(),
+                                  style: const TextStyle(color: Colors.white54, fontSize: 11),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  fmtIso(checkIn),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () async {
+                            final picked = await showDatePicker(
+                              context: ctx,
+                              initialDate: checkOut.isAfter(checkIn)
+                                  ? checkOut
+                                  : checkIn.add(const Duration(days: 1)),
+                              firstDate: checkIn.add(const Duration(days: 1)),
+                              lastDate: DateTime.now().add(const Duration(days: 366)),
+                            );
+                            if (picked != null) {
+                              setModalState(() => checkOut = picked);
+                            }
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.06),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'appointments.block_checkout_label'.tr(),
+                                  style: const TextStyle(color: Colors.white54, fontSize: 11),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  fmtIso(checkOut),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: unitCtrl,
+                    style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                    decoration: InputDecoration(
+                      hintText: 'appointments.block_unit_hint'.tr(),
+                      hintStyle: const TextStyle(color: Colors.white38),
+                      filled: true,
+                      fillColor: Colors.white.withValues(alpha: 0.05),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: noteCtrl,
+                    style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                    decoration: InputDecoration(
+                      hintText: 'appointments.block_note_hint'.tr(),
+                      hintStyle: const TextStyle(color: Colors.white38),
+                      filled: true,
+                      fillColor: Colors.white.withValues(alpha: 0.05),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFF59E0B),
+                        foregroundColor: Colors.black,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      ),
+                      onPressed: isSaving
+                          ? null
+                          : () async {
+                              final bizId = _businessId ?? BusinessService.cachedProfile?['id']?.toString();
+                              if (bizId == null || bizId.isEmpty) return;
+                              setModalState(() => isSaving = true);
+                              try {
+                                final unitName = unitCtrl.text.trim();
+                                final note = noteCtrl.text.trim();
+                                final inStr = fmtIso(checkIn);
+                                final outStr = fmtIso(checkOut);
+                                await Supabase.instance.client.from('bookings').insert({
+                                  'business_id': bizId,
+                                  'customer_name': note.isNotEmpty
+                                      ? note
+                                      : 'appointments.block_dates_default_note'.tr(),
+                                  'service_name': unitName.isNotEmpty
+                                      ? unitName
+                                      : 'appointments.block_dates_default_note'.tr(),
+                                  'booking_date': inStr,
+                                  'booking_time': '03:00 PM',
+                                  'status': 'confirmed',
+                                  'pax': 1,
+                                  'total_price': 0,
+                                  'booking_metadata': {
+                                    'source': 'manual_block',
+                                    'payment_status': 'unpaid',
+                                    'check_in_date': inStr,
+                                    'check_out_date': outStr,
+                                    'nights_count': nights,
+                                    if (unitName.isNotEmpty) 'room_name': unitName,
+                                    if (note.isNotEmpty) 'notes': note,
+                                  },
+                                });
+                                if (ctx.mounted) Navigator.pop(ctx);
+                                await _fetchBookingsHttp(silent: true);
+                                if (mounted) {
+                                  showGlassToast(
+                                    context,
+                                    'appointments.block_dates_success'.tr(args: [nights.toString()]),
+                                    type: GlassToastType.success,
+                                  );
+                                }
+                              } catch (e) {
+                                debugPrint('[AppointmentsPage] block dates error: $e');
+                                setModalState(() => isSaving = false);
+                                if (mounted) {
+                                  showGlassToast(
+                                    context,
+                                    'appointments.block_dates_failed'.tr(),
+                                    isError: true,
+                                  );
+                                }
+                              }
+                            },
+                      child: isSaving
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
+                            )
+                          : Text(
+                              'appointments.block_dates_save'.tr(),
+                              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
+                            ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    unitCtrl.dispose();
+    noteCtrl.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final contentColumn = Column(
       children: [
+        // Quick Homestay / Merchant Action Row: Block Dates + Share Booking Link
+        Padding(
+          padding: EdgeInsets.fromLTRB(widget.isEmbedded ? 0 : 20, 4, widget.isEmbedded ? 0 : 20, 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  onTap: _openBlockDatesSheet,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.35)),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const HugeIcon(
+                          icon: HugeIcons.strokeRoundedCalendarBlock01,
+                          color: Color(0xFFF59E0B),
+                          size: 15,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            'appointments.block_dates_btn'.tr(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFFF59E0B),
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: InkWell(
+                  onTap: _shareDirectBookingLink,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.35)),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const HugeIcon(
+                          icon: HugeIcons.strokeRoundedShare08,
+                          color: Color(0xFF10B981),
+                          size: 15,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            'appointments.share_booking_link_btn'.tr(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFF10B981),
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
         // QR Check-In Bar & Manual New Appointment Button
         Padding(
-          padding: EdgeInsets.fromLTRB(widget.isEmbedded ? 0 : 20, 4, widget.isEmbedded ? 0 : 20, 10),
+          padding: EdgeInsets.fromLTRB(widget.isEmbedded ? 0 : 20, 0, widget.isEmbedded ? 0 : 20, 10),
           child: Row(
                       children: [
                         Expanded(

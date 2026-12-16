@@ -491,7 +491,20 @@
     "select_staff": "Select Assigned Crew",
     "no_staff_available": "No active crew available",
     "pay_at_store_title": "PAY AT STORE",
-    "unpaid_title": "UNPAID"
+    "unpaid_title": "UNPAID",
+    "block_dates_btn": "Block Dates",
+    "block_dates_title": "Block Dates (Manual / WhatsApp)",
+    "block_dates_subtitle": "Lock dates on your calendar so guests cannot double-book.",
+    "block_checkin_label": "Check-In",
+    "block_checkout_label": "Check-Out",
+    "block_unit_hint": "Unit / Room Name (Optional)",
+    "block_note_hint": "Guest Name / Note (e.g. WhatsApp Booking)",
+    "block_dates_save": "Confirm Block Dates",
+    "block_dates_success": "Dates blocked successfully ({} night/s)",
+    "block_dates_failed": "Failed to block dates. Please try again.",
+    "block_dates_default_note": "Manual Date Block",
+    "share_booking_link_btn": "Share Booking Link",
+    "share_booking_link_copied": "Booking link copied! Paste in TikTok, IG, or WhatsApp bio."
   },
   "products": {
     "title": "Items and Services",

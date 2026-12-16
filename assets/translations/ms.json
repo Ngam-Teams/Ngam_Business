@@ -491,7 +491,20 @@
     "select_staff": "Pilih Krew Bertugas",
     "no_staff_available": "Tiada krew aktif tersedia",
     "pay_at_store_title": "BAYAR DI KEDAI",
-    "unpaid_title": "BELUM DIBAYAR"
+    "unpaid_title": "BELUM DIBAYAR",
+    "block_dates_btn": "Kunci Tarikh",
+    "block_dates_title": "Kunci Tarikh (Manual / WhatsApp)",
+    "block_dates_subtitle": "Sekat tarikh di kalendar supaya tetamu tidak ter-book tarikh penuh.",
+    "block_checkin_label": "Daftar Masuk",
+    "block_checkout_label": "Daftar Keluar",
+    "block_unit_hint": "Nama Unit / Bilik (Pilihan)",
+    "block_note_hint": "Nama Tetamu / Nota (cth: Tempahan WhatsApp)",
+    "block_dates_save": "Sahkan Kunci Tarikh",
+    "block_dates_success": "Tarikh berjaya dikunci ({} malam)",
+    "block_dates_failed": "Gagal mengunci tarikh. Sila cuba lagi.",
+    "block_dates_default_note": "Sekatan Tarikh Manual",
+    "share_booking_link_btn": "Kongsi Link Tempahan",
+    "share_booking_link_copied": "Link tempahan disalin! Tampal terus di bio TikTok, IG atau WhatsApp."
   },
   "products": {
     "title": "Item dan Perkhidmatan",
