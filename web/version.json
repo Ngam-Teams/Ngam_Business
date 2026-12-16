@@ -1,6 +1,6 @@
 {
-  "version": "1.0.243",
-  "build_number": 223,
-  "released_at": "2026-12-16T19:18:00Z",
-  "changelog": "Tambah senarai semak kekuatan kata laluan masa nyata (merah X / hijau ✓ untuk 8 aksara, huruf kecil, huruf besar & nombor) pada skrin pendaftaran Ngam Business."
+  "version": "1.0.244",
+  "build_number": 224,
+  "released_at": "2026-12-16T19:27:00Z",
+  "changelog": "Kemaskan gaya senarai semak kata laluan kepada senarai menegak bersih dengan penunjuk kekuatan (lemah/sederhana/kuat) & ikon HugeIcons kalis --wasm."
 }
