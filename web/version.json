@@ -1,6 +1,6 @@
 {
-  "version": "1.0.241",
-  "build_number": 221,
-  "released_at": "2026-12-16T06:48:00Z",
-  "changelog": "Homestay Soft Launch: tambah butang pantas Kunci Tarikh (Block Dates untuk tempahan WhatsApp/Walk-In) dan Kongsi Link Tempahan (salin URL terus ke bio TikTok/IG/WhatsApp) di halaman Tempahan."
+  "version": "1.0.242",
+  "build_number": 222,
+  "released_at": "2026-12-16T15:49:49Z",
+  "changelog": "Polished Appointments/Bookings card footer UI (fixed Terima button overflow, clean price/deposit row, circular quick-contact icons, concise Imbas QR label)"
 }

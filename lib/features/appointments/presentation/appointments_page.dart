@@ -2239,6 +2239,32 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
     noteCtrl.dispose();
   }
 
+  Widget _buildCompactActionIcon({
+    required List<List<dynamic>> icon,
+    required Color color,
+    required String tooltip,
+    required VoidCallback onTap,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: color.withValues(alpha: 0.28)),
+          ),
+          alignment: Alignment.center,
+          child: HugeIcon(icon: icon, color: color, size: 18),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final contentColumn = Column(
@@ -2349,12 +2375,12 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                                   SizedBox(width: 6),
                                   Flexible(
                                     child: Text(
-                                      'Imbas Sahkan QR Tiket Tempahan RZRV',
+                                      'Imbas QR',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         color: Color(0xFF42A5F5),
-                                        fontSize: 12,
+                                        fontSize: 12.5,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
@@ -2645,91 +2671,122 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
                               Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
                               const SizedBox(height: 14),
 
-                              // Actions Row
+                              // Price & Deposit Row
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Deposit: RM ${((appt['deposit'] as num?)?.toDouble() ?? 0.0).toStringAsFixed(2)}',
-                                        style: const TextStyle(color: Color(0xFF44CF6C), fontSize: 12, fontWeight: FontWeight.bold),
-                                      ),
-                                      Text(
-                                        'Jumlah: RM ${((appt['price'] as num?)?.toDouble() ?? 0.0).toStringAsFixed(2)}',
-                                        style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900),
-                                      ),
-                                    ],
+                                  Text(
+                                    'RM ${((appt['price'] as num?)?.toDouble() ?? 0.0).toStringAsFixed(2)}',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: -0.3,
+                                    ),
                                   ),
-                                  Row(
-                                    children: [
-                                      IconButton(
-                                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedCall, color: Colors.blueAccent, size: 19),
-                                        onPressed: () => _callCustomer(appt['phone']),
-                                        tooltip: 'Panggil Telefon',
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF44CF6C).withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(
+                                        color: const Color(0xFF44CF6C).withValues(alpha: 0.3),
                                       ),
-                                      IconButton(
-                                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedMessageMultiple01, color: Color(0xFF38BDF8), size: 19),
-                                        onPressed: () {
-                                          final custId = (appt['customer_id'] ?? appt['user_id'] ?? '').toString().trim();
-                                          context.push(
-                                            '/merchant-inbox',
-                                            extra: {
-                                              if (custId.isNotEmpty) 'customerId': custId,
-                                              'customerName': appt['customerName']?.toString(),
-                                              'contextType': 'booking',
-                                              'contextId': appt['db_id']?.toString(),
-                                            },
-                                          );
+                                    ),
+                                    child: Text(
+                                      'Deposit: RM ${((appt['deposit'] as num?)?.toDouble() ?? 0.0).toStringAsFixed(2)}',
+                                      style: const TextStyle(
+                                        color: Color(0xFF44CF6C),
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+
+                              // Actions Row (never overflows)
+                              Row(
+                                children: [
+                                  _buildCompactActionIcon(
+                                    icon: HugeIcons.strokeRoundedCall,
+                                    color: Colors.blueAccent,
+                                    tooltip: 'Panggil Telefon',
+                                    onTap: () => _callCustomer(appt['phone']),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  _buildCompactActionIcon(
+                                    icon: HugeIcons.strokeRoundedMessageMultiple01,
+                                    color: const Color(0xFF38BDF8),
+                                    tooltip: 'inbox.title'.tr(),
+                                    onTap: () {
+                                      final custId = (appt['customer_id'] ?? appt['user_id'] ?? '').toString().trim();
+                                      context.push(
+                                        '/merchant-inbox',
+                                        extra: {
+                                          if (custId.isNotEmpty) 'customerId': custId,
+                                          'customerName': appt['customerName']?.toString(),
+                                          'contextType': 'booking',
+                                          'contextId': appt['db_id']?.toString(),
                                         },
-                                        tooltip: 'inbox.title'.tr(),
-                                      ),
-                                      IconButton(
-                                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedMessage01, color: Color(0xFF25D366), size: 19),
-                                        onPressed: () => _sendWhatsAppReminder(appt),
-                                        tooltip: 'Hantar WhatsApp Peringatan',
-                                      ),
-                                      if (status == AppointmentStatus.pending) ...[
-                                        ElevatedButton(
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: const Color(0xFF42A5F5),
-                                            foregroundColor: Colors.white,
-                                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                          ),
-                                          onPressed: () => _updateStatus(appt, AppointmentStatus.confirmed),
-                                          child: const Text('Terima', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                                        ),
-                                      ] else if (status == AppointmentStatus.confirmed || status == AppointmentStatus.inProgress) ...[
-                                        if (appt['payment_status'] != 'paid') ...[
-                                          ElevatedButton.icon(
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: const Color(0xFFED1164),
-                                              foregroundColor: Colors.white,
-                                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                              elevation: 0,
-                                            ),
-                                            onPressed: () => _payAppointmentAtPos(appt),
-                                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedFlash, size: 15),
-                                            label: const Text('Bayar POS', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5)),
-                                          ),
-                                          const SizedBox(width: 6),
-                                        ],
-                                        ElevatedButton(
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: const Color(0xFF44CF6C),
-                                            foregroundColor: Colors.white,
-                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                          ),
-                                          onPressed: () => _updateStatus(appt, AppointmentStatus.completed),
-                                          child: const Text('Selesai', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5)),
-                                        ),
-                                      ],
-                                    ],
+                                      );
+                                    },
                                   ),
+                                  const SizedBox(width: 8),
+                                  _buildCompactActionIcon(
+                                    icon: HugeIcons.strokeRoundedMessage01,
+                                    color: const Color(0xFF25D366),
+                                    tooltip: 'Hantar WhatsApp Peringatan',
+                                    onTap: () => _sendWhatsAppReminder(appt),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  if (status == AppointmentStatus.pending)
+                                    Expanded(
+                                      child: ElevatedButton(
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: const Color(0xFF42A5F5),
+                                          foregroundColor: Colors.white,
+                                          elevation: 0,
+                                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                        ),
+                                        onPressed: () => _updateStatus(appt, AppointmentStatus.confirmed),
+                                        child: const Text('Terima', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+                                      ),
+                                    )
+                                  else if (status == AppointmentStatus.confirmed || status == AppointmentStatus.inProgress) ...[
+                                    if (appt['payment_status'] != 'paid') ...[
+                                      Expanded(
+                                        child: ElevatedButton.icon(
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: const Color(0xFFED1164),
+                                            foregroundColor: Colors.white,
+                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                            elevation: 0,
+                                          ),
+                                          onPressed: () => _payAppointmentAtPos(appt),
+                                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedFlash, size: 15),
+                                          label: const Text('Bayar POS', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                    ],
+                                    Expanded(
+                                      child: ElevatedButton(
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: const Color(0xFF44CF6C),
+                                          foregroundColor: Colors.white,
+                                          elevation: 0,
+                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                        ),
+                                        onPressed: () => _updateStatus(appt, AppointmentStatus.completed),
+                                        child: const Text('Selesai', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
+                                      ),
+                                    ),
+                                  ],
                                 ],
                               ),
                             ],
