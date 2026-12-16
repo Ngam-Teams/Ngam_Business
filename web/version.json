@@ -1,8 +1,6 @@
 {
-  "version": "1.0.239",
-  "build_number": 219,
-  "released_at": "2026-12-15T16:14:13Z",
-  "changelog": [
-    "Stay Business: baiki kunci l10n Kemudahan/Penerangan, guna HugeIcons & kad anak bilik boleh diketik penuh untuk sunting/padam, buang subheader Mod Penginapan & label bersih tanpa /"
-  ]
+  "version": "1.0.240",
+  "build_number": 220,
+  "released_at": "2026-12-16T06:03:00Z",
+  "changelog": "Keselamatan PDPA: gunakan RPC lookup_user_id_by_email untuk pautan akaun staf tanpa perlu bacaan terbuka jadual users."
 }

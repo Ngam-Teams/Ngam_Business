@@ -191,13 +191,23 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
       // Check if user already exists in auth.users by user_email to auto-link user_id
       String? matchedUserId;
       try {
-        final userCheck = await _client
-            .from('users')
-            .select('id')
-            .ilike('user_email', email)
-            .maybeSingle();
-        if (userCheck != null) {
-          matchedUserId = userCheck['id'] as String?;
+        try {
+          final rpcId = await _client.rpc(
+            'lookup_user_id_by_email',
+            params: {'p_email': email},
+          );
+          if (rpcId != null && rpcId.toString().trim().isNotEmpty) {
+            matchedUserId = rpcId.toString().trim();
+          }
+        } catch (_) {
+          final userCheck = await _client
+              .from('users')
+              .select('id')
+              .ilike('user_email', email)
+              .maybeSingle();
+          if (userCheck != null) {
+            matchedUserId = userCheck['id'] as String?;
+          }
         }
       } catch (_) {}
 
