@@ -27,90 +27,18 @@ class PayoutsPage extends StatefulWidget {
 class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
-  double _availableBalance = 4820.50;
-  double _pendingClearance = 1240.00;
-  double _lifetimePayout = 38950.00;
+  double _availableBalance = 0.0;
+  double _pendingClearance = 0.0;
+  double _lifetimePayout = 0.0;
   String _selectedSchedule = 'Daily Auto-Payout';
 
-  late List<Map<String, dynamic>> _bankAccounts;
-  late List<Map<String, dynamic>> _settlementHistory;
+  List<Map<String, dynamic>> _bankAccounts = [];
+  List<Map<String, dynamic>> _settlementHistory = [];
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
-
-    _bankAccounts = [
-      {
-        'id': 'BA-01',
-        'bankName': 'Maybank Islamic',
-        'accountNumber': '5642 8890 ****',
-        'accountHolder': 'WARUNG NGAM SDN BHD',
-        'isDefault': true,
-        'badgeColor': const Color(0xFFF9C80E),
-      },
-      {
-        'id': 'BA-02',
-        'bankName': 'CIMB Bank',
-        'accountNumber': '8009 2314 ****',
-        'accountHolder': 'WARUNG NGAM SDN BHD',
-        'isDefault': false,
-        'badgeColor': const Color(0xFFEF4444),
-      },
-    ];
-
-    _settlementHistory = [
-      {
-        'id': 'SET-88910',
-        'date': 'Today, 06:00 AM',
-        'bankName': 'Maybank Islamic',
-        'accountNumber': '5642 8890 ****',
-        'amount': 1850.00,
-        'fee': 0.00,
-        'status': PayoutStatus.processing,
-        'reference': 'DNT20260930061248',
-      },
-      {
-        'id': 'SET-88909',
-        'date': 'Yesterday, 06:00 AM',
-        'bankName': 'Maybank Islamic',
-        'accountNumber': '5642 8890 ****',
-        'amount': 2430.80,
-        'fee': 0.00,
-        'status': PayoutStatus.completed,
-        'reference': 'DNT20260929061099',
-      },
-      {
-        'id': 'SET-88908',
-        'date': '28 Sep 2026',
-        'bankName': 'Maybank Islamic',
-        'accountNumber': '5642 8890 ****',
-        'amount': 3120.00,
-        'fee': 0.00,
-        'status': PayoutStatus.completed,
-        'reference': 'DNT20260928061320',
-      },
-      {
-        'id': 'SET-88907',
-        'date': '27 Sep 2026',
-        'bankName': 'Maybank Islamic',
-        'accountNumber': '5642 8890 ****',
-        'amount': 2980.50,
-        'fee': 0.00,
-        'status': PayoutStatus.completed,
-        'reference': 'DNT20260927061114',
-      },
-      {
-        'id': 'SET-88906',
-        'date': '26 Sep 2026',
-        'bankName': 'CIMB Bank',
-        'accountNumber': '8009 2314 ****',
-        'amount': 1450.00,
-        'fee': 0.00,
-        'status': PayoutStatus.completed,
-        'reference': 'DNT20260926061001',
-      },
-    ];
     _loadLivePayoutInfo();
   }
 

@@ -1,6 +1,6 @@
 {
-  "version": "1.0.249",
-  "build_number": 229,
-  "released_at": "2026-12-17T05:22:00Z",
-  "changelog": "Selaraskan domain Kongsi Link Tempahan kepada https://ngam.dev/@handle & naik taraf mesej pengesahan WhatsApp dengan rujukan, status disahkan, dan pautan terus tiket (https://ngam.dev/bookings) serta salin automatik jika tiada nombor telefon."
+  "version": "1.0.250",
+  "build_number": 230,
+  "released_at": "2026-12-17T05:34:54Z",
+  "changelog": "Buang semua data baki palsu (RM4820.50), akaun bank palsu & sejarah palsu daripada Payouts & Settlement, serta buang bahagian akaun bank pendua daripada Profil Perniagaan"
 }

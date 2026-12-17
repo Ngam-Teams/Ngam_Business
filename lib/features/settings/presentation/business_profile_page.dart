@@ -922,35 +922,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                           _buildSlotDurationDropdown(),
                         ]),
 
-                        const SizedBox(height: 28),
-
-                        // Section 5: Banking & Payout Info
-                        _buildSectionHeader(
-                          title: 'business_profile.banking_section_title'.tr(),
-                          subtitle: 'business_profile.banking_section_subtitle'.tr(),
-                          icon: HugeIcons.strokeRoundedCreditCard,
-                        ),
-                        const SizedBox(height: 16),
-                        _buildCardContainer([
-                          _buildBankDropdown(),
-                          const SizedBox(height: 16),
-                          _buildTextField(
-                            label: 'business_profile.account_holder_label'.tr(),
-                            controller: _accountHolderController,
-                            icon: HugeIcons.strokeRoundedUser,
-                            hint: 'business_profile.account_holder_hint'.tr(),
-                          ),
-                          const SizedBox(height: 16),
-                          _buildTextField(
-                            label: 'business_profile.account_number_label'.tr(),
-                            controller: _accountNumberController,
-                            icon: HugeIcons.strokeRoundedInvoice02,
-                            keyboardType: TextInputType.number,
-                            hint: 'business_profile.account_number_hint'.tr(),
-                          ),
-                        ]),
-
-                        const SizedBox(height: 40),
+                        const SizedBox(height: 32),
 
                         // Submit Button
                         SizedBox(
