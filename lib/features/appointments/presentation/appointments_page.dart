@@ -614,7 +614,39 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
     }
   }
 
+  String _buildBookingShareMessage(Map<String, dynamic> appt) {
+    final bizName =
+        (BusinessService.cachedProfile?['business_name'] ?? 'Ngam').toString().trim();
+    final customerName = (appt['customerName'] ?? 'Pelanggan').toString().trim();
+    final refCode = (appt['id'] ?? '').toString().trim();
+    final dateTime = (appt['dateTime'] ?? '').toString().trim();
+    final service = (appt['service'] ?? '').toString().trim();
+    final price = (appt['price'] as double? ?? 0.0).toStringAsFixed(2);
+    final status = appt['status'];
+    final isConfirmed = status == AppointmentStatus.confirmed ||
+        status == AppointmentStatus.inProgress;
+    final statusLine = isConfirmed
+        ? 'Tempahan anda di $bizName telah *DISAHKAN*! 🎉'
+        : 'Butiran tempahan anda di $bizName:';
+
+    return '''
+Hai $customerName,
+$statusLine
+
+• Rujukan: #$refCode
+• Unit / Servis: $service
+• Tarikh & Masa: $dateTime
+• Jumlah: RM $price
+
+Lihat tiket tempahan & panduan daftar masuk (check-in) anda di sini:
+https://ngam.dev/bookings
+
+Terima kasih!
+''';
+  }
+
   Future<void> _sendWhatsAppReminder(Map<String, dynamic> appt) async {
+    final message = _buildBookingShareMessage(appt);
     final rawPhone = appt['phone']?.toString() ?? '';
     String cleanPhone = rawPhone.replaceAll(RegExp(r'[^0-9]'), '');
     if (cleanPhone.startsWith('0')) {
@@ -624,20 +656,16 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
     }
 
     if (cleanPhone.isEmpty || cleanPhone.length < 8) {
-      showGlassToast(context, 'Nombor telefon pelanggan tidak sah untuk WhatsApp', isError: true);
+      await Clipboard.setData(ClipboardData(text: message));
+      if (mounted) {
+        showGlassToast(
+          context,
+          'Mesej & link tiket disalin ke papan keratan (tiada nombor WhatsApp).',
+          type: GlassToastType.success,
+        );
+      }
       return;
     }
-
-    final message = '''
-Salam sejahtera ${appt['customerName']},
-Peringatan tempahan anda bersama kami:
- Tarikh & Masa: ${appt['dateTime']}
- Perkhidmatan / Meja: ${appt['service']}
- Kakitangan / Ruang: ${appt['staff']}
- Jumlah: RM ${(appt['price'] as double).toStringAsFixed(2)}
-
-Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
-''';
 
     final waUri = Uri.parse('https://wa.me/$cleanPhone?text=${Uri.encodeComponent(message)}');
     if (await canLaunchUrl(waUri)) {
@@ -1953,8 +1981,8 @@ Sila maklumkan sekiranya terdapat sebarang perubahan masa. Terima kasih!
       if (bizId.isEmpty) return;
       final handle = (profile?['business_handle'] ?? profile?['handle'] ?? '').toString().trim();
       final url = handle.isNotEmpty
-          ? 'https://ngam.my/@$handle'
-          : 'https://ngam.my/store/${Uri.encodeComponent(bizId)}';
+          ? 'https://ngam.dev/@$handle'
+          : 'https://ngam.dev/store/${Uri.encodeComponent(bizId)}';
       await Clipboard.setData(ClipboardData(text: url));
       if (!mounted) return;
       showGlassToast(

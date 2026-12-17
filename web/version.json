@@ -1,6 +1,6 @@
 {
-  "version": "1.0.248",
-  "build_number": 228,
-  "released_at": "2026-12-17T05:20:07Z",
-  "changelog": "Pembaikan kewangan: kecualikan pesanan berstatus disputed & rejected daripada baki payout peniaga supaya dana dalam pertikaian tidak boleh dikeluarkan"
+  "version": "1.0.249",
+  "build_number": 229,
+  "released_at": "2026-12-17T05:22:00Z",
+  "changelog": "Selaraskan domain Kongsi Link Tempahan kepada https://ngam.dev/@handle & naik taraf mesej pengesahan WhatsApp dengan rujukan, status disahkan, dan pautan terus tiket (https://ngam.dev/bookings) serta salin automatik jika tiada nombor telefon."
 }
