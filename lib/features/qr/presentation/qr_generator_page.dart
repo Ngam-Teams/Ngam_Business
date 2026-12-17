@@ -21,7 +21,7 @@ import '../../../widgets/glass_bottom_sheet.dart';
 // Redesigned with Ngam Signature Modern Aesthetic & Cross-Platform Download Support
 // ============================================================
 
-enum QrMode { storefront, table, promo, wifi, queue }
+enum QrMode { storefront, booking, table, promo, wifi, queue }
 
 class QrGeneratorPage extends StatefulWidget {
   const QrGeneratorPage({super.key});
