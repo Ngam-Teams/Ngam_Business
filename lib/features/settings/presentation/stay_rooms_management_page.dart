@@ -814,8 +814,10 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                 if (trailing != null)
                   trailing
                 else if (onTap != null)
-                  Icon(Icons.chevron_right_rounded,
-                      color: Colors.white.withValues(alpha: 0.45), size: 18),
+                  HugeIcon(
+                      icon: HugeIcons.strokeRoundedArrowRight01,
+                      color: Colors.white.withValues(alpha: 0.45),
+                      size: 18),
               ],
             ),
             const SizedBox(height: 10),
@@ -1244,7 +1246,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                   ),
                   IconButton(
                     onPressed: () => Navigator.of(ctx).pop(),
-                    icon: const Icon(Icons.close_rounded, color: Colors.white54),
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 20),
                   ),
                 ],
               ),
@@ -1283,7 +1285,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                               clipBehavior: Clip.antiAlias,
                               child: imageUrl.isNotEmpty
                                   ? NgamNetworkImage(imageUrl: imageUrl, fit: BoxFit.cover, cacheWidth: 200)
-                                  : Icon(Icons.add_a_photo_outlined, color: _accentSoft, size: 24),
+                                  : HugeIcon(icon: HugeIcons.strokeRoundedImageAdd01, color: _accentSoft, size: 24),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -1353,7 +1355,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                     child: Container(
                                       padding: const EdgeInsets.all(2),
                                       decoration: const BoxDecoration(color: Colors.black87, shape: BoxShape.circle),
-                                      child: const Icon(Icons.close, size: 11, color: Colors.white),
+                                      child: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, size: 11, color: Colors.white),
                                     ),
                                   ),
                                 ),
@@ -1397,7 +1399,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                         if (c <= 1) bedCounts.remove(bt); else bedCounts[bt] = c - 1;
                                         syncBeds();
                                       }),
-                                      child: const Icon(Icons.remove_circle_outline, size: 14, color: Colors.white70),
+                                      child: const HugeIcon(icon: HugeIcons.strokeRoundedRemoveCircle, size: 14, color: Colors.white70),
                                     ),
                                   ],
                                 ],
@@ -2014,8 +2016,10 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                             }
                                           }
                                         },
-                                  icon: Icon(Icons.add_photo_alternate_outlined,
-                                      size: 16, color: _accent),
+                                  icon: HugeIcon(
+                                      icon: HugeIcons.strokeRoundedImageAdd01,
+                                      size: 16,
+                                      color: _accent),
                                   label: Text(
                                     'stay_rooms.add_multi_photos'.tr(),
                                     style: TextStyle(
@@ -2060,8 +2064,10 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                               color: Colors.black87,
                                               shape: BoxShape.circle,
                                             ),
-                                            child: const Icon(Icons.close,
-                                                size: 12, color: Colors.white),
+                                            child: const HugeIcon(
+                                                icon: HugeIcons.strokeRoundedCancel01,
+                                                size: 12,
+                                                color: Colors.white),
                                           ),
                                         ),
                                       ),
@@ -2136,8 +2142,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                                 }
                                                 syncBedText();
                                               }),
-                                              child: const Icon(
-                                                Icons.remove_circle_outline,
+                                              child: const HugeIcon(
+                                                icon: HugeIcons.strokeRoundedRemoveCircle,
                                                 size: 14,
                                                 color: Colors.white70,
                                               ),
@@ -2827,10 +2833,10 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                                     revealedUnitPins.add(uIdx);
                                                   }
                                                 }),
-                                                icon: Icon(
-                                                  revealedUnitPins.contains(uIdx)
-                                                      ? Icons.visibility_off_outlined
-                                                      : Icons.visibility_outlined,
+                                                icon: HugeIcon(
+                                                  icon: revealedUnitPins.contains(uIdx)
+                                                      ? HugeIcons.strokeRoundedViewOff
+                                                      : HugeIcons.strokeRoundedView,
                                                   color: Colors.white54,
                                                   size: 18,
                                                 ),

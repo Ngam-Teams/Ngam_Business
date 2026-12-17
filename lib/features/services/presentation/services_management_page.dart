@@ -777,8 +777,8 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                                       ),
                                     ),
                                     const Spacer(),
-                                    Icon(
-                                      Icons.chevron_right_rounded,
+                                    HugeIcon(
+                                      icon: HugeIcons.strokeRoundedArrowRight01,
                                       color: Colors.white.withValues(alpha: 0.45),
                                       size: 18,
                                     ),
