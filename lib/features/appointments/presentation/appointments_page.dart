@@ -629,6 +629,14 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
         ? 'Tempahan anda di $bizName telah *DISAHKAN*! 🎉'
         : 'Butiran tempahan anda di $bizName:';
 
+    final rawMeta = appt['raw_meta'] is Map
+        ? appt['raw_meta'] as Map
+        : (appt['booking_metadata'] is Map ? appt['booking_metadata'] as Map : const {});
+    final shareToken = (rawMeta['share_token'] ?? '').toString().trim();
+    final ticketUrl = shareToken.isNotEmpty
+        ? 'https://ngam.dev/t/$shareToken'
+        : 'https://ngam.dev/bookings';
+
     return '''
 Hai $customerName,
 $statusLine
@@ -638,8 +646,8 @@ $statusLine
 • Tarikh & Masa: $dateTime
 • Jumlah: RM $price
 
-Lihat tiket tempahan & panduan daftar masuk (check-in) anda di sini:
-https://ngam.dev/bookings
+Lihat tiket tempahan & lokasi premis anda di sini (boleh dibuka tanpa log masuk):
+$ticketUrl
 
 Terima kasih!
 ''';
