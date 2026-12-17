@@ -1649,7 +1649,21 @@
     "copy_phone": "Salin No. Telefon",
     "phone_copied_toast": "No. telefon disalin",
     "refresh_chat": "Muat Semula Mesej",
-    "replying_to": "Membalas {}"
+    "replying_to": "Membalas {}",
+    "tap_view_details": "Tekan untuk lihat butiran penuh",
+    "details_not_found": "Butiran tempahan atau pesanan tidak dijumpai.",
+    "booking_details": "Butiran Tempahan",
+    "order_details": "Butiran Pesanan",
+    "detail_customer": "Pelanggan",
+    "detail_unit": "Unit / Servis",
+    "detail_date": "Tarikh & Masa",
+    "detail_pax": "Tetamu",
+    "pax_unit": "orang",
+    "nights": "malam",
+    "detail_total": "Jumlah",
+    "detail_payment": "Bayaran",
+    "detail_fulfillment": "Penghantaran",
+    "detail_notes": "Catatan"
   },
   "auth": {
     "login_title": "Log Masuk Peniaga",

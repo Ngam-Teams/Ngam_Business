@@ -1,6 +1,6 @@
 {
-  "version": "1.0.251",
-  "build_number": 231,
-  "released_at": "2026-12-17T18:22:37Z",
-  "changelog": "Mesej kongsi WhatsApp kini guna pautan tiket tempahan khusus (https://ngam.dev/t/<token>) yang boleh dibuka tanpa log masuk."
+  "version": "1.0.252",
+  "build_number": 232,
+  "released_at": "2026-12-17T18:56:43Z",
+  "changelog": "Banner tempahan/pesanan dalam chat pelanggan kini boleh ditekan untuk lihat butiran penuh sebelum sahkan slot."
 }

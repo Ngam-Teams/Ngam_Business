@@ -1649,7 +1649,21 @@
     "copy_phone": "Copy Phone Number",
     "phone_copied_toast": "Phone number copied",
     "refresh_chat": "Refresh Messages",
-    "replying_to": "Replying to {}"
+    "replying_to": "Replying to {}",
+    "tap_view_details": "Tap to view full details",
+    "details_not_found": "Booking or order details could not be found.",
+    "booking_details": "Booking Details",
+    "order_details": "Order Details",
+    "detail_customer": "Customer",
+    "detail_unit": "Unit / Service",
+    "detail_date": "Date & Time",
+    "detail_pax": "Guests",
+    "pax_unit": "pax",
+    "nights": "nights",
+    "detail_total": "Total",
+    "detail_payment": "Payment",
+    "detail_fulfillment": "Fulfillment",
+    "detail_notes": "Notes"
   },
   "auth": {
     "login_title": "Merchant Login",

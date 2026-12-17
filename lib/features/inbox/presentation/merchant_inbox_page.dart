@@ -830,6 +830,235 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
     } catch (_) {}
   }
 
+  Future<void> _showContextDetailsSheet(MerchantConversation conv) async {
+    final contextId = conv.contextId;
+    final contextType = conv.contextType;
+    if (contextId == null || contextId.isEmpty) return;
+    final isBooking = contextType == 'booking';
+    final status = (conv.contextStatus ?? 'pending').toLowerCase();
+    final isAlreadyConfirmed = isBooking
+        ? (status == 'confirmed' || status == 'completed' || status == 'serving')
+        : (status == 'preparing' || status == 'ready' || status == 'completed');
+
+    final future = isBooking
+        ? Supabase.instance.client
+            .from('bookings')
+            .select('id, customer_name, service_name, booking_date, booking_time, status, total_price, pax, booking_metadata')
+            .eq('id', contextId)
+            .maybeSingle()
+        : Supabase.instance.client
+            .from('orders')
+            .select('id, customer_name, status, total_amount, payment_status, fulfillment_type, notes, created_at')
+            .eq('id', contextId)
+            .maybeSingle();
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF141826),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) {
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+            child: FutureBuilder<Map<String, dynamic>?>(
+              future: future,
+              builder: (ctx, snap) {
+                if (snap.connectionState == ConnectionState.waiting) {
+                  return const SizedBox(
+                    height: 180,
+                    child: Center(
+                      child: CircularProgressIndicator(color: Color(0xFF10B981)),
+                    ),
+                  );
+                }
+
+                final row = snap.data;
+                if (row == null) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 28),
+                    child: Center(
+                      child: Text(
+                        'inbox.details_not_found'.tr(),
+                        style: const TextStyle(color: Colors.white70, fontSize: 14),
+                      ),
+                    ),
+                  );
+                }
+
+                final meta = row['booking_metadata'] is Map
+                    ? Map<String, dynamic>.from(row['booking_metadata'] as Map)
+                    : <String, dynamic>{};
+                final customerName = (row['customer_name'] ?? conv.customerName).toString().trim();
+                final rowStatus = (row['status'] ?? status).toString().toUpperCase();
+
+                final List<Widget> rows = [];
+                if (isBooking) {
+                  final roomName = (meta['room_name'] ?? '').toString().trim();
+                  final serviceName = (row['service_name'] ?? '').toString().trim();
+                  final unit = roomName.isNotEmpty ? roomName : serviceName;
+                  final checkIn = (meta['check_in_date'] ?? '').toString().trim();
+                  final checkOut = (meta['check_out_date'] ?? '').toString().trim();
+                  final nights = meta['nights_count']?.toString().trim() ?? '';
+                  final bDate = (row['booking_date'] ?? '').toString().trim();
+                  final bTime = (row['booking_time'] ?? '').toString().trim();
+                  final dateText = (checkIn.isNotEmpty && checkOut.isNotEmpty)
+                      ? '$checkIn → $checkOut${nights.isNotEmpty ? ' ($nights ${'inbox.nights'.tr()})' : ''}'
+                      : (bTime.isNotEmpty ? '$bDate, $bTime' : bDate);
+                  final pax = (row['pax'] ?? 1).toString();
+                  final total = ((row['total_price'] as num?)?.toDouble() ?? 0.0).toStringAsFixed(2);
+                  final payStatus = (meta['payment_status'] ?? '').toString().trim();
+                  final notes = (meta['notes'] ?? meta['special_requests'] ?? '').toString().trim();
+
+                  rows.addAll([
+                    _contextDetailRow('inbox.detail_customer'.tr(), customerName),
+                    _contextDetailRow('inbox.detail_unit'.tr(), unit),
+                    _contextDetailRow('inbox.detail_date'.tr(), dateText),
+                    _contextDetailRow('inbox.detail_pax'.tr(), '$pax ${'inbox.pax_unit'.tr()}'),
+                    _contextDetailRow('inbox.detail_total'.tr(), 'RM $total', isBold: true),
+                    if (payStatus.isNotEmpty)
+                      _contextDetailRow('inbox.detail_payment'.tr(), payStatus.toUpperCase()),
+                    if (notes.isNotEmpty)
+                      _contextDetailRow('inbox.detail_notes'.tr(), notes),
+                  ]);
+                } else {
+                  final total = ((row['total_amount'] as num?)?.toDouble() ?? 0.0).toStringAsFixed(2);
+                  final payStatus = (row['payment_status'] ?? '').toString().trim();
+                  final fulfillment = (row['fulfillment_type'] ?? '').toString().trim();
+                  final notes = (row['notes'] ?? '').toString().trim();
+
+                  rows.addAll([
+                    _contextDetailRow('inbox.detail_customer'.tr(), customerName),
+                    _contextDetailRow('inbox.detail_total'.tr(), 'RM $total', isBold: true),
+                    if (payStatus.isNotEmpty)
+                      _contextDetailRow('inbox.detail_payment'.tr(), payStatus.toUpperCase()),
+                    if (fulfillment.isNotEmpty)
+                      _contextDetailRow('inbox.detail_fulfillment'.tr(), fulfillment.toUpperCase()),
+                    if (notes.isNotEmpty)
+                      _contextDetailRow('inbox.detail_notes'.tr(), notes),
+                  ]);
+                }
+
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Colors.white24,
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            conv.contextRef ?? (isBooking ? 'inbox.booking_details'.tr() : 'inbox.order_details'.tr()),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF10B981).withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            rowStatus,
+                            style: const TextStyle(
+                              color: Color(0xFF10B981),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Divider(height: 1, color: Colors.white.withValues(alpha: 0.1)),
+                    const SizedBox(height: 14),
+                    ...rows,
+                    if (!isAlreadyConfirmed) ...[
+                      const SizedBox(height: 18),
+                      ElevatedButton.icon(
+                        onPressed: _isUpdatingStatus
+                            ? null
+                            : () {
+                                Navigator.of(sheetCtx).pop();
+                                _confirmContextAction(conv);
+                              },
+                        icon: const HugeIcon(
+                          icon: HugeIcons.strokeRoundedTick01,
+                          size: 18,
+                          color: Colors.white,
+                        ),
+                        label: Text(
+                          isBooking ? 'inbox.confirm_slot'.tr() : 'inbox.confirm_order'.tr(),
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF10B981),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                );
+              },
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _contextDetailRow(String label, String value, {bool isBold = false}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 110,
+            child: Text(
+              label,
+              style: const TextStyle(color: Colors.white54, fontSize: 13),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: isBold ? 14.5 : 13.5,
+                fontWeight: isBold ? FontWeight.w800 : FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _confirmContextAction(MerchantConversation conv) async {
     if (_isUpdatingStatus || conv.contextId == null || conv.contextType == null) return;
     if (conv.contextType != 'order' && conv.contextType != 'booking') return;
@@ -2108,25 +2337,46 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                           ),
                           child: Row(
                             children: [
-                              Container(
-                                padding: const EdgeInsets.all(6),
-                                decoration: BoxDecoration(
-                                  color: (isBooking ? const Color(0xFF10B981) : const Color(0xFFF9C80E))
-                                      .withValues(alpha: 0.16),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: HugeIcon(icon: isBooking ? HugeIcons.strokeRoundedCalendar03 : HugeIcons.strokeRoundedInvoice01,
-                                  color: isBooking ? const Color(0xFF10B981) : const Color(0xFFF9C80E),
-                                  size: 15,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
                               Expanded(
-                                child: Text(
-                                  conv.contextRef!,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: () => _showContextDetailsSheet(conv),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.all(6),
+                                        decoration: BoxDecoration(
+                                          color: (isBooking ? const Color(0xFF10B981) : const Color(0xFFF9C80E))
+                                              .withValues(alpha: 0.16),
+                                          borderRadius: BorderRadius.circular(10),
+                                        ),
+                                        child: HugeIcon(
+                                          icon: isBooking ? HugeIcons.strokeRoundedCalendar03 : HugeIcons.strokeRoundedInvoice01,
+                                          color: isBooking ? const Color(0xFF10B981) : const Color(0xFFF9C80E),
+                                          size: 15,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              conv.contextRef!,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
+                                            ),
+                                            Text(
+                                              'inbox.tap_view_details'.tr(),
+                                              style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 10.5),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 8),
