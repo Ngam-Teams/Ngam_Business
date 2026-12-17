@@ -286,6 +286,8 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
         return 'WIFI:T:WPA;S:$ssid;P:$pass;;';
       case QrMode.queue:
         return '$_pwaBaseUrl/queue/${_businessHandle.isNotEmpty ? "@$_businessHandle" : Uri.encodeComponent(_businessId)}';
+      case QrMode.booking:
+        return '$_pwaBaseUrl/book/${_businessHandle.isNotEmpty ? "@$_businessHandle" : Uri.encodeComponent(_businessId)}';
     }
   }
 
@@ -359,6 +361,8 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
         return 'Standee Sambung WiFi Tetamu';
       case QrMode.queue:
         return 'Standee Giliran Pintar Walk-in';
+      case QrMode.booking:
+        return 'Standee Tempahan Pantas';
     }
   }
 
@@ -1339,6 +1343,8 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
               _buildModeChip(QrMode.wifi, 'Auto WiFi', HugeIcons.strokeRoundedWifi01),
               const SizedBox(width: 8),
               _buildModeChip(QrMode.queue, 'Giliran Walk-in', HugeIcons.strokeRoundedTicket01),
+              const SizedBox(width: 8),
+              _buildModeChip(QrMode.booking, 'Tempahan', HugeIcons.strokeRoundedCalendar03),
             ],
           ),
         ),
@@ -1715,6 +1721,8 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
           return 'Free Guest Wi-Fi Access';
         case QrMode.queue:
           return 'Smart Walk-In Queue';
+        case QrMode.booking:
+          return 'Instant Online Booking';
       }
     } else {
       switch (_selectedMode) {
@@ -1743,6 +1751,8 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
           return 'Sambungan Wi-Fi Tetamu';
         case QrMode.queue:
           return 'Giliran Pintar Walk-In';
+        case QrMode.booking:
+          return 'Tempahan Janji Temu Pantas';
       }
     }
   }
@@ -1756,6 +1766,8 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
           return 'Scan with camera to redeem this promo';
         case QrMode.queue:
           return 'Scan with camera to join walk-in queue';
+        case QrMode.booking:
+          return 'Scan with camera to book your slot instantly';
         case QrMode.table:
           switch (_stationLabelType) {
             case 'meja':
@@ -1782,6 +1794,8 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
           return 'Imbas kamera untuk tebus tawaran ini';
         case QrMode.queue:
           return 'Imbas kamera untuk ambil giliran walk-in';
+        case QrMode.booking:
+          return 'Imbas kamera untuk tempah slot anda segera';
         case QrMode.table:
           switch (_stationLabelType) {
             case 'meja':
