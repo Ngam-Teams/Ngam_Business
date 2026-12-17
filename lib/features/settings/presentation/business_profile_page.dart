@@ -641,12 +641,29 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                             const SizedBox(height: 10),
                             ListTile(
                               contentPadding: EdgeInsets.zero,
-                              leading: const Icon(Icons.verified_user_outlined, color: Color(0xFFFFC400)),
+                              leading: Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFFC400).withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                alignment: Alignment.center,
+                                child: const HugeIcon(
+                                  icon: HugeIcons.strokeRoundedSecurityCheck,
+                                  color: Color(0xFFFFC400),
+                                  size: 20,
+                                ),
+                              ),
                               title: Text('kyc.entry_title'.tr(),
                                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
                               subtitle: Text('kyc.entry_sub'.tr(),
                                   style: const TextStyle(color: Colors.white54, fontSize: 12)),
-                              trailing: const Icon(Icons.chevron_right, color: Colors.white54),
+                              trailing: const HugeIcon(
+                                icon: HugeIcons.strokeRoundedArrowRight01,
+                                color: Colors.white54,
+                                size: 18,
+                              ),
                               onTap: () => Navigator.of(context).push(MaterialPageRoute(
                                   builder: (_) => BusinessKycPage(businessId: _businessId!))),
                             ),
