@@ -160,6 +160,8 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
           final st = (o['status'] ?? '').toString().toLowerCase();
           final paySt = (o['payment_status'] ?? 'paid').toString().toLowerCase();
           if (st == 'cancelled' ||
+              st == 'rejected' ||
+              st == 'disputed' ||
               st == 'refunded' ||
               st == 'refund_pending' ||
               paySt == 'refunded' ||

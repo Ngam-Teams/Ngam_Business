@@ -1,6 +1,6 @@
 {
-  "version": "1.0.247",
-  "build_number": 227,
-  "released_at": "2026-12-17T05:12:31Z",
-  "changelog": "Migrated all remaining Material Icons in Ngam_Business (stay rooms & services management) to HugeIcons for 100% consistent --wasm icon rendering"
+  "version": "1.0.248",
+  "build_number": 228,
+  "released_at": "2026-12-17T05:20:07Z",
+  "changelog": "Pembaikan kewangan: kecualikan pesanan berstatus disputed & rejected daripada baki payout peniaga supaya dana dalam pertikaian tidak boleh dikeluarkan"
 }
