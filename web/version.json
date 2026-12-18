@@ -1,6 +1,6 @@
 {
-  "version": "1.0.254",
-  "build_number": 234,
-  "released_at": "2026-12-18T08:48:16Z",
-  "changelog": "Betulkan ralat kompilasi callback muat semula tempahan pada Sekat Tarikh."
+  "version": "1.0.255",
+  "build_number": 235,
+  "released_at": "2026-12-18T09:27:47Z",
+  "changelog": "Halaman penuh Sekat Tarikh baharu dengan header FloatingTopBar glass Ngam, paparan baki unit setiap tarikh, pemilih bilangan unit & sekatan anti-bertindih."
 }

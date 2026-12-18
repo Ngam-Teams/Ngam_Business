@@ -2822,7 +2822,15 @@
     "blocked_list_title": "Senarai Tarikh Disekat",
     "nights_unit": "malam",
     "block_dates_saved": "Tarikh berjaya disekat & diselaraskan ke kalendar!",
-    "block_dates_failed": "Gagal menyekat tarikh. Sila cuba lagi."
+    "block_dates_failed": "Gagal menyekat tarikh. Sila cuba lagi.",
+    "no_rooms_yet": "Tiada unit atau bilik ditetapkan lagi. Sila tambah unit di Pengurusan Bilik dahulu.",
+    "units_label": "unit",
+    "remaining_units_label": "Baki unit",
+    "date_already_full": "Tarikh ini sudah penuh — tiada unit berbaki.",
+    "range_contains_full_date": "Julat tarikh yang dipilih mengandungi tarikh yang sudah penuh.",
+    "full_label": "Penuh",
+    "full_short": "Penuh",
+    "units_blocked_label": "unit disekat"
   },
   "checkin_guide": {
     "section_title": "Kaedah & Panduan Daftar Masuk",

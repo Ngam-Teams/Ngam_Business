@@ -5,20 +5,12 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../features/settings/data/business_service.dart';
+import '../../widgets/glass_nav_button.dart';
 import '../../widgets/glass_toast.dart';
 
-/// Unified "Sekat Tarikh" bottom sheet used by BOTH `AppointmentsPage` and
+/// Opens the dedicated, full-screen Ngam-style **Sekat Tarikh** page
+/// ([BlockDatesPage]) used by BOTH `AppointmentsPage` and
 /// `StayRoomsManagementPage`.
-///
-/// Features:
-/// - Selectable Room / Unit chips loaded from `business_settings.operating_hours['rooms']`
-///   (zero manual typing / zero typo mismatch).
-/// - Ngam-style inline monthly calendar date-range picker (tap Check-in -> tap Check-out)
-///   with existing blocked dates highlighted.
-/// - Syncs blocked ranges to BOTH `business_settings.operating_hours['rooms'][i]['blocked_dates']`
-///   AND `public.bookings` (`source: 'manual_block'`) so Appointments, Stay Rooms, and
-///   customer availability (`get_booked_slots`) stay 100% in sync.
-/// - Optional iCal (.ics) auto-sync for Airbnb / Agoda / Booking.com.
 Future<bool> showUnifiedBlockDatesSheet(
   BuildContext context, {
   String? businessId,
@@ -30,29 +22,29 @@ Future<bool> showUnifiedBlockDatesSheet(
   final bizId = businessId ?? BusinessService.cachedProfile?['id']?.toString();
   if (bizId == null || bizId.isEmpty) return false;
 
-  final result = await showModalBottomSheet<bool>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    builder: (ctx) => _UnifiedBlockDatesSheet(
-      businessId: bizId,
-      initialRooms: initialRooms,
-      initialRoomIndex: initialRoomIndex,
-      onRoomsUpdated: onRoomsUpdated,
-      onBookingsChanged: onBookingsChanged,
+  final result = await Navigator.of(context).push<bool>(
+    MaterialPageRoute(
+      builder: (_) => BlockDatesPage(
+        businessId: bizId,
+        initialRooms: initialRooms,
+        initialRoomIndex: initialRoomIndex,
+        onRoomsUpdated: onRoomsUpdated,
+        onBookingsChanged: onBookingsChanged,
+      ),
     ),
   );
   return result == true;
 }
 
-class _UnifiedBlockDatesSheet extends StatefulWidget {
+class BlockDatesPage extends StatefulWidget {
   final String businessId;
   final List<Map<String, dynamic>>? initialRooms;
   final int? initialRoomIndex;
   final Future<void> Function(List<Map<String, dynamic>> updatedRooms)? onRoomsUpdated;
   final VoidCallback? onBookingsChanged;
 
-  const _UnifiedBlockDatesSheet({
+  const BlockDatesPage({
+    super.key,
     required this.businessId,
     this.initialRooms,
     this.initialRoomIndex,
@@ -61,10 +53,10 @@ class _UnifiedBlockDatesSheet extends StatefulWidget {
   });
 
   @override
-  State<_UnifiedBlockDatesSheet> createState() => _UnifiedBlockDatesSheetState();
+  State<BlockDatesPage> createState() => _BlockDatesPageState();
 }
 
-class _UnifiedBlockDatesSheetState extends State<_UnifiedBlockDatesSheet> {
+class _BlockDatesPageState extends State<BlockDatesPage> {
   final _client = Supabase.instance.client;
   final _noteCtrl = TextEditingController();
   final _icalCtrl = TextEditingController();
@@ -76,12 +68,13 @@ class _UnifiedBlockDatesSheetState extends State<_UnifiedBlockDatesSheet> {
 
   Map<String, dynamic> _operatingHours = {};
   List<Map<String, dynamic>> _rooms = [];
-  // -1 = All Units (whole property), >= 0 = specific room index in _rooms
-  int _selectedRoomIdx = -1;
+  List<Map<String, dynamic>> _activeBookings = [];
 
+  int _selectedRoomIdx = 0;
   late DateTime _displayMonth;
   DateTime? _checkIn;
   DateTime? _checkOut;
+  int _unitsToBlock = 1;
 
   @override
   void initState() {
@@ -89,9 +82,7 @@ class _UnifiedBlockDatesSheetState extends State<_UnifiedBlockDatesSheet> {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     _displayMonth = DateTime(today.year, today.month, 1);
-    _checkIn = today;
-    _checkOut = today.add(const Duration(days: 1));
-    _initData();
+    _loadData();
   }
 
   @override
@@ -101,59 +92,87 @@ class _UnifiedBlockDatesSheetState extends State<_UnifiedBlockDatesSheet> {
     super.dispose();
   }
 
-  Future<void> _initData() async {
+  Future<void> _loadData() async {
+    if (mounted) setState(() => _isLoading = true);
     try {
-      final row = await _client
-          .from('business_settings')
-          .select('operating_hours')
-          .eq('business_id', widget.businessId)
-          .maybeSingle();
+      final results = await Future.wait<dynamic>([
+        _client
+            .from('business_settings')
+            .select('operating_hours')
+            .eq('business_id', widget.businessId)
+            .maybeSingle(),
+        _client
+            .from('bookings')
+            .select('id, service_name, booking_date, status, booking_metadata')
+            .eq('business_id', widget.businessId)
+            .not('status', 'in', '("cancelled","rejected","no_show","completed")'),
+      ]);
 
-      final op = row?['operating_hours'] is Map
-          ? Map<String, dynamic>.from(row!['operating_hours'] as Map)
+      final settingsRow = results[0] as Map<String, dynamic>?;
+      final bookingsRows = (results[1] as List?)
+              ?.whereType<Map>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList() ??
+          <Map<String, dynamic>>[];
+
+      final op = settingsRow?['operating_hours'] is Map
+          ? Map<String, dynamic>.from(settingsRow!['operating_hours'] as Map)
           : <String, dynamic>{};
 
       List<Map<String, dynamic>> rooms = [];
-      if (widget.initialRooms != null && widget.initialRooms!.isNotEmpty) {
-        rooms = widget.initialRooms!.map((r) => Map<String, dynamic>.from(r)).toList();
-      } else if (op['rooms'] is List) {
+      if (op['rooms'] is List && (op['rooms'] as List).isNotEmpty) {
         rooms = (op['rooms'] as List)
             .whereType<Map>()
             .map((r) => Map<String, dynamic>.from(r))
             .toList();
+      } else if (widget.initialRooms != null && widget.initialRooms!.isNotEmpty) {
+        rooms = widget.initialRooms!.map((r) => Map<String, dynamic>.from(r)).toList();
       }
 
-      int selectedIdx = -1;
+      int idx = _selectedRoomIdx;
       if (widget.initialRoomIndex != null &&
           widget.initialRoomIndex! >= 0 &&
           widget.initialRoomIndex! < rooms.length) {
-        selectedIdx = widget.initialRoomIndex!;
-      } else if (rooms.length == 1) {
-        selectedIdx = 0;
+        idx = widget.initialRoomIndex!;
+      } else if (idx >= rooms.length) {
+        idx = 0;
       }
 
       if (mounted) {
         setState(() {
           _operatingHours = op;
           _rooms = rooms;
-          _selectedRoomIdx = selectedIdx;
+          _activeBookings = bookingsRows;
+          _selectedRoomIdx = idx;
           _syncIcalField();
           _isLoading = false;
         });
       }
     } catch (_) {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   void _syncIcalField() {
-    if (_selectedRoomIdx >= 0 && _selectedRoomIdx < _rooms.length) {
+    if (_rooms.isNotEmpty && _selectedRoomIdx >= 0 && _selectedRoomIdx < _rooms.length) {
       _icalCtrl.text = (_rooms[_selectedRoomIdx]['ical_url'] ?? '').toString();
     } else {
       _icalCtrl.text = '';
     }
+  }
+
+  Map<String, dynamic>? get _currentRoom =>
+      (_rooms.isNotEmpty && _selectedRoomIdx >= 0 && _selectedRoomIdx < _rooms.length)
+          ? _rooms[_selectedRoomIdx]
+          : null;
+
+  int get _totalUnits {
+    final r = _currentRoom;
+    if (r == null) return 1;
+    final raw = (r['units_count'] as num?)?.toInt() ??
+        (r['unit_count'] as num?)?.toInt() ??
+        1;
+    return raw.clamp(1, 99);
   }
 
   String _fmtIso(DateTime d) =>
@@ -166,38 +185,91 @@ class _UnifiedBlockDatesSheetState extends State<_UnifiedBlockDatesSheet> {
   }
 
   List<Map<String, dynamic>> _currentBlockedRanges() {
-    if (_selectedRoomIdx >= 0 && _selectedRoomIdx < _rooms.length) {
-      final raw = _rooms[_selectedRoomIdx]['blocked_dates'];
-      if (raw is List) {
-        return raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-      }
-      return [];
+    final r = _currentRoom;
+    if (r == null) return [];
+    final raw = r['blocked_dates'];
+    if (raw is List) {
+      return raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
     }
-    // All units: aggregate unique ranges
-    final seen = <String>{};
-    final out = <Map<String, dynamic>>[];
-    for (final r in _rooms) {
-      final raw = r['blocked_dates'];
-      if (raw is List) {
-        for (final item in raw.whereType<Map>()) {
-          final m = Map<String, dynamic>.from(item);
-          final key = '${m['start']}_${m['end']}';
-          if (seen.add(key)) out.add(m);
-        }
-      }
-    }
-    return out;
+    return [];
   }
 
-  bool _isDateBlocked(DateTime day) {
+  /// Counts how many units of the selected room are manually/iCal blocked on [day].
+  int _blockedUnitsOn(DateTime day) {
     final d = DateTime(day.year, day.month, day.day);
+    int total = 0;
     for (final r in _currentBlockedRanges()) {
-      final s = _parseIso((r['start'] ?? '').toString());
-      final e = _parseIso((r['end'] ?? '').toString());
+      final s = _parseIso((r['start'] ?? r['from'] ?? '').toString());
+      final e = _parseIso((r['end'] ?? r['to'] ?? '').toString());
       if (s == null || e == null) continue;
-      if (!d.isBefore(s) && d.isBefore(e)) return true;
+      final bool inRange = !d.isBefore(s) && (s.isAtSameMomentAs(e) ? !d.isAfter(e) : d.isBefore(e));
+      if (inRange) {
+        final u = (r['units'] as num?)?.toInt() ??
+            (r['units_blocked'] as num?)?.toInt() ??
+            1;
+        total += u.clamp(1, 99);
+      }
     }
-    return false;
+    return total;
+  }
+
+  /// Counts how many real customer bookings overlap [day] for the selected room.
+  int _bookedUnitsOn(DateTime day) {
+    final room = _currentRoom;
+    final roomId = (room?['id'] ?? '').toString().trim();
+    final roomName = (room?['name'] ?? '').toString().trim().toLowerCase();
+    final d = DateTime(day.year, day.month, day.day);
+
+    int count = 0;
+    for (final b in _activeBookings) {
+      final meta = b['booking_metadata'] is Map
+          ? Map<String, dynamic>.from(b['booking_metadata'] as Map)
+          : const <String, dynamic>{};
+      // Skip legacy manual_block rows so we never double-count with blocked_dates
+      if (meta['source']?.toString() == 'manual_block') continue;
+
+      // Match room if multiple rooms exist
+      if (_rooms.length > 1 && room != null) {
+        final bRoomId = (meta['room_id'] ?? '').toString().trim();
+        final bRoomName = (meta['room_name'] ?? '').toString().trim().toLowerCase();
+        final bService = (b['service_name'] ?? '').toString().trim().toLowerCase();
+        final matched = (roomId.isNotEmpty && bRoomId == roomId) ||
+            (roomName.isNotEmpty && (bRoomName == roomName || bService.contains(roomName)));
+        if (!matched) continue;
+      }
+
+      final start = _parseIso((meta['check_in_date'] ?? b['booking_date'] ?? '').toString());
+      if (start == null) continue;
+      DateTime? end = _parseIso((meta['check_out_date'] ?? '').toString());
+      if (end == null) {
+        final nights = int.tryParse('${meta['nights_count'] ?? 1}') ?? 1;
+        end = start.add(Duration(days: nights.clamp(1, 365)));
+      }
+      if (!d.isBefore(start) && d.isBefore(end)) {
+        count += 1;
+      }
+    }
+    return count;
+  }
+
+  int _remainingUnitsOn(DateTime day) {
+    final used = _bookedUnitsOn(day) + _blockedUnitsOn(day);
+    return (_totalUnits - used).clamp(0, _totalUnits);
+  }
+
+  /// Minimum remaining units across every night in [_checkIn, _checkOut).
+  int _minRemainingInSelection() {
+    if (_checkIn == null) return 0;
+    final start = _checkIn!;
+    final end = (_checkOut != null && _checkOut!.isAfter(start))
+        ? _checkOut!
+        : start.add(const Duration(days: 1));
+    int minRem = _totalUnits;
+    for (DateTime cur = start; cur.isBefore(end); cur = cur.add(const Duration(days: 1))) {
+      final rem = _remainingUnitsOn(cur);
+      if (rem < minRem) minRem = rem;
+    }
+    return minRem;
   }
 
   void _onDayTapped(DateTime day) {
@@ -205,21 +277,63 @@ class _UnifiedBlockDatesSheetState extends State<_UnifiedBlockDatesSheet> {
     final today = DateTime(now.year, now.month, now.day);
     if (day.isBefore(today)) return;
 
-    setState(() {
-      if (_checkIn == null || (_checkIn != null && _checkOut != null)) {
+    // Don't allow picking a completely full day as check-in
+    if (_checkIn == null || (_checkIn != null && _checkOut != null)) {
+      if (_remainingUnitsOn(day) <= 0) {
+        showGlassToast(
+          context,
+          'stay_rooms.date_already_full'.tr(),
+          type: GlassToastType.error,
+        );
+        return;
+      }
+      setState(() {
         _checkIn = day;
         _checkOut = null;
-      } else {
-        if (day.isAfter(_checkIn!)) {
-          _checkOut = day;
-        } else if (day.isAtSameMomentAs(_checkIn!)) {
-          _checkOut = day.add(const Duration(days: 1));
-        } else {
-          _checkIn = day;
-          _checkOut = null;
+        _unitsToBlock = 1;
+      });
+      return;
+    }
+
+    // Picking check-out date
+    if (day.isAfter(_checkIn!)) {
+      // Verify every night in [_checkIn, day) has at least 1 unit remaining
+      for (DateTime cur = _checkIn!; cur.isBefore(day); cur = cur.add(const Duration(days: 1))) {
+        if (_remainingUnitsOn(cur) <= 0) {
+          showGlassToast(
+            context,
+            'stay_rooms.range_contains_full_date'.tr(),
+            type: GlassToastType.error,
+          );
+          return;
         }
       }
-    });
+      setState(() {
+        _checkOut = day;
+        final maxRem = _minRemainingInSelection();
+        if (_unitsToBlock > maxRem) _unitsToBlock = maxRem.clamp(1, _totalUnits);
+      });
+    } else if (day.isAtSameMomentAs(_checkIn!)) {
+      setState(() {
+        _checkOut = day.add(const Duration(days: 1));
+        final maxRem = _minRemainingInSelection();
+        if (_unitsToBlock > maxRem) _unitsToBlock = maxRem.clamp(1, _totalUnits);
+      });
+    } else {
+      if (_remainingUnitsOn(day) <= 0) {
+        showGlassToast(
+          context,
+          'stay_rooms.date_already_full'.tr(),
+          type: GlassToastType.error,
+        );
+        return;
+      }
+      setState(() {
+        _checkIn = day;
+        _checkOut = null;
+        _unitsToBlock = 1;
+      });
+    }
   }
 
   Future<void> _persistRoomsToDb(List<Map<String, dynamic>> updatedRooms) async {
@@ -250,12 +364,23 @@ class _UnifiedBlockDatesSheetState extends State<_UnifiedBlockDatesSheet> {
   }
 
   Future<void> _saveBlockRange() async {
-    if (_checkIn == null) return;
+    if (_checkIn == null || _currentRoom == null) return;
     final start = _checkIn!;
     final end = (_checkOut != null && _checkOut!.isAfter(start))
         ? _checkOut!
         : start.add(const Duration(days: 1));
-    final nights = end.difference(start).inDays;
+
+    // Hard server-safe capacity check: NEVER exceed remaining units
+    final maxRem = _minRemainingInSelection();
+    if (maxRem <= 0) {
+      showGlassToast(
+        context,
+        'stay_rooms.date_already_full'.tr(),
+        type: GlassToastType.error,
+      );
+      return;
+    }
+    final qty = _unitsToBlock.clamp(1, maxRem);
     final startStr = _fmtIso(start);
     final endStr = _fmtIso(end);
     final note = _noteCtrl.text.trim();
@@ -263,85 +388,33 @@ class _UnifiedBlockDatesSheetState extends State<_UnifiedBlockDatesSheet> {
     setState(() => _isSaving = true);
     try {
       final updatedRooms = _rooms.map((r) => Map<String, dynamic>.from(r)).toList();
-      final targetIndices = _selectedRoomIdx >= 0 && _selectedRoomIdx < updatedRooms.length
-          ? [_selectedRoomIdx]
-          : List.generate(updatedRooms.length, (i) => i);
+      final room = updatedRooms[_selectedRoomIdx];
+      final existing = room['blocked_dates'] is List
+          ? (room['blocked_dates'] as List)
+              .whereType<Map>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList()
+          : <Map<String, dynamic>>[];
 
-      // 1. Update business_settings.operating_hours['rooms'][i]['blocked_dates']
-      for (final idx in targetIndices) {
-        final room = updatedRooms[idx];
-        final totalUnits = (room['unit_count'] as num?)?.toInt() ?? 1;
-        final existing = room['blocked_dates'] is List
-            ? (room['blocked_dates'] as List)
-                .whereType<Map>()
-                .map((e) => Map<String, dynamic>.from(e))
-                .toList()
-            : <Map<String, dynamic>>[];
-        existing.add({
-          'start': startStr,
-          'end': endStr,
-          'units_blocked': totalUnits,
-          'source': 'manual',
-          if (note.isNotEmpty) 'note': note,
-        });
-        room['blocked_dates'] = existing;
-      }
+      existing.add({
+        'start': startStr,
+        'end': endStr,
+        'units': qty,
+        'units_blocked': qty,
+        'source': 'manual',
+        if (note.isNotEmpty) 'note': note,
+      });
+      room['blocked_dates'] = existing;
 
-      if (updatedRooms.isNotEmpty) {
-        await _persistRoomsToDb(updatedRooms);
-      }
-
-      // 2. Also insert manual_block row(s) into public.bookings so Appointments & get_booked_slots stay 100% synced
-      final bizName = (BusinessService.cachedProfile?['business_name'] ?? 'Homestay').toString();
-      if (targetIndices.isEmpty) {
-        await _client.from('bookings').insert({
-          'business_id': widget.businessId,
-          'customer_name': note.isNotEmpty ? note : 'Sekat Tarikh (Manual)',
-          'service_name': '$bizName ($nights Malam)',
-          'booking_date': startStr,
-          'booking_time': '15:00',
-          'status': 'confirmed',
-          'total_price': 0,
-          'pax': 1,
-          'booking_metadata': {
-            'source': 'manual_block',
-            'check_in_date': startStr,
-            'check_out_date': endStr,
-            'nights_count': nights,
-            if (note.isNotEmpty) 'notes': note,
-          },
-        });
-      } else {
-        for (final idx in targetIndices) {
-          final room = updatedRooms[idx];
-          final rId = (room['id'] ?? '').toString();
-          final rName = (room['name'] ?? bizName).toString();
-          await _client.from('bookings').insert({
-            'business_id': widget.businessId,
-            'customer_name': note.isNotEmpty ? note : 'Sekat Tarikh (Manual)',
-            'service_name': '$rName ($nights Malam)',
-            'booking_date': startStr,
-            'booking_time': '15:00',
-            'status': 'confirmed',
-            'total_price': 0,
-            'pax': 1,
-            'booking_metadata': {
-              'source': 'manual_block',
-              if (rId.isNotEmpty) 'room_id': rId,
-              'room_name': rName,
-              'check_in_date': startStr,
-              'check_out_date': endStr,
-              'nights_count': nights,
-              if (note.isNotEmpty) 'notes': note,
-            },
-          });
-        }
-      }
+      await _persistRoomsToDb(updatedRooms);
 
       if (mounted) {
         setState(() {
           _rooms = updatedRooms;
           _noteCtrl.clear();
+          _checkIn = null;
+          _checkOut = null;
+          _unitsToBlock = 1;
           _isSaving = false;
         });
         widget.onBookingsChanged?.call();
@@ -351,7 +424,7 @@ class _UnifiedBlockDatesSheetState extends State<_UnifiedBlockDatesSheet> {
           type: GlassToastType.success,
         );
       }
-    } catch (e) {
+    } catch (_) {
       if (mounted) {
         setState(() => _isSaving = false);
         showGlassToast(
@@ -363,41 +436,24 @@ class _UnifiedBlockDatesSheetState extends State<_UnifiedBlockDatesSheet> {
     }
   }
 
-  Future<void> _deleteBlockRange(Map<String, dynamic> range) async {
-    final startStr = (range['start'] ?? '').toString();
-    final endStr = (range['end'] ?? '').toString();
+  Future<void> _deleteBlockRange(int rangeIndex) async {
+    if (_currentRoom == null) return;
     setState(() => _isSaving = true);
     try {
       final updatedRooms = _rooms.map((r) => Map<String, dynamic>.from(r)).toList();
-      final targetIndices = _selectedRoomIdx >= 0 && _selectedRoomIdx < updatedRooms.length
-          ? [_selectedRoomIdx]
-          : List.generate(updatedRooms.length, (i) => i);
+      final room = updatedRooms[_selectedRoomIdx];
+      final existing = room['blocked_dates'] is List
+          ? (room['blocked_dates'] as List)
+              .whereType<Map>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList()
+          : <Map<String, dynamic>>[];
 
-      for (final idx in targetIndices) {
-        final room = updatedRooms[idx];
-        final existing = room['blocked_dates'] is List
-            ? (room['blocked_dates'] as List)
-                .whereType<Map>()
-                .map((e) => Map<String, dynamic>.from(e))
-                .toList()
-            : <Map<String, dynamic>>[];
-        existing.removeWhere((e) =>
-            (e['start'] ?? '').toString() == startStr &&
-            (e['end'] ?? '').toString() == endStr);
-        room['blocked_dates'] = existing;
+      if (rangeIndex >= 0 && rangeIndex < existing.length) {
+        existing.removeAt(rangeIndex);
       }
-
-      if (updatedRooms.isNotEmpty) {
-        await _persistRoomsToDb(updatedRooms);
-      }
-
-      // Cancel matching manual_block bookings on that start date
-      await _client
-          .from('bookings')
-          .update({'status': 'cancelled'})
-          .eq('business_id', widget.businessId)
-          .eq('booking_date', startStr)
-          .contains('booking_metadata', {'source': 'manual_block', 'check_out_date': endStr});
+      room['blocked_dates'] = existing;
+      await _persistRoomsToDb(updatedRooms);
 
       if (mounted) {
         setState(() {
@@ -430,6 +486,7 @@ class _UnifiedBlockDatesSheetState extends State<_UnifiedBlockDatesSheet> {
         result.add({
           'start': startRaw,
           'end': endRaw,
+          'units': 1,
           'units_blocked': 1,
           'source': 'ical',
         });
@@ -439,7 +496,7 @@ class _UnifiedBlockDatesSheetState extends State<_UnifiedBlockDatesSheet> {
   }
 
   Future<void> _syncIcalNow() async {
-    if (_selectedRoomIdx < 0 || _selectedRoomIdx >= _rooms.length) return;
+    if (_currentRoom == null) return;
     final urlStr = _icalCtrl.text.trim();
     final uri = Uri.tryParse(urlStr);
     if (uri == null || !uri.hasScheme) {
@@ -482,419 +539,519 @@ class _UnifiedBlockDatesSheetState extends State<_UnifiedBlockDatesSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final topInset = MediaQuery.of(context).padding.top;
     final blockedRanges = _currentBlockedRanges();
+    final maxRem = _checkIn != null ? _minRemainingInSelection() : 0;
 
-    return Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.90,
-      ),
-      decoration: BoxDecoration(
-        color: const Color(0xFF141826),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(18, 12, 18, 16 + bottomInset),
-          child: _isLoading
-              ? const SizedBox(
-                  height: 220,
-                  child: Center(
+    return Scaffold(
+      backgroundColor: const Color(0xFF0A0A14),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: _isLoading
+                ? const Center(
                     child: CircularProgressIndicator(color: Color(0xFFF59E0B)),
-                  ),
-                )
-              : SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Center(
-                        child: Container(
-                          width: 40,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: Colors.white24,
-                            borderRadius: BorderRadius.circular(100),
+                  )
+                : _rooms.isEmpty
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(
+                            'stay_rooms.no_rooms_yet'.tr(),
+                            style: const TextStyle(color: Colors.white60, fontSize: 14),
+                            textAlign: TextAlign.center,
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 14),
-                      Row(
-                        children: [
-                          const HugeIcon(
-                            icon: HugeIcons.strokeRoundedCalendarRemove01,
-                            color: Color(0xFFF59E0B),
-                            size: 22,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              'stay_rooms.block_dates_title'.tr(),
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'stay_rooms.block_dates_hint'.tr(),
-                        style: const TextStyle(color: Colors.white60, fontSize: 12, height: 1.35),
-                      ),
-                      const SizedBox(height: 14),
-
-                      // 1. Selectable Unit / Room Chips (Zero Typing!)
-                      if (_rooms.isNotEmpty) ...[
-                        Text(
-                          'stay_rooms.select_unit_label'.tr(),
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        SizedBox(
-                          height: 36,
-                          child: ListView(
-                            scrollDirection: Axis.horizontal,
-                            children: [
-                              if (_rooms.length > 1)
-                                _buildUnitChip(
-                                  label: 'stay_rooms.all_units_chip'.tr(),
-                                  selected: _selectedRoomIdx == -1,
-                                  onTap: () => setState(() {
-                                    _selectedRoomIdx = -1;
-                                    _syncIcalField();
-                                  }),
-                                ),
-                              ...List.generate(_rooms.length, (i) {
-                                final name = (_rooms[i]['name'] ?? 'Unit ${i + 1}').toString();
-                                return _buildUnitChip(
-                                  label: name,
-                                  selected: _selectedRoomIdx == i,
-                                  onTap: () => setState(() {
-                                    _selectedRoomIdx = i;
-                                    _syncIcalField();
-                                  }),
-                                );
-                              }),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                      ],
-
-                      // 2. Ngam-Style Inline Monthly Calendar Range Picker
-                      _buildInlineCalendar(),
-                      const SizedBox(height: 12),
-
-                      // Selected range summary pill
-                      if (_checkIn != null) _buildSelectedRangePill(),
-                      const SizedBox(height: 12),
-
-                      // 3. Optional Note / Guest Name
-                      TextField(
-                        controller: _noteCtrl,
-                        style: const TextStyle(color: Colors.white, fontSize: 13.5),
-                        decoration: InputDecoration(
-                          hintText: 'stay_rooms.block_note_hint'.tr(),
-                          hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
-                          filled: true,
-                          fillColor: Colors.white.withValues(alpha: 0.06),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-
-                      // 4. Primary Confirm Block Button
-                      SizedBox(
-                        height: 48,
-                        child: ElevatedButton.icon(
-                          onPressed: (_isSaving || _checkIn == null) ? null : _saveBlockRange,
-                          icon: _isSaving
-                              ? const SizedBox(
-                                  width: 16,
-                                  height: 16,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.black,
-                                  ),
-                                )
-                              : const HugeIcon(
-                                  icon: HugeIcons.strokeRoundedCalendarRemove01,
-                                  color: Colors.black,
-                                  size: 18,
-                                ),
-                          label: Text(
-                            'stay_rooms.confirm_block_btn'.tr(),
-                            style: const TextStyle(
-                              color: Colors.black,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 14,
-                            ),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFF59E0B),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      // 5. Collapsible iCal Sync (only when a specific room is selected)
-                      if (_selectedRoomIdx >= 0 && _selectedRoomIdx < _rooms.length) ...[
-                        const SizedBox(height: 12),
-                        GestureDetector(
-                          onTap: () => setState(() => _showIcal = !_showIcal),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF00E5FF).withValues(alpha: 0.06),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: const Color(0xFF00E5FF).withValues(alpha: 0.22),
-                              ),
-                            ),
+                      )
+                    : SingleChildScrollView(
+                        physics: const BouncingScrollPhysics(),
+                        padding: EdgeInsets.fromLTRB(16, topInset + 78, 16, 40),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 560),
                             child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Row(
-                                  children: [
-                                    const HugeIcon(
-                                      icon: HugeIcons.strokeRoundedRefresh,
-                                      color: Color(0xFF00E5FF),
-                                      size: 16,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text(
-                                        'stay_rooms.ical_sync_title'.tr(),
-                                        style: const TextStyle(
-                                          color: Color(0xFF00E5FF),
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                    ),
-                                    HugeIcon(
-                                      icon: _showIcal
-                                          ? HugeIcons.strokeRoundedArrowUp01
-                                          : HugeIcons.strokeRoundedArrowDown01,
-                                      color: const Color(0xFF00E5FF),
-                                      size: 16,
-                                    ),
-                                  ],
+                                // 1. Room / Unit Selector
+                                Text(
+                                  'stay_rooms.select_unit_label'.tr(),
+                                  style: const TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
-                                if (_showIcal) ...[
-                                  const SizedBox(height: 10),
-                                  TextField(
-                                    controller: _icalCtrl,
-                                    style: const TextStyle(color: Colors.white, fontSize: 13),
-                                    decoration: InputDecoration(
-                                      hintText: 'stay_rooms.ical_url_hint'.tr(),
-                                      hintStyle: const TextStyle(color: Colors.white38, fontSize: 12.5),
-                                      filled: true,
-                                      fillColor: Colors.white.withValues(alpha: 0.06),
-                                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                        borderSide: BorderSide.none,
+                                const SizedBox(height: 8),
+                                SizedBox(
+                                  height: 40,
+                                  child: ListView.builder(
+                                    scrollDirection: Axis.horizontal,
+                                    itemCount: _rooms.length,
+                                    itemBuilder: (_, i) {
+                                      final r = _rooms[i];
+                                      final name = (r['name'] ?? 'Unit ${i + 1}').toString();
+                                      final uCount = ((r['units_count'] as num?)?.toInt() ??
+                                              (r['unit_count'] as num?)?.toInt() ??
+                                              1)
+                                          .clamp(1, 99);
+                                      final selected = _selectedRoomIdx == i;
+                                      return Padding(
+                                        padding: const EdgeInsets.only(right: 8),
+                                        child: GestureDetector(
+                                          onTap: () => setState(() {
+                                            _selectedRoomIdx = i;
+                                            _checkIn = null;
+                                            _checkOut = null;
+                                            _unitsToBlock = 1;
+                                            _syncIcalField();
+                                          }),
+                                          child: AnimatedContainer(
+                                            duration: const Duration(milliseconds: 160),
+                                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                            decoration: BoxDecoration(
+                                              color: selected
+                                                  ? const Color(0xFFF59E0B)
+                                                  : Colors.white.withValues(alpha: 0.06),
+                                              borderRadius: BorderRadius.circular(999),
+                                              border: Border.all(
+                                                color: selected
+                                                    ? const Color(0xFFF59E0B)
+                                                    : Colors.white.withValues(alpha: 0.14),
+                                              ),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Text(
+                                                  name,
+                                                  style: TextStyle(
+                                                    color: selected ? Colors.black : Colors.white,
+                                                    fontSize: 12.5,
+                                                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 6),
+                                                Container(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                                                  decoration: BoxDecoration(
+                                                    color: selected
+                                                        ? Colors.black.withValues(alpha: 0.18)
+                                                        : Colors.white.withValues(alpha: 0.1),
+                                                    borderRadius: BorderRadius.circular(99),
+                                                  ),
+                                                  child: Text(
+                                                    '$uCount',
+                                                    style: TextStyle(
+                                                      color: selected ? Colors.black : Colors.white70,
+                                                      fontSize: 11,
+                                                      fontWeight: FontWeight.w800,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+
+                                // 2. Ngam-style Inline Calendar with Live Remaining Units per Day
+                                _buildInlineCalendar(),
+                                const SizedBox(height: 14),
+
+                                // 3. Selection Summary + Unit Stepper
+                                if (_checkIn != null) ...[
+                                  _buildSelectionSummaryCard(maxRem),
+                                  const SizedBox(height: 12),
+                                ],
+
+                                // 4. Optional Note
+                                TextField(
+                                  controller: _noteCtrl,
+                                  style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                                  decoration: InputDecoration(
+                                    hintText: 'stay_rooms.block_note_hint'.tr(),
+                                    hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
+                                    filled: true,
+                                    fillColor: Colors.white.withValues(alpha: 0.06),
+                                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                      borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                      borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 14),
+
+                                // 5. Primary Confirm Button
+                                SizedBox(
+                                  height: 50,
+                                  child: ElevatedButton.icon(
+                                    onPressed: (_isSaving || _checkIn == null || maxRem <= 0)
+                                        ? null
+                                        : _saveBlockRange,
+                                    icon: _isSaving
+                                        ? const SizedBox(
+                                            width: 16,
+                                            height: 16,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: Colors.black,
+                                            ),
+                                          )
+                                        : const HugeIcon(
+                                            icon: HugeIcons.strokeRoundedCalendarRemove01,
+                                            color: Colors.black,
+                                            size: 18,
+                                          ),
+                                    label: Text(
+                                      'stay_rooms.confirm_block_btn'.tr(),
+                                      style: const TextStyle(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 14,
                                       ),
+                                    ),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: const Color(0xFFF59E0B),
+                                      disabledBackgroundColor: Colors.white12,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 14),
+
+                                // 6. Collapsible iCal Sync
+                                _buildIcalCard(),
+                                const SizedBox(height: 18),
+
+                                // 7. Existing Blocked Dates List
+                                if (blockedRanges.isNotEmpty) ...[
+                                  Text(
+                                    'stay_rooms.blocked_list_title'.tr(),
+                                    style: const TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                   const SizedBox(height: 8),
-                                  SizedBox(
-                                    width: double.infinity,
-                                    height: 38,
-                                    child: ElevatedButton.icon(
-                                      onPressed: _isSyncingIcal ? null : _syncIcalNow,
-                                      icon: const HugeIcon(
-                                        icon: HugeIcons.strokeRoundedRefresh,
-                                        color: Colors.white,
-                                        size: 15,
+                                  ...List.generate(blockedRanges.length, (idx) {
+                                    final r = blockedRanges[idx];
+                                    final s = (r['start'] ?? r['from'] ?? '').toString();
+                                    final e = (r['end'] ?? r['to'] ?? '').toString();
+                                    final u = (r['units'] as num?)?.toInt() ??
+                                        (r['units_blocked'] as num?)?.toInt() ??
+                                        1;
+                                    final noteText = (r['note'] ?? '').toString();
+                                    final isFull = u >= _totalUnits;
+                                    return Container(
+                                      margin: const EdgeInsets.only(bottom: 8),
+                                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withValues(alpha: 0.05),
+                                        borderRadius: BorderRadius.circular(16),
+                                        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
                                       ),
-                                      label: Text(
-                                        'stay_rooms.ical_sync_btn'.tr(),
-                                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                                      child: Row(
+                                        children: [
+                                          const HugeIcon(
+                                            icon: HugeIcons.strokeRoundedCalendar03,
+                                            color: Color(0xFFF59E0B),
+                                            size: 18,
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  '$s → $e',
+                                                  style: const TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 13.5,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 2),
+                                                Text(
+                                                  isFull
+                                                      ? '${'stay_rooms.full_label'.tr()} ($u/$_totalUnits)'
+                                                      : '$u/$_totalUnits ${'stay_rooms.units_blocked_label'.tr()}',
+                                                  style: TextStyle(
+                                                    color: isFull
+                                                        ? const Color(0xFFEF4444)
+                                                        : const Color(0xFFF59E0B),
+                                                    fontSize: 11.5,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                                if (noteText.isNotEmpty)
+                                                  Text(
+                                                    noteText,
+                                                    style: const TextStyle(color: Colors.white54, fontSize: 11.5),
+                                                    maxLines: 1,
+                                                    overflow: TextOverflow.ellipsis,
+                                                  ),
+                                              ],
+                                            ),
+                                          ),
+                                          IconButton(
+                                            onPressed: _isSaving ? null : () => _deleteBlockRange(idx),
+                                            icon: const HugeIcon(
+                                              icon: HugeIcons.strokeRoundedDelete02,
+                                              color: Color(0xFFEF4444),
+                                              size: 18,
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: const Color(0xFF0EA5E9),
-                                        foregroundColor: Colors.white,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(12),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
+                                    );
+                                  }),
                                 ],
                               ],
                             ),
                           ),
                         ),
-                      ],
+                      ),
+          ),
 
-                      // 6. Existing Blocked Ranges List
-                      if (blockedRanges.isNotEmpty) ...[
-                        const SizedBox(height: 16),
-                        Text(
-                          'stay_rooms.blocked_list_title'.tr(),
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        ...blockedRanges.map((r) {
-                          final s = (r['start'] ?? '').toString();
-                          final e = (r['end'] ?? '').toString();
-                          final noteText = (r['note'] ?? '').toString();
-                          return Container(
-                            margin: const EdgeInsets.only(bottom: 8),
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.05),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-                            ),
-                            child: Row(
-                              children: [
-                                const HugeIcon(
-                                  icon: HugeIcons.strokeRoundedCalendar03,
-                                  color: Color(0xFFF59E0B),
-                                  size: 18,
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        '$s → $e',
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                      if (noteText.isNotEmpty)
-                                        Text(
-                                          noteText,
-                                          style: const TextStyle(color: Colors.white54, fontSize: 11.5),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                                IconButton(
-                                  onPressed: _isSaving ? null : () => _deleteBlockRange(r),
-                                  icon: const HugeIcon(
-                                    icon: HugeIcons.strokeRoundedDelete02,
-                                    color: Color(0xFFEF4444),
-                                    size: 18,
-                                  ),
-                                  padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
-                                ),
-                              ],
-                            ),
-                          );
-                        }),
-                      ],
-                    ],
-                  ),
-                ),
-        ),
+          // Ngam-style Floating Liquid Glass Top Header
+          FloatingTopBar(
+            isDark: true,
+            leading: GlassNavButton.back(
+              context: context,
+              isDark: true,
+              size: 44,
+              iconSize: 20,
+            ),
+            title: 'stay_rooms.block_dates_title'.tr(),
+            subtitle: _currentRoom != null
+                ? '${_currentRoom!['name']} • $_totalUnits ${'stay_rooms.units_label'.tr()}'
+                : null,
+            actions: [
+              GlassNavButton(
+                icon: HugeIcons.strokeRoundedRefresh,
+                isDark: true,
+                size: 44,
+                iconSize: 20,
+                onTap: _loadData,
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildUnitChip({
-    required String label,
-    required bool selected,
-    required VoidCallback onTap,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-          decoration: BoxDecoration(
-            color: selected
-                ? const Color(0xFFF59E0B)
-                : Colors.white.withValues(alpha: 0.07),
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(
-              color: selected
-                  ? const Color(0xFFF59E0B)
-                  : Colors.white.withValues(alpha: 0.14),
-            ),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: selected ? Colors.black : Colors.white70,
-              fontSize: 12.5,
-              fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSelectedRangePill() {
+  Widget _buildSelectionSummaryCard(int maxRem) {
     final start = _checkIn!;
     final end = (_checkOut != null && _checkOut!.isAfter(start))
         ? _checkOut!
         : start.add(const Duration(days: 1));
     final nights = end.difference(start).inDays;
     final fmt = DateFormat('d MMM yyyy');
+    final isFull = maxRem <= 0;
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.35)),
+        color: (isFull ? const Color(0xFFEF4444) : const Color(0xFFF59E0B)).withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: (isFull ? const Color(0xFFEF4444) : const Color(0xFFF59E0B)).withValues(alpha: 0.35),
+        ),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const HugeIcon(
-            icon: HugeIcons.strokeRoundedMoon02,
-            color: Color(0xFFF59E0B),
-            size: 16,
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              '${fmt.format(start)} → ${fmt.format(end)} ($nights ${'stay_rooms.nights_unit'.tr()})',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
+          Row(
+            children: [
+              HugeIcon(
+                icon: HugeIcons.strokeRoundedMoon02,
+                color: isFull ? const Color(0xFFEF4444) : const Color(0xFFF59E0B),
+                size: 16,
               ),
-            ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${fmt.format(start)} → ${fmt.format(end)} ($nights ${'stay_rooms.nights_unit'.tr()})',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  isFull
+                      ? 'stay_rooms.date_already_full'.tr()
+                      : '${'stay_rooms.remaining_units_label'.tr()}: $maxRem / $_totalUnits',
+                  style: TextStyle(
+                    color: isFull ? const Color(0xFFEF4444) : const Color(0xFF10B981),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              if (!isFull && maxRem > 1)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _stepperBtn(
+                      icon: HugeIcons.strokeRoundedMinusSign,
+                      onTap: _unitsToBlock > 1
+                          ? () => setState(() => _unitsToBlock--)
+                          : null,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Text(
+                        '$_unitsToBlock',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    _stepperBtn(
+                      icon: HugeIcons.strokeRoundedPlusSign,
+                      onTap: _unitsToBlock < maxRem
+                          ? () => setState(() => _unitsToBlock++)
+                          : null,
+                    ),
+                  ],
+                ),
+            ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _stepperBtn({required List<List<dynamic>> icon, VoidCallback? onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 28,
+        height: 28,
+        decoration: BoxDecoration(
+          color: onTap != null
+              ? Colors.white.withValues(alpha: 0.14)
+              : Colors.white.withValues(alpha: 0.04),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Center(
+          child: HugeIcon(
+            icon: icon,
+            size: 14,
+            color: onTap != null ? Colors.white : Colors.white24,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildIcalCard() {
+    return GestureDetector(
+      onTap: () => setState(() => _showIcal = !_showIcal),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: const Color(0xFF00E5FF).withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFF00E5FF).withValues(alpha: 0.22)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const HugeIcon(
+                  icon: HugeIcons.strokeRoundedRefresh,
+                  color: Color(0xFF00E5FF),
+                  size: 16,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'stay_rooms.ical_sync_title'.tr(),
+                    style: const TextStyle(
+                      color: Color(0xFF00E5FF),
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                HugeIcon(
+                  icon: _showIcal
+                      ? HugeIcons.strokeRoundedArrowUp01
+                      : HugeIcons.strokeRoundedArrowDown01,
+                  color: const Color(0xFF00E5FF),
+                  size: 16,
+                ),
+              ],
+            ),
+            if (_showIcal) ...[
+              const SizedBox(height: 10),
+              TextField(
+                controller: _icalCtrl,
+                style: const TextStyle(color: Colors.white, fontSize: 13),
+                decoration: InputDecoration(
+                  hintText: 'stay_rooms.ical_url_hint'.tr(),
+                  hintStyle: const TextStyle(color: Colors.white38, fontSize: 12.5),
+                  filled: true,
+                  fillColor: Colors.white.withValues(alpha: 0.06),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                height: 38,
+                child: ElevatedButton.icon(
+                  onPressed: _isSyncingIcal ? null : _syncIcalNow,
+                  icon: const HugeIcon(
+                    icon: HugeIcons.strokeRoundedRefresh,
+                    color: Colors.white,
+                    size: 15,
+                  ),
+                  label: Text(
+                    'stay_rooms.ical_sync_btn'.tr(),
+                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF0EA5E9),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -904,15 +1061,15 @@ class _UnifiedBlockDatesSheetState extends State<_UnifiedBlockDatesSheet> {
     final today = DateTime(now.year, now.month, now.day);
     final firstOfMonth = DateTime(_displayMonth.year, _displayMonth.month, 1);
     final daysInMonth = DateTime(_displayMonth.year, _displayMonth.month + 1, 0).day;
-    final leadingBlanks = (firstOfMonth.weekday - 1) % 7; // Mon = 0
+    final leadingBlanks = (firstOfMonth.weekday - 1) % 7;
     final totalCells = leadingBlanks + daysInMonth;
     const weekdays = ['Is', 'Se', 'Ra', 'Kh', 'Ju', 'Sa', 'Ah'];
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
       ),
       child: Column(
@@ -932,14 +1089,12 @@ class _UnifiedBlockDatesSheetState extends State<_UnifiedBlockDatesSheet> {
                   color: Colors.white70,
                   size: 18,
                 ),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
               ),
               Text(
                 DateFormat('MMMM yyyy').format(_displayMonth),
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 14,
+                  fontSize: 14.5,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -954,8 +1109,6 @@ class _UnifiedBlockDatesSheetState extends State<_UnifiedBlockDatesSheet> {
                   color: Colors.white70,
                   size: 18,
                 ),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
               ),
             ],
           ),
@@ -982,9 +1135,9 @@ class _UnifiedBlockDatesSheetState extends State<_UnifiedBlockDatesSheet> {
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 7,
-              mainAxisSpacing: 4,
-              crossAxisSpacing: 2,
-              childAspectRatio: 1.15,
+              mainAxisSpacing: 5,
+              crossAxisSpacing: 3,
+              childAspectRatio: 0.92,
             ),
             itemCount: totalCells,
             itemBuilder: (ctx, idx) {
@@ -992,7 +1145,8 @@ class _UnifiedBlockDatesSheetState extends State<_UnifiedBlockDatesSheet> {
               final dayNum = idx - leadingBlanks + 1;
               final date = DateTime(_displayMonth.year, _displayMonth.month, dayNum);
               final isPast = date.isBefore(today);
-              final isBlocked = _isDateBlocked(date);
+              final rem = isPast ? 0 : _remainingUnitsOn(date);
+              final isFull = !isPast && rem <= 0;
               final isStart = _checkIn != null && date.isAtSameMomentAs(_checkIn!);
               final isEnd = _checkOut != null && date.isAtSameMomentAs(_checkOut!);
               final isInRange = _checkIn != null &&
@@ -1008,6 +1162,9 @@ class _UnifiedBlockDatesSheetState extends State<_UnifiedBlockDatesSheet> {
               } else if (isInRange) {
                 bg = const Color(0xFFF59E0B).withValues(alpha: 0.24);
                 fg = Colors.white;
+              } else if (isFull) {
+                bg = const Color(0xFFEF4444).withValues(alpha: 0.14);
+                fg = const Color(0xFFEF4444);
               }
 
               return GestureDetector(
@@ -1017,8 +1174,8 @@ class _UnifiedBlockDatesSheetState extends State<_UnifiedBlockDatesSheet> {
                     color: bg,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Stack(
-                    alignment: Alignment.center,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
                         '$dayNum',
@@ -1028,16 +1185,19 @@ class _UnifiedBlockDatesSheetState extends State<_UnifiedBlockDatesSheet> {
                           fontWeight: (isStart || isEnd) ? FontWeight.w800 : FontWeight.w600,
                         ),
                       ),
-                      if (isBlocked && !isStart && !isEnd)
-                        Positioned(
-                          bottom: 3,
-                          child: Container(
-                            width: 4,
-                            height: 4,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFFEF4444),
-                              shape: BoxShape.circle,
-                            ),
+                      if (!isPast)
+                        Text(
+                          isFull ? 'stay_rooms.full_short'.tr() : '$rem/$_totalUnits',
+                          style: TextStyle(
+                            color: (isStart || isEnd)
+                                ? Colors.black87
+                                : (isFull
+                                    ? const Color(0xFFEF4444)
+                                    : (rem < _totalUnits
+                                        ? const Color(0xFFF59E0B)
+                                        : Colors.white38)),
+                            fontSize: 9,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                     ],

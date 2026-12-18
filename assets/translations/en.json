@@ -2822,7 +2822,15 @@
     "blocked_list_title": "Blocked Dates",
     "nights_unit": "nights",
     "block_dates_saved": "Dates blocked & synced across calendar!",
-    "block_dates_failed": "Failed to block dates. Please try again."
+    "block_dates_failed": "Failed to block dates. Please try again.",
+    "no_rooms_yet": "No units or rooms configured yet. Please add a unit in Room Management first.",
+    "units_label": "units",
+    "remaining_units_label": "Remaining",
+    "date_already_full": "This date is already full — no units remaining.",
+    "range_contains_full_date": "Selected range includes a date that is already full.",
+    "full_label": "Full",
+    "full_short": "Full",
+    "units_blocked_label": "units blocked"
   },
   "checkin_guide": {
     "section_title": "Check-in Method & Guide",
