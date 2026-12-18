@@ -11,6 +11,7 @@ import 'package:flutter_ringtone_player/flutter_ringtone_player.dart';
 import '../../../core/services/audit_service.dart';
 import '../../../core/utils/ngam_ref.dart';
 import '../../../widgets/glass_toast.dart';
+import '../../../shared/widgets/unified_block_dates_sheet.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../settings/data/business_service.dart';
 import '../../pos/presentation/widgets/payment_terminal_modal.dart';
@@ -2004,6 +2005,12 @@ Terima kasih!
   }
 
   Future<void> _openBlockDatesSheet() async {
+    await showUnifiedBlockDatesSheet(
+      context,
+      onBookingsChanged: _loadAppointments,
+    );
+    return;
+    // Legacy sheet below (unreachable)
     DateTime checkIn = DateTime.now();
     DateTime checkOut = DateTime.now().add(const Duration(days: 1));
     final unitCtrl = TextEditingController();

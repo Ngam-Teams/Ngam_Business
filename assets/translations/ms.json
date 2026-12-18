@@ -2814,7 +2814,15 @@
     "field_description_hint": "cth. Pemandangan taman, bilik tenang...",
     "unit_name_label": "Nama Unit",
     "room_name_label": "Nama Bilik",
-    "bed_layout_label": "Susun Atur Katil"
+    "bed_layout_label": "Susun Atur Katil",
+    "select_unit_label": "Pilih Unit / Bilik",
+    "all_units_chip": "Semua Unit",
+    "block_note_hint": "Nama Tetamu / Nota (cth: Tempahan WhatsApp - Pilihan)",
+    "confirm_block_btn": "Sahkan Sekat Tarikh",
+    "blocked_list_title": "Senarai Tarikh Disekat",
+    "nights_unit": "malam",
+    "block_dates_saved": "Tarikh berjaya disekat & diselaraskan ke kalendar!",
+    "block_dates_failed": "Gagal menyekat tarikh. Sila cuba lagi."
   },
   "checkin_guide": {
     "section_title": "Kaedah & Panduan Daftar Masuk",

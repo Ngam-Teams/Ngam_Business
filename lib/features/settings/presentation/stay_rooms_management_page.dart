@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/services/r2_storage_service.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
+import '../../../shared/widgets/unified_block_dates_sheet.dart';
 import '../../../widgets/ngam_network_image.dart';
 import '../data/business_service.dart';
 import '../models/stay_profile_config.dart';
@@ -4475,6 +4476,17 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
 
   Future<void> _openBlockDatesSheet(int roomIndex) async {
     if (roomIndex < 0 || roomIndex >= _rooms.length) return;
+    await showUnifiedBlockDatesSheet(
+      context,
+      businessId: _businessId,
+      initialRooms: _rooms,
+      initialRoomIndex: roomIndex,
+      onRoomsUpdated: (updated) async {
+        await _persistRooms(updated);
+      },
+    );
+    return;
+    // Legacy sheet below (unreachable)
     final room = _rooms[roomIndex];
     final int totalUnits = ((room['units_count'] as num?)?.toInt() ?? 1).clamp(1, 99);
     final List<Map<String, dynamic>> ranges = room['blocked_dates'] is List

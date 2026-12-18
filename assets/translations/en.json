@@ -2814,7 +2814,15 @@
     "field_description_hint": "e.g. Garden view, quiet room...",
     "unit_name_label": "Unit Name",
     "room_name_label": "Room Name",
-    "bed_layout_label": "Bed Layout"
+    "bed_layout_label": "Bed Layout",
+    "select_unit_label": "Select Unit / Room",
+    "all_units_chip": "All Units",
+    "block_note_hint": "Guest Name / Note (e.g. WhatsApp Booking - Optional)",
+    "confirm_block_btn": "Confirm Block Dates",
+    "blocked_list_title": "Blocked Dates",
+    "nights_unit": "nights",
+    "block_dates_saved": "Dates blocked & synced across calendar!",
+    "block_dates_failed": "Failed to block dates. Please try again."
   },
   "checkin_guide": {
     "section_title": "Check-in Method & Guide",

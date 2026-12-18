@@ -1,6 +1,6 @@
 {
-  "version": "1.0.252",
-  "build_number": 232,
-  "released_at": "2026-12-17T18:56:43Z",
-  "changelog": "Banner tempahan/pesanan dalam chat pelanggan kini boleh ditekan untuk lihat butiran penuh sebelum sahkan slot."
+  "version": "1.0.253",
+  "build_number": 233,
+  "released_at": "2026-12-18T08:19:15Z",
+  "changelog": "Bottom sheet Sekat Tarikh diseragamkan di Tempahan & Bilik dengan pemilih unit/bilik (tanpa taip manual), kalendar julat tarikh gaya Ngam, dan sync dua hala."
 }
