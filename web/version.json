@@ -1,6 +1,6 @@
 {
-  "version": "1.0.253",
-  "build_number": 233,
-  "released_at": "2026-12-18T08:19:15Z",
-  "changelog": "Bottom sheet Sekat Tarikh diseragamkan di Tempahan & Bilik dengan pemilih unit/bilik (tanpa taip manual), kalendar julat tarikh gaya Ngam, dan sync dua hala."
+  "version": "1.0.254",
+  "build_number": 234,
+  "released_at": "2026-12-18T08:48:16Z",
+  "changelog": "Betulkan ralat kompilasi callback muat semula tempahan pada Sekat Tarikh."
 }

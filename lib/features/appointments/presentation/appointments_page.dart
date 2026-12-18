@@ -2007,7 +2007,7 @@ Terima kasih!
   Future<void> _openBlockDatesSheet() async {
     await showUnifiedBlockDatesSheet(
       context,
-      onBookingsChanged: _loadAppointments,
+      onBookingsChanged: () => _fetchBookingsHttp(silent: true),
     );
     return;
     // Legacy sheet below (unreachable)
