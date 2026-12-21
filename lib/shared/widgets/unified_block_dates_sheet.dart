@@ -71,6 +71,7 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
   List<Map<String, dynamic>> _activeBookings = [];
 
   int _selectedRoomIdx = 0;
+  bool _appliedInitialRoom = false;
   late DateTime _displayMonth;
   DateTime? _checkIn;
   DateTime? _checkOut;
@@ -130,10 +131,12 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
       }
 
       int idx = _selectedRoomIdx;
-      if (widget.initialRoomIndex != null &&
+      if (!_appliedInitialRoom &&
+          widget.initialRoomIndex != null &&
           widget.initialRoomIndex! >= 0 &&
           widget.initialRoomIndex! < rooms.length) {
         idx = widget.initialRoomIndex!;
+        _appliedInitialRoom = true;
       } else if (idx >= rooms.length) {
         idx = 0;
       }
@@ -227,6 +230,10 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
           : const <String, dynamic>{};
       // Skip legacy manual_block rows so we never double-count with blocked_dates
       if (meta['source']?.toString() == 'manual_block') continue;
+      // Skip abandoned unpaid holding rows
+      final st = (b['status'] ?? '').toString().toLowerCase().trim();
+      final paySt = (meta['payment_status'] ?? '').toString().toLowerCase().trim();
+      if (st == 'holding' && paySt != 'paid') continue;
 
       // Match room if multiple rooms exist
       if (_rooms.length > 1 && room != null) {
@@ -246,7 +253,8 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
         end = start.add(Duration(days: nights.clamp(1, 365)));
       }
       if (!d.isBefore(start) && d.isBefore(end)) {
-        count += 1;
+        final qty = (meta['rooms_count'] as num?)?.toInt() ?? 1;
+        count += qty.clamp(1, 99);
       }
     }
     return count;
