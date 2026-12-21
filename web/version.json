@@ -1,6 +1,6 @@
 {
-  "version": "1.0.258",
-  "build_number": 238,
-  "released_at": "2026-12-21T06:00:07Z",
-  "changelog": "Kecualikan subdomain staging/dev daripada auto-redirect .pages.dev supaya pautan staging kekal di Staging."
+  "version": "1.0.259",
+  "build_number": 239,
+  "released_at": "2026-12-21T06:10:08Z",
+  "changelog": "Tambah label Ngam Business Staging pada tajuk & manifest PWA staging serta halang indeks Google (noindex/robots.txt/X-Robots-Tag)."
 }
