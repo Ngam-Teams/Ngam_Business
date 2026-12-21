@@ -1,6 +1,6 @@
 {
-  "version": "1.0.257",
-  "build_number": 237,
-  "released_at": "2026-12-21T05:55:51Z",
-  "changelog": "Ketatkan kiraan baki unit Sekat Tarikh: kira tempahan berbilang bilik (rooms_count), abaikan holding tak dibayar, dan kekalkan bilik dipilih semasa refresh."
+  "version": "1.0.258",
+  "build_number": 238,
+  "released_at": "2026-12-21T06:00:07Z",
+  "changelog": "Kecualikan subdomain staging/dev daripada auto-redirect .pages.dev supaya pautan staging kekal di Staging."
 }

@@ -311,9 +311,9 @@
       } catch (e) {}
     };
   </script>
-  <!-- Auto-redirect from .pages.dev to official business.ngam.dev -->
+  <!-- Auto-redirect from root .pages.dev to official business.ngam.dev (allow staging/dev previews) -->
   <script>
-    if (window.location.hostname.endsWith('pages.dev')) {
+    if (window.location.hostname.endsWith('pages.dev') && !window.location.hostname.startsWith('staging.') && !window.location.hostname.startsWith('dev.')) {
       window.location.replace('https://business.ngam.dev' + window.location.pathname + window.location.search);
     }
   </script>
