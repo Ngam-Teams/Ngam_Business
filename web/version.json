@@ -1,6 +1,6 @@
 {
-  "version": "1.0.260",
-  "build_number": 240,
-  "released_at": "2026-12-21T13:49:15Z",
-  "changelog": "Kekalkan splash screen logo Ngam Business berdenyut sehingga UI pertama siap dimuat di mod PWA supaya tiada lagi skrin kosong (blank)."
+  "version": "1.0.261",
+  "build_number": 241,
+  "released_at": "2026-12-21T15:26:02Z",
+  "changelog": "Auto-padam gambar/video di Cloudflare R2 apabila peniaga memadam produk, unit/bilik, atau post Ngam Feed."
 }

@@ -508,13 +508,32 @@ class ProductService {
       try {
         final raw = await _client
             .from('business_products')
-            .select('name, price, category, stock')
+            .select('name, price, category, stock, image_url, image_urls, video_url')
             .eq('id', productId)
             .maybeSingle();
         if (raw != null) before = Map<String, dynamic>.from(raw);
       } catch (_) {}
 
       await _client.from('business_products').delete().eq('id', productId);
+
+      // Bersihkan fail gambar/video produk di Cloudflare R2 secara latar belakang
+      if (before != null) {
+        final urls = <String>[];
+        final img = before['image_url']?.toString() ?? '';
+        if (img.isNotEmpty) urls.add(img);
+        final vid = before['video_url']?.toString() ?? '';
+        if (vid.isNotEmpty) urls.add(vid);
+        final gallery = before['image_urls'];
+        if (gallery is List) {
+          for (final g in gallery) {
+            final u = g?.toString() ?? '';
+            if (u.isNotEmpty) urls.add(u);
+          }
+        }
+        if (urls.isNotEmpty) {
+          unawaited(R2StorageService().deleteMediaBatch(urls));
+        }
+      }
 
       final prodName = (before?['name'] ?? 'Item').toString();
       final priceNum = (before?['price'] as num?)?.toDouble();

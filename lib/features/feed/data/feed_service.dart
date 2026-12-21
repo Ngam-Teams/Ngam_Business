@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/services/audit_service.dart';
+import '../../../core/services/r2_storage_service.dart';
 import '../../settings/data/business_service.dart';
 import '../models/feed_post_model.dart';
 
@@ -252,9 +254,41 @@ class FeedService {
     return updated;
   }
 
-  /// Padam post dari feed
+  /// Padam post dari feed (termasuk pembersihan media R2 secara automatik)
   Future<void> deletePost(String postId, String title) async {
+    Map<String, dynamic>? before;
+    try {
+      final raw = await _client
+          .from('feed_posts')
+          .select('media_url, thumbnail_url, media_items')
+          .eq('id', postId)
+          .maybeSingle();
+      if (raw != null) before = Map<String, dynamic>.from(raw);
+    } catch (_) {}
+
     await _client.from('feed_posts').delete().eq('id', postId);
+
+    if (before != null) {
+      final urls = <String>[];
+      for (final k in const ['media_url', 'thumbnail_url']) {
+        final v = before[k]?.toString() ?? '';
+        if (v.isNotEmpty) urls.add(v);
+      }
+      final items = before['media_items'];
+      if (items is List) {
+        for (final item in items) {
+          if (item is Map) {
+            final u = item['url']?.toString() ?? '';
+            if (u.isNotEmpty) urls.add(u);
+          } else if (item is String && item.isNotEmpty) {
+            urls.add(item);
+          }
+        }
+      }
+      if (urls.isNotEmpty) {
+        unawaited(R2StorageService().deleteMediaBatch(urls));
+      }
+    }
 
     await AuditService.log(
       action: 'FEED_POST_DELETED',

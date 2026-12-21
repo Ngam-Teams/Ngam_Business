@@ -1109,11 +1109,43 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
       ),
     );
     if (confirm != true) return;
+    final deletedRoom = Map<String, dynamic>.from(_rooms[index]);
     final updated = _rooms.map((c) => Map<String, dynamic>.from(c)).toList()
       ..removeAt(index);
     final ok = await _persistRooms(updated);
-    if (ok && mounted) {
-      showGlassToast(context, _profile.deletedToastKey.tr());
+    if (ok) {
+      // Bersihkan gambar unit & bilik anak di Cloudflare R2 secara latar belakang
+      final urls = <String>[];
+      void collectFromMap(Map<String, dynamic> m) {
+        for (final k in const ['image_url', 'cover_url', 'photo_url']) {
+          final v = m[k]?.toString() ?? '';
+          if (v.isNotEmpty) urls.add(v);
+        }
+        for (final k in const ['photos', 'gallery', 'gallery_urls', 'image_urls', 'extra_photos']) {
+          final list = m[k];
+          if (list is List) {
+            for (final item in list) {
+              if (item is String && item.isNotEmpty) urls.add(item);
+              if (item is Map && item['url'] != null) urls.add(item['url'].toString());
+            }
+          }
+        }
+      }
+
+      collectFromMap(deletedRoom);
+      final childRooms = deletedRoom['child_rooms'] ?? deletedRoom['bedrooms_list'];
+      if (childRooms is List) {
+        for (final cr in childRooms.whereType<Map>()) {
+          collectFromMap(Map<String, dynamic>.from(cr));
+        }
+      }
+      if (urls.isNotEmpty) {
+        R2StorageService().deleteMediaBatch(urls);
+      }
+
+      if (mounted) {
+        showGlassToast(context, _profile.deletedToastKey.tr());
+      }
     }
   }
 
