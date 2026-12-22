@@ -1990,8 +1990,8 @@ Terima kasih!
       if (bizId.isEmpty) return;
       final handle = (profile?['business_handle'] ?? profile?['handle'] ?? '').toString().trim();
       final url = handle.isNotEmpty
-          ? 'https://ngam.dev/@$handle'
-          : 'https://ngam.dev/store/${Uri.encodeComponent(bizId)}';
+          ? 'ngam.dev/$handle'
+          : 'ngam.dev/store/${Uri.encodeComponent(bizId)}';
       await Clipboard.setData(ClipboardData(text: url));
       if (!mounted) return;
       showGlassToast(
