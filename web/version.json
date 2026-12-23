@@ -1,6 +1,6 @@
 {
-  "version": "1.0.263",
-  "build_number": 243,
-  "released_at": "2026-12-23T03:18:00Z",
-  "changelog": "Baiki loading kekal di Tambah Perniagaan, henti auto-cipta 'My Business', wajibkan Popup Setup Kedai Pantas untuk peniaga Google baharu & ringkaskan pautan ngam.dev/handle."
+  "version": "1.0.264",
+  "build_number": 244,
+  "released_at": "2026-12-23T03:40:00Z",
+  "changelog": "Baiki import kIsWeb untuk binaan web WASM, tajuk tab [STAGING] Ngam Business, baiki loading kekal di Tambah Perniagaan & Popup Setup Kedai Pantas."
 }
