@@ -2952,5 +2952,21 @@
     "guide_title": "Check-in Method & Guide",
     "setup_btn": "Tap to set up PIN / lockbox",
     "edit_btn": "Configured • Tap to edit"
+  },
+  "quick_setup": {
+    "title": "Set Up Your Business",
+    "subtitle": "Just 2 quick steps so Ngam can configure your store & booking mode automatically.",
+    "name_label": "Business Name",
+    "name_hint": "e.g. Villa Impian Homestay",
+    "link_preview": "Your store link: {}",
+    "category_label": "Business Category",
+    "type_label": "Specific Type",
+    "suggested": "Suggested",
+    "save_btn": "Start Selling",
+    "skip_btn": "Set up later",
+    "error_name": "Please enter your business name",
+    "error_type": "Please choose your business category & type",
+    "success": "Store ready! Welcome to Ngam Business.",
+    "error_save": "Could not save setup. Please try again."
   }
 }

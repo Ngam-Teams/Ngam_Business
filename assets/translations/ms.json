@@ -2952,5 +2952,21 @@
     "guide_title": "Kaedah & Panduan Daftar Masuk",
     "setup_btn": "Ketik untuk tetapkan PIN / lockbox",
     "edit_btn": "Ditetapkan • Ketik untuk sunting"
+  },
+  "quick_setup": {
+    "title": "Sediakan Kedai Anda",
+    "subtitle": "Hanya 2 langkah pantas supaya Ngam dapat tetapkan mod kedai & tempahan anda secara automatik.",
+    "name_label": "Nama Kedai / Perniagaan",
+    "name_hint": "cth: Villa Impian Homestay",
+    "link_preview": "Pautan kedai anda: {}",
+    "category_label": "Kategori Perniagaan",
+    "type_label": "Jenis Khusus",
+    "suggested": "Cadangan",
+    "save_btn": "Mula Berniaga",
+    "skip_btn": "Tetapkan nanti",
+    "error_name": "Sila masukkan nama perniagaan anda",
+    "error_type": "Sila pilih kategori & jenis perniagaan",
+    "success": "Kedai sedia! Selamat datang ke Ngam Business.",
+    "error_save": "Gagal menyimpan tetapan. Sila cuba lagi."
   }
 }

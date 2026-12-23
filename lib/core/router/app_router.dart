@@ -9,6 +9,7 @@ import '../../features/auth/data/auth_service.dart';
 import '../../features/auth/presentation/login_page.dart';
 import '../../features/auth/presentation/signup_page.dart';
 import '../../features/auth/presentation/reset_password_page.dart';
+import '../../features/auth/presentation/quick_business_onboarding_sheet.dart';
 import '../../features/home/presentation/home_dashboard.dart';
 import '../../features/orders/presentation/orders_page.dart';
 import '../../features/store/presentation/store_hub_page.dart';
@@ -212,6 +213,13 @@ class _AppShellState extends State<_AppShell> {
             }
           },
         );
+        if (QuickBusinessOnboardingSheet.needsQuickSetup(profile)) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              QuickBusinessOnboardingSheet.showIfNeeded(context, profile);
+            }
+          });
+        }
       }
     } catch (e) {
       debugPrint('[AppShell] Error initializing order alerts: $e');
