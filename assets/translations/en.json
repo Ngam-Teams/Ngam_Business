@@ -2961,6 +2961,8 @@
     "link_preview": "Your store link: {}",
     "category_label": "Business Category",
     "type_label": "Specific Type",
+    "search_hint": "Search business type, category or service...",
+    "back_to_categories": "All Categories",
     "suggested": "Suggested",
     "save_btn": "Start Selling",
     "skip_btn": "Set up later",
@@ -2970,6 +2972,8 @@
     "error_save": "Could not save setup. Please try again."
   },
   "store_readiness": {
+    "manage_hours_title": "Operating Hours & Rush Hour",
+    "manage_hours_sub": "Set daily opening hours, off days & peak hours",
     "draft_badge": "DRAFT • Hidden from Ngam",
     "live_badge": "LIVE on Ngam",
     "card_title": "Complete Setup to Go Live",

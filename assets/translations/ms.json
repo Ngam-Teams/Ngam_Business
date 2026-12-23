@@ -2961,6 +2961,8 @@
     "link_preview": "Pautan kedai anda: {}",
     "category_label": "Kategori Perniagaan",
     "type_label": "Jenis Khusus",
+    "search_hint": "Cari jenis perniagaan, kategori atau servis...",
+    "back_to_categories": "Semua Kategori",
     "suggested": "Cadangan",
     "save_btn": "Mula Berniaga",
     "skip_btn": "Tetapkan nanti",
@@ -2970,6 +2972,8 @@
     "error_save": "Gagal menyimpan tetapan. Sila cuba lagi."
   },
   "store_readiness": {
+    "manage_hours_title": "Waktu Operasi & Waktu Puncak",
+    "manage_hours_sub": "Tetapkan waktu buka harian, hari cuti & waktu puncak",
     "draft_badge": "DRAF • Tersembunyi dari Ngam",
     "live_badge": "LIVE di Ngam",
     "card_title": "Lengkapkan Kedai untuk Lancar",

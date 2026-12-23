@@ -1,19 +1,20 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:hugeicons/hugeicons.dart';
-
 import 'package:go_router/go_router.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_toast.dart';
-import '../../../widgets/liquid_glass_compat.dart';
 import '../data/auth_service.dart';
 import '../../settings/data/business_service.dart';
 import '../../settings/models/business_type_catalog.dart';
 
-/// Quick 2-step onboarding bottom sheet shown automatically when a new
-/// Google / OAuth merchant lands in Ngam Business for the first time
-/// with no business yet (profile == null) or an unconfigured placeholder.
+/// Mandatory full-screen onboarding page shown when a new Google / OAuth
+/// merchant enters Ngam Business with no business yet (`profile == null`) or
+/// an unconfigured placeholder ("My Business" / no category).
+///
+/// Uses Graphite Neutral (`NgamSurfaceTokens`, 0% border, zero glassmorphism)
+/// and mirrors the 2-column 3D Clay Category Picker + Search from Sign-Up.
 class QuickBusinessOnboardingSheet extends StatefulWidget {
   final Map<String, dynamic>? profile;
 
@@ -48,16 +49,13 @@ class QuickBusinessOnboardingSheet extends StatefulWidget {
     final key = profile == null ? '__new_business__' : profile['id'].toString();
     _shownKeys.add(key);
 
-    final result = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      isDismissible: false,
-      enableDrag: false,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.65),
-      builder: (_) => QuickBusinessOnboardingSheet(profile: profile),
+    final result = await Navigator.of(context, rootNavigator: true).push<bool>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => QuickBusinessOnboardingSheet(profile: profile),
+      ),
     );
-    if (result != true && profile == null) {
+    if (result != true) {
       _shownKeys.remove(key);
     }
     return result == true;
@@ -71,6 +69,7 @@ class QuickBusinessOnboardingSheet extends StatefulWidget {
 class _QuickBusinessOnboardingSheetState
     extends State<QuickBusinessOnboardingSheet> {
   late final TextEditingController _nameController;
+  final TextEditingController _searchController = TextEditingController();
   String? _selectedCategory;
   String? _selectedTypeId;
   BusinessTypeItem? _suggestedType;
@@ -92,12 +91,16 @@ class _QuickBusinessOnboardingSheetState
       }
     }
     _nameController.addListener(_onNameChanged);
+    _searchController.addListener(() {
+      if (mounted) setState(() {});
+    });
   }
 
   @override
   void dispose() {
     _nameController.removeListener(_onNameChanged);
     _nameController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -132,7 +135,8 @@ class _QuickBusinessOnboardingSheetState
       final bizService = BusinessService();
       final selectedItem = BusinessTypeCatalog.findById(_selectedTypeId!);
       final dbIndustry = BusinessTypeCatalog.toDbIndustry(_selectedTypeId!);
-      final categoryGroup = selectedItem?.categoryGroup ?? _selectedCategory ?? 'services';
+      final categoryGroup =
+          selectedItem?.categoryGroup ?? _selectedCategory ?? 'services';
       final bookingMode = selectedItem?.bookingMode ?? 'none';
 
       String bizId;
@@ -204,75 +208,60 @@ class _QuickBusinessOnboardingSheetState
     }
   }
 
+  Future<void> _signOut() async {
+    if (_isSaving) return;
+    await AuthService().signOut();
+    if (mounted) {
+      Navigator.of(context).pop(false);
+      context.go('/login');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final previewHandle = _nameController.text.trim().isEmpty
         ? 'namakedai'
         : BusinessService.generateHandleFromName(_nameController.text.trim());
-    final subTypes = _selectedCategory == null
-        ? const <BusinessTypeItem>[]
-        : BusinessTypeCatalog.searchRanked('', categoryGroup: _selectedCategory!);
+    final query = _searchController.text.trim();
+    final showCategoryGrid = query.isEmpty && _selectedCategory == null;
+    final items = query.isNotEmpty
+        ? BusinessTypeCatalog.searchRanked(query, categoryGroup: 'all')
+        : (_selectedCategory != null
+            ? BusinessTypeCatalog.searchRanked('', categoryGroup: _selectedCategory!)
+            : const <BusinessTypeItem>[]);
+    final selectedItem = _selectedTypeId != null
+        ? BusinessTypeCatalog.findById(_selectedTypeId!)
+        : null;
+    const brandBlue = Color(0xFF2196F3);
+    const brandGreen = Color(0xFF10B981);
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: bottomInset),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.88,
-          maxWidth: 540,
-        ),
-        child: GlassContainer(
-          shape: const LiquidRoundedSuperellipse(borderRadius: 28.0),
-          settings: LiquidGlassSettings(
-            thickness: 0.1,
-            blur: 14.0,
-            glassColor: const Color(0xFF141418).withValues(alpha: 0.86),
-            lightIntensity: 0.3,
-            ambientStrength: 0.15,
-            saturation: 1.0,
-          ),
-          child: Container(
-            decoration: BoxDecoration(
-              color: NgamSurfaceTokens.darkCard.withValues(alpha: 0.92),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.12),
-                width: 0.8,
-              ),
-            ),
-            child: SafeArea(
-              top: false,
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(22, 16, 22, 24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    Row(
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        backgroundColor: NgamSurfaceTokens.darkScaffold,
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: Column(
+                children: [
+                  // ── Top Bar ──────────────────────────────────────────
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 14, 16, 8),
+                    child: Row(
                       children: [
                         Container(
-                          width: 42,
-                          height: 42,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF2196F3).withValues(alpha: 0.16),
-                            borderRadius: BorderRadius.circular(14),
+                          width: 40,
+                          height: 40,
+                          decoration: NgamSurfaceTokens.cardDecoration(
+                            isDark: true,
+                            radius: 13,
                           ),
                           alignment: Alignment.center,
                           child: const HugeIcon(
                             icon: HugeIcons.strokeRoundedStore01,
                             color: Color(0xFF38BDF8),
-                            size: 22,
+                            size: 20,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -291,260 +280,485 @@ class _QuickBusinessOnboardingSheetState
                               const SizedBox(height: 2),
                               Text(
                                 'quick_setup.subtitle'.tr(),
+                                maxLines: 2,
                                 style: const TextStyle(
-                                  color: Colors.white60,
-                                  fontSize: 12.5,
-                                  height: 1.3,
+                                  color: Colors.white54,
+                                  fontSize: 12,
+                                  height: 1.25,
                                 ),
                               ),
                             ],
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: _isSaving ? null : _signOut,
+                          child: Text(
+                            'settings.sign_out'.tr(),
+                            style: const TextStyle(
+                              color: Colors.white54,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 20),
+                  ),
 
-                    // ── 1. Business Name ─────────────────────────────
-                    Text(
-                      'quick_setup.name_label'.tr(),
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: _nameController,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      textCapitalization: TextCapitalization.words,
-                      decoration: InputDecoration(
-                        hintText: 'quick_setup.name_hint'.tr(),
-                        hintStyle: const TextStyle(color: Colors.white30),
-                        filled: true,
-                        fillColor: NgamSurfaceTokens.darkSubCard,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 14,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'quick_setup.link_preview'
-                          .tr(args: ['ngam.dev/$previewHandle']),
-                      style: const TextStyle(
-                        color: Color(0xFF38BDF8),
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-
-                    // Smart suggestion chip based on typed name
-                    if (_suggestedType != null &&
-                        _selectedTypeId != _suggestedType!.id) ...[
-                      const SizedBox(height: 10),
-                      GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _selectedCategory = _suggestedType!.categoryGroup;
-                            _selectedTypeId = _suggestedType!.id;
-                          });
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF10B981).withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const HugeIcon(
-                                icon: HugeIcons.strokeRoundedSparkles,
-                                color: Color(0xFF34D399),
-                                size: 15,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                '${'quick_setup.suggested'.tr()}: ${_suggestedType!.nameKey.tr()}',
-                                style: const TextStyle(
-                                  color: Color(0xFF34D399),
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-
-                    const SizedBox(height: 18),
-
-                    // ── 2. Category Grid (3D Clay Icons) ──────────────
-                    Text(
-                      'quick_setup.category_label'.tr(),
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: BusinessTypeCatalog.mainCategories.length,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 3,
-                        crossAxisSpacing: 8,
-                        mainAxisSpacing: 8,
-                        childAspectRatio: 1.22,
-                      ),
-                      itemBuilder: (context, idx) {
-                        final cat = BusinessTypeCatalog.mainCategories[idx];
-                        final isSelected = _selectedCategory == cat;
-                        final catColor = BusinessTypeCatalog.categoryColor(cat);
-                        return GestureDetector(
-                          onTap: () {
-                            final catTypes = BusinessTypeCatalog.searchRanked(
-                              '',
-                              categoryGroup: cat,
-                            );
-                            setState(() {
-                              _selectedCategory = cat;
-                              if (catTypes.length == 1) {
-                                _selectedTypeId = catTypes.first.id;
-                              } else if (_selectedTypeId != null) {
-                                final current =
-                                    BusinessTypeCatalog.findById(_selectedTypeId!);
-                                if (current?.categoryGroup != cat) {
-                                  _selectedTypeId = null;
-                                }
-                              }
-                            });
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 180),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? catColor.withValues(alpha: 0.22)
-                                  : NgamSurfaceTokens.darkSubCard,
-                              borderRadius: BorderRadius.circular(14),
-                              border: isSelected
-                                  ? Border.all(color: catColor, width: 1.4)
-                                  : null,
+                  // ── Main Scrollable Content ──────────────────────────
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // 1. Business Name Card (Graphite Neutral, 0% border)
+                          Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: NgamSurfaceTokens.cardDecoration(
+                              isDark: true,
+                              radius: 20,
                             ),
                             child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Image.asset(
-                                  BusinessTypeCatalog.categoryClayAsset(cat),
-                                  width: 28,
-                                  height: 28,
-                                  fit: BoxFit.contain,
-                                ),
-                                const SizedBox(height: 6),
                                 Text(
-                                  'business_type.categories.$cat'.tr(),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: isSelected
-                                        ? Colors.white
-                                        : Colors.white70,
-                                    fontSize: 11,
-                                    fontWeight: isSelected
-                                        ? FontWeight.w800
-                                        : FontWeight.w600,
+                                  'quick_setup.name_label'.tr(),
+                                  style: const TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
+                                const SizedBox(height: 8),
+                                TextField(
+                                  controller: _nameController,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  textCapitalization: TextCapitalization.words,
+                                  decoration: InputDecoration(
+                                    hintText: 'quick_setup.name_hint'.tr(),
+                                    hintStyle:
+                                        const TextStyle(color: Colors.white30),
+                                    filled: true,
+                                    fillColor: NgamSurfaceTokens.darkSubCard,
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                      borderSide: BorderSide.none,
+                                    ),
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 14,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'quick_setup.link_preview'
+                                      .tr(args: ['ngam.dev/$previewHandle']),
+                                  style: const TextStyle(
+                                    color: Color(0xFF38BDF8),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                if (_suggestedType != null &&
+                                    _selectedTypeId != _suggestedType!.id) ...[
+                                  const SizedBox(height: 10),
+                                  GestureDetector(
+                                    onTap: () {
+                                      setState(() {
+                                        _selectedCategory =
+                                            _suggestedType!.categoryGroup;
+                                        _selectedTypeId = _suggestedType!.id;
+                                      });
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 8,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color:
+                                            brandGreen.withValues(alpha: 0.14),
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const HugeIcon(
+                                            icon: HugeIcons.strokeRoundedSparkles,
+                                            color: Color(0xFF34D399),
+                                            size: 15,
+                                          ),
+                                          const SizedBox(width: 6),
+                                          Text(
+                                            '${'quick_setup.suggested'.tr()}: ${_suggestedType!.nameKey.tr()}',
+                                            style: const TextStyle(
+                                              color: Color(0xFF34D399),
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           ),
-                        );
-                      },
-                    ),
 
-                    // ── 3. Specific Type Chips ───────────────────────
-                    if (subTypes.isNotEmpty) ...[
-                      const SizedBox(height: 16),
-                      Text(
-                        'quick_setup.type_label'.tr(),
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: subTypes.map((item) {
-                          final selected = _selectedTypeId == item.id;
-                          final color = BusinessTypeCatalog.categoryColor(
-                            item.categoryGroup,
-                          );
-                          return GestureDetector(
-                            onTap: () =>
-                                setState(() => _selectedTypeId = item.id),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 160),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: selected
-                                    ? color
-                                    : NgamSurfaceTokens.darkSubCard,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                item.nameKey.tr(),
-                                style: TextStyle(
-                                  color: selected ? Colors.white : Colors.white70,
-                                  fontSize: 12.5,
-                                  fontWeight: selected
-                                      ? FontWeight.w800
-                                      : FontWeight.w600,
+                          const SizedBox(height: 16),
+
+                          // 2. Category Picker Section (1:1 Sign-Up style in Graphite Neutral)
+                          Row(
+                            children: [
+                              if (!showCategoryGrid && query.isEmpty) ...[
+                                GestureDetector(
+                                  onTap: () =>
+                                      setState(() => _selectedCategory = null),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 6,
+                                    ),
+                                    decoration:
+                                        NgamSurfaceTokens.cardDecoration(
+                                      isDark: true,
+                                      radius: 10,
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const HugeIcon(
+                                          icon:
+                                              HugeIcons.strokeRoundedArrowLeft01,
+                                          color: Colors.white70,
+                                          size: 16,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          'quick_setup.back_to_categories'.tr(),
+                                          style: const TextStyle(
+                                            color: Colors.white70,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                              ],
+                              Expanded(
+                                child: Text(
+                                  (!showCategoryGrid &&
+                                          query.isEmpty &&
+                                          _selectedCategory != null)
+                                      ? 'business_type.categories.$_selectedCategory'
+                                          .tr()
+                                      : 'quick_setup.category_label'.tr(),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                  ),
                                 ),
                               ),
+                              if (selectedItem != null)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: brandGreen.withValues(alpha: 0.16),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    selectedItem.nameKey.tr(),
+                                    style: const TextStyle(
+                                      color: Color(0xFF34D399),
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+
+                          // Search Bar (Graphite Neutral, 0% border)
+                          TextField(
+                            controller: _searchController,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
                             ),
-                          );
-                        }).toList(),
+                            decoration: InputDecoration(
+                              hintText: 'quick_setup.search_hint'.tr(),
+                              hintStyle: const TextStyle(color: Colors.white38),
+                              prefixIcon: const Padding(
+                                padding: EdgeInsets.all(12),
+                                child: HugeIcon(
+                                  icon: HugeIcons.strokeRoundedSearch01,
+                                  color: Colors.white38,
+                                  size: 18,
+                                ),
+                              ),
+                              suffixIcon: query.isNotEmpty
+                                  ? IconButton(
+                                      onPressed: () => _searchController.clear(),
+                                      icon: const HugeIcon(
+                                        icon: HugeIcons.strokeRoundedCancel01,
+                                        color: Colors.white54,
+                                        size: 16,
+                                      ),
+                                    )
+                                  : null,
+                              filled: true,
+                              fillColor: NgamSurfaceTokens.darkCard,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(16),
+                                borderSide: BorderSide.none,
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 13,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+
+                          if (showCategoryGrid)
+                            GridView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              gridDelegate:
+                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                mainAxisSpacing: 10,
+                                crossAxisSpacing: 10,
+                                childAspectRatio: 1.48,
+                              ),
+                              itemCount:
+                                  BusinessTypeCatalog.mainCategories.length,
+                              itemBuilder: (_, idx) {
+                                final cat =
+                                    BusinessTypeCatalog.mainCategories[idx];
+                                final count =
+                                    BusinessTypeCatalog.countForCategory(cat);
+                                final hasActive =
+                                    selectedItem?.categoryGroup == cat;
+                                return Material(
+                                  color: hasActive
+                                      ? brandGreen.withValues(alpha: 0.16)
+                                      : NgamSurfaceTokens.darkCard,
+                                  borderRadius: BorderRadius.circular(18),
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(18),
+                                    onTap: () => setState(
+                                      () => _selectedCategory = cat,
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(14),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Image.asset(
+                                                BusinessTypeCatalog
+                                                    .categoryClayAsset(cat),
+                                                width: 36,
+                                                height: 36,
+                                                fit: BoxFit.contain,
+                                              ),
+                                              const Spacer(),
+                                              HugeIcon(
+                                                icon: hasActive
+                                                    ? HugeIcons
+                                                        .strokeRoundedCheckmarkCircle02
+                                                    : HugeIcons
+                                                        .strokeRoundedArrowRight01,
+                                                color: hasActive
+                                                    ? brandGreen
+                                                    : Colors.white
+                                                        .withValues(alpha: 0.35),
+                                                size: 18,
+                                              ),
+                                            ],
+                                          ),
+                                          Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                'business_type.categories.$cat'
+                                                    .tr(),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 13.5,
+                                                  fontWeight: FontWeight.w800,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                'business_type.types_count'
+                                                    .tr(args: ['$count']),
+                                                style: const TextStyle(
+                                                  color: Colors.white54,
+                                                  fontSize: 11.5,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            )
+                          else if (items.isEmpty)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 32),
+                              child: Center(
+                                child: Text(
+                                  'business_type.no_results_title'.tr(),
+                                  style: const TextStyle(
+                                    color: Colors.white54,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ),
+                            )
+                          else
+                            ListView.separated(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: items.length,
+                              separatorBuilder: (_, __) =>
+                                  const SizedBox(height: 8),
+                              itemBuilder: (_, idx) {
+                                final item = items[idx];
+                                final selected = _selectedTypeId == item.id;
+                                final catColor =
+                                    BusinessTypeCatalog.categoryColor(
+                                  item.categoryGroup,
+                                );
+                                return Material(
+                                  color: selected
+                                      ? brandGreen.withValues(alpha: 0.16)
+                                      : NgamSurfaceTokens.darkCard,
+                                  borderRadius: BorderRadius.circular(16),
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(16),
+                                    onTap: () {
+                                      setState(() {
+                                        _selectedTypeId = item.id;
+                                        _selectedCategory = item.categoryGroup;
+                                      });
+                                    },
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(13),
+                                      child: Row(
+                                        children: [
+                                          Container(
+                                            width: 38,
+                                            height: 38,
+                                            decoration: BoxDecoration(
+                                              color: selected
+                                                  ? brandGreen
+                                                      .withValues(alpha: 0.22)
+                                                  : catColor
+                                                      .withValues(alpha: 0.16),
+                                              borderRadius:
+                                                  BorderRadius.circular(11),
+                                            ),
+                                            alignment: Alignment.center,
+                                            child: HugeIcon(
+                                              icon: item.icon,
+                                              color: selected
+                                                  ? brandGreen
+                                                  : catColor,
+                                              size: 19,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  item.nameKey.tr(),
+                                                  style: const TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 2),
+                                                Text(
+                                                  item.descKey.tr(),
+                                                  maxLines: 2,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: const TextStyle(
+                                                    color: Colors.white54,
+                                                    fontSize: 11.5,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          HugeIcon(
+                                            icon: selected
+                                                ? HugeIcons
+                                                    .strokeRoundedCheckmarkCircle02
+                                                : HugeIcons
+                                                    .strokeRoundedCircle,
+                                            color: selected
+                                                ? brandGreen
+                                                : Colors.white24,
+                                            size: 20,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                        ],
                       ),
-                    ],
+                    ),
+                  ),
 
-                    const SizedBox(height: 22),
-
-                    // ── Primary CTA ──────────────────────────────────
-                    SizedBox(
+                  // ── Sticky Bottom Primary CTA (No Skip!) ─────────────
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
+                    color: NgamSurfaceTokens.darkScaffold,
+                    child: SizedBox(
                       width: double.infinity,
-                      height: 50,
+                      height: 52,
                       child: ElevatedButton(
                         onPressed: _isSaving ? null : _saveSetup,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF2196F3),
+                          backgroundColor: brandBlue,
                           foregroundColor: Colors.white,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
@@ -569,36 +783,8 @@ class _QuickBusinessOnboardingSheetState
                               ),
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    Center(
-                      child: TextButton(
-                        onPressed: _isSaving
-                            ? null
-                            : () async {
-                                if (widget.profile == null) {
-                                  await AuthService().signOut();
-                                  if (context.mounted) {
-                                    Navigator.of(context).pop(false);
-                                    context.go('/login');
-                                  }
-                                } else {
-                                  Navigator.of(context).pop(false);
-                                }
-                              },
-                        child: Text(
-                          widget.profile == null
-                              ? 'settings.sign_out'.tr()
-                              : 'quick_setup.skip_btn'.tr(),
-                          style: const TextStyle(
-                            color: Colors.white54,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
