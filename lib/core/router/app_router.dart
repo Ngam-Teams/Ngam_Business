@@ -155,12 +155,16 @@ class _AppShellState extends State<_AppShell> {
   late final Set<int> _activatedTabs;
   final List<int> _tabHistory = [];
   DateTime? _lastBackPressTime;
+  late bool _checkingOnboarding;
 
   @override
   void initState() {
     super.initState();
     _selectedIndex = widget.initialTab.clamp(0, 4);
     _activatedTabs = {_selectedIndex};
+    final cached = BusinessService.cachedProfile;
+    _checkingOnboarding =
+        cached == null || QuickBusinessOnboardingSheet.needsQuickSetup(cached);
     _appShellTabSwitcher = (index) {
       if (mounted) {
         _onTabSelected(index, updateRoute: true);
@@ -205,12 +209,11 @@ class _AppShellState extends State<_AppShell> {
         forceRefresh: true,
       );
       if (mounted && QuickBusinessOnboardingSheet.needsQuickSetup(profile)) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) {
-            context.go('/onboarding', extra: profile);
-          }
-        });
+        context.go('/onboarding', extra: profile);
         return;
+      }
+      if (mounted && _checkingOnboarding) {
+        setState(() => _checkingOnboarding = false);
       }
       final businessId = profile?['id']?.toString();
       if (businessId != null && mounted) {
@@ -227,6 +230,9 @@ class _AppShellState extends State<_AppShell> {
       }
     } catch (e) {
       debugPrint('[AppShell] Error initializing order alerts: $e');
+      if (mounted && _checkingOnboarding) {
+        setState(() => _checkingOnboarding = false);
+      }
     }
   }
 
@@ -282,6 +288,18 @@ class _AppShellState extends State<_AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    if (_checkingOnboarding) {
+      return const Scaffold(
+        backgroundColor: Color(0xFF0C0C0C),
+        body: Center(
+          child: CircularProgressIndicator(
+            strokeWidth: 2.5,
+            color: Color(0xFF2196F3),
+          ),
+        ),
+      );
+    }
+
     final titles = _getTitles(context);
     final subtitles = _getSubtitles(context);
     final navItems = _getNavItems(context);

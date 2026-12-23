@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:latlong2/latlong.dart';
@@ -179,7 +180,40 @@ class _QuickBusinessOnboardingSheetState
     );
   }
 
-  void _handleNext() {
+  static const Set<String> _reservedHandles = {
+    'home',
+    'login',
+    'signup',
+    'register',
+    'admin',
+    'store',
+    'book',
+    'booking',
+    'bookings',
+    'api',
+    'support',
+    'help',
+    'settings',
+    'explore',
+    'feed',
+    'profile',
+    'onboarding',
+    'staging',
+    'ngam',
+    'business',
+    't',
+  };
+
+  bool _isHandleLengthValid(String h) => h.length >= 3 && h.length <= 30;
+  bool _isHandleCharsValid(String h) =>
+      h.isNotEmpty && RegExp(r'^[a-z0-9._]+$').hasMatch(h);
+  bool _isHandleDotsValid(String h) =>
+      h.isNotEmpty &&
+      !h.startsWith('.') &&
+      !h.endsWith('.') &&
+      !h.contains('..');
+
+  Future<void> _handleNext() async {
     FocusScope.of(context).unfocus();
     if (_currentStep == 0) {
       final name = _nameController.text.trim();
@@ -191,13 +225,40 @@ class _QuickBusinessOnboardingSheetState
           .trim()
           .toLowerCase()
           .replaceAll('@', '');
-      if (handle.length < 3 ||
-          handle.length > 30 ||
-          !RegExp(r'^[a-z0-9_-]+$').hasMatch(handle)) {
+      if (!_isHandleLengthValid(handle) ||
+          !_isHandleCharsValid(handle) ||
+          !_isHandleDotsValid(handle)) {
         showGlassToast(context, 'quick_setup.error_handle'.tr(), isError: true);
         return;
       }
-      _goToStep(1);
+      if (_reservedHandles.contains(handle)) {
+        showGlassToast(
+          context,
+          'quick_setup.handle_reserved_error'.tr(),
+          isError: true,
+        );
+        return;
+      }
+      setState(() => _isSaving = true);
+      try {
+        final existingBizId = widget.profile?['id']?.toString();
+        final available = await BusinessService().isHandleAvailable(
+          handle,
+          excludeBusinessId: existingBizId,
+        );
+        if (!mounted) return;
+        if (!available) {
+          showGlassToast(
+            context,
+            'quick_setup.handle_taken_error'.tr(),
+            isError: true,
+          );
+          return;
+        }
+        _goToStep(1);
+      } finally {
+        if (mounted) setState(() => _isSaving = false);
+      }
       return;
     }
 
@@ -560,12 +621,34 @@ class _QuickBusinessOnboardingSheetState
     );
   }
 
+  Widget _buildHandleRuleRow({required bool passed, required String label}) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        HugeIcon(
+          icon: passed
+              ? HugeIcons.strokeRoundedCheckmarkCircle02
+              : HugeIcons.strokeRoundedCircle,
+          color: passed ? _brandGreen : Colors.white30,
+          size: 15,
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(
+              color: passed ? Colors.white70 : Colors.white38,
+              fontSize: 12,
+              fontWeight: passed ? FontWeight.w600 : FontWeight.w500,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   // ─── STEP 1: BUSINESS NAME & STORE LINK ───────────────────────────────────
   Widget _buildStep1Identity() {
-    final previewHandle = _handleController.text.trim().isEmpty
-        ? 'namakedai'
-        : _handleController.text.trim().toLowerCase().replaceAll('@', '');
-
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       child: Column(
@@ -645,6 +728,15 @@ class _QuickBusinessOnboardingSheetState
                 const SizedBox(height: 8),
                 TextField(
                   controller: _handleController,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9._]')),
+                    TextInputFormatter.withFunction((oldValue, newValue) {
+                      return newValue.copyWith(
+                        text: newValue.text.toLowerCase(),
+                      );
+                    }),
+                    LengthLimitingTextInputFormatter(30),
+                  ],
                   onChanged: (v) {
                     _handleEditedManually = v.trim().isNotEmpty;
                     setState(() {});
@@ -655,11 +747,20 @@ class _QuickBusinessOnboardingSheetState
                     fontWeight: FontWeight.w700,
                   ),
                   decoration: InputDecoration(
-                    prefixText: 'ngam.dev/',
-                    prefixStyle: const TextStyle(
-                      color: Colors.white54,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
+                    prefixIcon: const Padding(
+                      padding: EdgeInsets.only(left: 14, right: 1),
+                      child: Text(
+                        'ngam.dev/',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    prefixIconConstraints: const BoxConstraints(
+                      minWidth: 0,
+                      minHeight: 0,
                     ),
                     hintText: 'quick_setup.handle_hint'.tr(),
                     hintStyle: const TextStyle(color: Colors.white24),
@@ -675,14 +776,26 @@ class _QuickBusinessOnboardingSheetState
                     ),
                   ),
                 ),
-                const SizedBox(height: 10),
-                Text(
-                  'quick_setup.link_preview'
-                      .tr(args: ['ngam.dev/$previewHandle']),
-                  style: const TextStyle(
-                    color: Colors.white54,
-                    fontSize: 12,
+                const SizedBox(height: 12),
+                _buildHandleRuleRow(
+                  passed: _isHandleLengthValid(
+                    _handleController.text.trim().toLowerCase(),
                   ),
+                  label: 'quick_setup.handle_rule_length'.tr(),
+                ),
+                const SizedBox(height: 6),
+                _buildHandleRuleRow(
+                  passed: _isHandleCharsValid(
+                    _handleController.text.trim().toLowerCase(),
+                  ),
+                  label: 'quick_setup.handle_rule_chars'.tr(),
+                ),
+                const SizedBox(height: 6),
+                _buildHandleRuleRow(
+                  passed: _isHandleDotsValid(
+                    _handleController.text.trim().toLowerCase(),
+                  ),
+                  label: 'quick_setup.handle_rule_dots'.tr(),
                 ),
                 if (_suggestedType != null) ...[
                   const SizedBox(height: 14),

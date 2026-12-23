@@ -1,6 +1,6 @@
 {
-  "version": "1.0.268",
-  "build_number": 248,
-  "released_at": "2026-12-23T16:03:00Z",
-  "changelog": "Selaraskan reka bentuk halaman Tetapan Ngam Business 1:1 dengan Ngam Profile (Graphite Neutral 0% border, buang kotak ikon & divider, padding 20px seimbang)."
+  "version": "1.0.269",
+  "build_number": 249,
+  "released_at": "2026-12-23T16:24:00Z",
+  "changelog": "Sekat paparan Home sebelum onboarding 4-langkah selesai, kekalkan awalan ngam.dev/ putih legap tanpa hilang & tambah syarat handle gaya Instagram + semakan keunikan langsung."
 }
