@@ -128,7 +128,9 @@ class NgamBusinessApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'Ngam Business',
+      title: (kIsWeb && Uri.base.host.contains('staging'))
+          ? '[STAGING] Ngam Business'
+          : 'Ngam Business',
       debugShowCheckedModeBanner: false,
       routerConfig: appRouter,
       localizationsDelegates: context.localizationDelegates,
