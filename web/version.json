@@ -1,6 +1,6 @@
 {
-  "version": "1.0.266",
-  "build_number": 246,
-  "released_at": "2026-12-23T14:55:00Z",
-  "changelog": "Tukar onboarding Google kepada halaman penuh wajib (Graphite Neutral + pemilih kategori 2-kolum & carian) dan ringkaskan Profil Perniagaan kepada pautan terus ke Waktu Operasi & Waktu Puncak."
+  "version": "1.0.267",
+  "build_number": 247,
+  "released_at": "2026-12-23T15:08:00Z",
+  "changelog": "Wizard Onboarding 4-Langkah penuh gaya TNG (/onboarding) dengan halaman berasingan untuk Identiti, Kategori 3D Clay, Sub-Kategori & Lokasi/Telefon + baiki skrin kosong semasa Log Keluar."
 }

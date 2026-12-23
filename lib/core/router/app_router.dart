@@ -205,16 +205,12 @@ class _AppShellState extends State<_AppShell> {
         forceRefresh: true,
       );
       if (mounted && QuickBusinessOnboardingSheet.needsQuickSetup(profile)) {
-        WidgetsBinding.instance.addPostFrameCallback((_) async {
-          if (!mounted) return;
-          final saved = await QuickBusinessOnboardingSheet.showIfNeeded(
-            context,
-            profile,
-          );
-          if (saved && mounted) {
-            await _initOrderAlerts();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            context.go('/onboarding', extra: profile);
           }
         });
+        return;
       }
       final businessId = profile?['id']?.toString();
       if (businessId != null && mounted) {
@@ -470,6 +466,12 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/signup',
       builder: (context, state) => const SignupPage(),
+    ),
+    GoRoute(
+      path: '/onboarding',
+      builder: (context, state) => QuickBusinessOnboardingSheet(
+        profile: state.extra as Map<String, dynamic>?,
+      ),
     ),
     GoRoute(
       path: '/reset-password',

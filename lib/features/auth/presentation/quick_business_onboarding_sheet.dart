@@ -2,19 +2,24 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_toast.dart';
+import '../../../widgets/map_picker_screen.dart';
 import '../data/auth_service.dart';
 import '../../settings/data/business_service.dart';
 import '../../settings/models/business_type_catalog.dart';
 
-/// Mandatory full-screen onboarding page shown when a new Google / OAuth
-/// merchant enters Ngam Business with no business yet (`profile == null`) or
-/// an unconfigured placeholder ("My Business" / no category).
+/// Mandatory 4-Step Full-Screen Onboarding Wizard (`/onboarding`) inspired by
+/// Touch 'n Go eWallet / GrabMerchant.
 ///
-/// Uses Graphite Neutral (`NgamSurfaceTokens`, 0% border, zero glassmorphism)
-/// and mirrors the 2-column 3D Clay Category Picker + Search from Sign-Up.
+/// - Step 1: Business Name & Store Link (`ngam.dev/<handle>`)
+/// - Step 2: Main Category (Full-Page 2-col 3D Clay Grid + Search)
+/// - Step 3: Specific Business Type / Sub-Category (Full-Page List)
+/// - Step 4: Contact Phone & Basic Location (+ Optional Map Pin)
+///
+/// Uses pure Graphite Neutral (`NgamSurfaceTokens`, 0% border, zero blur).
 class QuickBusinessOnboardingSheet extends StatefulWidget {
   final Map<String, dynamic>? profile;
 
@@ -23,42 +28,15 @@ class QuickBusinessOnboardingSheet extends StatefulWidget {
     this.profile,
   });
 
-  static final Set<String> _shownKeys = <String>{};
-
   static bool needsQuickSetup(Map<String, dynamic>? profile) {
-    if (profile == null) {
-      return !_shownKeys.contains('__new_business__');
-    }
+    if (profile == null) return true;
     final role = profile['_user_role']?.toString();
     if (role != null && role.isNotEmpty && role != 'owner') return false;
-
-    final bizId = profile['id']?.toString() ?? '';
-    if (bizId.isEmpty || _shownKeys.contains(bizId)) return false;
 
     final name = (profile['business_name'] ?? '').toString().trim();
     final bType = (profile['business_type'] ?? '').toString().trim();
     final isPlaceholderName = name.isEmpty || name.toLowerCase() == 'my business';
     return isPlaceholderName || bType.isEmpty;
-  }
-
-  static Future<bool> showIfNeeded(
-    BuildContext context,
-    Map<String, dynamic>? profile,
-  ) async {
-    if (!needsQuickSetup(profile)) return false;
-    final key = profile == null ? '__new_business__' : profile['id'].toString();
-    _shownKeys.add(key);
-
-    final result = await Navigator.of(context, rootNavigator: true).push<bool>(
-      MaterialPageRoute(
-        fullscreenDialog: true,
-        builder: (_) => QuickBusinessOnboardingSheet(profile: profile),
-      ),
-    );
-    if (result != true) {
-      _shownKeys.remove(key);
-    }
-    return result == true;
   }
 
   @override
@@ -68,21 +46,80 @@ class QuickBusinessOnboardingSheet extends StatefulWidget {
 
 class _QuickBusinessOnboardingSheetState
     extends State<QuickBusinessOnboardingSheet> {
+  static const int _totalSteps = 4;
+  static const Color _brandBlue = Color(0xFF2196F3);
+  static const Color _brandGreen = Color(0xFF10B981);
+
+  static const List<String> _malaysianStates = [
+    'Johor',
+    'Kedah',
+    'Kelantan',
+    'Melaka',
+    'Negeri Sembilan',
+    'Pahang',
+    'Pulau Pinang',
+    'Perak',
+    'Perlis',
+    'Sabah',
+    'Sarawak',
+    'Selangor',
+    'Terengganu',
+    'W.P. Kuala Lumpur',
+    'W.P. Labuan',
+    'W.P. Putrajaya',
+  ];
+
+  final PageController _pageController = PageController();
   late final TextEditingController _nameController;
+  late final TextEditingController _handleController;
   final TextEditingController _searchController = TextEditingController();
+  late final TextEditingController _phoneController;
+  late final TextEditingController _addressController;
+  late final TextEditingController _cityController;
+
+  int _currentStep = 0; // 0..3
+  bool _handleEditedManually = false;
   String? _selectedCategory;
   String? _selectedTypeId;
+  String? _selectedState;
+  double? _latitude;
+  double? _longitude;
   BusinessTypeItem? _suggestedType;
   bool _isSaving = false;
+  bool _isSigningOut = false;
 
   @override
   void initState() {
     super.initState();
-    final initialName = (widget.profile?['business_name'] ?? '').toString().trim();
-    _nameController = TextEditingController(
-      text: initialName.toLowerCase() == 'my business' ? '' : initialName,
-    );
-    final existingType = (widget.profile?['business_type'] ?? '').toString().trim();
+    final p = widget.profile;
+    final initialName = (p?['business_name'] ?? '').toString().trim();
+    final cleanInitName =
+        initialName.toLowerCase() == 'my business' ? '' : initialName;
+    _nameController = TextEditingController(text: cleanInitName);
+
+    final rawHandle =
+        (p?['business_handle'] ?? '').toString().trim().replaceAll('@', '');
+    final cleanInitHandle = rawHandle.toLowerCase() == 'mybusiness'
+        ? ''
+        : rawHandle.toLowerCase();
+    _handleController = TextEditingController(text: cleanInitHandle);
+    _handleEditedManually = cleanInitHandle.isNotEmpty;
+
+    _phoneController =
+        TextEditingController(text: (p?['business_phone'] ?? '').toString());
+    _addressController =
+        TextEditingController(text: (p?['address_line'] ?? '').toString());
+    _cityController =
+        TextEditingController(text: (p?['business_city'] ?? '').toString());
+
+    final st = (p?['state'] ?? '').toString().trim();
+    if (_malaysianStates.contains(st)) {
+      _selectedState = st;
+    }
+    _latitude = (p?['latitude'] as num?)?.toDouble();
+    _longitude = (p?['longitude'] as num?)?.toDouble();
+
+    final existingType = (p?['business_type'] ?? '').toString().trim();
     if (existingType.isNotEmpty) {
       final found = BusinessTypeCatalog.findById(existingType);
       if (found != null) {
@@ -90,6 +127,7 @@ class _QuickBusinessOnboardingSheetState
         _selectedTypeId = found.id;
       }
     }
+
     _nameController.addListener(_onNameChanged);
     _searchController.addListener(() {
       if (mounted) setState(() {});
@@ -98,18 +136,31 @@ class _QuickBusinessOnboardingSheetState
 
   @override
   void dispose() {
+    _pageController.dispose();
     _nameController.removeListener(_onNameChanged);
     _nameController.dispose();
+    _handleController.dispose();
     _searchController.dispose();
+    _phoneController.dispose();
+    _addressController.dispose();
+    _cityController.dispose();
     super.dispose();
   }
 
   void _onNameChanged() {
     final text = _nameController.text.trim();
+    if (!_handleEditedManually) {
+      final generated =
+          text.isEmpty ? '' : BusinessService.generateHandleFromName(text);
+      if (_handleController.text != generated) {
+        _handleController.text = generated;
+      }
+    }
     BusinessTypeItem? suggestion;
     if (text.length >= 3) {
       final ranked = BusinessTypeCatalog.searchRanked(text);
-      if (ranked.isNotEmpty && ranked.length < BusinessTypeCatalog.allTypes.length) {
+      if (ranked.isNotEmpty &&
+          ranked.length < BusinessTypeCatalog.allTypes.length) {
         suggestion = ranked.first;
       }
     }
@@ -118,15 +169,103 @@ class _QuickBusinessOnboardingSheetState
     }
   }
 
+  void _goToStep(int step) {
+    final target = step.clamp(0, _totalSteps - 1);
+    setState(() => _currentStep = target);
+    _pageController.animateToPage(
+      target,
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  void _handleNext() {
+    FocusScope.of(context).unfocus();
+    if (_currentStep == 0) {
+      final name = _nameController.text.trim();
+      if (name.isEmpty) {
+        showGlassToast(context, 'quick_setup.error_name'.tr(), isError: true);
+        return;
+      }
+      final handle = _handleController.text
+          .trim()
+          .toLowerCase()
+          .replaceAll('@', '');
+      if (handle.length < 3 ||
+          handle.length > 30 ||
+          !RegExp(r'^[a-z0-9_-]+$').hasMatch(handle)) {
+        showGlassToast(context, 'quick_setup.error_handle'.tr(), isError: true);
+        return;
+      }
+      _goToStep(1);
+      return;
+    }
+
+    if (_currentStep == 1) {
+      if (_selectedCategory == null || _selectedCategory!.isEmpty) {
+        showGlassToast(context, 'quick_setup.error_type'.tr(), isError: true);
+        return;
+      }
+      _goToStep(2);
+      return;
+    }
+
+    if (_currentStep == 2) {
+      if (_selectedTypeId == null || _selectedTypeId!.isEmpty) {
+        showGlassToast(context, 'quick_setup.error_type'.tr(), isError: true);
+        return;
+      }
+      _goToStep(3);
+      return;
+    }
+
+    _saveSetup();
+  }
+
+  Future<void> _pickMapPin() async {
+    final initial = (_latitude != null && _longitude != null)
+        ? LatLng(_latitude!, _longitude!)
+        : null;
+    final selected = await Navigator.of(context).push<LatLng>(
+      MaterialPageRoute(
+        builder: (_) => MapPickerScreen(initialLocation: initial),
+      ),
+    );
+    if (selected != null && mounted) {
+      setState(() {
+        _latitude = selected.latitude;
+        _longitude = selected.longitude;
+      });
+    }
+  }
+
   Future<void> _saveSetup() async {
     if (_isSaving) return;
     final name = _nameController.text.trim();
+    final rawHandle = _handleController.text
+        .trim()
+        .toLowerCase()
+        .replaceAll('@', '');
+    final phone = _phoneController.text.trim();
+    final address = _addressController.text.trim();
+    final city = _cityController.text.trim();
+
     if (name.isEmpty) {
       showGlassToast(context, 'quick_setup.error_name'.tr(), isError: true);
+      _goToStep(0);
       return;
     }
     if (_selectedTypeId == null || _selectedTypeId!.isEmpty) {
       showGlassToast(context, 'quick_setup.error_type'.tr(), isError: true);
+      _goToStep(1);
+      return;
+    }
+    if (phone.isEmpty) {
+      showGlassToast(context, 'quick_setup.error_phone'.tr(), isError: true);
+      return;
+    }
+    if (city.isEmpty || _selectedState == null || _selectedState!.isEmpty) {
+      showGlassToast(context, 'quick_setup.error_location'.tr(), isError: true);
       return;
     }
 
@@ -139,10 +278,10 @@ class _QuickBusinessOnboardingSheetState
           selectedItem?.categoryGroup ?? _selectedCategory ?? 'services';
       final bookingMode = selectedItem?.bookingMode ?? 'none';
 
-      String bizId;
       final existingBizId = widget.profile?['id']?.toString();
-
-      final candidateHandle = BusinessService.generateHandleFromName(name);
+      final candidateHandle = rawHandle.isNotEmpty
+          ? rawHandle
+          : BusinessService.generateHandleFromName(name);
       String finalHandle = candidateHandle;
       try {
         final available = await bizService.isHandleAvailable(
@@ -157,11 +296,18 @@ class _QuickBusinessOnboardingSheetState
         }
       } catch (_) {}
 
+      String bizId;
       if (existingBizId == null || existingBizId.isEmpty) {
         final created = await bizService.createBusinessProfile(
           businessName: name,
           businessHandle: finalHandle,
           businessIndustry: dbIndustry,
+          phone: phone,
+          addressLine: address,
+          city: city,
+          state: _selectedState,
+          latitude: _latitude,
+          longitude: _longitude,
         );
         bizId = created['id'].toString();
       } else {
@@ -175,6 +321,12 @@ class _QuickBusinessOnboardingSheetState
         'category_group': categoryGroup,
         'business_type': _selectedTypeId!,
         'booking_mode': bookingMode,
+        'business_phone': phone,
+        'address_line': address,
+        'business_city': city,
+        'state': _selectedState!,
+        if (_latitude != null) 'latitude': _latitude,
+        if (_longitude != null) 'longitude': _longitude,
       });
 
       final existingSettings = widget.profile?['settings'];
@@ -197,7 +349,7 @@ class _QuickBusinessOnboardingSheetState
 
       if (mounted) {
         showGlassToast(context, 'quick_setup.success'.tr());
-        Navigator.of(context).pop(true);
+        context.go('/home');
       }
     } catch (e) {
       if (mounted) {
@@ -209,34 +361,29 @@ class _QuickBusinessOnboardingSheetState
   }
 
   Future<void> _signOut() async {
-    if (_isSaving) return;
-    await AuthService().signOut();
-    if (mounted) {
-      Navigator.of(context).pop(false);
-      context.go('/login');
+    if (_isSigningOut || _isSaving) return;
+    setState(() => _isSigningOut = true);
+    try {
+      await AuthService().signOut();
+      if (mounted) {
+        context.go('/login');
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _isSigningOut = false);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final previewHandle = _nameController.text.trim().isEmpty
-        ? 'namakedai'
-        : BusinessService.generateHandleFromName(_nameController.text.trim());
-    final query = _searchController.text.trim();
-    final showCategoryGrid = query.isEmpty && _selectedCategory == null;
-    final items = query.isNotEmpty
-        ? BusinessTypeCatalog.searchRanked(query, categoryGroup: 'all')
-        : (_selectedCategory != null
-            ? BusinessTypeCatalog.searchRanked('', categoryGroup: _selectedCategory!)
-            : const <BusinessTypeItem>[]);
-    final selectedItem = _selectedTypeId != null
-        ? BusinessTypeCatalog.findById(_selectedTypeId!)
-        : null;
-    const brandBlue = Color(0xFF2196F3);
-    const brandGreen = Color(0xFF10B981);
-
     return PopScope(
       canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _currentStep > 0) {
+          _goToStep(_currentStep - 1);
+        }
+      },
       child: Scaffold(
         backgroundColor: NgamSurfaceTokens.darkScaffold,
         body: SafeArea(
@@ -245,520 +392,138 @@ class _QuickBusinessOnboardingSheetState
               constraints: const BoxConstraints(maxWidth: 640),
               child: Column(
                 children: [
-                  // ── Top Bar ──────────────────────────────────────────
+                  // ── Top Progress Header (TNG Style) ──────────────────
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 14, 16, 8),
-                    child: Row(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+                    child: Column(
                       children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: NgamSurfaceTokens.cardDecoration(
-                            isDark: true,
-                            radius: 13,
-                          ),
-                          alignment: Alignment.center,
-                          child: const HugeIcon(
-                            icon: HugeIcons.strokeRoundedStore01,
-                            color: Color(0xFF38BDF8),
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'quick_setup.title'.tr(),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w800,
+                        Row(
+                          children: [
+                            if (_currentStep > 0)
+                              Material(
+                                color: NgamSurfaceTokens.darkCard,
+                                borderRadius: BorderRadius.circular(12),
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(12),
+                                  onTap: () => _goToStep(_currentStep - 1),
+                                  child: const SizedBox(
+                                    width: 40,
+                                    height: 40,
+                                    child: Center(
+                                      child: HugeIcon(
+                                        icon: HugeIcons.strokeRoundedArrowLeft01,
+                                        color: Colors.white,
+                                        size: 20,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              )
+                            else
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: NgamSurfaceTokens.cardDecoration(
+                                  isDark: true,
+                                  radius: 12,
+                                ),
+                                alignment: Alignment.center,
+                                child: const HugeIcon(
+                                  icon: HugeIcons.strokeRoundedStore01,
+                                  color: Color(0xFF38BDF8),
+                                  size: 20,
                                 ),
                               ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'quick_setup.subtitle'.tr(),
-                                maxLines: 2,
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                'quick_setup.step_counter'.tr(
+                                  args: ['${_currentStep + 1}', '$_totalSteps'],
+                                ),
                                 style: const TextStyle(
-                                  color: Colors.white54,
-                                  fontSize: 12,
-                                  height: 1.25,
+                                  color: Colors.white70,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: _isSaving ? null : _signOut,
-                          child: Text(
-                            'settings.sign_out'.tr(),
-                            style: const TextStyle(
-                              color: Colors.white54,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
                             ),
-                          ),
+                            TextButton(
+                              onPressed: (_isSaving || _isSigningOut)
+                                  ? null
+                                  : _signOut,
+                              child: _isSigningOut
+                                  ? const SizedBox(
+                                      width: 14,
+                                      height: 14,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white54,
+                                      ),
+                                    )
+                                  : Text(
+                                      'settings.sign_out'.tr(),
+                                      style: const TextStyle(
+                                        color: Colors.white54,
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        // 4-Segment Progress Bar
+                        Row(
+                          children: List.generate(_totalSteps, (idx) {
+                            final active = idx <= _currentStep;
+                            return Expanded(
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 240),
+                                height: 4.5,
+                                margin: EdgeInsets.only(
+                                  right: idx < _totalSteps - 1 ? 6 : 0,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: active
+                                      ? _brandBlue
+                                      : NgamSurfaceTokens.darkSubCard,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                              ),
+                            );
+                          }),
                         ),
                       ],
                     ),
                   ),
 
-                  // ── Main Scrollable Content ──────────────────────────
+                  // ── 4 Full-Page Wizard Steps ─────────────────────────
                   Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // 1. Business Name Card (Graphite Neutral, 0% border)
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: NgamSurfaceTokens.cardDecoration(
-                              isDark: true,
-                              radius: 20,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'quick_setup.name_label'.tr(),
-                                  style: const TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                TextField(
-                                  controller: _nameController,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                  textCapitalization: TextCapitalization.words,
-                                  decoration: InputDecoration(
-                                    hintText: 'quick_setup.name_hint'.tr(),
-                                    hintStyle:
-                                        const TextStyle(color: Colors.white30),
-                                    filled: true,
-                                    fillColor: NgamSurfaceTokens.darkSubCard,
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(14),
-                                      borderSide: BorderSide.none,
-                                    ),
-                                    contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 14,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  'quick_setup.link_preview'
-                                      .tr(args: ['ngam.dev/$previewHandle']),
-                                  style: const TextStyle(
-                                    color: Color(0xFF38BDF8),
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                if (_suggestedType != null &&
-                                    _selectedTypeId != _suggestedType!.id) ...[
-                                  const SizedBox(height: 10),
-                                  GestureDetector(
-                                    onTap: () {
-                                      setState(() {
-                                        _selectedCategory =
-                                            _suggestedType!.categoryGroup;
-                                        _selectedTypeId = _suggestedType!.id;
-                                      });
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 8,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color:
-                                            brandGreen.withValues(alpha: 0.14),
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const HugeIcon(
-                                            icon: HugeIcons.strokeRoundedSparkles,
-                                            color: Color(0xFF34D399),
-                                            size: 15,
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Text(
-                                            '${'quick_setup.suggested'.tr()}: ${_suggestedType!.nameKey.tr()}',
-                                            style: const TextStyle(
-                                              color: Color(0xFF34D399),
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-
-                          const SizedBox(height: 16),
-
-                          // 2. Category Picker Section (1:1 Sign-Up style in Graphite Neutral)
-                          Row(
-                            children: [
-                              if (!showCategoryGrid && query.isEmpty) ...[
-                                GestureDetector(
-                                  onTap: () =>
-                                      setState(() => _selectedCategory = null),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 6,
-                                    ),
-                                    decoration:
-                                        NgamSurfaceTokens.cardDecoration(
-                                      isDark: true,
-                                      radius: 10,
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const HugeIcon(
-                                          icon:
-                                              HugeIcons.strokeRoundedArrowLeft01,
-                                          color: Colors.white70,
-                                          size: 16,
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          'quick_setup.back_to_categories'.tr(),
-                                          style: const TextStyle(
-                                            color: Colors.white70,
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                              ],
-                              Expanded(
-                                child: Text(
-                                  (!showCategoryGrid &&
-                                          query.isEmpty &&
-                                          _selectedCategory != null)
-                                      ? 'business_type.categories.$_selectedCategory'
-                                          .tr()
-                                      : 'quick_setup.category_label'.tr(),
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ),
-                              if (selectedItem != null)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 5,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: brandGreen.withValues(alpha: 0.16),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Text(
-                                    selectedItem.nameKey.tr(),
-                                    style: const TextStyle(
-                                      color: Color(0xFF34D399),
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-
-                          // Search Bar (Graphite Neutral, 0% border)
-                          TextField(
-                            controller: _searchController,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                            ),
-                            decoration: InputDecoration(
-                              hintText: 'quick_setup.search_hint'.tr(),
-                              hintStyle: const TextStyle(color: Colors.white38),
-                              prefixIcon: const Padding(
-                                padding: EdgeInsets.all(12),
-                                child: HugeIcon(
-                                  icon: HugeIcons.strokeRoundedSearch01,
-                                  color: Colors.white38,
-                                  size: 18,
-                                ),
-                              ),
-                              suffixIcon: query.isNotEmpty
-                                  ? IconButton(
-                                      onPressed: () => _searchController.clear(),
-                                      icon: const HugeIcon(
-                                        icon: HugeIcons.strokeRoundedCancel01,
-                                        color: Colors.white54,
-                                        size: 16,
-                                      ),
-                                    )
-                                  : null,
-                              filled: true,
-                              fillColor: NgamSurfaceTokens.darkCard,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: BorderSide.none,
-                              ),
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 13,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-
-                          if (showCategoryGrid)
-                            GridView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              gridDelegate:
-                                  const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                mainAxisSpacing: 10,
-                                crossAxisSpacing: 10,
-                                childAspectRatio: 1.48,
-                              ),
-                              itemCount:
-                                  BusinessTypeCatalog.mainCategories.length,
-                              itemBuilder: (_, idx) {
-                                final cat =
-                                    BusinessTypeCatalog.mainCategories[idx];
-                                final count =
-                                    BusinessTypeCatalog.countForCategory(cat);
-                                final hasActive =
-                                    selectedItem?.categoryGroup == cat;
-                                return Material(
-                                  color: hasActive
-                                      ? brandGreen.withValues(alpha: 0.16)
-                                      : NgamSurfaceTokens.darkCard,
-                                  borderRadius: BorderRadius.circular(18),
-                                  child: InkWell(
-                                    borderRadius: BorderRadius.circular(18),
-                                    onTap: () => setState(
-                                      () => _selectedCategory = cat,
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(14),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              Image.asset(
-                                                BusinessTypeCatalog
-                                                    .categoryClayAsset(cat),
-                                                width: 36,
-                                                height: 36,
-                                                fit: BoxFit.contain,
-                                              ),
-                                              const Spacer(),
-                                              HugeIcon(
-                                                icon: hasActive
-                                                    ? HugeIcons
-                                                        .strokeRoundedCheckmarkCircle02
-                                                    : HugeIcons
-                                                        .strokeRoundedArrowRight01,
-                                                color: hasActive
-                                                    ? brandGreen
-                                                    : Colors.white
-                                                        .withValues(alpha: 0.35),
-                                                size: 18,
-                                              ),
-                                            ],
-                                          ),
-                                          Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                'business_type.categories.$cat'
-                                                    .tr(),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: const TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: 13.5,
-                                                  fontWeight: FontWeight.w800,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 2),
-                                              Text(
-                                                'business_type.types_count'
-                                                    .tr(args: ['$count']),
-                                                style: const TextStyle(
-                                                  color: Colors.white54,
-                                                  fontSize: 11.5,
-                                                  fontWeight: FontWeight.w500,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              },
-                            )
-                          else if (items.isEmpty)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 32),
-                              child: Center(
-                                child: Text(
-                                  'business_type.no_results_title'.tr(),
-                                  style: const TextStyle(
-                                    color: Colors.white54,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ),
-                            )
-                          else
-                            ListView.separated(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: items.length,
-                              separatorBuilder: (_, __) =>
-                                  const SizedBox(height: 8),
-                              itemBuilder: (_, idx) {
-                                final item = items[idx];
-                                final selected = _selectedTypeId == item.id;
-                                final catColor =
-                                    BusinessTypeCatalog.categoryColor(
-                                  item.categoryGroup,
-                                );
-                                return Material(
-                                  color: selected
-                                      ? brandGreen.withValues(alpha: 0.16)
-                                      : NgamSurfaceTokens.darkCard,
-                                  borderRadius: BorderRadius.circular(16),
-                                  child: InkWell(
-                                    borderRadius: BorderRadius.circular(16),
-                                    onTap: () {
-                                      setState(() {
-                                        _selectedTypeId = item.id;
-                                        _selectedCategory = item.categoryGroup;
-                                      });
-                                    },
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(13),
-                                      child: Row(
-                                        children: [
-                                          Container(
-                                            width: 38,
-                                            height: 38,
-                                            decoration: BoxDecoration(
-                                              color: selected
-                                                  ? brandGreen
-                                                      .withValues(alpha: 0.22)
-                                                  : catColor
-                                                      .withValues(alpha: 0.16),
-                                              borderRadius:
-                                                  BorderRadius.circular(11),
-                                            ),
-                                            alignment: Alignment.center,
-                                            child: HugeIcon(
-                                              icon: item.icon,
-                                              color: selected
-                                                  ? brandGreen
-                                                  : catColor,
-                                              size: 19,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 12),
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  item.nameKey.tr(),
-                                                  style: const TextStyle(
-                                                    color: Colors.white,
-                                                    fontSize: 14,
-                                                    fontWeight: FontWeight.w700,
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 2),
-                                                Text(
-                                                  item.descKey.tr(),
-                                                  maxLines: 2,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: const TextStyle(
-                                                    color: Colors.white54,
-                                                    fontSize: 11.5,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          const SizedBox(width: 8),
-                                          HugeIcon(
-                                            icon: selected
-                                                ? HugeIcons
-                                                    .strokeRoundedCheckmarkCircle02
-                                                : HugeIcons
-                                                    .strokeRoundedCircle,
-                                            color: selected
-                                                ? brandGreen
-                                                : Colors.white24,
-                                            size: 20,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                        ],
-                      ),
+                    child: PageView(
+                      controller: _pageController,
+                      physics: const NeverScrollableScrollPhysics(),
+                      children: [
+                        _buildStep1Identity(),
+                        _buildStep2Categories(),
+                        _buildStep3SubCategories(),
+                        _buildStep4ContactLocation(),
+                      ],
                     ),
                   ),
 
-                  // ── Sticky Bottom Primary CTA (No Skip!) ─────────────
+                  // ── Sticky Bottom Primary CTA ────────────────────────
                   Container(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
+                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 18),
                     color: NgamSurfaceTokens.darkScaffold,
                     child: SizedBox(
                       width: double.infinity,
                       height: 52,
                       child: ElevatedButton(
-                        onPressed: _isSaving ? null : _saveSetup,
+                        onPressed: _isSaving ? null : _handleNext,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: brandBlue,
+                          backgroundColor: _currentStep == _totalSteps - 1
+                              ? _brandGreen
+                              : _brandBlue,
                           foregroundColor: Colors.white,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
@@ -775,7 +540,9 @@ class _QuickBusinessOnboardingSheetState
                                 ),
                               )
                             : Text(
-                                'quick_setup.save_btn'.tr(),
+                                _currentStep == _totalSteps - 1
+                                    ? 'quick_setup.save_btn'.tr()
+                                    : 'quick_setup.next_btn'.tr(),
                                 style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w800,
@@ -789,6 +556,779 @@ class _QuickBusinessOnboardingSheetState
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  // ─── STEP 1: BUSINESS NAME & STORE LINK ───────────────────────────────────
+  Widget _buildStep1Identity() {
+    final previewHandle = _handleController.text.trim().isEmpty
+        ? 'namakedai'
+        : _handleController.text.trim().toLowerCase().replaceAll('@', '');
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'quick_setup.step1_title'.tr(),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 24,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -0.4,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'quick_setup.step1_sub'.tr(),
+            style: const TextStyle(
+              color: Colors.white54,
+              fontSize: 13.5,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 24),
+
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: NgamSurfaceTokens.cardDecoration(
+              isDark: true,
+              radius: 22,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'quick_setup.name_label'.tr(),
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _nameController,
+                  autofocus: true,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  textCapitalization: TextCapitalization.words,
+                  decoration: InputDecoration(
+                    hintText: 'quick_setup.name_hint'.tr(),
+                    hintStyle: const TextStyle(color: Colors.white30),
+                    filled: true,
+                    fillColor: NgamSurfaceTokens.darkSubCard,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 15,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  'quick_setup.handle_label'.tr(),
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _handleController,
+                  onChanged: (v) {
+                    _handleEditedManually = v.trim().isNotEmpty;
+                    setState(() {});
+                  },
+                  style: const TextStyle(
+                    color: Color(0xFF38BDF8),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  decoration: InputDecoration(
+                    prefixText: 'ngam.dev/',
+                    prefixStyle: const TextStyle(
+                      color: Colors.white54,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    hintText: 'quick_setup.handle_hint'.tr(),
+                    hintStyle: const TextStyle(color: Colors.white24),
+                    filled: true,
+                    fillColor: NgamSurfaceTokens.darkSubCard,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 15,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'quick_setup.link_preview'
+                      .tr(args: ['ngam.dev/$previewHandle']),
+                  style: const TextStyle(
+                    color: Colors.white54,
+                    fontSize: 12,
+                  ),
+                ),
+                if (_suggestedType != null) ...[
+                  const SizedBox(height: 14),
+                  GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _selectedCategory = _suggestedType!.categoryGroup;
+                        _selectedTypeId = _suggestedType!.id;
+                      });
+                      _goToStep(3);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _brandGreen.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const HugeIcon(
+                            icon: HugeIcons.strokeRoundedSparkles,
+                            color: Color(0xFF34D399),
+                            size: 16,
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              '${'quick_setup.suggested'.tr()}: ${_suggestedType!.nameKey.tr()}',
+                              style: const TextStyle(
+                                color: Color(0xFF34D399),
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ─── STEP 2: FULL-PAGE 2-COL 3D CLAY CATEGORY PICKER ──────────────────────
+  Widget _buildStep2Categories() {
+    final query = _searchController.text.trim();
+    final searchMatches = query.isNotEmpty
+        ? BusinessTypeCatalog.searchRanked(query, categoryGroup: 'all')
+        : const <BusinessTypeItem>[];
+    final selectedItem = _selectedTypeId != null
+        ? BusinessTypeCatalog.findById(_selectedTypeId!)
+        : null;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'quick_setup.step2_title'.tr(),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 22,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -0.3,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'quick_setup.step2_sub'.tr(),
+            style: const TextStyle(color: Colors.white54, fontSize: 13),
+          ),
+          const SizedBox(height: 14),
+
+          // Search Bar (Graphite Neutral, 0% border)
+          TextField(
+            controller: _searchController,
+            style: const TextStyle(color: Colors.white, fontSize: 14),
+            decoration: InputDecoration(
+              hintText: 'quick_setup.search_hint'.tr(),
+              hintStyle: const TextStyle(color: Colors.white38),
+              prefixIcon: const Padding(
+                padding: EdgeInsets.all(12),
+                child: HugeIcon(
+                  icon: HugeIcons.strokeRoundedSearch01,
+                  color: Colors.white38,
+                  size: 18,
+                ),
+              ),
+              suffixIcon: query.isNotEmpty
+                  ? IconButton(
+                      onPressed: () => _searchController.clear(),
+                      icon: const HugeIcon(
+                        icon: HugeIcons.strokeRoundedCancel01,
+                        color: Colors.white54,
+                        size: 16,
+                      ),
+                    )
+                  : null,
+              filled: true,
+              fillColor: NgamSurfaceTokens.darkCard,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide.none,
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 13,
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          Expanded(
+            child: query.isEmpty
+                ? GridView.builder(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      mainAxisSpacing: 10,
+                      crossAxisSpacing: 10,
+                      childAspectRatio: 1.42,
+                    ),
+                    itemCount: BusinessTypeCatalog.mainCategories.length,
+                    itemBuilder: (_, idx) {
+                      final cat = BusinessTypeCatalog.mainCategories[idx];
+                      final count = BusinessTypeCatalog.countForCategory(cat);
+                      final hasActive = _selectedCategory == cat ||
+                          selectedItem?.categoryGroup == cat;
+                      return Material(
+                        color: hasActive
+                            ? _brandGreen.withValues(alpha: 0.16)
+                            : NgamSurfaceTokens.darkCard,
+                        borderRadius: BorderRadius.circular(20),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(20),
+                          onTap: () {
+                            setState(() {
+                              _selectedCategory = cat;
+                              if (selectedItem?.categoryGroup != cat) {
+                                _selectedTypeId = null;
+                              }
+                            });
+                            _goToStep(2);
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.all(15),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  children: [
+                                    Image.asset(
+                                      BusinessTypeCatalog.categoryClayAsset(cat),
+                                      width: 38,
+                                      height: 38,
+                                      fit: BoxFit.contain,
+                                    ),
+                                    const Spacer(),
+                                    HugeIcon(
+                                      icon: hasActive
+                                          ? HugeIcons
+                                              .strokeRoundedCheckmarkCircle02
+                                          : HugeIcons.strokeRoundedArrowRight01,
+                                      color: hasActive
+                                          ? _brandGreen
+                                          : Colors.white.withValues(alpha: 0.35),
+                                      size: 18,
+                                    ),
+                                  ],
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'business_type.categories.$cat'.tr(),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      'business_type.types_count'
+                                          .tr(args: ['$count']),
+                                      style: const TextStyle(
+                                        color: Colors.white54,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  )
+                : searchMatches.isEmpty
+                    ? Center(
+                        child: Text(
+                          'business_type.no_results_title'.tr(),
+                          style: const TextStyle(
+                            color: Colors.white54,
+                            fontSize: 13.5,
+                          ),
+                        ),
+                      )
+                    : ListView.separated(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        itemCount: searchMatches.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 10),
+                        itemBuilder: (_, idx) =>
+                            _buildTypeCard(searchMatches[idx], jumpToStep4: true),
+                      ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ─── STEP 3: FULL-PAGE SUB-CATEGORY / SPECIFIC TYPE PICKER ────────────────
+  Widget _buildStep3SubCategories() {
+    final cat = _selectedCategory ?? BusinessTypeCatalog.mainCategories.first;
+    final subTypes =
+        BusinessTypeCatalog.searchRanked('', categoryGroup: cat);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Image.asset(
+                BusinessTypeCatalog.categoryClayAsset(cat),
+                width: 34,
+                height: 34,
+                fit: BoxFit.contain,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'business_type.categories.$cat'.tr(),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'quick_setup.step3_sub'.tr(),
+            style: const TextStyle(color: Colors.white54, fontSize: 13),
+          ),
+          const SizedBox(height: 16),
+          Expanded(
+            child: ListView.separated(
+              padding: const EdgeInsets.only(bottom: 16),
+              itemCount: subTypes.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              itemBuilder: (_, idx) => _buildTypeCard(subTypes[idx]),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTypeCard(BusinessTypeItem item, {bool jumpToStep4 = false}) {
+    final selected = _selectedTypeId == item.id;
+    final catColor = BusinessTypeCatalog.categoryColor(item.categoryGroup);
+    return Material(
+      color: selected
+          ? _brandGreen.withValues(alpha: 0.16)
+          : NgamSurfaceTokens.darkCard,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () {
+          setState(() {
+            _selectedCategory = item.categoryGroup;
+            _selectedTypeId = item.id;
+          });
+          if (jumpToStep4) {
+            _searchController.clear();
+            _goToStep(3);
+          }
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+          child: Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: selected
+                      ? _brandGreen.withValues(alpha: 0.22)
+                      : catColor.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                alignment: Alignment.center,
+                child: HugeIcon(
+                  icon: item.icon,
+                  color: selected ? _brandGreen : catColor,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.nameKey.tr(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      item.descKey.tr(),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white54,
+                        fontSize: 12,
+                        height: 1.3,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              HugeIcon(
+                icon: selected
+                    ? HugeIcons.strokeRoundedCheckmarkCircle02
+                    : HugeIcons.strokeRoundedCircle,
+                color: selected ? _brandGreen : Colors.white24,
+                size: 22,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ─── STEP 4: CONTACT PHONE & BASIC LOCATION (+ OPTIONAL MAP PIN) ──────────
+  Widget _buildStep4ContactLocation() {
+    final hasPin = _latitude != null &&
+        _longitude != null &&
+        !(_latitude == 0.0 && _longitude == 0.0);
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'quick_setup.step4_title'.tr(),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 22,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -0.3,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'quick_setup.step4_sub'.tr(),
+            style: const TextStyle(
+              color: Colors.white54,
+              fontSize: 13.5,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: NgamSurfaceTokens.cardDecoration(
+              isDark: true,
+              radius: 22,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'quick_setup.phone_label'.tr(),
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _phoneController,
+                  keyboardType: TextInputType.phone,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: 'quick_setup.phone_hint'.tr(),
+                    hintStyle: const TextStyle(color: Colors.white30),
+                    prefixIcon: const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: HugeIcon(
+                        icon: HugeIcons.strokeRoundedCall,
+                        color: Colors.white54,
+                        size: 18,
+                      ),
+                    ),
+                    filled: true,
+                    fillColor: NgamSurfaceTokens.darkSubCard,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 14,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                Text(
+                  'quick_setup.address_label'.tr(),
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _addressController,
+                  textCapitalization: TextCapitalization.words,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: 'quick_setup.address_hint'.tr(),
+                    hintStyle: const TextStyle(color: Colors.white30),
+                    filled: true,
+                    fillColor: NgamSurfaceTokens.darkSubCard,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 14,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'quick_setup.city_label'.tr(),
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          TextField(
+                            controller: _cityController,
+                            textCapitalization: TextCapitalization.words,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: 'quick_setup.city_hint'.tr(),
+                              hintStyle: const TextStyle(color: Colors.white30),
+                              filled: true,
+                              fillColor: NgamSurfaceTokens.darkSubCard,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: BorderSide.none,
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 14,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'quick_setup.state_label'.tr(),
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          DropdownButtonFormField<String>(
+                            isExpanded: true,
+                            initialValue: _selectedState,
+                            dropdownColor: NgamSurfaceTokens.darkCard,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: 'quick_setup.state_hint'.tr(),
+                              hintStyle: const TextStyle(
+                                color: Colors.white30,
+                                fontSize: 13.5,
+                              ),
+                              filled: true,
+                              fillColor: NgamSurfaceTokens.darkSubCard,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: BorderSide.none,
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 13,
+                              ),
+                            ),
+                            items: _malaysianStates
+                                .map(
+                                  (s) => DropdownMenuItem<String>(
+                                    value: s,
+                                    child: Text(
+                                      s,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (val) =>
+                                setState(() => _selectedState = val),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+
+                // Optional Map Pin Picker Button
+                Material(
+                  color: hasPin
+                      ? _brandGreen.withValues(alpha: 0.14)
+                      : NgamSurfaceTokens.darkSubCard,
+                  borderRadius: BorderRadius.circular(14),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: _pickMapPin,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 14,
+                      ),
+                      child: Row(
+                        children: [
+                          HugeIcon(
+                            icon: hasPin
+                                ? HugeIcons.strokeRoundedCheckmarkCircle02
+                                : HugeIcons.strokeRoundedLocation01,
+                            color: hasPin ? _brandGreen : _brandBlue,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              hasPin
+                                  ? 'quick_setup.map_pin_set'.tr(
+                                      args: [
+                                        _latitude!.toStringAsFixed(4),
+                                        _longitude!.toStringAsFixed(4),
+                                      ],
+                                    )
+                                  : 'quick_setup.map_pin_btn'.tr(),
+                              style: TextStyle(
+                                color: hasPin
+                                    ? const Color(0xFF34D399)
+                                    : Colors.white,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          const HugeIcon(
+                            icon: HugeIcons.strokeRoundedArrowRight01,
+                            color: Colors.white38,
+                            size: 16,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
