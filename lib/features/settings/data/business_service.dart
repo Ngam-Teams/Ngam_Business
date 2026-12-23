@@ -150,7 +150,7 @@ class BusinessService {
   /// Fetch the business record for the currently logged in owner.
   /// Also loads associated business_settings and business_compliance if available.
   /// Returns immediately from local cache if available and matching current user, while refreshing in background.
-  Future<Map<String, dynamic>?> getBusinessProfile({bool autoCreate = true, bool forceRefresh = false}) async {
+  Future<Map<String, dynamic>?> getBusinessProfile({bool autoCreate = false, bool forceRefresh = false}) async {
     final user = _client.auth.currentUser;
     if (user == null) {
       clearCache();

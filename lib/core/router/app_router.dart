@@ -200,7 +200,22 @@ class _AppShellState extends State<_AppShell> {
 
   Future<void> _initOrderAlerts() async {
     try {
-      final profile = await BusinessService().getBusinessProfile(forceRefresh: true);
+      final profile = await BusinessService().getBusinessProfile(
+        autoCreate: false,
+        forceRefresh: true,
+      );
+      if (mounted && QuickBusinessOnboardingSheet.needsQuickSetup(profile)) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          if (!mounted) return;
+          final saved = await QuickBusinessOnboardingSheet.showIfNeeded(
+            context,
+            profile,
+          );
+          if (saved && mounted) {
+            await _initOrderAlerts();
+          }
+        });
+      }
       final businessId = profile?['id']?.toString();
       if (businessId != null && mounted) {
         // Pre-warm analytics cache immediately on app open
@@ -213,13 +228,6 @@ class _AppShellState extends State<_AppShell> {
             }
           },
         );
-        if (QuickBusinessOnboardingSheet.needsQuickSetup(profile)) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) {
-              QuickBusinessOnboardingSheet.showIfNeeded(context, profile);
-            }
-          });
-        }
       }
     } catch (e) {
       debugPrint('[AppShell] Error initializing order alerts: $e');

@@ -1,6 +1,6 @@
 {
-  "version": "1.0.262",
-  "build_number": 242,
-  "released_at": "2026-12-22T09:30:12Z",
-  "changelog": "Fasa 1 Pilot: Guna palet Graphite Neutral (IG/X style, 0% border) untuk kad Tetapan & simpan Liquid Glass untuk bar terapung."
+  "version": "1.0.263",
+  "build_number": 243,
+  "released_at": "2026-12-23T03:18:00Z",
+  "changelog": "Baiki loading kekal di Tambah Perniagaan, henti auto-cipta 'My Business', wajibkan Popup Setup Kedai Pantas untuk peniaga Google baharu & ringkaskan pautan ngam.dev/handle."
 }

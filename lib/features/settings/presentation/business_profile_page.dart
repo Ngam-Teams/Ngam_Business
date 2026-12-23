@@ -259,15 +259,22 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
     if (cached != null && mounted) {
       _populateProfile(cached);
       setState(() => _isLoading = false);
-    } else {
+    } else if (mounted) {
       setState(() => _isLoading = true);
     }
 
     // 2. Tarik profil terkini dari Supabase di latar belakang
-    final data = await _service.getBusinessProfile();
-    if (mounted && data != null) {
-      _populateProfile(data);
-      setState(() => _isLoading = false);
+    try {
+      final data = await _service.getBusinessProfile(autoCreate: false);
+      if (mounted && data != null) {
+        _populateProfile(data);
+      }
+    } catch (e) {
+      debugPrint('[BusinessProfilePage] Error loading profile: $e');
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -1336,7 +1343,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                     ),
                     children: [
                       const TextSpan(
-                        text: 'https://ngam.dev/@',
+                        text: 'ngam.dev/',
                         style: TextStyle(
                           color: Color(0xFF90CAF9),
                           fontWeight: FontWeight.w500,
@@ -1357,7 +1364,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
               if (rawHandle.isNotEmpty)
                 GestureDetector(
                   onTap: () {
-                    final url = 'https://ngam.dev/@$rawHandle';
+                    final url = 'ngam.dev/$rawHandle';
                     Clipboard.setData(ClipboardData(text: url));
                     showGlassToast(context, 'business_profile.link_copied_toast'.tr(args: [url]));
                   },

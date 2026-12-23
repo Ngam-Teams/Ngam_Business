@@ -2,32 +2,37 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+import 'package:go_router/go_router.dart';
+
 import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../../widgets/liquid_glass_compat.dart';
+import '../data/auth_service.dart';
 import '../../settings/data/business_service.dart';
 import '../../settings/models/business_type_catalog.dart';
 
 /// Quick 2-step onboarding bottom sheet shown automatically when a new
 /// Google / OAuth merchant lands in Ngam Business for the first time
-/// with an unconfigured placeholder business ("My Business" / no type).
+/// with no business yet (profile == null) or an unconfigured placeholder.
 class QuickBusinessOnboardingSheet extends StatefulWidget {
-  final Map<String, dynamic> profile;
+  final Map<String, dynamic>? profile;
 
   const QuickBusinessOnboardingSheet({
     super.key,
-    required this.profile,
+    this.profile,
   });
 
-  static final Set<String> _shownForBusinessIds = <String>{};
+  static final Set<String> _shownKeys = <String>{};
 
   static bool needsQuickSetup(Map<String, dynamic>? profile) {
-    if (profile == null) return false;
+    if (profile == null) {
+      return !_shownKeys.contains('__new_business__');
+    }
     final role = profile['_user_role']?.toString();
     if (role != null && role.isNotEmpty && role != 'owner') return false;
 
     final bizId = profile['id']?.toString() ?? '';
-    if (bizId.isEmpty || _shownForBusinessIds.contains(bizId)) return false;
+    if (bizId.isEmpty || _shownKeys.contains(bizId)) return false;
 
     final name = (profile['business_name'] ?? '').toString().trim();
     final bType = (profile['business_type'] ?? '').toString().trim();
@@ -40,8 +45,8 @@ class QuickBusinessOnboardingSheet extends StatefulWidget {
     Map<String, dynamic>? profile,
   ) async {
     if (!needsQuickSetup(profile)) return false;
-    final bizId = profile!['id'].toString();
-    _shownForBusinessIds.add(bizId);
+    final key = profile == null ? '__new_business__' : profile['id'].toString();
+    _shownKeys.add(key);
 
     final result = await showModalBottomSheet<bool>(
       context: context,
@@ -52,6 +57,9 @@ class QuickBusinessOnboardingSheet extends StatefulWidget {
       barrierColor: Colors.black.withValues(alpha: 0.65),
       builder: (_) => QuickBusinessOnboardingSheet(profile: profile),
     );
+    if (result != true && profile == null) {
+      _shownKeys.remove(key);
+    }
     return result == true;
   }
 
@@ -71,11 +79,11 @@ class _QuickBusinessOnboardingSheetState
   @override
   void initState() {
     super.initState();
-    final initialName = (widget.profile['business_name'] ?? '').toString().trim();
+    final initialName = (widget.profile?['business_name'] ?? '').toString().trim();
     _nameController = TextEditingController(
       text: initialName.toLowerCase() == 'my business' ? '' : initialName,
     );
-    final existingType = (widget.profile['business_type'] ?? '').toString().trim();
+    final existingType = (widget.profile?['business_type'] ?? '').toString().trim();
     if (existingType.isNotEmpty) {
       final found = BusinessTypeCatalog.findById(existingType);
       if (found != null) {
@@ -121,24 +129,40 @@ class _QuickBusinessOnboardingSheetState
 
     setState(() => _isSaving = true);
     try {
-      final bizId = widget.profile['id'].toString();
       final bizService = BusinessService();
       final selectedItem = BusinessTypeCatalog.findById(_selectedTypeId!);
       final dbIndustry = BusinessTypeCatalog.toDbIndustry(_selectedTypeId!);
       final categoryGroup = selectedItem?.categoryGroup ?? _selectedCategory ?? 'services';
       final bookingMode = selectedItem?.bookingMode ?? 'none';
 
+      String bizId;
+      final existingBizId = widget.profile?['id']?.toString();
+
       final candidateHandle = BusinessService.generateHandleFromName(name);
       String finalHandle = candidateHandle;
       try {
         final available = await bizService.isHandleAvailable(
           candidateHandle,
-          excludeBusinessId: bizId,
+          excludeBusinessId: existingBizId,
         );
         if (!available) {
-          finalHandle = '$candidateHandle${bizId.substring(0, 4)}';
+          final suffix = (existingBizId != null && existingBizId.length >= 4)
+              ? existingBizId.substring(0, 4)
+              : DateTime.now().millisecondsSinceEpoch.toString().substring(9);
+          finalHandle = '$candidateHandle$suffix';
         }
       } catch (_) {}
+
+      if (existingBizId == null || existingBizId.isEmpty) {
+        final created = await bizService.createBusinessProfile(
+          businessName: name,
+          businessHandle: finalHandle,
+          businessIndustry: dbIndustry,
+        );
+        bizId = created['id'].toString();
+      } else {
+        bizId = existingBizId;
+      }
 
       await bizService.updateBusinessProfile(bizId, {
         'business_name': name,
@@ -149,7 +173,7 @@ class _QuickBusinessOnboardingSheetState
         'booking_mode': bookingMode,
       });
 
-      final existingSettings = widget.profile['settings'];
+      final existingSettings = widget.profile?['settings'];
       final opHours = (existingSettings is Map &&
               existingSettings['operating_hours'] is Map)
           ? Map<String, dynamic>.from(existingSettings['operating_hours'] as Map)
@@ -550,9 +574,21 @@ class _QuickBusinessOnboardingSheetState
                       child: TextButton(
                         onPressed: _isSaving
                             ? null
-                            : () => Navigator.of(context).pop(false),
+                            : () async {
+                                if (widget.profile == null) {
+                                  await AuthService().signOut();
+                                  if (context.mounted) {
+                                    Navigator.of(context).pop(false);
+                                    context.go('/login');
+                                  }
+                                } else {
+                                  Navigator.of(context).pop(false);
+                                }
+                              },
                         child: Text(
-                          'quick_setup.skip_btn'.tr(),
+                          widget.profile == null
+                              ? 'settings.sign_out'.tr()
+                              : 'quick_setup.skip_btn'.tr(),
                           style: const TextStyle(
                             color: Colors.white54,
                             fontSize: 12.5,
