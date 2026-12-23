@@ -498,13 +498,13 @@ class _SettingsPageState extends State<SettingsPage> {
             value: _userEmail,
             icon: HugeIcons.strokeRoundedMail01,
           ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
+          const SizedBox(height: 14),
           _buildInfoRow(
             label: 'settings.user_id'.tr(),
             value: '$_userId...',
             icon: HugeIcons.strokeRoundedIdentification,
           ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
+          const SizedBox(height: 14),
           _buildInfoRow(
             label: 'settings.role_label'.tr(),
             value: roleDisplay,
@@ -527,7 +527,7 @@ class _SettingsPageState extends State<SettingsPage> {
             icon: HugeIcons.strokeRoundedShield02,
             onTap: () => context.push('/mfa-setup'),
           ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
+          const SizedBox(height: 14),
           _buildNavRow(
             label: 'settings.audit_logs'.tr(),
             icon: HugeIcons.strokeRoundedTask01,
@@ -776,21 +776,21 @@ class _SettingsPageState extends State<SettingsPage> {
             icon: HugeIcons.strokeRoundedCustomerService,
             onTap: () => context.push('/help-center'),
           ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
+          const SizedBox(height: 14),
           _buildNavRow(
             label: 'settings.report_feedback'.tr(),
             subtitle: 'settings.report_feedback_desc'.tr(),
             icon: HugeIcons.strokeRoundedAlert02,
             onTap: () => context.push('/help-center?tab=report'),
           ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
+          const SizedBox(height: 14),
           _buildNavRow(
             label: 'settings.language'.tr(),
             subtitle: currentLangLabel,
             icon: HugeIcons.strokeRoundedGlobe02,
             onTap: () => _showLanguageModal(context),
           ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
+          const SizedBox(height: 14),
           ValueListenableBuilder<String>(
             valueListenable: AppUpdateService.versionNotifier,
             builder: (context, ver, _) {
@@ -898,7 +898,7 @@ class _SettingsPageState extends State<SettingsPage> {
               );
             },
           ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
+          const SizedBox(height: 14),
           ValueListenableBuilder<String>(
             valueListenable: AppUpdateService.versionNotifier,
             builder: (context, ver, _) {
@@ -910,7 +910,7 @@ class _SettingsPageState extends State<SettingsPage> {
               );
             },
           ),
-          const Divider(height: 24, color: Color(0x1AFFFFFF)),
+          const SizedBox(height: 14),
           _buildInfoRow(
             label: 'settings.platform_label'.tr(),
             value: 'Ngam Business',
@@ -1026,15 +1026,11 @@ class _SettingsPageState extends State<SettingsPage> {
         splashColor: Colors.transparent,
         highlightColor: Colors.white.withValues(alpha: 0.04),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(22),
           child: Container(
-            decoration: BoxDecoration(
-              color: const Color(0xFF131422),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.12),
-                width: 1.2,
-              ),
+            decoration: NgamSurfaceTokens.cardDecoration(
+              isDark: true,
+              radius: 22.0,
             ),
             child: Column(
               children: [
@@ -1714,7 +1710,7 @@ class _SettingsPageState extends State<SettingsPage> {
     required Widget child,
   }) {
     return Container(
-      padding: const EdgeInsets.all(22),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
       decoration: NgamSurfaceTokens.cardDecoration(
         isDark: true,
         radius: 22.0,
@@ -1724,30 +1720,23 @@ class _SettingsPageState extends State<SettingsPage> {
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: NgamSurfaceTokens.subCardBg(true),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: HugeIcon(
-                  icon: icon,
-                  color: const Color(0xFF42A5F5),
-                  size: 18,
-                ),
+              HugeIcon(
+                icon: icon,
+                color: const Color(0xFF42A5F5),
+                size: 20,
               ),
               const SizedBox(width: 12),
               Text(
                 title,
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           child,
         ],
       ),

@@ -1,6 +1,6 @@
 {
-  "version": "1.0.267",
-  "build_number": 247,
-  "released_at": "2026-12-23T15:08:00Z",
-  "changelog": "Wizard Onboarding 4-Langkah penuh gaya TNG (/onboarding) dengan halaman berasingan untuk Identiti, Kategori 3D Clay, Sub-Kategori & Lokasi/Telefon + baiki skrin kosong semasa Log Keluar."
+  "version": "1.0.268",
+  "build_number": 248,
+  "released_at": "2026-12-23T16:03:00Z",
+  "changelog": "Selaraskan reka bentuk halaman Tetapan Ngam Business 1:1 dengan Ngam Profile (Graphite Neutral 0% border, buang kotak ikon & divider, padding 20px seimbang)."
 }
