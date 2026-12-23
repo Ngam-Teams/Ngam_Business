@@ -1,6 +1,6 @@
 {
-  "version": "1.0.264",
-  "build_number": 244,
-  "released_at": "2026-12-23T03:40:00Z",
-  "changelog": "Baiki import kIsWeb untuk binaan web WASM, tajuk tab [STAGING] Ngam Business, baiki loading kekal di Tambah Perniagaan & Popup Setup Kedai Pantas."
+  "version": "1.0.265",
+  "build_number": 245,
+  "released_at": "2026-12-23T05:15:00Z",
+  "changelog": "Sistem Kesediaan Kedai & Lancar Kedai (6/6 wajib + pengesahan KYC Admin), kad checklist di Dashboard & suis Keterlihatan Kedai (Live/Draf) di Tetapan."
 }

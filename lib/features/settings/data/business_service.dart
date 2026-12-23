@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/business_type_catalog.dart';
+import '../models/store_readiness.dart';
 
 class BusinessService {
   final SupabaseClient _client;
@@ -471,6 +472,7 @@ class BusinessService {
       'state': state?.trim() ?? '',
       'business_country': country?.trim() ?? 'Malaysia',
       'status': 'active',
+      'is_published': false,
       'platform_fee_percent': 2.00,
     };
 
@@ -831,5 +833,59 @@ class BusinessService {
       debugPrint('uploadBusinessImage error: $e');
       return null;
     }
+  }
+
+  /// Evaluates the 6 mandatory Go-Live criteria for a merchant store.
+  Future<StoreReadinessReport> evaluateStoreReadiness(
+    Map<String, dynamic> profile,
+  ) async {
+    final bizId = profile['id']?.toString() ?? '';
+    int listingCount = 0;
+
+    // 1. Count rooms / courts stored inside business_settings.operating_hours
+    final settings = profile['settings'];
+    final opHours = (settings is Map && settings['operating_hours'] is Map)
+        ? settings['operating_hours'] as Map
+        : null;
+    if (opHours != null) {
+      if (opHours['rooms'] is List) {
+        listingCount += (opHours['rooms'] as List).length;
+      }
+      if (opHours['courts'] is List) {
+        listingCount += (opHours['courts'] as List).length;
+      }
+    }
+
+    // 2. Also count active items in business_products if needed
+    if (listingCount == 0 && bizId.isNotEmpty) {
+      try {
+        final rows = await _client
+            .from('business_products')
+            .select('id')
+            .eq('business_id', bizId)
+            .limit(1);
+        if (rows.isNotEmpty) {
+          listingCount += rows.length;
+        }
+      } catch (e) {
+        debugPrint('[BusinessService] evaluateStoreReadiness products check failed: $e');
+      }
+    }
+
+    return StoreReadinessReport.evaluate(
+      profile: profile,
+      listingCount: listingCount,
+    );
+  }
+
+  /// Publishes (Go Live) or unpublishes (Draft) a store on Ngam.
+  /// Server-side trigger enforces all mandatory readiness & KYC criteria.
+  Future<void> setBusinessPublished(String businessId, bool publish) async {
+    final updates = <String, dynamic>{
+      'is_published': publish,
+      if (publish) 'published_at': DateTime.now().toUtc().toIso8601String(),
+    };
+    await _client.from('businesses').update(updates).eq('id', businessId);
+    await getBusinessProfile(forceRefresh: true);
   }
 }

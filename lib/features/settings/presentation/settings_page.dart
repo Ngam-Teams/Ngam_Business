@@ -287,7 +287,11 @@ class _SettingsPageState extends State<SettingsPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       profileHeroCard,
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 16),
+                      if (_businessProfile != null) ...[
+                        _buildStoreVisibilityPanel(),
+                        const SizedBox(height: 20),
+                      ],
                       _buildAccountPanel(),
                     ],
                   ),
@@ -328,7 +332,11 @@ class _SettingsPageState extends State<SettingsPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               profileHeroCard,
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
+              if (_businessProfile != null) ...[
+                _buildStoreVisibilityPanel(),
+                const SizedBox(height: 24),
+              ],
               _buildAccountPanel(),
               const SizedBox(height: 24),
               _buildSecurityPanel(),
@@ -344,6 +352,133 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
         );
       },
+    );
+  }
+
+  bool _togglingPublish = false;
+
+  Widget _buildStoreVisibilityPanel() {
+    final profile = _businessProfile;
+    if (profile == null) return const SizedBox.shrink();
+    final bizId = profile['id']?.toString() ?? '';
+    final isLive = profile['is_published'] == true;
+    final statusColor = isLive ? const Color(0xFF10B981) : const Color(0xFFF59E0B);
+
+    return _buildPanel(
+      title: 'store_readiness.visibility_title'.tr(),
+      icon: HugeIcons.strokeRoundedGlobe02,
+      child: Row(
+        children: [
+          Container(
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(
+              color: statusColor,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isLive
+                      ? 'store_readiness.live_badge'.tr()
+                      : 'store_readiness.draft_badge'.tr(),
+                  style: TextStyle(
+                    color: statusColor,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  isLive
+                      ? 'store_readiness.visibility_live_desc'.tr()
+                      : 'store_readiness.visibility_draft_desc'.tr(),
+                  style: const TextStyle(
+                    color: Colors.white54,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          ElevatedButton(
+            onPressed: (_togglingPublish || bizId.isEmpty)
+                ? null
+                : () async {
+                    setState(() => _togglingPublish = true);
+                    try {
+                      if (!isLive) {
+                        final report =
+                            await _businessService.evaluateStoreReadiness(profile);
+                        if (!report.isReadyToPublish) {
+                          if (mounted) {
+                            showGlassToast(
+                              context,
+                              'store_readiness.locked_hint'.tr(),
+                              isError: true,
+                            );
+                          }
+                          return;
+                        }
+                      }
+                      await _businessService.setBusinessPublished(bizId, !isLive);
+                      if (mounted) {
+                        showGlassToast(
+                          context,
+                          !isLive
+                              ? 'store_readiness.launch_success'.tr()
+                              : 'store_readiness.unpublish_success'.tr(),
+                        );
+                      }
+                    } catch (_) {
+                      if (mounted) {
+                        showGlassToast(
+                          context,
+                          'store_readiness.publish_error'.tr(),
+                          isError: true,
+                        );
+                      }
+                    } finally {
+                      if (mounted) setState(() => _togglingPublish = false);
+                    }
+                  },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: isLive
+                  ? NgamSurfaceTokens.darkSubCard
+                  : const Color(0xFF10B981),
+              foregroundColor: Colors.white,
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: _togglingPublish
+                ? const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : Text(
+                    isLive
+                        ? 'store_readiness.unpublish_btn'.tr()
+                        : 'store_readiness.publish_btn'.tr(),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+          ),
+        ],
+      ),
     );
   }
 

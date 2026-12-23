@@ -1,0 +1,325 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hugeicons/hugeicons.dart';
+
+import '../../../../core/theme/ngam_surface_tokens.dart';
+import '../../../../widgets/glass_toast.dart';
+import '../../../settings/data/business_service.dart';
+import '../../../settings/models/store_readiness.dart';
+import '../../../settings/presentation/business_kyc_page.dart';
+
+/// Graphite Neutral (0% border) Store Readiness Checklist card displayed at the
+/// top of the Overview Dashboard while a store is in Draft (`is_published == false`).
+class StoreReadinessCard extends StatefulWidget {
+  final Map<String, dynamic> profile;
+  final StoreReadinessReport report;
+  final VoidCallback onRefreshNeeded;
+  final bool compactDefault;
+
+  const StoreReadinessCard({
+    super.key,
+    required this.profile,
+    required this.report,
+    required this.onRefreshNeeded,
+    this.compactDefault = false,
+  });
+
+  @override
+  State<StoreReadinessCard> createState() => _StoreReadinessCardState();
+}
+
+class _StoreReadinessCardState extends State<StoreReadinessCard> {
+  late bool _expanded;
+  bool _publishing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _expanded = !widget.compactDefault;
+  }
+
+  Future<void> _handleStepTap(ReadinessStep step) async {
+    final bizId = widget.profile['id']?.toString() ?? '';
+    if (step.route == '__kyc__') {
+      if (bizId.isEmpty) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => BusinessKycPage(businessId: bizId)),
+      );
+      widget.onRefreshNeeded();
+      return;
+    }
+    await context.push(step.route);
+    widget.onRefreshNeeded();
+  }
+
+  Future<void> _handleLaunch() async {
+    if (_publishing || !widget.report.isReadyToPublish) return;
+    final bizId = widget.profile['id']?.toString() ?? '';
+    if (bizId.isEmpty) return;
+
+    setState(() => _publishing = true);
+    try {
+      await BusinessService().setBusinessPublished(bizId, true);
+      if (mounted) {
+        showGlassToast(context, 'store_readiness.launch_success'.tr());
+        widget.onRefreshNeeded();
+      }
+    } catch (e) {
+      if (mounted) {
+        showGlassToast(
+          context,
+          'store_readiness.publish_error'.tr(),
+          isError: true,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _publishing = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final report = widget.report;
+    final accent = report.isReadyToPublish
+        ? const Color(0xFF10B981)
+        : const Color(0xFFF59E0B);
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(18),
+      decoration: NgamSurfaceTokens.cardDecoration(
+        isDark: true,
+        radius: 22.0,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // ── Header Row ───────────────────────────────────────────────
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        color: accent,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'store_readiness.draft_badge'.tr(),
+                      style: TextStyle(
+                        color: accent,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Spacer(),
+              Text(
+                'store_readiness.progress_label'.tr(
+                  args: ['${report.completedCount}', '${report.totalCount}'],
+                ),
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(width: 6),
+              GestureDetector(
+                onTap: () => setState(() => _expanded = !_expanded),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: NgamSurfaceTokens.subCardDecoration(
+                    isDark: true,
+                    radius: 8,
+                  ),
+                  child: Text(
+                    _expanded
+                        ? 'store_readiness.hide_checklist'.tr()
+                        : 'store_readiness.show_checklist'.tr(),
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+
+          Text(
+            report.isReadyToPublish
+                ? 'store_readiness.card_ready_title'.tr()
+                : 'store_readiness.card_title'.tr(),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 10),
+
+          // ── Progress Bar ─────────────────────────────────────────────
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              value: report.progress,
+              minHeight: 7,
+              backgroundColor: NgamSurfaceTokens.darkSubCard,
+              valueColor: AlwaysStoppedAnimation<Color>(accent),
+            ),
+          ),
+
+          // ── Expandable 6-Step Checklist ──────────────────────────────
+          if (_expanded) ...[
+            const SizedBox(height: 14),
+            ...report.steps.map((step) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Material(
+                  color: NgamSurfaceTokens.darkSubCard,
+                  borderRadius: BorderRadius.circular(14),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () => _handleStepTap(step),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 11,
+                      ),
+                      child: Row(
+                        children: [
+                          HugeIcon(
+                            icon: step.isDone
+                                ? HugeIcons.strokeRoundedCheckmarkCircle02
+                                : step.icon,
+                            color: step.isDone
+                                ? const Color(0xFF10B981)
+                                : Colors.white70,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  step.titleKey.tr(),
+                                  style: TextStyle(
+                                    color: step.isDone
+                                        ? Colors.white60
+                                        : Colors.white,
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w700,
+                                    decoration: step.isDone
+                                        ? TextDecoration.lineThrough
+                                        : null,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  step.subtitleKey.tr(),
+                                  style: const TextStyle(
+                                    color: Colors.white54,
+                                    fontSize: 11.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (step.statusBadgeKey != null && !step.isDone) ...[
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: (step.statusBadgeColor ?? Colors.amber)
+                                    .withValues(alpha: 0.18),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                step.statusBadgeKey!.tr(),
+                                style: TextStyle(
+                                  color: step.statusBadgeColor ?? Colors.amber,
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                          ],
+                          if (!step.isDone)
+                            const HugeIcon(
+                              icon: HugeIcons.strokeRoundedArrowRight01,
+                              color: Colors.white38,
+                              size: 16,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }),
+
+            const SizedBox(height: 6),
+            SizedBox(
+              width: double.infinity,
+              height: 46,
+              child: ElevatedButton(
+                onPressed:
+                    (report.isReadyToPublish && !_publishing) ? _handleLaunch : null,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF10B981),
+                  disabledBackgroundColor: NgamSurfaceTokens.darkSubCard,
+                  foregroundColor: Colors.white,
+                  disabledForegroundColor: Colors.white38,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                child: _publishing
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Text(
+                        report.isReadyToPublish
+                            ? 'store_readiness.launch_btn'.tr()
+                            : 'store_readiness.locked_hint'.tr(),
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

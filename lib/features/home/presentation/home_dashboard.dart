@@ -16,10 +16,12 @@ import '../../../core/utils/file_saver/file_saver.dart';
 import '../../analytics/data/analytics_service.dart';
 import '../../orders/data/orders_service.dart';
 import '../../settings/data/business_service.dart';
+import '../../settings/models/store_readiness.dart';
 import '../../inbox/data/merchant_chat_service.dart';
 import '../../../core/services/app_update_service.dart';
 import '../../../core/services/ngam_teams_service.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
+import 'widgets/store_readiness_card.dart';
 
 class HomeDashboard extends StatefulWidget {
   const HomeDashboard({super.key});
@@ -33,6 +35,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
   final BusinessService _businessService = BusinessService();
 
   Map<String, dynamic>? _businessProfile;
+  StoreReadinessReport? _readinessReport;
   bool _loadingBusiness = true;
   bool _walkInEnabled = false;
   late Future<Map<String, dynamic>> _overviewFuture;
@@ -98,6 +101,9 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
       });
       if (newId != null && newId.isNotEmpty) {
         _loadWalkInMode(newId);
+        if (updatedProfile != null) {
+          _refreshReadiness(updatedProfile);
+        }
       }
     }
   }
@@ -110,8 +116,19 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
     super.dispose();
   }
 
-  Future<void> _loadBusinessProfile() async {
-    final profile = await _businessService.getBusinessProfile();
+  Future<void> _refreshReadiness(Map<String, dynamic> profile) async {
+    try {
+      final report = await _businessService.evaluateStoreReadiness(profile);
+      if (mounted) {
+        setState(() => _readinessReport = report);
+      }
+    } catch (e) {
+      debugPrint('[HomeDashboard] evaluateStoreReadiness failed: $e');
+    }
+  }
+
+  Future<void> _loadBusinessProfile({bool forceRefresh = false}) async {
+    final profile = await _businessService.getBusinessProfile(forceRefresh: forceRefresh);
     if (mounted) {
       final newId = profile?['id']?.toString();
       final bool idChanged = newId != null && newId != _lastLoadedBusinessId;
@@ -125,9 +142,10 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
           _overviewFuture = _analytics.fetchOverviewStats(forceRefresh: true);
         }
       });
-      if (newId != null && newId.isNotEmpty) {
+      if (newId != null && newId.isNotEmpty && profile != null) {
         MerchantChatService.refreshUnreadCount(newId);
         _loadWalkInMode(newId);
+        _refreshReadiness(profile);
       }
     }
   }
@@ -257,6 +275,11 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
             final showBanner = !_loadingBusiness &&
                 (!hasLocation || !hasName || !hasAddress || !hasPhone);
 
+            final showReadinessCard = !_loadingBusiness &&
+                _businessProfile != null &&
+                _readinessReport != null &&
+                !_readinessReport!.isPublished;
+
             // In landscape or wide screens: ALWAYS keep Recent Activity & Quick Actions SIDE-BY-SIDE!
             if (isLandscape) {
               // Full-viewport non-scrolling layout when height is sufficient (fills full screen like before)
@@ -264,7 +287,15 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (showBanner) _buildProfileIncompleteBanner(context),
+                    if (showReadinessCard)
+                      StoreReadinessCard(
+                        profile: _businessProfile!,
+                        report: _readinessReport!,
+                        compactDefault: true,
+                        onRefreshNeeded: () => _loadBusinessProfile(forceRefresh: true),
+                      )
+                    else if (showBanner)
+                      _buildProfileIncompleteBanner(context),
                     _buildStatCards(cards, width, isLandscape: true),
                     const SizedBox(height: 12),
                     Expanded(
@@ -294,7 +325,14 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (showBanner) _buildProfileIncompleteBanner(context),
+                    if (showReadinessCard)
+                      StoreReadinessCard(
+                        profile: _businessProfile!,
+                        report: _readinessReport!,
+                        onRefreshNeeded: () => _loadBusinessProfile(forceRefresh: true),
+                      )
+                    else if (showBanner)
+                      _buildProfileIncompleteBanner(context),
                     _buildStatCards(cards, width, isLandscape: true),
                     const SizedBox(height: 16),
                     SizedBox(
@@ -326,7 +364,10 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                 setState(() {
                   _overviewFuture = f;
                 });
-                await f;
+                await Future.wait([
+                  f,
+                  _loadBusinessProfile(forceRefresh: true),
+                ]);
               },
               color: const Color(0xFF42A5F5),
               backgroundColor: const Color(0xFF141424),
@@ -336,7 +377,14 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (showBanner) _buildProfileIncompleteBanner(context),
+                    if (showReadinessCard)
+                      StoreReadinessCard(
+                        profile: _businessProfile!,
+                        report: _readinessReport!,
+                        onRefreshNeeded: () => _loadBusinessProfile(forceRefresh: true),
+                      )
+                    else if (showBanner)
+                      _buildProfileIncompleteBanner(context),
                     _buildStatCards(cards, width, isLandscape: false),
                     const SizedBox(height: 16),
                     _buildRecentActivity(isDesktop: false, liveRaw: data?['recentActivities'] as List?),
