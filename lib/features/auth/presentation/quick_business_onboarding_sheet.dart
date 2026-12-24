@@ -717,13 +717,59 @@ class _QuickBusinessOnboardingSheetState
                   ),
                 ),
                 const SizedBox(height: 18),
-                Text(
-                  'quick_setup.handle_label'.tr(),
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'quick_setup.handle_label'.tr(),
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    InkWell(
+                      onTap: () {
+                        final rawName = _nameController.text.trim();
+                        final generated = rawName.isEmpty
+                            ? ''
+                            : BusinessService.generateHandleFromName(rawName);
+                        setState(() {
+                          _handleEditedManually = false;
+                          _handleController.text = generated;
+                          _handleController.selection = TextSelection.collapsed(
+                            offset: generated.length,
+                          );
+                        });
+                      },
+                      borderRadius: BorderRadius.circular(8),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const HugeIcon(
+                              icon: HugeIcons.strokeRoundedSparkles,
+                              color: Color(0xFF38BDF8),
+                              size: 13,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              'quick_setup.handle_auto_generate'.tr(),
+                              style: const TextStyle(
+                                color: Color(0xFF38BDF8),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 8),
                 TextField(
@@ -748,7 +794,7 @@ class _QuickBusinessOnboardingSheetState
                   ),
                   decoration: InputDecoration(
                     prefixIcon: const Padding(
-                      padding: EdgeInsets.only(left: 14, right: 1),
+                      padding: EdgeInsets.only(left: 14, right: 0),
                       child: Text(
                         'ngam.dev/',
                         style: TextStyle(
@@ -770,10 +816,7 @@ class _QuickBusinessOnboardingSheetState
                       borderRadius: BorderRadius.circular(14),
                       borderSide: BorderSide.none,
                     ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 15,
-                    ),
+                    contentPadding: const EdgeInsets.fromLTRB(0, 15, 14, 15),
                   ),
                 ),
                 const SizedBox(height: 12),

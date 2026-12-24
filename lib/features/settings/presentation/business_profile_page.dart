@@ -612,26 +612,11 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                                 ),
                               ),
                               children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: _buildTextField(
-                                        label: 'business_profile.ssm_label'.tr(),
-                                        controller: _regNoController,
-                                        icon: HugeIcons.strokeRoundedBuilding03,
-                                        hint: 'business_profile.ssm_hint'.tr(),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 14),
-                                    Expanded(
-                                      child: _buildTextField(
-                                        label: 'business_profile.sst_label'.tr(),
-                                        controller: _sstNoController,
-                                        icon: HugeIcons.strokeRoundedInvoice01,
-                                        hint: 'business_profile.sst_hint'.tr(),
-                                      ),
-                                    ),
-                                  ],
+                                _buildTextField(
+                                  label: 'business_profile.sst_label'.tr(),
+                                  controller: _sstNoController,
+                                  icon: HugeIcons.strokeRoundedInvoice01,
+                                  hint: 'business_profile.sst_hint'.tr(),
                                 ),
                                 const SizedBox(height: 14),
                                 _buildTextField(

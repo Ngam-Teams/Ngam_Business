@@ -449,6 +449,8 @@ class _LoginPageState extends State<LoginPage>
   }
 
   Future<void> _handleForgotPassword() async {
+    if (_loading) return;
+    FocusScope.of(context).unfocus();
     if (!_forgotFormKey.currentState!.validate()) return;
     setState(() {
       _loading = true;
@@ -459,11 +461,15 @@ class _LoginPageState extends State<LoginPage>
 
     try {
       if (_forgotMode == 'phone') {
-        final res = await AuthService().lookupAccountByPhone(input);
+        final res = await AuthService()
+            .lookupAccountByPhone(input)
+            .timeout(const Duration(seconds: 15));
         if (res['success'] == true) {
           final targetEmail = res['email']?.toString() ?? '';
           _recoveredMaskedEmail = res['masked_email']?.toString() ?? targetEmail;
-          await AuthService().resetPassword(targetEmail);
+          await AuthService()
+              .resetPassword(targetEmail)
+              .timeout(const Duration(seconds: 15));
           if (mounted) {
             setState(() {
               _loading = false;
@@ -481,7 +487,9 @@ class _LoginPageState extends State<LoginPage>
       } else {
         // Email mode
         _recoveredMaskedEmail = input;
-        await AuthService().resetPassword(input);
+        await AuthService()
+            .resetPassword(input)
+            .timeout(const Duration(seconds: 15));
         if (mounted) {
           setState(() {
             _loading = false;

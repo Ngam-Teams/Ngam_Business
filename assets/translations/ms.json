@@ -1141,7 +1141,7 @@
     "phone_required": "No. telefon / WhatsApp wajib diisi",
     "address_required": "Alamat jalan wajib diisi",
     "map_pin_required": "Sila tandakan pin lokasi perniagaan di peta",
-    "optional_details_title": "Maklumat Tambahan (SSM, SST, Laman Web)",
+    "optional_details_title": "Maklumat Tambahan (SST, Laman Web)",
     "handle_label": "Business Handle / Pautan Kedai *",
     "handle_hint": "pisangkrispy",
     "handle_valid_format": "Format Sah",
@@ -2967,7 +2967,7 @@
     "step4_sub": "Supaya pelanggan mudah menghubungi dan mencari lokasi kedai anda.",
     "name_label": "Nama Kedai / Perniagaan",
     "name_hint": "cth: Villa Impian Homestay",
-    "handle_label": "Pautan Kedai (Handle)",
+    "handle_label": "Pautan Kedai",
     "handle_hint": "villaimpian",
     "link_preview": "Pautan kedai anda: {}",
     "category_label": "Kategori Perniagaan",
@@ -2999,7 +2999,8 @@
     "error_phone": "Sila masukkan no. telefon / WhatsApp kedai",
     "error_location": "Sila masukkan bandar dan pilih negeri",
     "success": "Kedai sedia! Selamat datang ke Ngam Business.",
-    "error_save": "Gagal menyimpan tetapan. Sila cuba lagi."
+    "error_save": "Gagal menyimpan tetapan. Sila cuba lagi.",
+    "handle_auto_generate": "Jana Automatik"
   },
   "store_readiness": {
     "manage_hours_title": "Waktu Operasi & Waktu Puncak",

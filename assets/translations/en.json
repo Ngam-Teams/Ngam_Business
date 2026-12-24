@@ -1141,7 +1141,7 @@
     "phone_required": "Phone / WhatsApp number is required",
     "address_required": "Street address is required",
     "map_pin_required": "Please pin your business location on the map",
-    "optional_details_title": "Optional Details (SSM, SST, Website)",
+    "optional_details_title": "Additional Info (SST, Website)",
     "handle_label": "Business Handle / Store URL *",
     "handle_hint": "pisangkrispy",
     "handle_valid_format": "Valid Format",
@@ -2967,7 +2967,7 @@
     "step4_sub": "So customers know how to reach and find your store.",
     "name_label": "Business Name",
     "name_hint": "e.g. Villa Impian Homestay",
-    "handle_label": "Store Link (Handle)",
+    "handle_label": "Store Link",
     "handle_hint": "villaimpian",
     "link_preview": "Your store link: {}",
     "category_label": "Business Category",
@@ -2999,7 +2999,8 @@
     "error_phone": "Please enter your business phone / WhatsApp number",
     "error_location": "Please enter your city and select a state",
     "success": "Store ready! Welcome to Ngam Business.",
-    "error_save": "Could not save setup. Please try again."
+    "error_save": "Could not save setup. Please try again.",
+    "handle_auto_generate": "Auto-generate"
   },
   "store_readiness": {
     "manage_hours_title": "Operating Hours & Rush Hour",

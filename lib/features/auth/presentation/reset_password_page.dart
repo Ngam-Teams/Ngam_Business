@@ -69,6 +69,8 @@ class _ResetPasswordPageState extends State<ResetPasswordPage>
   }
 
   Future<void> _handleUpdatePassword() async {
+    if (_isLoading) return;
+    FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
 
     setState(() {
@@ -78,7 +80,9 @@ class _ResetPasswordPageState extends State<ResetPasswordPage>
 
     try {
       final newPass = _newPasswordController.text.trim();
-      await AuthService().updateRecoveryPassword(newPass);
+      await AuthService()
+          .updateRecoveryPassword(newPass)
+          .timeout(const Duration(seconds: 15));
 
       if (!mounted) return;
 
@@ -124,8 +128,12 @@ class _ResetPasswordPageState extends State<ResetPasswordPage>
       filled: true,
       fillColor: Colors.white.withValues(alpha: 0.05),
       prefixIcon: prefixIcon != null
-          ? HugeIcon(icon: prefixIcon, color: textSecondary, size: 18)
+          ? Padding(
+              padding: const EdgeInsets.only(left: 14, right: 10),
+              child: HugeIcon(icon: prefixIcon, color: textSecondary, size: 18),
+            )
           : null,
+      prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       suffixIcon: isPassword
           ? IconButton(
