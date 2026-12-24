@@ -3000,7 +3000,9 @@
     "error_location": "Sila masukkan bandar dan pilih negeri",
     "success": "Kedai sedia! Selamat datang ke Ngam Business.",
     "error_save": "Gagal menyimpan tetapan. Sila cuba lagi.",
-    "handle_auto_generate": "Jana Automatik"
+    "handle_auto_generate": "Jana Automatik",
+    "enter_name_first": "Masukkan nama kedai dahulu untuk jana pautan automatik.",
+    "link_copied": "Disalin: {}"
   },
   "store_readiness": {
     "manage_hours_title": "Waktu Operasi & Waktu Puncak",

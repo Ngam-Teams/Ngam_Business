@@ -3000,7 +3000,9 @@
     "error_location": "Please enter your city and select a state",
     "success": "Store ready! Welcome to Ngam Business.",
     "error_save": "Could not save setup. Please try again.",
-    "handle_auto_generate": "Auto-generate"
+    "handle_auto_generate": "Auto-generate",
+    "enter_name_first": "Enter your business name first to auto-generate a link.",
+    "link_copied": "Copied: {}"
   },
   "store_readiness": {
     "manage_hours_title": "Operating Hours & Rush Hour",

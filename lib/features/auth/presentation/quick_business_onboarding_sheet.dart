@@ -150,13 +150,6 @@ class _QuickBusinessOnboardingSheetState
 
   void _onNameChanged() {
     final text = _nameController.text.trim();
-    if (!_handleEditedManually) {
-      final generated =
-          text.isEmpty ? '' : BusinessService.generateHandleFromName(text);
-      if (_handleController.text != generated) {
-        _handleController.text = generated;
-      }
-    }
     BusinessTypeItem? suggestion;
     if (text.length >= 3) {
       final ranked = BusinessTypeCatalog.searchRanked(text);
@@ -731,9 +724,17 @@ class _QuickBusinessOnboardingSheetState
                     InkWell(
                       onTap: () {
                         final rawName = _nameController.text.trim();
-                        final generated = rawName.isEmpty
-                            ? ''
-                            : BusinessService.generateHandleFromName(rawName);
+                        if (rawName.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('quick_setup.enter_name_first'.tr()),
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+                          return;
+                        }
+                        final generated =
+                            BusinessService.generateHandleFromName(rawName);
                         setState(() {
                           _handleEditedManually = false;
                           _handleController.text = generated;
@@ -772,30 +773,16 @@ class _QuickBusinessOnboardingSheetState
                   ],
                 ),
                 const SizedBox(height: 8),
-                TextField(
-                  controller: _handleController,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9._]')),
-                    TextInputFormatter.withFunction((oldValue, newValue) {
-                      return newValue.copyWith(
-                        text: newValue.text.toLowerCase(),
-                      );
-                    }),
-                    LengthLimitingTextInputFormatter(30),
-                  ],
-                  onChanged: (v) {
-                    _handleEditedManually = v.trim().isNotEmpty;
-                    setState(() {});
-                  },
-                  style: const TextStyle(
-                    color: Color(0xFF38BDF8),
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                Container(
+                  decoration: BoxDecoration(
+                    color: NgamSurfaceTokens.darkSubCard,
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                  decoration: InputDecoration(
-                    prefixIcon: const Padding(
-                      padding: EdgeInsets.only(left: 14, right: 0),
-                      child: Text(
+                  padding: const EdgeInsets.only(left: 14, right: 6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      const Text(
                         'ngam.dev/',
                         style: TextStyle(
                           color: Colors.white,
@@ -803,20 +790,70 @@ class _QuickBusinessOnboardingSheetState
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                    ),
-                    prefixIconConstraints: const BoxConstraints(
-                      minWidth: 0,
-                      minHeight: 0,
-                    ),
-                    hintText: 'quick_setup.handle_hint'.tr(),
-                    hintStyle: const TextStyle(color: Colors.white24),
-                    filled: true,
-                    fillColor: NgamSurfaceTokens.darkSubCard,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide.none,
-                    ),
-                    contentPadding: const EdgeInsets.fromLTRB(0, 15, 14, 15),
+                      Expanded(
+                        child: TextField(
+                          controller: _handleController,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.allow(
+                              RegExp(r'[a-zA-Z0-9._]'),
+                            ),
+                            TextInputFormatter.withFunction(
+                              (oldValue, newValue) {
+                                return newValue.copyWith(
+                                  text: newValue.text.toLowerCase(),
+                                );
+                              },
+                            ),
+                            LengthLimitingTextInputFormatter(30),
+                          ],
+                          onChanged: (v) {
+                            _handleEditedManually = v.trim().isNotEmpty;
+                            setState(() {});
+                          },
+                          style: const TextStyle(
+                            color: Color(0xFF38BDF8),
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          decoration: InputDecoration(
+                            isDense: true,
+                            hintText: 'quick_setup.handle_hint'.tr(),
+                            hintStyle: const TextStyle(color: Colors.white24),
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            filled: false,
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 15,
+                            ),
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'common.copy'.tr(),
+                        onPressed: () {
+                          final h = _handleController.text.trim().toLowerCase();
+                          if (h.isEmpty) return;
+                          final fullUrl = 'https://ngam.dev/$h';
+                          Clipboard.setData(ClipboardData(text: fullUrl));
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'quick_setup.link_copied'.tr(args: [fullUrl]),
+                              ),
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+                        },
+                        icon: HugeIcon(
+                          icon: HugeIcons.strokeRoundedCopy01,
+                          color: _handleController.text.trim().isNotEmpty
+                              ? Colors.white70
+                              : Colors.white24,
+                          size: 18,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 12),
