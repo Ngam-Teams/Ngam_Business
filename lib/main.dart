@@ -24,13 +24,49 @@ import 'widgets/offline_banner.dart';
 import 'widgets/responsive_landscape_scale.dart';
 
 AppLifecycleListener? _bizLifecycleListener;
+DateTime? _bizLastPausedAt;
+
+void _handleBizAppResumed() {
+  WebImageRecovery.notifyAppResumed();
+  BusinessService.resetInflightFetch();
+
+  final pausedAt = _bizLastPausedAt;
+  _bizLastPausedAt = null;
+  if (pausedAt == null) return;
+  final awaySeconds = DateTime.now().difference(pausedAt).inSeconds;
+  if (awaySeconds < 10) return;
+
+  // Recover from Chrome/Android tab suspension (stale JWT or dead WebSocket)
+  try {
+    final client = Supabase.instance.client;
+    final session = client.auth.currentSession;
+    if (session != null) {
+      final expiresAt = session.expiresAt ?? 0;
+      final nowSec = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+      if (expiresAt - nowSec < 120) {
+        client.auth
+            .refreshSession()
+            .timeout(const Duration(seconds: 6))
+            .catchError((_) => AuthResponse());
+      }
+    }
+    if (awaySeconds >= 20) {
+      client.realtime.disconnect();
+      client.realtime.connect();
+    }
+  } catch (e) {
+    debugPrint('[NgamBusiness] Resume socket recovery skipped: $e');
+  }
+}
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   PaintingBinding.instance.imageCache.maximumSize = 400;
   PaintingBinding.instance.imageCache.maximumSizeBytes = 120 * 1024 * 1024;
   _bizLifecycleListener ??= AppLifecycleListener(
-    onResume: WebImageRecovery.notifyAppResumed,
+    onPause: () => _bizLastPausedAt = DateTime.now(),
+    onHide: () => _bizLastPausedAt = DateTime.now(),
+    onResume: _handleBizAppResumed,
   );
   setCleanUrlStrategy();
   AppUpdateService.getAppVersion();

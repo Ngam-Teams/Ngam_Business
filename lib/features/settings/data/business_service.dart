@@ -148,6 +148,12 @@ class BusinessService {
     }
   }
 
+  /// Clears any stale in-flight fetch lock (e.g., when Android Chrome freezes a
+  /// background tab mid-request and drops the TCP socket).
+  static void resetInflightFetch() {
+    _inflightFetch = null;
+  }
+
   /// Fetch the business record for the currently logged in owner.
   /// Also loads associated business_settings and business_compliance if available.
   /// Returns immediately from local cache if available and matching current user, while refreshing in background.
@@ -166,14 +172,28 @@ class BusinessService {
     // If cache exists and belongs to current user, and not forcing refresh, return immediately and trigger silent refresh
     if (!forceRefresh && _cachedProfile != null && _isCacheForUser(_cachedProfile, user.id)) {
       if (_inflightFetch == null) {
-        _inflightFetch = _doGetBusinessProfile(autoCreate: autoCreate);
+        _inflightFetch = _doGetBusinessProfile(autoCreate: autoCreate)
+            .timeout(const Duration(seconds: 8), onTimeout: () => _cachedProfile);
         _inflightFetch!.whenComplete(() => _inflightFetch = null);
       }
       return _cachedProfile;
     }
 
-    if (_inflightFetch != null) return _inflightFetch!;
-    _inflightFetch = _doGetBusinessProfile(autoCreate: autoCreate);
+    if (_inflightFetch != null) {
+      try {
+        return await _inflightFetch!.timeout(
+          const Duration(seconds: 8),
+          onTimeout: () {
+            _inflightFetch = null;
+            return _cachedProfile;
+          },
+        );
+      } catch (_) {
+        _inflightFetch = null;
+      }
+    }
+    _inflightFetch = _doGetBusinessProfile(autoCreate: autoCreate)
+        .timeout(const Duration(seconds: 8), onTimeout: () => _cachedProfile);
     try {
       return await _inflightFetch!;
     } finally {
@@ -196,7 +216,8 @@ class BusinessService {
           .from('businesses')
           .select()
           .eq('owner_user_id', user.id)
-          .order('created_at', ascending: false);
+          .order('created_at', ascending: false)
+          .timeout(const Duration(seconds: 7));
 
       final list = (response as List).cast<Map<String, dynamic>>();
 

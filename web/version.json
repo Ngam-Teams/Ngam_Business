@@ -1,6 +1,6 @@
 {
-  "version": "1.0.269",
-  "build_number": 249,
-  "released_at": "2026-12-23T16:24:00Z",
-  "changelog": "Sekat paparan Home sebelum onboarding 4-langkah selesai, kekalkan awalan ngam.dev/ putih legap tanpa hilang & tambah syarat handle gaya Instagram + semakan keunikan langsung."
+  "version": "1.0.270",
+  "build_number": 250,
+  "released_at": "2026-12-24T03:50:00Z",
+  "changelog": "Pemulihan automatik sambungan Supabase, had masa 8s & pembersihan lock inflightFetch semasa menyambung semula aplikasi daripada latar belakang (elak loading lama selepas tukar app/tab)."
 }
