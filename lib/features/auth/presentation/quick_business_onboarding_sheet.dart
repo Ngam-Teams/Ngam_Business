@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -79,7 +80,10 @@ class _QuickBusinessOnboardingSheetState
   late final TextEditingController _cityController;
 
   int _currentStep = 0; // 0..3
-  bool _handleEditedManually = false;
+  Timer? _handleDebounce;
+  bool _isCheckingHandle = false;
+  bool? _isHandleAvailable;
+  String? _checkedHandle;
   String? _selectedCategory;
   String? _selectedTypeId;
   String? _selectedState;
@@ -104,7 +108,6 @@ class _QuickBusinessOnboardingSheetState
         ? ''
         : rawHandle.toLowerCase();
     _handleController = TextEditingController(text: cleanInitHandle);
-    _handleEditedManually = cleanInitHandle.isNotEmpty;
 
     _phoneController =
         TextEditingController(text: (p?['business_phone'] ?? '').toString());
@@ -133,10 +136,17 @@ class _QuickBusinessOnboardingSheetState
     _searchController.addListener(() {
       if (mounted) setState(() {});
     });
+
+    if (cleanInitHandle.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _scheduleHandleAvailabilityCheck();
+      });
+    }
   }
 
   @override
   void dispose() {
+    _handleDebounce?.cancel();
     _pageController.dispose();
     _nameController.removeListener(_onNameChanged);
     _nameController.dispose();
@@ -197,7 +207,7 @@ class _QuickBusinessOnboardingSheetState
     't',
   };
 
-  bool _isHandleLengthValid(String h) => h.length >= 3 && h.length <= 30;
+  bool _isHandleLengthValid(String h) => h.length >= 6 && h.length <= 30;
   bool _isHandleCharsValid(String h) =>
       h.isNotEmpty && RegExp(r'^[a-z0-9._]+$').hasMatch(h);
   bool _isHandleDotsValid(String h) =>
@@ -205,6 +215,62 @@ class _QuickBusinessOnboardingSheetState
       !h.startsWith('.') &&
       !h.endsWith('.') &&
       !h.contains('..');
+
+  void _scheduleHandleAvailabilityCheck() {
+    _handleDebounce?.cancel();
+    final handle = _handleController.text
+        .trim()
+        .toLowerCase()
+        .replaceAll('@', '');
+
+    if (handle.isEmpty ||
+        !_isHandleLengthValid(handle) ||
+        !_isHandleCharsValid(handle) ||
+        !_isHandleDotsValid(handle) ||
+        _reservedHandles.contains(handle)) {
+      if (mounted) {
+        setState(() {
+          _isCheckingHandle = false;
+          _isHandleAvailable = null;
+          _checkedHandle = null;
+        });
+      }
+      return;
+    }
+
+    setState(() {
+      _isCheckingHandle = true;
+      _isHandleAvailable = null;
+      _checkedHandle = handle;
+    });
+
+    _handleDebounce = Timer(const Duration(milliseconds: 450), () async {
+      try {
+        final existingBizId = widget.profile?['id']?.toString();
+        final available = await BusinessService().isHandleAvailable(
+          handle,
+          excludeBusinessId: existingBizId,
+        );
+        if (!mounted) return;
+        final current = _handleController.text
+            .trim()
+            .toLowerCase()
+            .replaceAll('@', '');
+        if (current != handle) return;
+        setState(() {
+          _isCheckingHandle = false;
+          _isHandleAvailable = available;
+          _checkedHandle = handle;
+        });
+      } catch (_) {
+        if (!mounted) return;
+        setState(() {
+          _isCheckingHandle = false;
+          _isHandleAvailable = null;
+        });
+      }
+    });
+  }
 
   Future<void> _handleNext() async {
     FocusScope.of(context).unfocus();
@@ -736,12 +802,12 @@ class _QuickBusinessOnboardingSheetState
                         final generated =
                             BusinessService.generateHandleFromName(rawName);
                         setState(() {
-                          _handleEditedManually = false;
                           _handleController.text = generated;
                           _handleController.selection = TextSelection.collapsed(
                             offset: generated.length,
                           );
                         });
+                        _scheduleHandleAvailabilityCheck();
                       },
                       borderRadius: BorderRadius.circular(8),
                       child: Padding(
@@ -806,9 +872,9 @@ class _QuickBusinessOnboardingSheetState
                             ),
                             LengthLimitingTextInputFormatter(30),
                           ],
-                          onChanged: (v) {
-                            _handleEditedManually = v.trim().isNotEmpty;
+                          onChanged: (_) {
                             setState(() {});
+                            _scheduleHandleAvailabilityCheck();
                           },
                           style: const TextStyle(
                             color: Color(0xFF38BDF8),
@@ -855,6 +921,102 @@ class _QuickBusinessOnboardingSheetState
                       ),
                     ],
                   ),
+                ),
+                Builder(
+                  builder: (context) {
+                    final h = _handleController.text
+                        .trim()
+                        .toLowerCase()
+                        .replaceAll('@', '');
+                    if (h.isEmpty) return const SizedBox.shrink();
+                    if (_reservedHandles.contains(h)) {
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: Row(
+                          children: [
+                            const HugeIcon(
+                              icon: HugeIcons.strokeRoundedCancelCircle,
+                              color: Color(0xFFEF4444),
+                              size: 16,
+                            ),
+                            const SizedBox(width: 7),
+                            Expanded(
+                              child: Text(
+                                'quick_setup.handle_reserved_status'.tr(
+                                  args: [h],
+                                ),
+                                style: const TextStyle(
+                                  color: Color(0xFFEF4444),
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+                    if (_isCheckingHandle) {
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: Row(
+                          children: [
+                            const SizedBox(
+                              width: 13,
+                              height: 13,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white54,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'quick_setup.handle_checking'.tr(),
+                              style: const TextStyle(
+                                color: Colors.white54,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+                    if (_checkedHandle == h && _isHandleAvailable != null) {
+                      final ok = _isHandleAvailable!;
+                      final color =
+                          ok ? _brandGreen : const Color(0xFFEF4444);
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: Row(
+                          children: [
+                            HugeIcon(
+                              icon: ok
+                                  ? HugeIcons.strokeRoundedCheckmarkCircle02
+                                  : HugeIcons.strokeRoundedCancelCircle,
+                              color: color,
+                              size: 16,
+                            ),
+                            const SizedBox(width: 7),
+                            Expanded(
+                              child: Text(
+                                (ok
+                                        ? 'quick_setup.handle_available'
+                                        : 'quick_setup.handle_taken')
+                                    .tr(args: [h]),
+                                style: TextStyle(
+                                  color: color,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+                    return const SizedBox.shrink();
+                  },
                 ),
                 const SizedBox(height: 12),
                 _buildHandleRuleRow(

@@ -1,6 +1,6 @@
 {
-  "version": "1.0.273",
-  "build_number": 253,
-  "released_at": "2026-12-24T10:12:00Z",
-  "changelog": "Pautan kedai onboarding kini mula kosong, butang Jana Automatik berfungsi penuh, prefix ngam.dev/ rapat 0px "changelog": "Buang medan SSM (sudah dalam eKYC), butang Jana Automatik "changelog": "Light Mode baharu: kelabu cerah neutral yang lebih lembut di mata." jarak kemas ngam.dev/ pada onboarding, baiki saiz ikon reset password "changelog": "Light Mode baharu: kelabu cerah neutral yang lebih lembut di mata." lancarkan lupa kata laluan." tambah butang salin pautan penuh."
+  "version": "1.0.274",
+  "build_number": 254,
+  "released_at": "2026-12-24T11:59:00Z",
+  "changelog": "Baiki bug skrin hitam selepas papan kekunci ditutup di Android Chrome, semakan ketersediaan pautan kedai secara automatik (min 6 aksara, hijau/merah) "changelog": "Pautan kedai onboarding kini mula kosong, butang Jana Automatik berfungsi penuh, prefix ngam.dev/ rapat 0px "changelog": "Buang medan SSM (sudah dalam eKYC), butang Jana Automatik "changelog": "Light Mode baharu: kelabu cerah neutral yang lebih lembut di mata." jarak kemas ngam.dev/ pada onboarding, baiki saiz ikon reset password "changelog": "Light Mode baharu: kelabu cerah neutral yang lebih lembut di mata." lancarkan lupa kata laluan." tambah butang salin pautan penuh." kemas kini hint Kedai Saya / kedaisaya."
 }
