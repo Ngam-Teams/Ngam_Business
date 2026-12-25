@@ -160,7 +160,7 @@ class _CustomerReviewsPageState extends State<CustomerReviewsPage> {
   @override
   Widget build(BuildContext context) {
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0A0A14),
+      backgroundColor: const Color(0xFF0C0C0C),
       title: 'Customer Reviews',
       subtitle: 'Maklum balas & ulasan pelanggan',
       body: CustomScrollView(

@@ -26,7 +26,7 @@ class _CourtsManagementPageState extends State<CourtsManagementPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A14),
+      backgroundColor: const Color(0xFF0C0C0C),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: const Color(0xFF10B981),
         foregroundColor: Colors.white,

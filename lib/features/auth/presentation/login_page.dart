@@ -70,7 +70,7 @@ class _LoginPageState extends State<LoginPage>
   static const Color accentBlueGlow = Color(0xFF42A5F5);
   static const Color textPrimary = Color(0xFFFFFFFF);
   static const Color textSecondary = Color(0xFFB3B3B3);
-  static const Color bgDark = Color(0xFF0A0A0A);
+  static const Color bgDark = Color(0xFF0C0C0C);
 
   @override
   void initState() {

@@ -218,7 +218,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
     return GlassScaffold(
       title: 'Baucar & Promosi',
       subtitle: 'Pengurusan kod diskaun',
-      backgroundColor: const Color(0xFF0A0A14),
+      backgroundColor: const Color(0xFF0C0C0C),
       actionItems: [
         GlassNavPillItem(
           icon: HugeIcons.strokeRoundedAdd01,

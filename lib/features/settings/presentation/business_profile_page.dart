@@ -486,7 +486,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.dark(
               primary: Color(0xFF42A5F5),
-              surface: Color(0xFF1A1A24),
+              surface: Color(0xFF242424),
               onSurface: Colors.white,
             ),
           ),
@@ -532,7 +532,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
     final isNewBusiness = _businessId == null;
 
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0A0A14),
+      backgroundColor: const Color(0xFF0C0C0C),
       title: isNewBusiness
           ? 'business_profile.add_business_title'.tr()
           : 'business_profile.title'.tr(),
@@ -1059,9 +1059,9 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
               height: 90,
               width: 90,
               decoration: BoxDecoration(
-                color: const Color(0xFF161622),
+                color: const Color(0xFF181818),
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFF0A0A14), width: 4),
+                border: Border.all(color: const Color(0xFF0C0C0C), width: 4),
                 image: _logoUrl != null
                     ? DecorationImage(
                         image: NetworkImage(_logoUrl!),
@@ -1086,7 +1086,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                       decoration: BoxDecoration(
                         color: const Color(0xFF42A5F5),
                         shape: BoxShape.circle,
-                        border: Border.all(color: const Color(0xFF0A0A14), width: 2),
+                        border: Border.all(color: const Color(0xFF0C0C0C), width: 2),
                       ),
                       child: const HugeIcon(
                         icon: HugeIcons.strokeRoundedCamera01,
@@ -1520,7 +1520,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
           value: _selectedState != null && _malaysianStates.contains(_selectedState)
               ? _selectedState
               : null,
-          dropdownColor: const Color(0xFF1A1A24),
+          dropdownColor: const Color(0xFF242424),
           style: const TextStyle(color: Colors.white, fontSize: 13),
           decoration: InputDecoration(
             isDense: true,
@@ -1583,7 +1583,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
           value: _selectedBank != null && _malaysianBanks.contains(_selectedBank)
               ? _selectedBank
               : null,
-          dropdownColor: const Color(0xFF1A1A24),
+          dropdownColor: const Color(0xFF242424),
           style: const TextStyle(color: Colors.white, fontSize: 14),
           decoration: InputDecoration(
             hintText: 'business_profile.select_bank_label'.tr(),
@@ -1938,7 +1938,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
         DropdownButtonFormField<int>(
           isExpanded: true,
           value: currentVal,
-          dropdownColor: const Color(0xFF1A1A24),
+          dropdownColor: const Color(0xFF242424),
           style: const TextStyle(color: Colors.white, fontSize: 13),
           decoration: InputDecoration(
             isDense: true,
@@ -2002,7 +2002,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
         DropdownButtonFormField<int>(
           isExpanded: true,
           value: _slotDuration,
-          dropdownColor: const Color(0xFF1A1A24),
+          dropdownColor: const Color(0xFF242424),
           style: const TextStyle(color: Colors.white, fontSize: 14),
           decoration: InputDecoration(
             prefixIcon: Padding(

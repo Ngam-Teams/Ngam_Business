@@ -29,7 +29,7 @@ class ServicesManagementPage extends StatefulWidget {
 }
 
 class _ServicesManagementPageState extends State<ServicesManagementPage> {
-  static const Color _bgDark = Color(0xFF0A0A14);
+  static const Color _bgDark = Color(0xFF0C0C0C);
   static const Color _cardDark = Color(0xFF141422);
   static const Color _emerald = Color(0xFF10B981);
   static const Color _blue = Color(0xFF42A5F5);

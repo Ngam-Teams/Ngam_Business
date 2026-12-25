@@ -64,7 +64,7 @@ class _UnauthorizedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A14),
+      backgroundColor: const Color(0xFF0C0C0C),
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,

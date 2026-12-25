@@ -230,7 +230,7 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
       child: GlassScaffold(
         title: _isEditing ? 'Sunting Baucar' : 'Butiran Baucar',
         subtitle: _voucher.code,
-        backgroundColor: const Color(0xFF0A0A14),
+        backgroundColor: const Color(0xFF0C0C0C),
         onBack: () => Navigator.of(context).pop(_hasChanges),
         actionItems: [
           GlassNavPillItem(

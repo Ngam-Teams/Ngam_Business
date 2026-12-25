@@ -31,7 +31,7 @@ class _StayRoomsManagementPageState extends State<StayRoomsManagementPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A14),
+      backgroundColor: const Color(0xFF0C0C0C),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: _profile.accentColor,
         foregroundColor: Colors.white,

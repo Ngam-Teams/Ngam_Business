@@ -193,13 +193,34 @@ class NgamBusinessApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF0A0A14),
+        scaffoldBackgroundColor: const Color(0xFF0C0C0C),
         splashColor: Colors.transparent,
         highlightColor: Colors.white.withValues(alpha: 0.04),
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF2196F3),
           brightness: Brightness.dark,
-          surface: const Color(0xFF0A0A14),
+          surface: const Color(0xFF0C0C0C),
+        ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF0C0C0C),
+          foregroundColor: Colors.white,
+          elevation: 0,
+          systemOverlayStyle: SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: Brightness.light,
+            statusBarBrightness: Brightness.dark,
+            systemNavigationBarColor: Color(0xFF0C0C0C),
+            systemNavigationBarIconBrightness: Brightness.light,
+            systemNavigationBarDividerColor: Colors.transparent,
+          ),
+        ),
+        cardTheme: CardThemeData(
+          elevation: 0,
+          shadowColor: Colors.transparent,
+          color: const Color(0xFF181818),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+          ),
         ),
         textTheme: GoogleFonts.interTextTheme(
           ThemeData.dark().textTheme,

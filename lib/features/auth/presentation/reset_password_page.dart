@@ -37,7 +37,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage>
   static const Color accentBlue = Color(0xFF2196F3);
   static const Color textPrimary = Color(0xFFFFFFFF);
   static const Color textSecondary = Color(0xFFB3B3B3);
-  static const Color bgDark = Color(0xFF0A0A0A);
+  static const Color bgDark = Color(0xFF0C0C0C);
 
   @override
   void initState() {

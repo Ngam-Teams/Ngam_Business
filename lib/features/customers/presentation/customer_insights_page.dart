@@ -457,7 +457,7 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
     final avgSpend = totalCount > 0 ? totalRevenue / totalCount : 0.0;
 
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0A0A14),
+      backgroundColor: const Color(0xFF0C0C0C),
       title: 'customers.title'.tr(),
       subtitle: 'customers.subtitle'.tr(),
       actionItems: [

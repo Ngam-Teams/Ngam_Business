@@ -317,7 +317,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
   @override
   Widget build(BuildContext context) {
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0A0A14),
+      backgroundColor: const Color(0xFF0C0C0C),
       title: 'Keahlian & Ganjaran',
       subtitle: 'Keahlian kedai, kad cop & mata ganjaran',
       actionItems: [

@@ -53,7 +53,7 @@ class DashboardScaffold extends StatelessWidget {
         final useSidebar = constraints.maxWidth >= 768 || isLandscape;
 
         return Scaffold(
-          backgroundColor: const Color(0xFF0A0A14),
+          backgroundColor: const Color(0xFF0C0C0C),
           extendBody: true,
           bottomNavigationBar: useSidebar
               ? null
@@ -990,7 +990,7 @@ class _StoreAvatar extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: const Color(0xFF161622),
+        color: const Color(0xFF181818),
         border: Border.all(
           color: Colors.white.withValues(alpha: 0.16),
           width: 1.2,
@@ -1024,7 +1024,7 @@ class _StoreAvatar extends StatelessWidget {
                 color: const Color(0xFF00E676),
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: const Color(0xFF0A0A14),
+                  color: const Color(0xFF0C0C0C),
                   width: 1.5,
                 ),
               ),
@@ -1059,7 +1059,7 @@ class _StoreAvatar extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [
             Color(0xFF2A2B3D),
-            Color(0xFF161622),
+            Color(0xFF181818),
           ],
         ),
       ),

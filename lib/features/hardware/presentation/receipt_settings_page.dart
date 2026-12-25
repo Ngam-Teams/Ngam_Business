@@ -849,7 +849,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
         }
       },
       child: GlassScaffold(
-        backgroundColor: const Color(0xFF0A0A14),
+        backgroundColor: const Color(0xFF0C0C0C),
         title: 'receipt.title'.tr(),
         subtitle: 'receipt.subtitle'.tr(),
         onBack: _handleBackPressed,
@@ -1640,7 +1640,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
       selected: isSelected,
       onSelected: (_) => setState(() => _dividerStyle = style),
       selectedColor: const Color(0xFF2196F3).withValues(alpha: 0.25),
-      backgroundColor: const Color(0xFF0A0A14),
+      backgroundColor: const Color(0xFF0C0C0C),
       labelStyle: TextStyle(
         color: isSelected ? const Color(0xFF42A5F5) : Colors.white70,
         fontSize: 11.5,
@@ -1785,7 +1785,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                   selected: _logoSize == LogoSize.small,
                   onSelected: (_) => setState(() => _logoSize = LogoSize.small),
                   selectedColor: const Color(0xFF2196F3).withValues(alpha: 0.25),
-                  backgroundColor: const Color(0xFF0A0A14),
+                  backgroundColor: const Color(0xFF0C0C0C),
                   labelStyle: TextStyle(color: _logoSize == LogoSize.small ? const Color(0xFF42A5F5) : Colors.white60, fontSize: 10.5),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
@@ -1795,7 +1795,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                   selected: _logoSize == LogoSize.medium,
                   onSelected: (_) => setState(() => _logoSize = LogoSize.medium),
                   selectedColor: const Color(0xFF2196F3).withValues(alpha: 0.25),
-                  backgroundColor: const Color(0xFF0A0A14),
+                  backgroundColor: const Color(0xFF0C0C0C),
                   labelStyle: TextStyle(color: _logoSize == LogoSize.medium ? const Color(0xFF42A5F5) : Colors.white60, fontSize: 10.5),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
@@ -1805,7 +1805,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                   selected: _logoSize == LogoSize.large,
                   onSelected: (_) => setState(() => _logoSize = LogoSize.large),
                   selectedColor: const Color(0xFF2196F3).withValues(alpha: 0.25),
-                  backgroundColor: const Color(0xFF0A0A14),
+                  backgroundColor: const Color(0xFF0C0C0C),
                   labelStyle: TextStyle(color: _logoSize == LogoSize.large ? const Color(0xFF42A5F5) : Colors.white60, fontSize: 10.5),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
@@ -2002,7 +2002,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                   ],
                 )
               : null,
-          color: isSelected ? null : const Color(0xFF0A0A14),
+          color: isSelected ? null : const Color(0xFF0C0C0C),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected

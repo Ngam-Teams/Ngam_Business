@@ -742,7 +742,7 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
     final items = _filteredCatalog;
 
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0A0A14),
+      backgroundColor: const Color(0xFF0C0C0C),
       title: 'integrations.title'.tr(),
       subtitle: 'integrations.subtitle'.tr(),
       onBack: () => Navigator.pop(context),

@@ -785,7 +785,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
   @override
   Widget build(BuildContext context) {
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0A0A14),
+      backgroundColor: const Color(0xFF0C0C0C),
       title: 'QR & Standee Generator',
       subtitle: 'Menu, Meja, WiFi & Baucar',
       actionItems: [

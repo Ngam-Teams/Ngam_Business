@@ -1699,7 +1699,7 @@ Menunggu: $pendingCount
     final isBalanced = _cashDiscrepancy.abs() < 0.005;
 
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0A0A14),
+      backgroundColor: const Color(0xFF0C0C0C),
       title: 'cash_drawer.title'.tr(),
       subtitle: 'cash_drawer.subtitle'.tr(),
       actionItems: [

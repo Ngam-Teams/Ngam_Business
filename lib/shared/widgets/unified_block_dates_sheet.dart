@@ -552,7 +552,7 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
     final maxRem = _checkIn != null ? _minRemainingInSelection() : 0;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A14),
+      backgroundColor: const Color(0xFF0C0C0C),
       body: Stack(
         children: [
           Positioned.fill(

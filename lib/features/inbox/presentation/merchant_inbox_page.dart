@@ -1475,7 +1475,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
           _closeActiveThread();
         },
         child: Scaffold(
-          backgroundColor: const Color(0xFF0A0A14),
+          backgroundColor: const Color(0xFF0C0C0C),
           resizeToAvoidBottomInset: true,
           body: _buildChatDetail(active, showDesktopHeader: false),
         ),
@@ -1483,7 +1483,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
     }
 
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0A0A14),
+      backgroundColor: const Color(0xFF0C0C0C),
       title: 'inbox.title'.tr(),
       subtitle: 'inbox.subtitle'.tr(),
       onBack: () => Navigator.pop(context),

@@ -195,7 +195,7 @@ class _AuditLogsPageState extends State<AuditLogsPage> {
   @override
   Widget build(BuildContext context) {
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0A0A14),
+      backgroundColor: const Color(0xFF0C0C0C),
       title: 'audit_logs.title'.tr(),
       subtitle: 'audit_logs.subtitle'.tr(),
       body: Center(

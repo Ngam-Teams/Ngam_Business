@@ -331,7 +331,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF161622),
+        backgroundColor: const Color(0xFF181818),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text('staff.remove_staff'.tr(), style: const TextStyle(color: Colors.white)),
         content: Text(
@@ -497,7 +497,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF161622),
+        backgroundColor: const Color(0xFF181818),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text('common.confirm'.tr(), style: const TextStyle(color: Colors.white)),
         content: Text(
@@ -584,7 +584,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
         MediaQuery.of(context).size.width > 700;
 
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0A0A14),
+      backgroundColor: const Color(0xFF0C0C0C),
       title: 'staff.title'.tr(),
       subtitle: _businessName.isNotEmpty ? _businessName : 'staff.subtitle'.tr(),
       actionItems: [
@@ -1836,7 +1836,7 @@ class _InviteStaffSheetState extends State<_InviteStaffSheet> {
           child: Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: const Color(0xFF161622).withValues(alpha: 0.95),
+              color: const Color(0xFF181818).withValues(alpha: 0.95),
               border: Border(
                 top: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
               ),
@@ -2138,7 +2138,7 @@ class _EditStaffSheetState extends State<_EditStaffSheet> {
           child: Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: const Color(0xFF161622).withValues(alpha: 0.95),
+              color: const Color(0xFF181818).withValues(alpha: 0.95),
               border: Border(
                 top: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
               ),
@@ -2404,7 +2404,7 @@ class _AddAnnouncementSheetState extends State<_AddAnnouncementSheet> {
           child: Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: const Color(0xFF161622).withValues(alpha: 0.95),
+              color: const Color(0xFF181818).withValues(alpha: 0.95),
               border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.1))),
             ),
             child: Form(

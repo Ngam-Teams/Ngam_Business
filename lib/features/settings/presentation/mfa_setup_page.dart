@@ -254,7 +254,7 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
   @override
   Widget build(BuildContext context) {
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0A0A14),
+      backgroundColor: const Color(0xFF0C0C0C),
       title: 'Two-Factor Auth',
       subtitle: 'Pengesahan Dua Faktor TOTP',
       body: _loading

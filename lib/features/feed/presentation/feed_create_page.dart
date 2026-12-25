@@ -998,7 +998,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
     return PopScope(
       canPop: !_saving,
       child: GlassScaffold(
-        backgroundColor: const Color(0xFF0A0A14),
+        backgroundColor: const Color(0xFF0C0C0C),
         title: isEdit ? 'Sunting Siaran' : 'Cipta Siaran Baru',
         subtitle: isDesktop ? 'TikTok Creator Studio' : (_mobileStep == 0 ? 'Langkah 1/2 • Pilih Media' : 'Langkah 2/2 • Butiran & Siar'),
         actionItems: [
