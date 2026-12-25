@@ -18,8 +18,11 @@ import '../../orders/data/orders_service.dart';
 import '../../settings/data/business_service.dart';
 import '../../settings/models/store_readiness.dart';
 import '../../inbox/data/merchant_chat_service.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../../core/services/app_update_service.dart';
+import '../../../core/services/merchant_notification_service.dart';
 import '../../../core/services/ngam_teams_service.dart';
+import '../../../core/services/sound_service.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
 import 'widgets/store_readiness_card.dart';
 
@@ -38,6 +41,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
   StoreReadinessReport? _readinessReport;
   bool _loadingBusiness = true;
   bool _walkInEnabled = false;
+  bool _showNotificationPrompt = false;
   late Future<Map<String, dynamic>> _overviewFuture;
   String? _lastLoadedBusinessId;
   Timer? _autoRefreshTimer;
@@ -56,6 +60,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
 
     BusinessService.profileNotifier.addListener(_onProfileUpdated);
     _loadBusinessProfile();
+    _checkWebNotificationPermission();
     _autoRefreshTimer = Timer.periodic(const Duration(seconds: 30), (_) {
       if (mounted) {
         setState(() {
@@ -70,6 +75,40 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
         }
       });
     });
+  }
+
+  Future<void> _checkWebNotificationPermission() async {
+    if (!kIsWeb) return;
+    try {
+      final supported = await MerchantNotificationService.instance.isSupported();
+      if (!supported) return;
+      final perm = await MerchantNotificationService.instance.getPermissionStatus();
+      if (mounted && perm == 'default') {
+        setState(() => _showNotificationPrompt = true);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _enableWebNotifications() async {
+    try {
+      final result = await MerchantNotificationService.instance.requestPermission();
+      if (!mounted) return;
+      setState(() => _showNotificationPrompt = false);
+      if (result == 'granted') {
+        SoundService.instance.playOrderChime();
+        showGlassToast(
+          context,
+          'dashboard.notif_enabled_toast'.tr(),
+          color: const Color(0xFF10B981),
+        );
+      } else if (result == 'denied') {
+        showGlassToast(
+          context,
+          'dashboard.notif_denied_toast'.tr(),
+          isError: true,
+        );
+      }
+    } catch (_) {}
   }
 
   @override
@@ -287,6 +326,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (_showNotificationPrompt) _buildNotificationOptInBanner(context),
                     if (showReadinessCard)
                       StoreReadinessCard(
                         profile: _businessProfile!,
@@ -325,6 +365,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (_showNotificationPrompt) _buildNotificationOptInBanner(context),
                     if (showReadinessCard)
                       StoreReadinessCard(
                         profile: _businessProfile!,
@@ -377,6 +418,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (_showNotificationPrompt) _buildNotificationOptInBanner(context),
                     if (showReadinessCard)
                       StoreReadinessCard(
                         profile: _businessProfile!,
@@ -397,6 +439,97 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
           },
         );
       },
+    );
+  }
+
+  Widget _buildNotificationOptInBanner(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = const Color(0xFF2196F3);
+    final textPrimary = isDark ? Colors.white : const Color(0xFF0F172A);
+    final textSecondary = isDark ? Colors.white70 : const Color(0xFF475569);
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: isDark
+            ? accent.withValues(alpha: 0.14)
+            : accent.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: accent.withValues(alpha: isDark ? 0.35 : 0.25),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.18),
+              shape: BoxShape.circle,
+            ),
+            child: Center(
+              child: HugeIcon(
+                icon: HugeIcons.strokeRoundedNotification02,
+                color: accent,
+                size: 18,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'dashboard.notif_banner_title'.tr(),
+                  style: TextStyle(
+                    color: textPrimary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'dashboard.notif_banner_sub'.tr(),
+                  style: TextStyle(
+                    color: textSecondary,
+                    fontSize: 11.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          ElevatedButton(
+            onPressed: _enableWebNotifications,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: accent,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            child: Text(
+              'dashboard.notif_banner_btn'.tr(),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+          ),
+          IconButton(
+            onPressed: () => setState(() => _showNotificationPrompt = false),
+            icon: HugeIcon(
+              icon: HugeIcons.strokeRoundedCancel01,
+              color: textSecondary,
+              size: 16,
+            ),
+            padding: const EdgeInsets.only(left: 4),
+            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+          ),
+        ],
+      ),
     );
   }
 

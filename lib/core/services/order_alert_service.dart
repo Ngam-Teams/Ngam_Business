@@ -163,7 +163,7 @@ class OrderAlertService {
     final total = (order['total'] as num?)?.toDouble() ?? 0.0;
     final customer = order['customer_name']?.toString() ?? 'Pelanggan';
     showWebNotification(
-     title:'Pesanan Baharu #$orderNum',
+      title: 'Pesanan Baharu $orderNum',
       body: '$customer telah membuat pesanan RM ${total.toStringAsFixed(2)}.',
       tag: 'order_$id',
       url: '/orders',

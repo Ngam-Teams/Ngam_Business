@@ -149,7 +149,12 @@
     "action_bookings": "Bookings & Appointments",
     "action_reserved": "Coming\nSoon",
     "reserved_coming_soon": "This slot is reserved for upcoming features.",
-    "export_daily_z": "Export Daily Z-Report"
+    "export_daily_z": "Export Daily Z-Report",
+    "notif_banner_title": "Enable instant order alerts",
+    "notif_banner_sub": "Get browser notifications and chime alerts when new orders or bookings arrive.",
+    "notif_banner_btn": "Enable",
+    "notif_enabled_toast": "Instant order & booking notifications enabled!",
+    "notif_denied_toast": "Browser notification permission was denied. You can enable it in browser settings."
   },
   "orders": {
     "title": "Orders",

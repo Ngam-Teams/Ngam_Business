@@ -149,7 +149,12 @@
     "action_bookings": "Tempahan & Janji Temu",
     "action_reserved": "Akan\nDatang",
     "reserved_coming_soon": "Ruang ini dikhaskan untuk ciri baharu akan datang.",
-    "export_daily_z": "Eksport Laporan Z Harian"
+    "export_daily_z": "Eksport Laporan Z Harian",
+    "notif_banner_title": "Aktifkan notifikasi pesanan segera",
+    "notif_banner_sub": "Terima pemberitahuan pelayar dan bunyi loceng apabila pesanan atau tempahan baharu masuk.",
+    "notif_banner_btn": "Aktifkan",
+    "notif_enabled_toast": "Notifikasi pesanan & tempahan segera diaktifkan!",
+    "notif_denied_toast": "Kebenaran notifikasi ditolak. Anda boleh aktifkannya semula di tetapan pelayar."
   },
   "orders": {
     "title": "Pesanan",

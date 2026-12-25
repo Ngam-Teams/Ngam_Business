@@ -297,6 +297,15 @@ class MerchantNotificationService {
     final senderId = message['sender_id']?.toString();
     if (currentUserId != null && senderId == currentUserId) return;
 
+    // Ignore messages explicitly belonging to another business
+    final msgBizId = message['business_id']?.toString();
+    if (msgBizId != null &&
+        msgBizId.isNotEmpty &&
+        _businessId != null &&
+        msgBizId != _businessId) {
+      return;
+    }
+
     final content = message['content']?.toString() ?? 'Mesej baharu';
     final senderName = message['sender_name']?.toString() ?? 'Pelanggan';
 
@@ -305,7 +314,7 @@ class MerchantNotificationService {
 
     // Show Native Browser / OS Push Notification
     showWebNotification(
-     title:'$senderName',
+      title: senderName,
       body: content,
       tag: 'msg_$id',
       url: '/merchant-inbox',
@@ -338,7 +347,7 @@ class MerchantNotificationService {
     required String source,
   }) {
     showWebNotification(
-     title:'Pesanan Baharu #$orderId',
+      title: 'Pesanan Baharu $orderId',
       body: '$customerName membuat pesanan senilai RM ${total.toStringAsFixed(2)}.',
       tag: 'order_$orderId',
       url: '/orders',
