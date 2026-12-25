@@ -3017,7 +3017,9 @@
     "address2_label": "Alamat 2 (Pilihan)",
     "address2_hint": "Apartmen, unit, atau taman",
     "postcode_label": "Poskod *",
-    "postcode_hint": "34000"
+    "postcode_hint": "34000",
+    "edit_handle": "Sunting pautan",
+    "done_edit_handle": "Selesai"
   },
   "store_readiness": {
     "manage_hours_title": "Waktu Operasi & Waktu Puncak",

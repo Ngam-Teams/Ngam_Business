@@ -3017,7 +3017,9 @@
     "address2_label": "Address 2 (Optional)",
     "address2_hint": "Apartment, unit, or neighbourhood",
     "postcode_label": "Postcode *",
-    "postcode_hint": "34000"
+    "postcode_hint": "34000",
+    "edit_handle": "Edit link",
+    "done_edit_handle": "Done"
   },
   "store_readiness": {
     "manage_hours_title": "Operating Hours & Rush Hour",

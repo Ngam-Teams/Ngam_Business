@@ -817,7 +817,16 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                       // Back Button (Circular White Button)
                       _buildCircularWhiteBtn(
                         icon: HugeIcons.strokeRoundedArrowLeft01,
-                        onTap: () => GlassNavButton.safeNavBack(context, fallbackRoute: '/business-profile'),
+                        onTap: () {
+                          if (Navigator.of(context).canPop()) {
+                            Navigator.of(context).pop();
+                          } else {
+                            GlassNavButton.safeNavBack(
+                              context,
+                              fallbackRoute: '/business-profile',
+                            );
+                          }
+                        },
                         tooltip: 'Kembali',
                       ),
                       const SizedBox(width: 10),
