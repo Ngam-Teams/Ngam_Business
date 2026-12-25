@@ -201,11 +201,11 @@ Future<T?> showGlassDropdownMenu<T>({
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(20.0),
                   child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+                    filter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
                     child: Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0B0E1A).withValues(alpha: 0.72),
+                        color: const Color(0xFF0B0E1A).withValues(alpha: 0.40),
                         borderRadius: BorderRadius.circular(20.0),
                         border: Border.all(
                           color: Colors.white.withValues(alpha: 0.20),
@@ -213,7 +213,7 @@ Future<T?> showGlassDropdownMenu<T>({
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.35),
+                            color: Colors.black.withValues(alpha: 0.30),
                             blurRadius: 24,
                             offset: const Offset(0, 10),
                           ),
@@ -228,14 +228,15 @@ Future<T?> showGlassDropdownMenu<T>({
                           final isSelected = item == selectedValue;
                           return Material(
                             color: isSelected
-                                ? const Color(0xFF2196F3).withValues(alpha: 0.18)
+                                ? Colors.white.withValues(alpha: 0.14)
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(13),
                             child: InkWell(
                               onTap: () => Navigator.of(ctx).pop(item),
                               borderRadius: BorderRadius.circular(13),
-                              hoverColor: Colors.white.withValues(alpha: 0.12),
-                              highlightColor: Colors.white.withValues(alpha: 0.14),
+                              hoverColor: Colors.white.withValues(alpha: 0.14),
+                              highlightColor: Colors.white.withValues(alpha: 0.16),
+                              splashColor: Colors.white.withValues(alpha: 0.12),
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 12,
@@ -249,9 +250,7 @@ Future<T?> showGlassDropdownMenu<T>({
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                          color: isSelected
-                                              ? const Color(0xFF38BDF8)
-                                              : Colors.white,
+                                          color: Colors.white,
                                           fontSize: 13.5,
                                           fontWeight: isSelected
                                               ? FontWeight.w700
@@ -263,7 +262,7 @@ Future<T?> showGlassDropdownMenu<T>({
                                       const SizedBox(width: 8),
                                       const HugeIcon(
                                         icon: HugeIcons.strokeRoundedTick02,
-                                        color: Color(0xFF38BDF8),
+                                        color: Colors.white,
                                         size: 15,
                                       ),
                                     ],

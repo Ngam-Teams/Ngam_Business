@@ -780,8 +780,8 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                         );
                       },
                       child: const SizedBox(
-                        width: 40,
-                        height: 48,
+                        width: 30,
+                        height: 40,
                         child: CustomPaint(
                           painter: _SolidMapPinPainter(
                             color: Color(0xFFE53935),
@@ -792,8 +792,8 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
 
                     // Ground shadow underneath pin tip
                     Container(
-                      width: 14,
-                      height: 5,
+                      width: 11,
+                      height: 4,
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.32),
                         borderRadius: BorderRadius.circular(10),
@@ -956,7 +956,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
 
             // ── 4. Map Action Controls (Floating Cleanly Above Bottom Sheet) ──
             Positioned(
-              bottom: 222 + MediaQuery.of(context).padding.bottom,
+              bottom: 202 + MediaQuery.of(context).padding.bottom,
               left: 16,
               right: 16,
               child: Row(
@@ -1198,16 +1198,16 @@ class _SolidMapPinPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
     final cx = w / 2;
-    final r = w * 0.44;
-    final cy = r + 2;
+    final r = w * 0.40;
+    final cy = r + 1.5;
 
     final path = Path()
       ..moveTo(cx, h - 1)
       ..cubicTo(
-        cx - r * 0.95,
-        cy + r * 1.05,
+        cx - r * 0.72,
+        cy + r * 1.15,
         cx - r,
-        cy + r * 0.45,
+        cy + r * 0.42,
         cx - r,
         cy,
       )
@@ -1218,16 +1218,16 @@ class _SolidMapPinPainter extends CustomPainter {
       )
       ..cubicTo(
         cx + r,
-        cy + r * 0.45,
-        cx + r * 0.95,
-        cy + r * 1.05,
+        cy + r * 0.42,
+        cx + r * 0.72,
+        cy + r * 1.15,
         cx,
         h - 1,
       )
       ..close();
 
     // Soft drop shadow
-    canvas.drawShadow(path, Colors.black.withValues(alpha: 0.45), 6.0, false);
+    canvas.drawShadow(path, Colors.black.withValues(alpha: 0.40), 5.0, false);
 
     // Solid pin body
     final fillPaint = Paint()
@@ -1235,18 +1235,18 @@ class _SolidMapPinPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
     canvas.drawPath(path, fillPaint);
 
-    // Subtle crisp white rim for contrast on dark maps
+    // Crisp thin white rim
     final borderPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.9)
+      ..color = Colors.white.withValues(alpha: 0.92)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6;
+      ..strokeWidth = 1.25;
     canvas.drawPath(path, borderPaint);
 
     // Inner solid white circle
     final dotPaint = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.fill;
-    canvas.drawCircle(Offset(cx, cy), r * 0.36, dotPaint);
+    canvas.drawCircle(Offset(cx, cy), r * 0.34, dotPaint);
   }
 
   @override
