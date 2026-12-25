@@ -229,6 +229,7 @@ class _QuickBusinessOnboardingSheetState
   String? _checkedHandle;
   bool _isEditingHandle = false;
   bool _hasCustomHandle = false;
+  bool _isDark = true;
   String _countryCode = '+60';
   String? _selectedCategory;
   String? _selectedTypeId;
@@ -238,6 +239,11 @@ class _QuickBusinessOnboardingSheetState
   double? _longitude;
   bool _isSaving = false;
   bool _isSigningOut = false;
+
+  Color get _textPrimary => _isDark ? Colors.white : const Color(0xFF1E1E1E);
+  Color get _textSecondary => _isDark ? Colors.white70 : const Color(0xFF4B5563);
+  Color get _textMuted => _isDark ? Colors.white54 : const Color(0xFF6B7280);
+  Color get _textHint => _isDark ? Colors.white30 : const Color(0xFF9CA3AF);
 
   String get _draftKey {
     final uid = AuthService().currentUser?.id?.toString() ?? 'guest';
@@ -249,7 +255,7 @@ class _QuickBusinessOnboardingSheetState
       'step': _currentStep,
       'name': _nameController.text,
       'handle': _handleController.text,
-      'hasCustomHandle': _hasCustomHandle,
+      'hasCustomHandle': _hasCustomHandle && _handleController.text.trim().isNotEmpty,
       'countryCode': _countryCode,
       'phone': _phoneController.text,
       'address1': _addressController.text,
@@ -281,7 +287,7 @@ class _QuickBusinessOnboardingSheetState
     final handle = (d['handle'] ?? '').toString();
     if (name.isNotEmpty) _nameController.text = name;
     if (handle.isNotEmpty) _handleController.text = handle;
-    _hasCustomHandle = d['hasCustomHandle'] == true;
+    _hasCustomHandle = d['hasCustomHandle'] == true && handle.trim().isNotEmpty;
     final cc = (d['countryCode'] ?? '').toString();
     if (_countryCodes.contains(cc)) _countryCode = cc;
     final phone = (d['phone'] ?? '').toString();
@@ -429,8 +435,9 @@ class _QuickBusinessOnboardingSheetState
   }
 
   void _onNameChanged() {
-    if (!_hasCustomHandle) {
-      final rawName = _nameController.text.trim();
+    final rawName = _nameController.text.trim();
+    if (!_hasCustomHandle || _handleController.text.trim().isEmpty) {
+      _hasCustomHandle = false;
       final generated = rawName.isEmpty
           ? ''
           : BusinessService.generateHandleFromName(rawName);
@@ -666,13 +673,42 @@ class _QuickBusinessOnboardingSheetState
       _goToStep(0);
       return;
     }
-    if (_selectedTypeId == null || _selectedTypeId!.isEmpty) {
+    if (!_isHandleLengthValid(rawHandle) ||
+        !_isHandleCharsValid(rawHandle) ||
+        !_isHandleDotsValid(rawHandle)) {
+      showGlassToast(context, 'quick_setup.error_handle'.tr(), isError: true);
+      _goToStep(0);
+      return;
+    }
+    if (_reservedHandles.contains(rawHandle)) {
+      showGlassToast(
+        context,
+        'quick_setup.handle_reserved_error'.tr(),
+        isError: true,
+      );
+      _goToStep(0);
+      return;
+    }
+    if (_selectedCategory == null || _selectedCategory!.isEmpty) {
       showGlassToast(context, 'quick_setup.error_type'.tr(), isError: true);
       _goToStep(1);
       return;
     }
-    if (phone.isEmpty) {
+    if (_selectedTypeId == null || _selectedTypeId!.isEmpty) {
+      showGlassToast(context, 'quick_setup.error_type'.tr(), isError: true);
+      _goToStep(2);
+      return;
+    }
+    if (normalizedDigits.length < 8) {
       showGlassToast(context, 'quick_setup.error_phone'.tr(), isError: true);
+      return;
+    }
+    if (address1.isEmpty) {
+      showGlassToast(context, 'quick_setup.error_address'.tr(), isError: true);
+      return;
+    }
+    if (postcode.length != 5) {
+      showGlassToast(context, 'quick_setup.error_postcode'.tr(), isError: true);
       return;
     }
     if (city.isEmpty || _selectedState == null || _selectedState!.isEmpty) {
@@ -690,22 +726,21 @@ class _QuickBusinessOnboardingSheetState
       final bookingMode = selectedItem?.bookingMode ?? 'none';
 
       final existingBizId = widget.profile?['id']?.toString();
-      final candidateHandle = rawHandle.isNotEmpty
-          ? rawHandle
-          : BusinessService.generateHandleFromName(name);
-      String finalHandle = candidateHandle;
-      try {
-        final available = await bizService.isHandleAvailable(
-          candidateHandle,
-          excludeBusinessId: existingBizId,
+      final finalHandle = rawHandle;
+      final available = await bizService.isHandleAvailable(
+        finalHandle,
+        excludeBusinessId: existingBizId,
+      );
+      if (!mounted) return;
+      if (!available) {
+        showGlassToast(
+          context,
+          'quick_setup.handle_taken_error'.tr(),
+          isError: true,
         );
-        if (!available) {
-          final suffix = (existingBizId != null && existingBizId.length >= 4)
-              ? existingBizId.substring(0, 4)
-              : DateTime.now().millisecondsSinceEpoch.toString().substring(9);
-          finalHandle = '$candidateHandle$suffix';
-        }
-      } catch (_) {}
+        _goToStep(0);
+        return;
+      }
 
       String bizId;
       if (existingBizId == null || existingBizId.isEmpty) {
@@ -799,7 +834,7 @@ class _QuickBusinessOnboardingSheetState
         }
       },
       child: Scaffold(
-        backgroundColor: NgamSurfaceTokens.darkScaffold,
+        backgroundColor: NgamSurfaceTokens.scaffoldBg(_isDark),
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -817,7 +852,7 @@ class _QuickBusinessOnboardingSheetState
                               width: 40,
                               height: 40,
                               decoration: NgamSurfaceTokens.cardDecoration(
-                                isDark: true,
+                                isDark: _isDark,
                                 radius: 12,
                               ),
                               alignment: Alignment.center,
@@ -833,34 +868,107 @@ class _QuickBusinessOnboardingSheetState
                                 'quick_setup.step_counter'.tr(
                                   args: ['${_currentStep + 1}', '$_totalSteps'],
                                 ),
-                                style: const TextStyle(
-                                  color: Colors.white70,
+                                style: TextStyle(
+                                  color: _textSecondary,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ),
-                            TextButton(
-                              onPressed: (_isSaving || _isSigningOut)
-                                  ? null
-                                  : _signOut,
-                              child: _isSigningOut
-                                  ? const SizedBox(
-                                      width: 14,
-                                      height: 14,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white54,
-                                      ),
-                                    )
-                                  : Text(
-                                      'settings.sign_out'.tr(),
-                                      style: const TextStyle(
-                                        color: Colors.white54,
-                                        fontSize: 12.5,
-                                        fontWeight: FontWeight.w600,
+                            // Compact Language + Theme + Sign Out Icon Controls
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Tooltip(
+                                  message: 'auth.tooltip_language'.tr(),
+                                  child: Material(
+                                    color: NgamSurfaceTokens.cardBg(_isDark),
+                                    borderRadius: BorderRadius.circular(11),
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(11),
+                                      onTap: () {
+                                        final next =
+                                            context.locale.languageCode == 'en'
+                                                ? const Locale('ms')
+                                                : const Locale('en');
+                                        context.setLocale(next);
+                                      },
+                                      child: SizedBox(
+                                        width: 36,
+                                        height: 36,
+                                        child: Center(
+                                          child: HugeIcon(
+                                            icon: HugeIcons.strokeRoundedTranslate,
+                                            color: _textSecondary,
+                                            size: 18,
+                                          ),
+                                        ),
                                       ),
                                     ),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Tooltip(
+                                  message: 'auth.tooltip_theme'.tr(),
+                                  child: Material(
+                                    color: NgamSurfaceTokens.cardBg(_isDark),
+                                    borderRadius: BorderRadius.circular(11),
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(11),
+                                      onTap: () =>
+                                          setState(() => _isDark = !_isDark),
+                                      child: SizedBox(
+                                        width: 36,
+                                        height: 36,
+                                        child: Center(
+                                          child: HugeIcon(
+                                            icon: _isDark
+                                                ? HugeIcons.strokeRoundedSun01
+                                                : HugeIcons.strokeRoundedMoon02,
+                                            color: _textSecondary,
+                                            size: 18,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Tooltip(
+                                  message: 'settings.sign_out'.tr(),
+                                  child: Material(
+                                    color: NgamSurfaceTokens.cardBg(_isDark),
+                                    borderRadius: BorderRadius.circular(11),
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(11),
+                                      onTap: (_isSaving || _isSigningOut)
+                                          ? null
+                                          : _signOut,
+                                      child: SizedBox(
+                                        width: 36,
+                                        height: 36,
+                                        child: Center(
+                                          child: _isSigningOut
+                                              ? SizedBox(
+                                                  width: 14,
+                                                  height: 14,
+                                                  child: CircularProgressIndicator(
+                                                    strokeWidth: 2,
+                                                    color: _textMuted,
+                                                  ),
+                                                )
+                                              : HugeIcon(
+                                                  icon: HugeIcons
+                                                      .strokeRoundedLogout03,
+                                                  color: _textSecondary,
+                                                  size: 18,
+                                                ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -879,7 +987,7 @@ class _QuickBusinessOnboardingSheetState
                                 decoration: BoxDecoration(
                                   color: active
                                       ? _brandBlue
-                                      : NgamSurfaceTokens.darkSubCard,
+                                      : NgamSurfaceTokens.subCardBg(_isDark),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                               ),
@@ -907,25 +1015,25 @@ class _QuickBusinessOnboardingSheetState
                   // ── Sticky Bottom Primary CTA (+ compact Previous button) ──
                   Container(
                     padding: const EdgeInsets.fromLTRB(20, 10, 20, 18),
-                    color: NgamSurfaceTokens.darkScaffold,
+                    color: NgamSurfaceTokens.scaffoldBg(_isDark),
                     child: Row(
                       children: [
                         if (_currentStep > 0) ...[
                           Material(
-                            color: NgamSurfaceTokens.darkCard,
+                            color: NgamSurfaceTokens.cardBg(_isDark),
                             borderRadius: BorderRadius.circular(16),
                             child: InkWell(
                               borderRadius: BorderRadius.circular(16),
                               onTap: _isSaving
                                   ? null
                                   : () => _goToStep(_currentStep - 1),
-                              child: const SizedBox(
+                              child: SizedBox(
                                 width: 52,
                                 height: 52,
                                 child: Center(
                                   child: HugeIcon(
                                     icon: HugeIcons.strokeRoundedArrowLeft01,
-                                    color: Colors.white,
+                                    color: _textPrimary,
                                     size: 20,
                                   ),
                                 ),
@@ -1017,8 +1125,8 @@ class _QuickBusinessOnboardingSheetState
         children: [
           Text(
             'quick_setup.step1_title'.tr(),
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: _textPrimary,
               fontSize: 24,
               fontWeight: FontWeight.w900,
               letterSpacing: -0.4,
@@ -1027,8 +1135,8 @@ class _QuickBusinessOnboardingSheetState
           const SizedBox(height: 6),
           Text(
             'quick_setup.step1_sub'.tr(),
-            style: const TextStyle(
-              color: Colors.white54,
+            style: TextStyle(
+              color: _textMuted,
               fontSize: 13.5,
               height: 1.35,
             ),
@@ -1038,7 +1146,7 @@ class _QuickBusinessOnboardingSheetState
           Container(
             padding: const EdgeInsets.all(18),
             decoration: NgamSurfaceTokens.cardDecoration(
-              isDark: true,
+              isDark: _isDark,
               radius: 22,
             ),
             child: Column(
@@ -1046,8 +1154,8 @@ class _QuickBusinessOnboardingSheetState
               children: [
                 Text(
                   'quick_setup.name_label'.tr(),
-                  style: const TextStyle(
-                    color: Colors.white70,
+                  style: TextStyle(
+                    color: _textSecondary,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -1056,17 +1164,17 @@ class _QuickBusinessOnboardingSheetState
                 TextField(
                   controller: _nameController,
                   autofocus: true,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: _textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),
                   textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(
                     hintText: 'quick_setup.name_hint'.tr(),
-                    hintStyle: const TextStyle(color: Colors.white30),
+                    hintStyle: TextStyle(color: _textHint),
                     filled: true,
-                    fillColor: NgamSurfaceTokens.darkSubCard,
+                    fillColor: NgamSurfaceTokens.subCardBg(_isDark),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide: BorderSide.none,
@@ -1080,8 +1188,8 @@ class _QuickBusinessOnboardingSheetState
                 const SizedBox(height: 18),
                 Text(
                   'quick_setup.handle_label'.tr(),
-                  style: const TextStyle(
-                    color: Colors.white70,
+                  style: TextStyle(
+                    color: _textSecondary,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -1090,7 +1198,7 @@ class _QuickBusinessOnboardingSheetState
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
                   decoration: BoxDecoration(
-                    color: NgamSurfaceTokens.darkSubCard,
+                    color: NgamSurfaceTokens.subCardBg(_isDark),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
                       color: _isEditingHandle
@@ -1103,10 +1211,10 @@ class _QuickBusinessOnboardingSheetState
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      const Text(
+                      Text(
                         'ngam.dev/',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: _textPrimary,
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                         ),
@@ -1149,7 +1257,7 @@ class _QuickBusinessOnboardingSheetState
                           decoration: InputDecoration(
                             isDense: true,
                             hintText: 'quick_setup.handle_hint'.tr(),
-                            hintStyle: const TextStyle(color: Colors.white24),
+                            hintStyle: TextStyle(color: _textHint),
                             border: InputBorder.none,
                             enabledBorder: InputBorder.none,
                             focusedBorder: InputBorder.none,
@@ -1347,8 +1455,8 @@ class _QuickBusinessOnboardingSheetState
         children: [
           Text(
             'quick_setup.step2_title'.tr(),
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: _textPrimary,
               fontSize: 22,
               fontWeight: FontWeight.w900,
               letterSpacing: -0.3,
@@ -1357,7 +1465,7 @@ class _QuickBusinessOnboardingSheetState
           const SizedBox(height: 4),
           Text(
             'quick_setup.step2_sub'.tr(),
-            style: const TextStyle(color: Colors.white54, fontSize: 13),
+            style: TextStyle(color: _textMuted, fontSize: 13),
           ),
           const SizedBox(height: 14),
 
@@ -1387,7 +1495,7 @@ class _QuickBusinessOnboardingSheetState
                     )
                   : null,
               filled: true,
-              fillColor: NgamSurfaceTokens.darkCard,
+              fillColor: NgamSurfaceTokens.cardBg(_isDark),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
                 borderSide: BorderSide.none,
@@ -1420,7 +1528,7 @@ class _QuickBusinessOnboardingSheetState
                       return Material(
                         color: hasActive
                             ? _brandGreen.withValues(alpha: 0.16)
-                            : NgamSurfaceTokens.darkCard,
+                            : NgamSurfaceTokens.cardBg(_isDark),
                         borderRadius: BorderRadius.circular(20),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(20),
@@ -1464,8 +1572,8 @@ class _QuickBusinessOnboardingSheetState
                                   'business_type.categories.$cat'.tr(),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: _textPrimary,
                                     fontSize: 14,
                                     fontWeight: FontWeight.w800,
                                     height: 1.15,
@@ -1524,8 +1632,8 @@ class _QuickBusinessOnboardingSheetState
               Expanded(
                 child: Text(
                   'business_type.categories.$cat'.tr(),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: _textPrimary,
                     fontSize: 22,
                     fontWeight: FontWeight.w900,
                     letterSpacing: -0.3,
@@ -1537,7 +1645,7 @@ class _QuickBusinessOnboardingSheetState
           const SizedBox(height: 6),
           Text(
             'quick_setup.step3_sub'.tr(),
-            style: const TextStyle(color: Colors.white54, fontSize: 13),
+            style: TextStyle(color: _textMuted, fontSize: 13),
           ),
           const SizedBox(height: 16),
           Expanded(
@@ -1559,7 +1667,7 @@ class _QuickBusinessOnboardingSheetState
     return Material(
       color: selected
           ? _brandGreen.withValues(alpha: 0.16)
-          : NgamSurfaceTokens.darkCard,
+          : NgamSurfaceTokens.cardBg(_isDark),
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
@@ -1600,8 +1708,8 @@ class _QuickBusinessOnboardingSheetState
                   children: [
                     Text(
                       item.nameKey.tr(),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: _textPrimary,
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                       ),
@@ -1648,8 +1756,8 @@ class _QuickBusinessOnboardingSheetState
         children: [
           Text(
             'quick_setup.step4_title'.tr(),
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: _textPrimary,
               fontSize: 22,
               fontWeight: FontWeight.w900,
               letterSpacing: -0.3,
@@ -1658,8 +1766,8 @@ class _QuickBusinessOnboardingSheetState
           const SizedBox(height: 6),
           Text(
             'quick_setup.step4_sub'.tr(),
-            style: const TextStyle(
-              color: Colors.white54,
+            style: TextStyle(
+              color: _textMuted,
               fontSize: 13.5,
               height: 1.35,
             ),
@@ -1669,7 +1777,7 @@ class _QuickBusinessOnboardingSheetState
           Container(
             padding: const EdgeInsets.all(18),
             decoration: NgamSurfaceTokens.cardDecoration(
-              isDark: true,
+              isDark: _isDark,
               radius: 22,
             ),
             child: Column(
@@ -1677,8 +1785,8 @@ class _QuickBusinessOnboardingSheetState
               children: [
                 Text(
                   'quick_setup.phone_label'.tr(),
-                  style: const TextStyle(
-                    color: Colors.white70,
+                  style: TextStyle(
+                    color: _textSecondary,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -1686,7 +1794,7 @@ class _QuickBusinessOnboardingSheetState
                 const SizedBox(height: 8),
                 Container(
                   decoration: BoxDecoration(
-                    color: NgamSurfaceTokens.darkSubCard,
+                    color: NgamSurfaceTokens.subCardBg(_isDark),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Row(
@@ -1721,8 +1829,8 @@ class _QuickBusinessOnboardingSheetState
                               children: [
                                 Text(
                                   _countryCode,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: _textPrimary,
                                     fontSize: 14.5,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -1761,7 +1869,7 @@ class _QuickBusinessOnboardingSheetState
                           decoration: InputDecoration(
                             isDense: true,
                             hintText: 'quick_setup.phone_hint'.tr(),
-                            hintStyle: const TextStyle(color: Colors.white30),
+                            hintStyle: TextStyle(color: _textHint),
                             border: InputBorder.none,
                             enabledBorder: InputBorder.none,
                             focusedBorder: InputBorder.none,
@@ -1780,8 +1888,8 @@ class _QuickBusinessOnboardingSheetState
 
                 Text(
                   'quick_setup.address1_label'.tr(),
-                  style: const TextStyle(
-                    color: Colors.white70,
+                  style: TextStyle(
+                    color: _textSecondary,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -1790,16 +1898,16 @@ class _QuickBusinessOnboardingSheetState
                 TextField(
                   controller: _addressController,
                   textCapitalization: TextCapitalization.words,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: _textPrimary,
                     fontSize: 14.5,
                     fontWeight: FontWeight.w600,
                   ),
                   decoration: InputDecoration(
                     hintText: 'quick_setup.address1_hint'.tr(),
-                    hintStyle: const TextStyle(color: Colors.white30),
+                    hintStyle: TextStyle(color: _textHint),
                     filled: true,
-                    fillColor: NgamSurfaceTokens.darkSubCard,
+                    fillColor: NgamSurfaceTokens.subCardBg(_isDark),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide: BorderSide.none,
@@ -1814,8 +1922,8 @@ class _QuickBusinessOnboardingSheetState
 
                 Text(
                   'quick_setup.address2_label'.tr(),
-                  style: const TextStyle(
-                    color: Colors.white70,
+                  style: TextStyle(
+                    color: _textSecondary,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -1824,16 +1932,16 @@ class _QuickBusinessOnboardingSheetState
                 TextField(
                   controller: _address2Controller,
                   textCapitalization: TextCapitalization.words,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: _textPrimary,
                     fontSize: 14.5,
                     fontWeight: FontWeight.w600,
                   ),
                   decoration: InputDecoration(
                     hintText: 'quick_setup.address2_hint'.tr(),
-                    hintStyle: const TextStyle(color: Colors.white30),
+                    hintStyle: TextStyle(color: _textHint),
                     filled: true,
-                    fillColor: NgamSurfaceTokens.darkSubCard,
+                    fillColor: NgamSurfaceTokens.subCardBg(_isDark),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide: BorderSide.none,
@@ -1848,8 +1956,8 @@ class _QuickBusinessOnboardingSheetState
 
                 Text(
                   'quick_setup.postcode_label'.tr(),
-                  style: const TextStyle(
-                    color: Colors.white70,
+                  style: TextStyle(
+                    color: _textSecondary,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -1862,16 +1970,16 @@ class _QuickBusinessOnboardingSheetState
                     FilteringTextInputFormatter.digitsOnly,
                     LengthLimitingTextInputFormatter(5),
                   ],
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: _textPrimary,
                     fontSize: 14.5,
                     fontWeight: FontWeight.w600,
                   ),
                   decoration: InputDecoration(
                     hintText: 'quick_setup.postcode_hint'.tr(),
-                    hintStyle: const TextStyle(color: Colors.white30),
+                    hintStyle: TextStyle(color: _textHint),
                     filled: true,
-                    fillColor: NgamSurfaceTokens.darkSubCard,
+                    fillColor: NgamSurfaceTokens.subCardBg(_isDark),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide: BorderSide.none,
@@ -1902,7 +2010,7 @@ class _QuickBusinessOnboardingSheetState
                           const SizedBox(height: 8),
                           Builder(
                             builder: (btnCtx) => Material(
-                              color: NgamSurfaceTokens.darkSubCard,
+                              color: NgamSurfaceTokens.subCardBg(_isDark),
                               borderRadius: BorderRadius.circular(14),
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(14),
@@ -1980,7 +2088,7 @@ class _QuickBusinessOnboardingSheetState
                           const SizedBox(height: 8),
                           Builder(
                             builder: (btnCtx) => Material(
-                              color: NgamSurfaceTokens.darkSubCard,
+                              color: NgamSurfaceTokens.subCardBg(_isDark),
                               borderRadius: BorderRadius.circular(14),
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(14),
@@ -2055,8 +2163,8 @@ class _QuickBusinessOnboardingSheetState
                 // Label above GPS Map Pin Picker Button
                 Text(
                   'quick_setup.map_pin_label'.tr(),
-                  style: const TextStyle(
-                    color: Colors.white70,
+                  style: TextStyle(
+                    color: _textSecondary,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -2067,7 +2175,7 @@ class _QuickBusinessOnboardingSheetState
                 Material(
                   color: hasPin
                       ? _brandGreen.withValues(alpha: 0.14)
-                      : NgamSurfaceTokens.darkSubCard,
+                      : NgamSurfaceTokens.subCardBg(_isDark),
                   borderRadius: BorderRadius.circular(14),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(14),

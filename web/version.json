@@ -1,6 +1,6 @@
 {
-  "version": "1.0.280",
-  "build_number": 260,
-  "released_at": "2026-12-25T05:22:00Z",
-  "changelog": "Pautan kedai kini auto-jana secara lalai dengan butang ikon Pensel (Edit) di sebelah kanan, serta simpanan draf automatik supaya tekan Kembali (app atau sistem Android) tak lagi hilang maklumat."
+  "version": "1.0.281",
+  "build_number": 261,
+  "released_at": "2026-12-25T07:41:00Z",
+  "changelog": "Baiki bug auto-jana pautan kedai apabila kosong, pengesahan ketat semua medan wajib sebelum Mula Berniaga, serta tambah ikon Bahasa, Tema (Gelap/Cerah) "changelog": "Pautan kedai kini auto-jana secara lalai dengan butang ikon Pensel (Edit) di sebelah kanan, serta simpanan draf automatik supaya tekan Kembali (app atau sistem Android) tak lagi hilang maklumat." Log Keluar di bahagian atas."
 }

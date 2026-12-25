@@ -3019,7 +3019,9 @@
     "postcode_label": "Poskod *",
     "postcode_hint": "34000",
     "edit_handle": "Sunting pautan",
-    "done_edit_handle": "Selesai"
+    "done_edit_handle": "Selesai",
+    "error_address": "Sila masukkan Alamat 1.",
+    "error_postcode": "Sila masukkan poskod 5 digit yang sah."
   },
   "store_readiness": {
     "manage_hours_title": "Waktu Operasi & Waktu Puncak",
