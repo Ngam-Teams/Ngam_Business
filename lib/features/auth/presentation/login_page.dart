@@ -414,6 +414,8 @@ class _LoginPageState extends State<LoginPage>
   }
 
   Future<void> _handleRegister() async {
+    if (_loading) return;
+    FocusScope.of(context).unfocus();
     if (!_regFormKey.currentState!.validate()) return;
     setState(() {
       _loading = true;
@@ -424,8 +426,6 @@ class _LoginPageState extends State<LoginPage>
       await AuthService().signUp(
         email: _regEmailController.text.trim(),
         password: _regPasswordController.text,
-        businessName: _regBusinessNameController.text.trim(),
-        businessTypeId: _regBusinessTypeId,
       );
 
       if (mounted) {
@@ -435,7 +435,7 @@ class _LoginPageState extends State<LoginPage>
             _regSuccess = true;
           });
         } else {
-          context.go('/home');
+          context.go('/onboarding');
         }
       }
     } catch (e) {
@@ -1548,36 +1548,7 @@ class _LoginPageState extends State<LoginPage>
                     ),
                     const SizedBox(height: 20),
 
-                    // Field 1: Business Name
-                    Text(
-                      'auth.business_name_label'.tr(),
-                      style: GoogleFonts.inter(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.0,
-                        color: textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    TextFormField(
-                      controller: _regBusinessNameController,
-                      onChanged: (_) => setState(() {}),
-                      style: GoogleFonts.inter(color: textPrimary, fontSize: 13.5),
-                      textCapitalization: TextCapitalization.words,
-                      decoration: _inputDecoration(
-                        hintText: 'auth.business_name_hint'.tr(),
-                        prefixIcon: HugeIcons.strokeRoundedStore01,
-                      ),
-                      validator: (val) =>
-                          (val == null || val.trim().isEmpty) ? 'Sila masukkan nama perniagaan' : null,
-                    ),
-                    const SizedBox(height: 14),
-
-                    // Field 1B: Business Type Selector (with smart name-based suggestions)
-                    _buildRegisterBusinessTypeField(context),
-                    const SizedBox(height: 14),
-
-                    // Field 2: Business Email Address
+                    // Field 1: Business Email Address
                     Text(
                       'auth.email_label'.tr().toUpperCase(),
                       style: GoogleFonts.inter(

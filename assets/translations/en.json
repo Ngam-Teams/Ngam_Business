@@ -2976,7 +2976,7 @@
     "back_to_categories": "All Categories",
     "suggested": "Suggested",
     "phone_label": "Phone / WhatsApp Number *",
-    "phone_hint": "e.g. 0123456789",
+    "phone_hint": "12 345 6789",
     "address_label": "Street Address / Area *",
     "address_hint": "e.g. No 12, Jalan Taman Tasik",
     "city_label": "City *",
@@ -3006,7 +3006,12 @@
     "handle_checking": "Checking link availability...",
     "handle_available": "ngam.dev/{} is available",
     "handle_taken": "ngam.dev/{} is already taken",
-    "handle_reserved_status": "ngam.dev/{} is not allowed"
+    "handle_reserved_status": "ngam.dev/{} is not allowed",
+    "map_pin_label": "Exact Map Location (Optional)",
+    "select_state_first": "Please select a state first.",
+    "city_select_hint": "Select city",
+    "city_other": "Other (Type manually)",
+    "city_custom_hint": "Enter city / town name"
   },
   "store_readiness": {
     "manage_hours_title": "Operating Hours & Rush Hour",

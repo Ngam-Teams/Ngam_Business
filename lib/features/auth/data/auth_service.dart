@@ -115,84 +115,89 @@ class AuthService {
     await _client.auth.updateUser(UserAttributes(password: newPassword));
   }
 
-  /// Sign up a new business user.
+  /// Sign up a new business user (email + password; store details are completed in /onboarding).
   Future<void> signUp({
     required String email,
     required String password,
-    required String businessName,
+    String businessName = '',
     String? businessTypeId,
   }) async {
+    final trimmedName = businessName.trim();
     final matchedType = (businessTypeId != null && businessTypeId.trim().isNotEmpty)
         ? BusinessTypeCatalog.findById(businessTypeId.trim())
         : null;
 
+    final redirectUrl = kIsWeb
+        ? Uri.base.origin
+        : 'io.supabase.ngambusiness://login-callback';
+
     final response = await _client.auth.signUp(
       email: email.trim(),
       password: password,
+      emailRedirectTo: redirectUrl,
       data: {
-        'business_name': businessName,
+        if (trimmedName.isNotEmpty) 'business_name': trimmedName,
         if (matchedType != null) 'business_type': matchedType.id,
       },
     );
-    
-    // Attempt to manually assign the tenant_admin role if RLS allows it
-    // Usually, this should be done via a secure Supabase trigger on user creation,
-    // but we can try to do it here for rapid development if policies permit.
-    if (response.user != null) {
+
+    if (response.user != null && response.session != null) {
       try {
         await _client.from('user_roles').insert({
           'user_id': response.user!.id,
           'role': 'tenant_admin',
         });
-      } catch (_) {
-        // Ignore errors; might fail due to RLS, in which case trigger must handle it
-      }
+      } catch (_) {}
 
       try {
         await _client.from('users').insert({
           'id': response.user!.id,
           'role': 'business',
-          'user_name': businessName.trim().isNotEmpty ? businessName.trim() : 'My Business',
+          'user_name': trimmedName.isNotEmpty
+              ? trimmedName
+              : email.trim().split('@').first,
           'user_email': email.trim(),
         });
       } catch (_) {}
 
-      try {
-        final dbIndustry = matchedType != null
-            ? BusinessTypeCatalog.toDbIndustry(matchedType.id)
-            : 'services';
-        final bizPayload = <String, dynamic>{
-          'owner_user_id': response.user!.id,
-          'business_name': businessName.trim().isNotEmpty ? businessName.trim() : 'My Business',
-          'business_industry': dbIndustry,
-          if (matchedType != null) ...{
-            'business_type': matchedType.id,
-            'category_group': matchedType.categoryGroup,
-            'booking_mode': matchedType.bookingMode,
-          },
-          'business_registration_number': 'PENDING-REG',
-          'status': 'active',
-          'platform_fee_percent': 2.00,
-        };
-        Map<String, dynamic>? createdBiz;
+      // Only pre-create a business row if caller explicitly provided a business name.
+      // Otherwise the mandatory 4-step /onboarding wizard creates it cleanly.
+      if (trimmedName.isNotEmpty) {
         try {
-          createdBiz = await _client.from('businesses').insert(bizPayload).select('id').maybeSingle();
-        } catch (_) {
-          final fallback = Map<String, dynamic>.from(bizPayload)
-            ..remove('business_type')
-            ..remove('category_group')
-            ..remove('booking_mode');
-          createdBiz = await _client.from('businesses').insert(fallback).select('id').maybeSingle();
-        }
-        final bizId = createdBiz?['id']?.toString();
-        if (bizId != null && bizId.isNotEmpty) {
-          await BusinessService(client: _client).initDefaultSettings(
-            bizId,
-            businessTypeId: matchedType?.id,
-          );
-        }
-      } catch (_) {
-        // Handled lazily by BusinessService.getBusinessProfile
+          final dbIndustry = matchedType != null
+              ? BusinessTypeCatalog.toDbIndustry(matchedType.id)
+              : 'services';
+          final bizPayload = <String, dynamic>{
+            'owner_user_id': response.user!.id,
+            'business_name': trimmedName,
+            'business_industry': dbIndustry,
+            if (matchedType != null) ...{
+              'business_type': matchedType.id,
+              'category_group': matchedType.categoryGroup,
+              'booking_mode': matchedType.bookingMode,
+            },
+            'business_registration_number': 'PENDING-REG',
+            'status': 'active',
+            'platform_fee_percent': 2.00,
+          };
+          Map<String, dynamic>? createdBiz;
+          try {
+            createdBiz = await _client.from('businesses').insert(bizPayload).select('id').maybeSingle();
+          } catch (_) {
+            final fallback = Map<String, dynamic>.from(bizPayload)
+              ..remove('business_type')
+              ..remove('category_group')
+              ..remove('booking_mode');
+            createdBiz = await _client.from('businesses').insert(fallback).select('id').maybeSingle();
+          }
+          final bizId = createdBiz?['id']?.toString();
+          if (bizId != null && bizId.isNotEmpty) {
+            await BusinessService(client: _client).initDefaultSettings(
+              bizId,
+              businessTypeId: matchedType?.id,
+            );
+          }
+        } catch (_) {}
       }
     }
   }

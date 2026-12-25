@@ -770,37 +770,22 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                     ),
                     const SizedBox(height: 3),
 
-                    // Red Pin with white dot in center
+                    // Crisp Solid Teardrop Pin (Grab / Google Maps Style)
                     AnimatedBuilder(
                       animation: _pulseController,
                       builder: (context, child) {
                         return Transform.translate(
-                           offset: Offset(0, -(_pulseController.value * 4)),
-                           child: child,
-                         );
+                          offset: Offset(0, -(_pulseController.value * 4)),
+                          child: child,
+                        );
                       },
-                      child: SizedBox(
-                        width: 42,
+                      child: const SizedBox(
+                        width: 40,
                         height: 48,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            const HugeIcon(icon: HugeIcons.strokeRoundedLocation01,
-                              size: 46,
-                              color: Color(0xFFE53935),
-                            ),
-                            Positioned(
-                              top: 13,
-                              child: Container(
-                                width: 9,
-                                height: 9,
-                                decoration: const BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                            ),
-                          ],
+                        child: CustomPaint(
+                          painter: _SolidMapPinPainter(
+                            color: Color(0xFFE53935),
+                          ),
                         ),
                       ),
                     ),
@@ -810,7 +795,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                       width: 14,
                       height: 5,
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.28),
+                        color: Colors.black.withValues(alpha: 0.32),
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
@@ -911,14 +896,6 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                           ),
                         ),
                       ),
-                      const SizedBox(width: 10),
-
-                      // Globe / Layers Switcher Button (Circular White Button)
-                      _buildCircularWhiteBtn(
-                        icon: HugeIcons.strokeRoundedGlobe02,
-                        onTap: _showLayerSelector,
-                        tooltip: 'Tukar Peta',
-                      ),
                     ],
                   ),
 
@@ -977,9 +954,9 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
               ),
             ),
 
-            // ── 4. Map Action Controls (Floating Above Bottom Sheet) ──
+            // ── 4. Map Action Controls (Floating Cleanly Above Bottom Sheet) ──
             Positioned(
-              bottom: 188,
+              bottom: 222 + MediaQuery.of(context).padding.bottom,
               left: 16,
               right: 16,
               child: Row(
@@ -1113,12 +1090,6 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                                     ],
                                   ),
                                 ),
-                                IconButton(
-                                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedMoreVertical, color: Colors.white60),
-                                  onPressed: _showLayerSelector,
-                                  padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                                ),
                               ],
                             ),
                           ),
@@ -1214,4 +1185,71 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
       ),
     );
   }
+}
+
+/// Crisp solid Grab / Google Maps style teardrop map pin (100% --wasm safe).
+class _SolidMapPinPainter extends CustomPainter {
+  final Color color;
+
+  const _SolidMapPinPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final cx = w / 2;
+    final r = w * 0.44;
+    final cy = r + 2;
+
+    final path = Path()
+      ..moveTo(cx, h - 1)
+      ..cubicTo(
+        cx - r * 0.95,
+        cy + r * 1.05,
+        cx - r,
+        cy + r * 0.45,
+        cx - r,
+        cy,
+      )
+      ..arcToPoint(
+        Offset(cx + r, cy),
+        radius: Radius.circular(r),
+        clockwise: true,
+      )
+      ..cubicTo(
+        cx + r,
+        cy + r * 0.45,
+        cx + r * 0.95,
+        cy + r * 1.05,
+        cx,
+        h - 1,
+      )
+      ..close();
+
+    // Soft drop shadow
+    canvas.drawShadow(path, Colors.black.withValues(alpha: 0.45), 6.0, false);
+
+    // Solid pin body
+    final fillPaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+    canvas.drawPath(path, fillPaint);
+
+    // Subtle crisp white rim for contrast on dark maps
+    final borderPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.9)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6;
+    canvas.drawPath(path, borderPaint);
+
+    // Inner solid white circle
+    final dotPaint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(Offset(cx, cy), r * 0.36, dotPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SolidMapPinPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

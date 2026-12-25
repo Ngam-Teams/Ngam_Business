@@ -7,6 +7,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../core/theme/ngam_surface_tokens.dart';
+import '../../../widgets/glass_popover_menu.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../../widgets/map_picker_screen.dart';
 import '../data/auth_service.dart';
@@ -51,6 +52,15 @@ class _QuickBusinessOnboardingSheetState
   static const int _totalSteps = 4;
   static const Color _brandBlue = Color(0xFF2196F3);
   static const Color _brandGreen = Color(0xFF10B981);
+  static const String _otherCitySentinel = '__other__';
+
+  static const List<String> _countryCodes = [
+    '+60',
+    '+65',
+    '+62',
+    '+673',
+    '+66',
+  ];
 
   static const List<String> _malaysianStates = [
     'Johor',
@@ -71,6 +81,25 @@ class _QuickBusinessOnboardingSheetState
     'W.P. Putrajaya',
   ];
 
+  static const Map<String, List<String>> _citiesByState = {
+    'Johor': ['Johor Bahru', 'Batu Pahat', 'Kluang', 'Muar', 'Pasir Gudang', 'Kulai', 'Segamat', 'Pontian', 'Kota Tinggi', 'Mersing'],
+    'Kedah': ['Alor Setar', 'Sungai Petani', 'Kulim', 'Langkawi', 'Jitra', 'Baling', 'Yan', 'Pendang'],
+    'Kelantan': ['Kota Bharu', 'Pasir Mas', 'Tanah Merah', 'Machang', 'Kuala Krai', 'Bachok', 'Tumpat', 'Gua Musang'],
+    'Melaka': ['Melaka Tengah', 'Alor Gajah', 'Jasin', 'Ayer Keroh', 'Masjid Tanah'],
+    'Negeri Sembilan': ['Seremban', 'Port Dickson', 'Nilai', 'Bahau', 'Kuala Pilah', 'Tampin', 'Rembau'],
+    'Pahang': ['Kuantan', 'Temerloh', 'Bentong', 'Cameron Highlands', 'Raub', 'Jerantut', 'Pekan', 'Mentakab'],
+    'Pulau Pinang': ['George Town', 'Butterworth', 'Bukit Mertajam', 'Bayan Lepas', 'Nibong Tebal', 'Kepala Batas', 'Balik Pulau'],
+    'Perak': ['Ipoh', 'Taiping', 'Teluk Intan', 'Seri Manjung', 'Sitiawan', 'Kuala Kangsar', 'Kampar', 'Batu Gajah', 'Tanjung Malim', 'Lumut'],
+    'Perlis': ['Kangar', 'Arau', 'Padang Besar', 'Kuala Perlis'],
+    'Sabah': ['Kota Kinabalu', 'Sandakan', 'Tawau', 'Lahad Datu', 'Keningau', 'Semporna', 'Kudat', 'Ranau'],
+    'Sarawak': ['Kuching', 'Miri', 'Sibu', 'Bintulu', 'Samarahan', 'Sri Aman', 'Sarikei', 'Limbang'],
+    'Selangor': ['Shah Alam', 'Petaling Jaya', 'Subang Jaya', 'Klang', 'Kajang', 'Puchong', 'Ampang', 'Cyberjaya', 'Rawang', 'Bangi', 'Sepang', 'Kuala Selangor'],
+    'Terengganu': ['Kuala Terengganu', 'Kemaman', 'Dungun', 'Besut', 'Marang', 'Hulu Terengganu', 'Setiu'],
+    'W.P. Kuala Lumpur': ['Kuala Lumpur', 'Cheras', 'Kepong', 'Setapak', 'Bangsar', 'Bukit Bintang', 'Mont Kiara', 'Wangsa Maju'],
+    'W.P. Labuan': ['Victoria', 'Labuan'],
+    'W.P. Putrajaya': ['Putrajaya', 'Presint 1–20'],
+  };
+
   final PageController _pageController = PageController();
   late final TextEditingController _nameController;
   late final TextEditingController _handleController;
@@ -84,12 +113,14 @@ class _QuickBusinessOnboardingSheetState
   bool _isCheckingHandle = false;
   bool? _isHandleAvailable;
   String? _checkedHandle;
+  String _countryCode = '+60';
   String? _selectedCategory;
   String? _selectedTypeId;
   String? _selectedState;
+  String? _selectedCity;
+  bool _customCityMode = false;
   double? _latitude;
   double? _longitude;
-  BusinessTypeItem? _suggestedType;
   bool _isSaving = false;
   bool _isSigningOut = false;
 
@@ -109,16 +140,32 @@ class _QuickBusinessOnboardingSheetState
         : rawHandle.toLowerCase();
     _handleController = TextEditingController(text: cleanInitHandle);
 
-    _phoneController =
-        TextEditingController(text: (p?['business_phone'] ?? '').toString());
+    String initPhone = (p?['business_phone'] ?? '').toString().trim();
+    for (final code in _countryCodes) {
+      if (initPhone.startsWith(code)) {
+        _countryCode = code;
+        initPhone = initPhone.substring(code.length).trim();
+        break;
+      }
+    }
+    _phoneController = TextEditingController(text: initPhone);
     _addressController =
         TextEditingController(text: (p?['address_line'] ?? '').toString());
-    _cityController =
-        TextEditingController(text: (p?['business_city'] ?? '').toString());
+    final initCity = (p?['business_city'] ?? '').toString().trim();
+    _cityController = TextEditingController(text: initCity);
 
     final st = (p?['state'] ?? '').toString().trim();
     if (_malaysianStates.contains(st)) {
       _selectedState = st;
+      final stateCities = _citiesByState[st] ?? const [];
+      if (initCity.isNotEmpty) {
+        if (stateCities.contains(initCity)) {
+          _selectedCity = initCity;
+        } else {
+          _selectedCity = _otherCitySentinel;
+          _customCityMode = true;
+        }
+      }
     }
     _latitude = (p?['latitude'] as num?)?.toDouble();
     _longitude = (p?['longitude'] as num?)?.toDouble();
@@ -159,18 +206,7 @@ class _QuickBusinessOnboardingSheetState
   }
 
   void _onNameChanged() {
-    final text = _nameController.text.trim();
-    BusinessTypeItem? suggestion;
-    if (text.length >= 3) {
-      final ranked = BusinessTypeCatalog.searchRanked(text);
-      if (ranked.isNotEmpty &&
-          ranked.length < BusinessTypeCatalog.allTypes.length) {
-        suggestion = ranked.first;
-      }
-    }
-    if (mounted) {
-      setState(() => _suggestedType = suggestion);
-    }
+    if (mounted) setState(() {});
   }
 
   void _goToStep(int step) {
@@ -366,9 +402,17 @@ class _QuickBusinessOnboardingSheetState
         .trim()
         .toLowerCase()
         .replaceAll('@', '');
-    final phone = _phoneController.text.trim();
+    final rawPhoneDigits =
+        _phoneController.text.trim().replaceAll(RegExp(r'[^0-9]'), '');
+    final normalizedDigits = rawPhoneDigits.startsWith('0')
+        ? rawPhoneDigits.substring(1)
+        : rawPhoneDigits;
+    final phone =
+        normalizedDigits.isEmpty ? '' : '$_countryCode$normalizedDigits';
     final address = _addressController.text.trim();
-    final city = _cityController.text.trim();
+    final city = _customCityMode
+        ? _cityController.text.trim()
+        : (_selectedCity ?? _cityController.text.trim());
 
     if (name.isEmpty) {
       showGlassToast(context, 'quick_setup.error_name'.tr(), isError: true);
@@ -519,41 +563,20 @@ class _QuickBusinessOnboardingSheetState
                       children: [
                         Row(
                           children: [
-                            if (_currentStep > 0)
-                              Material(
-                                color: NgamSurfaceTokens.darkCard,
-                                borderRadius: BorderRadius.circular(12),
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(12),
-                                  onTap: () => _goToStep(_currentStep - 1),
-                                  child: const SizedBox(
-                                    width: 40,
-                                    height: 40,
-                                    child: Center(
-                                      child: HugeIcon(
-                                        icon: HugeIcons.strokeRoundedArrowLeft01,
-                                        color: Colors.white,
-                                        size: 20,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              )
-                            else
-                              Container(
-                                width: 40,
-                                height: 40,
-                                decoration: NgamSurfaceTokens.cardDecoration(
-                                  isDark: true,
-                                  radius: 12,
-                                ),
-                                alignment: Alignment.center,
-                                child: const HugeIcon(
-                                  icon: HugeIcons.strokeRoundedStore01,
-                                  color: Color(0xFF38BDF8),
-                                  size: 20,
-                                ),
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: NgamSurfaceTokens.cardDecoration(
+                                isDark: true,
+                                radius: 12,
                               ),
+                              alignment: Alignment.center,
+                              child: const HugeIcon(
+                                icon: HugeIcons.strokeRoundedStore01,
+                                color: Color(0xFF38BDF8),
+                                size: 20,
+                              ),
+                            ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
@@ -631,44 +654,73 @@ class _QuickBusinessOnboardingSheetState
                     ),
                   ),
 
-                  // ── Sticky Bottom Primary CTA ────────────────────────
+                  // ── Sticky Bottom Primary CTA (+ compact Previous button) ──
                   Container(
                     padding: const EdgeInsets.fromLTRB(20, 10, 20, 18),
                     color: NgamSurfaceTokens.darkScaffold,
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: ElevatedButton(
-                        onPressed: _isSaving ? null : _handleNext,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _currentStep == _totalSteps - 1
-                              ? _brandGreen
-                              : _brandBlue,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
+                    child: Row(
+                      children: [
+                        if (_currentStep > 0) ...[
+                          Material(
+                            color: NgamSurfaceTokens.darkCard,
                             borderRadius: BorderRadius.circular(16),
-                          ),
-                        ),
-                        child: _isSaving
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : Text(
-                                _currentStep == _totalSteps - 1
-                                    ? 'quick_setup.save_btn'.tr()
-                                    : 'quick_setup.next_btn'.tr(),
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w800,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(16),
+                              onTap: _isSaving
+                                  ? null
+                                  : () => _goToStep(_currentStep - 1),
+                              child: const SizedBox(
+                                width: 52,
+                                height: 52,
+                                child: Center(
+                                  child: HugeIcon(
+                                    icon: HugeIcons.strokeRoundedArrowLeft01,
+                                    color: Colors.white,
+                                    size: 20,
+                                  ),
                                 ),
                               ),
-                      ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                        ],
+                        Expanded(
+                          child: SizedBox(
+                            height: 52,
+                            child: ElevatedButton(
+                              onPressed: _isSaving ? null : _handleNext,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: _currentStep == _totalSteps - 1
+                                    ? _brandGreen
+                                    : _brandBlue,
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                              ),
+                              child: _isSaving
+                                  ? const SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : Text(
+                                      _currentStep == _totalSteps - 1
+                                          ? 'quick_setup.save_btn'.tr()
+                                          : 'quick_setup.next_btn'.tr(),
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -818,16 +870,20 @@ class _QuickBusinessOnboardingSheetState
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const HugeIcon(
+                            HugeIcon(
                               icon: HugeIcons.strokeRoundedSparkles,
-                              color: Color(0xFF38BDF8),
+                              color: _nameController.text.trim().isNotEmpty
+                                  ? Colors.white
+                                  : Colors.white38,
                               size: 13,
                             ),
                             const SizedBox(width: 4),
                             Text(
                               'quick_setup.handle_auto_generate'.tr(),
-                              style: const TextStyle(
-                                color: Color(0xFF38BDF8),
+                              style: TextStyle(
+                                color: _nameController.text.trim().isNotEmpty
+                                    ? Colors.white
+                                    : Colors.white38,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -1039,49 +1095,6 @@ class _QuickBusinessOnboardingSheetState
                   ),
                   label: 'quick_setup.handle_rule_dots'.tr(),
                 ),
-                if (_suggestedType != null) ...[
-                  const SizedBox(height: 14),
-                  GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        _selectedCategory = _suggestedType!.categoryGroup;
-                        _selectedTypeId = _suggestedType!.id;
-                      });
-                      _goToStep(3);
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _brandGreen.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const HugeIcon(
-                            icon: HugeIcons.strokeRoundedSparkles,
-                            color: Color(0xFF34D399),
-                            size: 16,
-                          ),
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Text(
-                              '${'quick_setup.suggested'.tr()}: ${_suggestedType!.nameKey.tr()}',
-                              style: const TextStyle(
-                                color: Color(0xFF34D399),
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
               ],
             ),
           ),
@@ -1267,7 +1280,7 @@ class _QuickBusinessOnboardingSheetState
                         itemCount: searchMatches.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 10),
                         itemBuilder: (_, idx) =>
-                            _buildTypeCard(searchMatches[idx], jumpToStep4: true),
+                            _buildTypeCard(searchMatches[idx]),
                       ),
           ),
         ],
@@ -1458,35 +1471,96 @@ class _QuickBusinessOnboardingSheetState
                   ),
                 ),
                 const SizedBox(height: 8),
-                TextField(
-                  controller: _phoneController,
-                  keyboardType: TextInputType.phone,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
+                Container(
+                  decoration: BoxDecoration(
+                    color: NgamSurfaceTokens.darkSubCard,
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                  decoration: InputDecoration(
-                    hintText: 'quick_setup.phone_hint'.tr(),
-                    hintStyle: const TextStyle(color: Colors.white30),
-                    prefixIcon: const Padding(
-                      padding: EdgeInsets.all(12),
-                      child: HugeIcon(
-                        icon: HugeIcons.strokeRoundedCall,
-                        color: Colors.white54,
-                        size: 18,
+                  child: Row(
+                    children: [
+                      Builder(
+                        builder: (btnCtx) => InkWell(
+                          borderRadius: const BorderRadius.horizontal(
+                            left: Radius.circular(14),
+                          ),
+                          onTap: () async {
+                            FocusScope.of(context).unfocus();
+                            final picked = await showGlassDropdownMenu<String>(
+                              context: context,
+                              anchorContext: btnCtx,
+                              items: _countryCodes,
+                              labelBuilder: (c) => c,
+                              selectedValue: _countryCode,
+                              menuWidth: 112,
+                              maxHeight: 220,
+                            );
+                            if (picked != null && mounted) {
+                              setState(() => _countryCode = picked);
+                            }
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 14,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  _countryCode,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                const HugeIcon(
+                                  icon: HugeIcons.strokeRoundedArrowDown01,
+                                  color: Colors.white54,
+                                  size: 14,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                    filled: true,
-                    fillColor: NgamSurfaceTokens.darkSubCard,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide.none,
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 14,
-                    ),
+                      Container(
+                        width: 1,
+                        height: 22,
+                        color: Colors.white12,
+                      ),
+                      Expanded(
+                        child: TextField(
+                          controller: _phoneController,
+                          keyboardType: TextInputType.phone,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.allow(
+                              RegExp(r'[0-9\s-]'),
+                            ),
+                            LengthLimitingTextInputFormatter(15),
+                          ],
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          decoration: InputDecoration(
+                            isDense: true,
+                            hintText: 'quick_setup.phone_hint'.tr(),
+                            hintStyle: const TextStyle(color: Colors.white30),
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            filled: false,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 14,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -1527,46 +1601,7 @@ class _QuickBusinessOnboardingSheetState
 
                 Row(
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'quick_setup.city_label'.tr(),
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          TextField(
-                            controller: _cityController,
-                            textCapitalization: TextCapitalization.words,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            decoration: InputDecoration(
-                              hintText: 'quick_setup.city_hint'.tr(),
-                              hintStyle: const TextStyle(color: Colors.white30),
-                              filled: true,
-                              fillColor: NgamSurfaceTokens.darkSubCard,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(14),
-                                borderSide: BorderSide.none,
-                              ),
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 14,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 12),
+                    // State Liquid Glass Dropdown
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1580,52 +1615,216 @@ class _QuickBusinessOnboardingSheetState
                             ),
                           ),
                           const SizedBox(height: 8),
-                          DropdownButtonFormField<String>(
-                            isExpanded: true,
-                            initialValue: _selectedState,
-                            dropdownColor: NgamSurfaceTokens.darkCard,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            decoration: InputDecoration(
-                              hintText: 'quick_setup.state_hint'.tr(),
-                              hintStyle: const TextStyle(
-                                color: Colors.white30,
-                                fontSize: 13.5,
-                              ),
-                              filled: true,
-                              fillColor: NgamSurfaceTokens.darkSubCard,
-                              border: OutlineInputBorder(
+                          Builder(
+                            builder: (btnCtx) => Material(
+                              color: NgamSurfaceTokens.darkSubCard,
+                              borderRadius: BorderRadius.circular(14),
+                              child: InkWell(
                                 borderRadius: BorderRadius.circular(14),
-                                borderSide: BorderSide.none,
-                              ),
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 13,
+                                onTap: () async {
+                                  FocusScope.of(context).unfocus();
+                                  final picked =
+                                      await showGlassDropdownMenu<String>(
+                                    context: context,
+                                    anchorContext: btnCtx,
+                                    items: _malaysianStates,
+                                    labelBuilder: (s) => s,
+                                    selectedValue: _selectedState,
+                                    maxHeight: 250,
+                                  );
+                                  if (picked != null && mounted) {
+                                    setState(() {
+                                      if (_selectedState != picked) {
+                                        _selectedState = picked;
+                                        _selectedCity = null;
+                                        _customCityMode = false;
+                                        _cityController.clear();
+                                      }
+                                    });
+                                  }
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 14,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          _selectedState ??
+                                              'quick_setup.state_hint'.tr(),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            color: _selectedState != null
+                                                ? Colors.white
+                                                : Colors.white30,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      const HugeIcon(
+                                        icon: HugeIcons.strokeRoundedArrowDown01,
+                                        color: Colors.white54,
+                                        size: 16,
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
                             ),
-                            items: _malaysianStates
-                                .map(
-                                  (s) => DropdownMenuItem<String>(
-                                    value: s,
-                                    child: Text(
-                                      s,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    // City Liquid Glass Dropdown
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'quick_setup.city_label'.tr(),
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Builder(
+                            builder: (btnCtx) => Material(
+                              color: NgamSurfaceTokens.darkSubCard,
+                              borderRadius: BorderRadius.circular(14),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(14),
+                                onTap: () async {
+                                  FocusScope.of(context).unfocus();
+                                  if (_selectedState == null) {
+                                    showGlassToast(
+                                      context,
+                                      'quick_setup.select_state_first'.tr(),
+                                      isError: true,
+                                    );
+                                    return;
+                                  }
+                                  final stateCities =
+                                      _citiesByState[_selectedState] ??
+                                          const <String>[];
+                                  final options = [
+                                    ...stateCities,
+                                    _otherCitySentinel,
+                                  ];
+                                  final picked =
+                                      await showGlassDropdownMenu<String>(
+                                    context: context,
+                                    anchorContext: btnCtx,
+                                    items: options,
+                                    labelBuilder: (c) => c == _otherCitySentinel
+                                        ? 'quick_setup.city_other'.tr()
+                                        : c,
+                                    selectedValue: _selectedCity,
+                                    maxHeight: 250,
+                                  );
+                                  if (picked != null && mounted) {
+                                    setState(() {
+                                      _selectedCity = picked;
+                                      if (picked == _otherCitySentinel) {
+                                        _customCityMode = true;
+                                        _cityController.clear();
+                                      } else {
+                                        _customCityMode = false;
+                                        _cityController.text = picked;
+                                      }
+                                    });
+                                  }
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 14,
                                   ),
-                                )
-                                .toList(),
-                            onChanged: (val) =>
-                                setState(() => _selectedState = val),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          _selectedCity == null
+                                              ? 'quick_setup.city_select_hint'
+                                                  .tr()
+                                              : (_selectedCity ==
+                                                      _otherCitySentinel
+                                                  ? 'quick_setup.city_other'
+                                                      .tr()
+                                                  : _selectedCity!),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            color: _selectedCity != null
+                                                ? Colors.white
+                                                : Colors.white30,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      const HugeIcon(
+                                        icon: HugeIcons.strokeRoundedArrowDown01,
+                                        color: Colors.white54,
+                                        size: 16,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
                         ],
                       ),
                     ),
                   ],
                 ),
+                if (_customCityMode) ...[
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _cityController,
+                    textCapitalization: TextCapitalization.words,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'quick_setup.city_custom_hint'.tr(),
+                      hintStyle: const TextStyle(color: Colors.white30),
+                      filled: true,
+                      fillColor: NgamSurfaceTokens.darkSubCard,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide.none,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 14,
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 16),
+
+                // Label above GPS Map Pin Picker Button
+                Text(
+                  'quick_setup.map_pin_label'.tr(),
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
 
                 // Optional Map Pin Picker Button
                 Material(

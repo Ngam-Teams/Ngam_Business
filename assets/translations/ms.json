@@ -2976,7 +2976,7 @@
     "back_to_categories": "Semua Kategori",
     "suggested": "Cadangan",
     "phone_label": "No. Telefon / WhatsApp *",
-    "phone_hint": "cth: 0123456789",
+    "phone_hint": "12 345 6789",
     "address_label": "Alamat Jalan / Kawasan *",
     "address_hint": "cth: No 12, Jalan Taman Tasik",
     "city_label": "Bandar *",
@@ -3006,7 +3006,12 @@
     "handle_checking": "Menyemak ketersediaan pautan...",
     "handle_available": "ngam.dev/{} tersedia",
     "handle_taken": "ngam.dev/{} sudah digunakan",
-    "handle_reserved_status": "ngam.dev/{} tidak dibenarkan"
+    "handle_reserved_status": "ngam.dev/{} tidak dibenarkan",
+    "map_pin_label": "Lokasi Tepat di Peta (Pilihan)",
+    "select_state_first": "Sila pilih negeri dahulu.",
+    "city_select_hint": "Pilih bandar",
+    "city_other": "Lain-lain (Taip sendiri)",
+    "city_custom_hint": "Masukkan nama bandar / pekan"
   },
   "store_readiness": {
     "manage_hours_title": "Waktu Operasi & Waktu Puncak",

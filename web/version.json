@@ -1,6 +1,6 @@
 {
-  "version": "1.0.274",
-  "build_number": 254,
-  "released_at": "2026-12-24T11:59:00Z",
-  "changelog": "Baiki bug skrin hitam selepas papan kekunci ditutup di Android Chrome, semakan ketersediaan pautan kedai secara automatik (min 6 aksara, hijau/merah) "changelog": "Pautan kedai onboarding kini mula kosong, butang Jana Automatik berfungsi penuh, prefix ngam.dev/ rapat 0px "changelog": "Buang medan SSM (sudah dalam eKYC), butang Jana Automatik "changelog": "Light Mode baharu: kelabu cerah neutral yang lebih lembut di mata." jarak kemas ngam.dev/ pada onboarding, baiki saiz ikon reset password "changelog": "Light Mode baharu: kelabu cerah neutral yang lebih lembut di mata." lancarkan lupa kata laluan." tambah butang salin pautan penuh." kemas kini hint Kedai Saya / kedaisaya."
+  "version": "1.0.275",
+  "build_number": 255,
+  "released_at": "2026-12-25T03:39:00Z",
+  "changelog": "Daftar emel ringkas (sahkan emel -> terus ke onboarding), format kod negara +60, dropdown glassmorphism Negeri/Bandar, butang Kembali di bawah, pin peta solid baharu "changelog": "Baiki bug skrin hitam selepas papan kekunci ditutup di Android Chrome, semakan ketersediaan pautan kedai secara automatik (min 6 aksara, hijau/merah) "changelog": "Pautan kedai onboarding kini mula kosong, butang Jana Automatik berfungsi penuh, prefix ngam.dev/ rapat 0px "changelog": "Buang medan SSM (sudah dalam eKYC), butang Jana Automatik "changelog": "Light Mode baharu: kelabu cerah neutral yang lebih lembut di mata." jarak kemas ngam.dev/ pada onboarding, baiki saiz ikon reset password "changelog": "Light Mode baharu: kelabu cerah neutral yang lebih lembut di mata." lancarkan lupa kata laluan." tambah butang salin pautan penuh." kemas kini hint Kedai Saya / kedaisaya." baiki tindihan bottom sheet peta."
 }
