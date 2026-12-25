@@ -1,6 +1,6 @@
 {
-  "version": "1.0.278",
-  "build_number": 258,
-  "released_at": "2026-12-25T05:08:00Z",
+  "version": "1.0.279",
+  "build_number": 259,
+  "released_at": "2026-12-25T05:09:00Z",
   "changelog": "Senarai penuh semua bandar/daerah Malaysia setiap negeri (tanpa pilihan taip sendiri), kod negara MY/SG/ID/TH, tambah Alamat 1, Alamat 2 "changelog": "Halusi gap NgamMaps/GPS, padanan 1:1 popup dropdown glassmorphism 3-titik Ngam (highlight putih frosted), pin peta lebih langsing "changelog": "Daftar emel ringkas (sahkan emel -> terus ke onboarding), format kod negara +60, dropdown glassmorphism Negeri/Bandar, butang Kembali di bawah, pin peta solid baharu "changelog": "Baiki bug skrin hitam selepas papan kekunci ditutup di Android Chrome, semakan ketersediaan pautan kedai secara automatik (min 6 aksara, hijau/merah) "changelog": "Pautan kedai onboarding kini mula kosong, butang Jana Automatik berfungsi penuh, prefix ngam.dev/ rapat 0px "changelog": "Buang medan SSM (sudah dalam eKYC), butang Jana Automatik "changelog": "Light Mode baharu: kelabu cerah neutral yang lebih lembut di mata." jarak kemas ngam.dev/ pada onboarding, baiki saiz ikon reset password "changelog": "Light Mode baharu: kelabu cerah neutral yang lebih lembut di mata." lancarkan lupa kata laluan." tambah butang salin pautan penuh." kemas kini hint Kedai Saya / kedaisaya." baiki tindihan bottom sheet peta." kad kategori 2 baris tanpa teks bilangan jenis." Poskod, serta auto-sync pintar pautan kedai bila nama ditukar."
 }

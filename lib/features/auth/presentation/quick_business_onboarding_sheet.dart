@@ -526,10 +526,13 @@ class _QuickBusinessOnboardingSheetState
         : rawPhoneDigits;
     final phone =
         normalizedDigits.isEmpty ? '' : '$_countryCode$normalizedDigits';
-    final address = _addressController.text.trim();
-    final city = _customCityMode
-        ? _cityController.text.trim()
-        : (_selectedCity ?? _cityController.text.trim());
+    final address1 = _addressController.text.trim();
+    final address2 = _address2Controller.text.trim();
+    final address = address2.isNotEmpty
+        ? (address1.isNotEmpty ? '$address1, $address2' : address2)
+        : address1;
+    final postcode = _postcodeController.text.trim();
+    final city = (_selectedCity ?? '').trim();
 
     if (name.isEmpty) {
       showGlassToast(context, 'quick_setup.error_name'.tr(), isError: true);
@@ -604,6 +607,7 @@ class _QuickBusinessOnboardingSheetState
         'booking_mode': bookingMode,
         'business_phone': phone,
         'address_line': address,
+        if (postcode.isNotEmpty) 'postcode': postcode,
         'business_city': city,
         'state': _selectedState!,
         if (_latitude != null) 'latitude': _latitude,
