@@ -162,7 +162,7 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF242424),
+        backgroundColor: const Color(0xFF303030),
         title: Text('Delete ${product.isService ? 'Service' : 'Product'}', style: const TextStyle(color: Colors.white)),
         content: Text('Are you sure you want to delete "${product.name}"?', style: const TextStyle(color: Colors.white70)),
         actions: [
@@ -1418,7 +1418,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
           child: Container(
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
-              color: const Color(0xFF181818).withValues(alpha: 0.96),
+              color: const Color(0xFF1E1E1E).withValues(alpha: 0.96),
               border: Border(
                 top: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
               ),

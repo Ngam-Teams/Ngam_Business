@@ -218,7 +218,7 @@ class NgamBusinessApp extends StatelessWidget {
         cardTheme: CardThemeData(
           elevation: 0,
           shadowColor: Colors.transparent,
-          color: const Color(0xFF181818),
+          color: const Color(0xFF1E1E1E),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22),
           ),

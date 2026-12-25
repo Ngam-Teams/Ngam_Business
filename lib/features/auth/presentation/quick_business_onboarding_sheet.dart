@@ -1098,7 +1098,7 @@ class _QuickBusinessOnboardingSheetState
           icon: passed
               ? HugeIcons.strokeRoundedCheckmarkCircle02
               : HugeIcons.strokeRoundedCircle,
-          color: passed ? _brandGreen : Colors.white30,
+          color: passed ? _brandGreen : _textHint,
           size: 15,
         ),
         const SizedBox(width: 8),
@@ -1106,7 +1106,7 @@ class _QuickBusinessOnboardingSheetState
           child: Text(
             label,
             style: TextStyle(
-              color: passed ? Colors.white70 : Colors.white38,
+              color: passed ? _textSecondary : _textMuted,
               fontSize: 12,
               fontWeight: passed ? FontWeight.w600 : FontWeight.w500,
             ),
@@ -1306,7 +1306,7 @@ class _QuickBusinessOnboardingSheetState
                               : HugeIcons.strokeRoundedPencilEdit02,
                           color: _isEditingHandle
                               ? _brandGreen
-                              : Colors.white70,
+                              : _textSecondary,
                           size: 18,
                         ),
                       ),
@@ -1352,19 +1352,19 @@ class _QuickBusinessOnboardingSheetState
                         padding: const EdgeInsets.only(top: 10),
                         child: Row(
                           children: [
-                            const SizedBox(
+                            SizedBox(
                               width: 13,
                               height: 13,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Colors.white54,
+                                color: _textMuted,
                               ),
                             ),
                             const SizedBox(width: 8),
                             Text(
                               'quick_setup.handle_checking'.tr(),
-                              style: const TextStyle(
-                                color: Colors.white54,
+                              style: TextStyle(
+                                color: _textMuted,
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -1472,24 +1472,24 @@ class _QuickBusinessOnboardingSheetState
           // Search Bar (Graphite Neutral, 0% border)
           TextField(
             controller: _searchController,
-            style: const TextStyle(color: Colors.white, fontSize: 14),
+            style: TextStyle(color: _textPrimary, fontSize: 14),
             decoration: InputDecoration(
               hintText: 'quick_setup.search_hint'.tr(),
-              hintStyle: const TextStyle(color: Colors.white38),
-              prefixIcon: const Padding(
-                padding: EdgeInsets.all(12),
+              hintStyle: TextStyle(color: _textHint),
+              prefixIcon: Padding(
+                padding: const EdgeInsets.all(12),
                 child: HugeIcon(
                   icon: HugeIcons.strokeRoundedSearch01,
-                  color: Colors.white38,
+                  color: _textMuted,
                   size: 18,
                 ),
               ),
               suffixIcon: query.isNotEmpty
                   ? IconButton(
                       onPressed: () => _searchController.clear(),
-                      icon: const HugeIcon(
+                      icon: HugeIcon(
                         icon: HugeIcons.strokeRoundedCancel01,
-                        color: Colors.white54,
+                        color: _textMuted,
                         size: 16,
                       ),
                     )
@@ -1563,7 +1563,7 @@ class _QuickBusinessOnboardingSheetState
                                           : HugeIcons.strokeRoundedArrowRight01,
                                       color: hasActive
                                           ? _brandGreen
-                                          : Colors.white.withValues(alpha: 0.35),
+                                          : _textHint,
                                       size: 18,
                                     ),
                                   ],
@@ -1590,8 +1590,8 @@ class _QuickBusinessOnboardingSheetState
                     ? Center(
                         child: Text(
                           'business_type.no_results_title'.tr(),
-                          style: const TextStyle(
-                            color: Colors.white54,
+                          style: TextStyle(
+                            color: _textMuted,
                             fontSize: 13.5,
                           ),
                         ),
@@ -1719,8 +1719,8 @@ class _QuickBusinessOnboardingSheetState
                       item.descKey.tr(),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white54,
+                      style: TextStyle(
+                        color: _textMuted,
                         fontSize: 12,
                         height: 1.3,
                       ),
@@ -1733,7 +1733,7 @@ class _QuickBusinessOnboardingSheetState
                 icon: selected
                     ? HugeIcons.strokeRoundedCheckmarkCircle02
                     : HugeIcons.strokeRoundedCircle,
-                color: selected ? _brandGreen : Colors.white24,
+                color: selected ? _brandGreen : _textHint,
                 size: 22,
               ),
             ],
@@ -1836,9 +1836,9 @@ class _QuickBusinessOnboardingSheetState
                                   ),
                                 ),
                                 const SizedBox(width: 4),
-                                const HugeIcon(
+                                HugeIcon(
                                   icon: HugeIcons.strokeRoundedArrowDown01,
-                                  color: Colors.white54,
+                                  color: _textMuted,
                                   size: 14,
                                 ),
                               ],
@@ -1849,7 +1849,7 @@ class _QuickBusinessOnboardingSheetState
                       Container(
                         width: 1,
                         height: 22,
-                        color: Colors.white12,
+                        color: NgamSurfaceTokens.divider(_isDark),
                       ),
                       Expanded(
                         child: TextField(
@@ -1861,8 +1861,8 @@ class _QuickBusinessOnboardingSheetState
                             ),
                             LengthLimitingTextInputFormatter(15),
                           ],
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: _textPrimary,
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
                           ),
@@ -2001,8 +2001,8 @@ class _QuickBusinessOnboardingSheetState
                         children: [
                           Text(
                             'quick_setup.state_label'.tr(),
-                            style: const TextStyle(
-                              color: Colors.white70,
+                            style: TextStyle(
+                              color: _textSecondary,
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
                             ),
@@ -2049,17 +2049,17 @@ class _QuickBusinessOnboardingSheetState
                                           overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
                                             color: _selectedState != null
-                                                ? Colors.white
-                                                : Colors.white30,
+                                                ? _textPrimary
+                                                : _textHint,
                                             fontSize: 14,
                                             fontWeight: FontWeight.w600,
                                           ),
                                         ),
                                       ),
                                       const SizedBox(width: 6),
-                                      const HugeIcon(
+                                      HugeIcon(
                                         icon: HugeIcons.strokeRoundedArrowDown01,
-                                        color: Colors.white54,
+                                        color: _textMuted,
                                         size: 16,
                                       ),
                                     ],
@@ -2079,8 +2079,8 @@ class _QuickBusinessOnboardingSheetState
                         children: [
                           Text(
                             'quick_setup.city_label'.tr(),
-                            style: const TextStyle(
-                              color: Colors.white70,
+                            style: TextStyle(
+                              color: _textSecondary,
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
                             ),
@@ -2134,17 +2134,17 @@ class _QuickBusinessOnboardingSheetState
                                           overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
                                             color: _selectedCity != null
-                                                ? Colors.white
-                                                : Colors.white30,
+                                                ? _textPrimary
+                                                : _textHint,
                                             fontSize: 14,
                                             fontWeight: FontWeight.w600,
                                           ),
                                         ),
                                       ),
                                       const SizedBox(width: 6),
-                                      const HugeIcon(
+                                      HugeIcon(
                                         icon: HugeIcons.strokeRoundedArrowDown01,
-                                        color: Colors.white54,
+                                        color: _textMuted,
                                         size: 16,
                                       ),
                                     ],
@@ -2208,15 +2208,15 @@ class _QuickBusinessOnboardingSheetState
                               style: TextStyle(
                                 color: hasPin
                                     ? const Color(0xFF34D399)
-                                    : Colors.white,
+                                    : _textPrimary,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
-                          const HugeIcon(
+                          HugeIcon(
                             icon: HugeIcons.strokeRoundedArrowRight01,
-                            color: Colors.white38,
+                            color: _textMuted,
                             size: 16,
                           ),
                         ],

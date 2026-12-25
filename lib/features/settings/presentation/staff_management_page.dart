@@ -331,7 +331,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF181818),
+        backgroundColor: const Color(0xFF1E1E1E),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text('staff.remove_staff'.tr(), style: const TextStyle(color: Colors.white)),
         content: Text(
@@ -497,7 +497,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF181818),
+        backgroundColor: const Color(0xFF1E1E1E),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text('common.confirm'.tr(), style: const TextStyle(color: Colors.white)),
         content: Text(
@@ -1836,7 +1836,7 @@ class _InviteStaffSheetState extends State<_InviteStaffSheet> {
           child: Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: const Color(0xFF181818).withValues(alpha: 0.95),
+              color: const Color(0xFF1E1E1E).withValues(alpha: 0.95),
               border: Border(
                 top: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
               ),
@@ -2138,7 +2138,7 @@ class _EditStaffSheetState extends State<_EditStaffSheet> {
           child: Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: const Color(0xFF181818).withValues(alpha: 0.95),
+              color: const Color(0xFF1E1E1E).withValues(alpha: 0.95),
               border: Border(
                 top: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
               ),
@@ -2404,7 +2404,7 @@ class _AddAnnouncementSheetState extends State<_AddAnnouncementSheet> {
           child: Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: const Color(0xFF181818).withValues(alpha: 0.95),
+              color: const Color(0xFF1E1E1E).withValues(alpha: 0.95),
               border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.1))),
             ),
             child: Form(

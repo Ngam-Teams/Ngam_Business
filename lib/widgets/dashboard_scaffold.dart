@@ -990,7 +990,7 @@ class _StoreAvatar extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: const Color(0xFF181818),
+        color: const Color(0xFF1E1E1E),
         border: Border.all(
           color: Colors.white.withValues(alpha: 0.16),
           width: 1.2,
@@ -1059,7 +1059,7 @@ class _StoreAvatar extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [
             Color(0xFF2A2B3D),
-            Color(0xFF181818),
+            Color(0xFF1E1E1E),
           ],
         ),
       ),
