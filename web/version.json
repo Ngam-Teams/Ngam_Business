@@ -1,6 +1,6 @@
 {
-  "version": "1.0.282",
-  "build_number": 262,
-  "released_at": "2026-12-25T12:08:00Z",
+  "version": "1.0.283",
+  "build_number": 263,
+  "released_at": "2026-12-25T12:10:00Z",
   "changelog": "Terapkan tema Graphite Neutral (#0C0C0C/#181818/#242424) ke seluruh aplikasi Ngam Business termasuk warna bar status / notification area (theme-color "changelog": "Baiki bug auto-jana pautan kedai apabila kosong, pengesahan ketat semua medan wajib sebelum Mula Berniaga, serta tambah ikon Bahasa, Tema (Gelap/Cerah) "changelog": "Pautan kedai kini auto-jana secara lalai dengan butang ikon Pensel (Edit) di sebelah kanan, serta simpanan draf automatik supaya tekan Kembali (app atau sistem Android) tak lagi hilang maklumat." Log Keluar di bahagian atas." SystemUiOverlayStyle)."
 }
