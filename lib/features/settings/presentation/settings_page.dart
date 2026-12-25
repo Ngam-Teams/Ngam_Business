@@ -367,6 +367,7 @@ class _SettingsPageState extends State<SettingsPage> {
     return _buildPanel(
       title: 'store_readiness.visibility_title'.tr(),
       icon: HugeIcons.strokeRoundedGlobe02,
+      isTileList: false,
       child: Row(
         children: [
           Container(
@@ -498,13 +499,11 @@ class _SettingsPageState extends State<SettingsPage> {
             value: _userEmail,
             icon: HugeIcons.strokeRoundedMail01,
           ),
-          const SizedBox(height: 14),
           _buildInfoRow(
             label: 'settings.user_id'.tr(),
             value: '$_userId...',
             icon: HugeIcons.strokeRoundedIdentification,
           ),
-          const SizedBox(height: 14),
           _buildInfoRow(
             label: 'settings.role_label'.tr(),
             value: roleDisplay,
@@ -527,7 +526,6 @@ class _SettingsPageState extends State<SettingsPage> {
             icon: HugeIcons.strokeRoundedShield02,
             onTap: () => context.push('/mfa-setup'),
           ),
-          const SizedBox(height: 14),
           _buildNavRow(
             label: 'settings.audit_logs'.tr(),
             icon: HugeIcons.strokeRoundedTask01,
@@ -679,6 +677,7 @@ class _SettingsPageState extends State<SettingsPage> {
     return _buildPanel(
       title: 'settings.section_business'.tr(),
       icon: HugeIcons.strokeRoundedBuilding03,
+      isTileList: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -776,21 +775,18 @@ class _SettingsPageState extends State<SettingsPage> {
             icon: HugeIcons.strokeRoundedCustomerService,
             onTap: () => context.push('/help-center'),
           ),
-          const SizedBox(height: 14),
           _buildNavRow(
             label: 'settings.report_feedback'.tr(),
             subtitle: 'settings.report_feedback_desc'.tr(),
             icon: HugeIcons.strokeRoundedAlert02,
             onTap: () => context.push('/help-center?tab=report'),
           ),
-          const SizedBox(height: 14),
           _buildNavRow(
             label: 'settings.language'.tr(),
             subtitle: currentLangLabel,
             icon: HugeIcons.strokeRoundedGlobe02,
             onTap: () => _showLanguageModal(context),
           ),
-          const SizedBox(height: 14),
           ValueListenableBuilder<String>(
             valueListenable: AppUpdateService.versionNotifier,
             builder: (context, ver, _) {
@@ -801,8 +797,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   final Color badgeColor =
                       hasUpdate ? Colors.amberAccent : const Color(0xFF44CF6C);
 
-                  return GestureDetector(
-                    behavior: HitTestBehavior.opaque,
+                  return InkWell(
                     onTap: _isCheckingUpdate
                         ? null
                         : () async {
@@ -820,12 +815,12 @@ class _SettingsPageState extends State<SettingsPage> {
                             }
                           },
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
                       child: Row(
                         children: [
-                          HugeIcon(
+                          const HugeIcon(
                             icon: HugeIcons.strokeRoundedCode,
-                            color: Colors.white54,
+                            color: Colors.white,
                             size: 20,
                           ),
                           const SizedBox(width: 14),
@@ -836,8 +831,8 @@ class _SettingsPageState extends State<SettingsPage> {
                                 Text(
                                   'settings.app_version'.tr(),
                                   style: const TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 14,
+                                    color: Colors.white,
+                                    fontSize: 14.5,
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
@@ -898,7 +893,6 @@ class _SettingsPageState extends State<SettingsPage> {
               );
             },
           ),
-          const SizedBox(height: 14),
           ValueListenableBuilder<String>(
             valueListenable: AppUpdateService.versionNotifier,
             builder: (context, ver, _) {
@@ -910,7 +904,6 @@ class _SettingsPageState extends State<SettingsPage> {
               );
             },
           ),
-          const SizedBox(height: 14),
           _buildInfoRow(
             label: 'settings.platform_label'.tr(),
             value: 'Ngam Business',
@@ -978,32 +971,40 @@ class _SettingsPageState extends State<SettingsPage> {
     required dynamic icon,
     Color? valueColor,
   }) {
-    return Row(
-      children: [
-        HugeIcon(
-          icon: icon,
-          color: Colors.white38,
-          size: 18,
-          strokeWidth: 2.1,
-        ),
-        const SizedBox(width: 14),
-        Text(
-          label,
-          style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.55),
-            fontSize: 14,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
+      child: Row(
+        children: [
+          HugeIcon(
+            icon: icon,
+            color: Colors.white,
+            size: 20,
           ),
-        ),
-        const Spacer(),
-        Text(
-          value,
-          style: TextStyle(
-            color: valueColor ?? Colors.white,
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
+          const SizedBox(width: 14),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 14.5,
+              fontWeight: FontWeight.w500,
+            ),
           ),
-        ),
-      ],
+          const Spacer(),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: valueColor ?? Colors.grey,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -1514,59 +1515,51 @@ class _SettingsPageState extends State<SettingsPage> {
     required VoidCallback onTap,
     String? subtitle,
   }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        splashColor: Colors.transparent,
-        highlightColor: Colors.white.withValues(alpha: 0.04),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-          child: Row(
-            children: [
-              HugeIcon(
-                icon: icon,
-                color: Colors.white60,
-                size: 20,
-                strokeWidth: 2.1,
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
+        child: Row(
+          children: [
+            HugeIcon(
+              icon: icon,
+              color: Colors.white,
+              size: 20,
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
                     Text(
-                      label,
+                      subtitle,
                       style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
+                        color: Colors.grey,
+                        fontSize: 12,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        style: const TextStyle(
-                          color: Color(0xFF42A5F5),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
                   ],
-                ),
+                ],
               ),
-              HugeIcon(
-                icon: HugeIcons.strokeRoundedArrowRight01,
-                color: Colors.white.withValues(alpha: 0.4),
-                size: 18,
-                strokeWidth: 2.1,
-              ),
-            ],
-          ),
+            ),
+            const HugeIcon(
+              icon: HugeIcons.strokeRoundedArrowRight01,
+              color: Colors.grey,
+              size: 18,
+            ),
+          ],
         ),
       ),
     );
@@ -1708,38 +1701,36 @@ class _SettingsPageState extends State<SettingsPage> {
     required String title,
     required dynamic icon,
     required Widget child,
+    bool isTileList = true,
   }) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-      decoration: NgamSurfaceTokens.cardDecoration(
-        isDark: true,
-        radius: 22.0,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              HugeIcon(
-                icon: icon,
-                color: const Color(0xFF42A5F5),
-                size: 20,
-              ),
-              const SizedBox(width: 12),
-              Text(
-                title,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 8, bottom: 8),
+          child: Text(
+            title.toUpperCase(),
+            style: const TextStyle(
+              color: Colors.grey,
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.2,
+            ),
           ),
-          const SizedBox(height: 16),
-          child,
-        ],
-      ),
+        ),
+        Container(
+          width: double.infinity,
+          padding: isTileList
+              ? const EdgeInsets.symmetric(vertical: 6)
+              : const EdgeInsets.fromLTRB(20, 16, 20, 16),
+          decoration: NgamSurfaceTokens.cardDecoration(
+            isDark: true,
+            radius: 22.0,
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: child,
+        ),
+      ],
     );
   }
 }
