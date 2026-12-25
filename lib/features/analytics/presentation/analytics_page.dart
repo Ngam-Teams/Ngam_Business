@@ -414,7 +414,7 @@ Laporan dijana secara automatik oleh Ngam Business
                       accentColor: const Color(0xFFF9C80E),
                       badgeColor: const Color(0xFFF9C80E),
                       icon: HugeIcons.strokeRoundedReceiptText,
-                      sparklineData: const [28.0, 32.0, 30.5, 36.0, 34.2, 40.0, 38.5],
+                      sparklineData: const <double>[],
                     ),
                     StatCard(
                       label: 'analytics.active_catalogue'.tr(),
@@ -424,7 +424,7 @@ Laporan dijana secara automatik oleh Ngam Business
                       accentColor: const Color(0xFFAB47BC),
                       badgeColor: const Color(0xFFAB47BC),
                       icon: HugeIcons.strokeRoundedPackage,
-                      sparklineData: const [12.0, 14.0, 15.0, 18.0, 17.5, 20.0, 22.0],
+                      sparklineData: const <double>[],
                     ),
                   ];
 

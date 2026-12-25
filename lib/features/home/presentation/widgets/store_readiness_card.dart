@@ -22,7 +22,7 @@ class StoreReadinessCard extends StatefulWidget {
     required this.profile,
     required this.report,
     required this.onRefreshNeeded,
-    this.compactDefault = false,
+    this.compactDefault = true,
   });
 
   @override
@@ -86,8 +86,8 @@ class _StoreReadinessCardState extends State<StoreReadinessCard> {
         : const Color(0xFFF59E0B);
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(18),
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: NgamSurfaceTokens.cardDecoration(
         isDark: true,
         radius: 22.0,
@@ -95,72 +95,78 @@ class _StoreReadinessCardState extends State<StoreReadinessCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ── Header Row ───────────────────────────────────────────────
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 7,
-                      height: 7,
-                      decoration: BoxDecoration(
-                        color: accent,
-                        shape: BoxShape.circle,
-                      ),
+          // ── Compact Header Row (Tap anywhere to expand/collapse) ─────
+          InkWell(
+            onTap: () => setState(() => _expanded = !_expanded),
+            borderRadius: BorderRadius.circular(12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    const SizedBox(width: 6),
-                    Text(
-                      'store_readiness.draft_badge'.tr(),
-                      style: TextStyle(
-                        color: accent,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 7,
+                          height: 7,
+                          decoration: BoxDecoration(
+                            color: accent,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            'store_readiness.draft_badge'.tr(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: accent,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-              const Spacer(),
-              Text(
-                'store_readiness.progress_label'.tr(
-                  args: ['${report.completedCount}', '${report.totalCount}'],
+                const SizedBox(width: 8),
+                Text(
+                  'store_readiness.progress_label'.tr(
+                    args: ['${report.completedCount}', '${report.totalCount}'],
+                  ),
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(width: 6),
-              GestureDetector(
-                onTap: () => setState(() => _expanded = !_expanded),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                const SizedBox(width: 6),
+                Container(
+                  width: 28,
+                  height: 28,
                   decoration: NgamSurfaceTokens.subCardDecoration(
                     isDark: true,
                     radius: 8,
                   ),
-                  child: Text(
-                    _expanded
-                        ? 'store_readiness.hide_checklist'.tr()
-                        : 'store_readiness.show_checklist'.tr(),
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  alignment: Alignment.center,
+                  child: HugeIcon(
+                    icon: _expanded
+                        ? HugeIcons.strokeRoundedArrowUp01
+                        : HugeIcons.strokeRoundedArrowDown01,
+                    color: Colors.white70,
+                    size: 16,
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 12),
 

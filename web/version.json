@@ -1,6 +1,6 @@
 {
-  "version": "1.0.284",
-  "build_number": 264,
-  "released_at": "2026-12-25T13:00:00Z",
-  "changelog": "Selaraskan halaman Tetapan Ngam Business 1:1 sebijik seperti Profil Ngam (tajuk seksyen luar kad, padding kad vertical:6, padding tile horizontal:20 vertical:11, ikon putih 20px)."
+  "version": "1.0.285",
+  "build_number": 265,
+  "released_at": "2026-12-25T13:20:00Z",
+  "changelog": "Kad persediaan kedai di Ringkasan kini padat (terkuncup secara lalai "changelog": "Selaraskan halaman Tetapan Ngam Business 1:1 sebijik seperti Profil Ngam (tajuk seksyen luar kad, padding kad vertical:6, padding tile horizontal:20 vertical:11, ikon putih 20px)." tiada teks terpotong), serta buang graf sparkline palsu pada halaman Analisis apabila data 0."
 }
