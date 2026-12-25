@@ -1,6 +1,6 @@
 {
-  "version": "1.0.287",
-  "build_number": 267,
-  "released_at": "2026-12-25T15:28:10Z",
-  "changelog": "Pre-launch hardening: baiki jambatan Web WASM (notifikasi pesanan/tempahan, muat turun QR Standee/slip gaji PDF, auto-reload PWA, kamera), baiki format version.json dan tambah butang aktifkan notifikasi di Ringkasan."
+  "version": "1.0.288",
+  "build_number": 268,
+  "released_at": "2026-12-25T15:31:40Z",
+  "changelog": "Updated SEO title & meta description to Bahasa Melayu baku: Ngam Business | Rakan Pendigitalan Perniagaan Anda"
 }
