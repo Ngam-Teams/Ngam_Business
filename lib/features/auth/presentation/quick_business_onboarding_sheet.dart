@@ -52,13 +52,10 @@ class _QuickBusinessOnboardingSheetState
   static const int _totalSteps = 4;
   static const Color _brandBlue = Color(0xFF2196F3);
   static const Color _brandGreen = Color(0xFF10B981);
-  static const String _otherCitySentinel = '__other__';
-
   static const List<String> _countryCodes = [
     '+60',
     '+65',
     '+62',
-    '+673',
     '+66',
   ];
 
@@ -82,22 +79,130 @@ class _QuickBusinessOnboardingSheetState
   ];
 
   static const Map<String, List<String>> _citiesByState = {
-    'Johor': ['Johor Bahru', 'Batu Pahat', 'Kluang', 'Muar', 'Pasir Gudang', 'Kulai', 'Segamat', 'Pontian', 'Kota Tinggi', 'Mersing'],
-    'Kedah': ['Alor Setar', 'Sungai Petani', 'Kulim', 'Langkawi', 'Jitra', 'Baling', 'Yan', 'Pendang'],
-    'Kelantan': ['Kota Bharu', 'Pasir Mas', 'Tanah Merah', 'Machang', 'Kuala Krai', 'Bachok', 'Tumpat', 'Gua Musang'],
-    'Melaka': ['Melaka Tengah', 'Alor Gajah', 'Jasin', 'Ayer Keroh', 'Masjid Tanah'],
-    'Negeri Sembilan': ['Seremban', 'Port Dickson', 'Nilai', 'Bahau', 'Kuala Pilah', 'Tampin', 'Rembau'],
-    'Pahang': ['Kuantan', 'Temerloh', 'Bentong', 'Cameron Highlands', 'Raub', 'Jerantut', 'Pekan', 'Mentakab'],
-    'Pulau Pinang': ['George Town', 'Butterworth', 'Bukit Mertajam', 'Bayan Lepas', 'Nibong Tebal', 'Kepala Batas', 'Balik Pulau'],
-    'Perak': ['Ipoh', 'Taiping', 'Teluk Intan', 'Seri Manjung', 'Sitiawan', 'Kuala Kangsar', 'Kampar', 'Batu Gajah', 'Tanjung Malim', 'Lumut'],
-    'Perlis': ['Kangar', 'Arau', 'Padang Besar', 'Kuala Perlis'],
-    'Sabah': ['Kota Kinabalu', 'Sandakan', 'Tawau', 'Lahad Datu', 'Keningau', 'Semporna', 'Kudat', 'Ranau'],
-    'Sarawak': ['Kuching', 'Miri', 'Sibu', 'Bintulu', 'Samarahan', 'Sri Aman', 'Sarikei', 'Limbang'],
-    'Selangor': ['Shah Alam', 'Petaling Jaya', 'Subang Jaya', 'Klang', 'Kajang', 'Puchong', 'Ampang', 'Cyberjaya', 'Rawang', 'Bangi', 'Sepang', 'Kuala Selangor'],
-    'Terengganu': ['Kuala Terengganu', 'Kemaman', 'Dungun', 'Besut', 'Marang', 'Hulu Terengganu', 'Setiu'],
-    'W.P. Kuala Lumpur': ['Kuala Lumpur', 'Cheras', 'Kepong', 'Setapak', 'Bangsar', 'Bukit Bintang', 'Mont Kiara', 'Wangsa Maju'],
-    'W.P. Labuan': ['Victoria', 'Labuan'],
-    'W.P. Putrajaya': ['Putrajaya', 'Presint 1–20'],
+    'Johor': [
+      'Ayer Hitam', 'Batu Pahat', 'Bukit Gambir', 'Chaah', 'Desaru',
+      'Endau', 'Gelang Patah', 'Iskandar Puteri', 'Johor Bahru', 'Kluang',
+      'Kota Tinggi', 'Kulai', 'Labis', 'Masai', 'Mersing', 'Muar',
+      'Pagoh', 'Parit Raja', 'Pasir Gudang', 'Pekan Nanas', 'Pengerang',
+      'Pontian', 'Renggam', 'Segamat', 'Senai', 'Simpang Renggam',
+      'Skudai', 'Tangkak', 'Ulu Tiram', 'Yong Peng',
+    ],
+    'Kedah': [
+      'Alor Setar', 'Baling', 'Bandar Baharu', 'Bedong', 'Changlun',
+      'Gurun', 'Jeniang', 'Jitra', 'Kepala Batas', 'Kuala Kedah',
+      'Kuala Ketil', 'Kuala Nerang', 'Kubang Pasu', 'Kulim', 'Kuah',
+      'Langkawi', 'Lunas', 'Merbok', 'Padang Serai', 'Pendang',
+      'Pokok Sena', 'Serdang', 'Sik', 'Sungai Petani', 'Yan',
+    ],
+    'Kelantan': [
+      'Bachok', 'Dabong', 'Gua Musang', 'Jeli', 'Ketereh', 'Kok Lanas',
+      'Kota Bharu', 'Kuala Balah', 'Kuala Krai', 'Machang', 'Melor',
+      'Pasir Mas', 'Pasir Puteh', 'Pengkalan Chepa', 'Rantau Panjang',
+      'Selising', 'Tanah Merah', 'Tumpat', 'Wakaf Bharu',
+    ],
+    'Melaka': [
+      'Alor Gajah', 'Asahan', 'Ayer Keroh', 'Batu Berendam', 'Bemban',
+      'Bukit Baru', 'Bukit Katil', 'Cheng', 'Durian Tunggal', 'Jasin',
+      'Klebang', 'Kuala Sungai Baru', 'Lubok China', 'Masjid Tanah',
+      'Melaka Tengah', 'Merlimau', 'Selandar', 'Sungai Rambai',
+      'Sungai Udang', 'Tanjong Kling', 'Umbai',
+    ],
+    'Negeri Sembilan': [
+      'Bahau', 'Bandar Enstek', 'Bandar Sri Sendayan', 'Batu Kikir',
+      'Gemas', 'Gemencheh', 'Jelebu', 'Jempol', 'Johol', 'Juasseh',
+      'Kota', 'Kuala Klawang', 'Kuala Pilah', 'Labu', 'Lenggeng',
+      'Linggi', 'Lukut', 'Mantin', 'Nilai', 'Pedas', 'Port Dickson',
+      'Rantau', 'Rembau', 'Rompin', 'Senawang', 'Seremban', 'Seremban 2',
+      'Simpang Pertang', 'Tampin',
+    ],
+    'Pahang': [
+      'Bandar Bera', 'Bandar Jengka', 'Bandar Muadzam Shah', 'Bandar Tun Razak',
+      'Bentong', 'Brinchang', 'Bukit Fraser', 'Bukit Goh', 'Cameron Highlands',
+      'Chenor', 'Chini', 'Dong', 'Gambang', 'Genting Highlands', 'Jerantut',
+      'Karak', 'Kuala Krau', 'Kuala Lipis', 'Kuala Rompin', 'Kuantan',
+      'Lanchang', 'Maran', 'Mentakab', 'Pekan', 'Raub', 'Ringlet',
+      'Sungai Lembing', 'Tanah Rata', 'Temerloh', 'Triang',
+    ],
+    'Pulau Pinang': [
+      'Air Itam', 'Balik Pulau', 'Batu Ferringhi', 'Batu Kawan', 'Batu Maung',
+      'Bayan Baru', 'Bayan Lepas', 'Bukit Mertajam', 'Butterworth', 'Gelugor',
+      'George Town', 'Jawi', 'Jelutong', 'Kepala Batas', 'Kubang Semang',
+      'Nibong Tebal', 'Penaga', 'Perai', 'Permatang Pauh', 'Seberang Jaya',
+      'Simpang Ampat', 'Sungai Ara', 'Sungai Bakap', 'Sungai Dua', 'Sungai Jawi',
+      'Tanjong Bungah', 'Tanjong Tokong', 'Tasek Gelugor', 'Teluk Kumbar',
+    ],
+    'Perak': [
+      'Ayer Tawar', 'Bagan Datuk', 'Bagan Serai', 'Batu Gajah', 'Batu Kurau',
+      'Behrang', 'Beruas', 'Bidor', 'Bota', 'Changkat Jering', 'Chemor',
+      'Chenderiang', 'Gerik', 'Gopeng', 'Hutan Melintang', 'Intan', 'Ipoh',
+      'Kampar', 'Kampung Gajah', 'Kamunting', 'Kuala Kangsar', 'Kuala Kurau',
+      'Kuala Sepetang', 'Lahat', 'Langkap', 'Lenggong', 'Lumut', 'Malim Nawar',
+      'Manong', 'Matang', 'Menglembu', 'Padang Rengas', 'Pangkor', 'Pantai Remis',
+      'Parit', 'Parit Buntar', 'Pengkalan Hulu', 'Pusing', 'Selama',
+      'Seri Iskandar', 'Seri Manjung', 'Simpang', 'Simpang Pulai', 'Sitiawan',
+      'Slim River', 'Sungai Siput', 'Sungkai', 'Taiping', 'Tambun',
+      'Tanjong Piandang', 'Tanjong Rambutan', 'Tanjong Tualang', 'Tanjung Malim',
+      'Tapah', 'Teluk Intan', 'Tronoh', 'Ulu Kinta',
+    ],
+    'Perlis': [
+      'Arau', 'Beseri', 'Chuping', 'Kaki Bukit', 'Kangar', 'Kuala Perlis',
+      'Mata Ayer', 'Padang Besar', 'Pauh', 'Sanglang', 'Simpang Empat', 'Wang Kelian',
+    ],
+    'Sabah': [
+      'Beaufort', 'Beluran', 'Bongawan', 'Inanam', 'Kalabakan', 'Keningau',
+      'Kinabatangan', 'Kota Belud', 'Kota Kinabalu', 'Kota Marudu', 'Kuala Penyu',
+      'Kudat', 'Kunak', 'Lahad Datu', 'Likas', 'Membakut', 'Menggatal', 'Nabawan',
+      'Papar', 'Penampang', 'Pitas', 'Putatan', 'Ranau', 'Sandakan', 'Semporna',
+      'Sepanggar', 'Sipitang', 'Tambunan', 'Tamparuli', 'Tawau', 'Telupid',
+      'Tenom', 'Tongod', 'Tuaran', 'Weston',
+    ],
+    'Sarawak': [
+      'Asajaya', 'Balingian', 'Baram', 'Bau', 'Bekenu', 'Belaga', 'Belawai',
+      'Betong', 'Bintangor', 'Bintulu', 'Dalat', 'Daro', 'Debak', 'Engkilili',
+      'Julau', 'Kabong', 'Kanowit', 'Kapit', 'Kota Samarahan', 'Kuching',
+      'Lawas', 'Limbang', 'Lingga', 'Long Lama', 'Lubok Antu', 'Lundu',
+      'Marudi', 'Matu', 'Miri', 'Mukah', 'Niah', 'Pakan', 'Pusa', 'Saratok',
+      'Sarikei', 'Sebauh', 'Sebuyau', 'Serian', 'Sibu', 'Siburan', 'Simunjan',
+      'Song', 'Spaoh', 'Sri Aman', 'Tatau', 'Tebedu',
+    ],
+    'Selangor': [
+      'Ampang', 'Balakong', 'Bangi', 'Banting', 'Batang Berjuntai', 'Batang Kali',
+      'Batu Arang', 'Batu Caves', 'Beranang', 'Bestari Jaya', 'Bukit Beruntung',
+      'Cheras', 'Cyberjaya', 'Damansara', 'Dengkil', 'Gombak', 'Hulu Langat',
+      'Jenjarom', 'Kajang', 'Kapar', 'Kelana Jaya', 'Kerling', 'Klang',
+      'Kuala Kubu Bharu', 'Kuala Selangor', 'Kuang', 'Meru', 'Petaling Jaya',
+      'Port Klang', 'Puchong', 'Puncak Alam', 'Rawang', 'Sabak Bernam',
+      'Salak Tinggi', 'Sekinchan', 'Selayang', 'Semenyih', 'Sepang', 'Serendah',
+      'Seri Kembangan', 'Setia Alam', 'Shah Alam', 'Subang', 'Subang Jaya',
+      'Sungai Besar', 'Sungai Buloh', 'Sungai Pelek', 'Tanjong Karang',
+      'Tanjong Sepat', 'Telok Panglima Garang', 'USJ',
+    ],
+    'Terengganu': [
+      'Ajil', 'Al-Muktafi Billah Shah', 'Besut', 'Bukit Besi', 'Bukit Payong',
+      'Ceneh', 'Chukai', 'Dungun', 'Hulu Terengganu', 'Jerteh', 'Kampung Raja',
+      'Kemaman', 'Kemasek', 'Kerteh', 'Kijal', 'Kuala Berang', 'Kuala Besut',
+      'Kuala Nerus', 'Kuala Terengganu', 'Marang', 'Paka', 'Permaisuri', 'Setiu',
+    ],
+    'W.P. Kuala Lumpur': [
+      'Ampang Hilir', 'Bangsar', 'Batu', 'Brickfields', 'Bukit Bintang',
+      'Bukit Jalil', 'Cheras', 'Damansara Heights', 'Desa ParkCity', 'Desa Petaling',
+      'Jinjang', 'Kampung Baru', 'Kepong', 'Keramat', 'KLCC', 'Kuala Lumpur',
+      'Kuchai Lama', 'Lembah Pantai', 'Mont Kiara', 'Old Klang Road', 'OUG',
+      'Pandan Indah', 'Pudu', 'Salak Selatan', 'Segambut', 'Sentul', 'Seputeh',
+      'Setapak', 'Setiawangsa', 'Sri Hartamas', 'Sri Petaling', 'Sungai Besi',
+      'Taman Desa', 'Taman Melawati', 'Taman Tun Dr Ismail', 'Titiwangsa', 'Wangsa Maju',
+    ],
+    'W.P. Labuan': [
+      'Bandar Labuan', 'Batu Arang', 'Bebuloh', 'Bukit Kalam', 'Kiamsam',
+      'Layang-Layangan', 'Patau-Patau', 'Rancha-Rancha', 'Sungai Keling', 'Victoria',
+    ],
+    'W.P. Putrajaya': [
+      'Presint 1', 'Presint 2', 'Presint 3', 'Presint 4', 'Presint 5',
+      'Presint 6', 'Presint 7', 'Presint 8', 'Presint 9', 'Presint 10',
+      'Presint 11', 'Presint 12', 'Presint 13', 'Presint 14', 'Presint 15',
+      'Presint 16', 'Presint 17', 'Presint 18', 'Presint 19', 'Presint 20',
+      'Putrajaya',
+    ],
   };
 
   final PageController _pageController = PageController();
@@ -106,19 +211,20 @@ class _QuickBusinessOnboardingSheetState
   final TextEditingController _searchController = TextEditingController();
   late final TextEditingController _phoneController;
   late final TextEditingController _addressController;
-  late final TextEditingController _cityController;
+  late final TextEditingController _address2Controller;
+  late final TextEditingController _postcodeController;
 
   int _currentStep = 0; // 0..3
   Timer? _handleDebounce;
   bool _isCheckingHandle = false;
   bool? _isHandleAvailable;
   String? _checkedHandle;
+  bool _handleWasAutoGenerated = false;
   String _countryCode = '+60';
   String? _selectedCategory;
   String? _selectedTypeId;
   String? _selectedState;
   String? _selectedCity;
-  bool _customCityMode = false;
   double? _latitude;
   double? _longitude;
   bool _isSaving = false;
@@ -151,20 +257,17 @@ class _QuickBusinessOnboardingSheetState
     _phoneController = TextEditingController(text: initPhone);
     _addressController =
         TextEditingController(text: (p?['address_line'] ?? '').toString());
+    _address2Controller = TextEditingController();
+    _postcodeController =
+        TextEditingController(text: (p?['postcode'] ?? '').toString());
     final initCity = (p?['business_city'] ?? '').toString().trim();
-    _cityController = TextEditingController(text: initCity);
 
     final st = (p?['state'] ?? '').toString().trim();
     if (_malaysianStates.contains(st)) {
       _selectedState = st;
       final stateCities = _citiesByState[st] ?? const [];
-      if (initCity.isNotEmpty) {
-        if (stateCities.contains(initCity)) {
-          _selectedCity = initCity;
-        } else {
-          _selectedCity = _otherCitySentinel;
-          _customCityMode = true;
-        }
+      if (initCity.isNotEmpty && stateCities.contains(initCity)) {
+        _selectedCity = initCity;
       }
     }
     _latitude = (p?['latitude'] as num?)?.toDouble();
@@ -201,11 +304,25 @@ class _QuickBusinessOnboardingSheetState
     _searchController.dispose();
     _phoneController.dispose();
     _addressController.dispose();
-    _cityController.dispose();
+    _address2Controller.dispose();
+    _postcodeController.dispose();
     super.dispose();
   }
 
   void _onNameChanged() {
+    if (_handleWasAutoGenerated) {
+      final rawName = _nameController.text.trim();
+      final generated = rawName.isEmpty
+          ? ''
+          : BusinessService.generateHandleFromName(rawName);
+      if (_handleController.text != generated) {
+        _handleController.text = generated;
+        _handleController.selection = TextSelection.collapsed(
+          offset: generated.length,
+        );
+        _scheduleHandleAvailabilityCheck();
+      }
+    }
     if (mounted) setState(() {});
   }
 
@@ -854,6 +971,7 @@ class _QuickBusinessOnboardingSheetState
                         final generated =
                             BusinessService.generateHandleFromName(rawName);
                         setState(() {
+                          _handleWasAutoGenerated = true;
                           _handleController.text = generated;
                           _handleController.selection = TextSelection.collapsed(
                             offset: generated.length,
@@ -929,6 +1047,7 @@ class _QuickBusinessOnboardingSheetState
                             LengthLimitingTextInputFormatter(30),
                           ],
                           onChanged: (_) {
+                            _handleWasAutoGenerated = false;
                             setState(() {});
                             _scheduleHandleAvailabilityCheck();
                           },
@@ -1552,7 +1671,7 @@ class _QuickBusinessOnboardingSheetState
                 const SizedBox(height: 16),
 
                 Text(
-                  'quick_setup.address_label'.tr(),
+                  'quick_setup.address1_label'.tr(),
                   style: const TextStyle(
                     color: Colors.white70,
                     fontSize: 12.5,
@@ -1569,7 +1688,79 @@ class _QuickBusinessOnboardingSheetState
                     fontWeight: FontWeight.w600,
                   ),
                   decoration: InputDecoration(
-                    hintText: 'quick_setup.address_hint'.tr(),
+                    hintText: 'quick_setup.address1_hint'.tr(),
+                    hintStyle: const TextStyle(color: Colors.white30),
+                    filled: true,
+                    fillColor: NgamSurfaceTokens.darkSubCard,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 14,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+
+                Text(
+                  'quick_setup.address2_label'.tr(),
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _address2Controller,
+                  textCapitalization: TextCapitalization.words,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: 'quick_setup.address2_hint'.tr(),
+                    hintStyle: const TextStyle(color: Colors.white30),
+                    filled: true,
+                    fillColor: NgamSurfaceTokens.darkSubCard,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 14,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+
+                Text(
+                  'quick_setup.postcode_label'.tr(),
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _postcodeController,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(5),
+                  ],
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: 'quick_setup.postcode_hint'.tr(),
                     hintStyle: const TextStyle(color: Colors.white30),
                     filled: true,
                     fillColor: NgamSurfaceTokens.darkSubCard,
@@ -1623,8 +1814,6 @@ class _QuickBusinessOnboardingSheetState
                                       if (_selectedState != picked) {
                                         _selectedState = picked;
                                         _selectedCity = null;
-                                        _customCityMode = false;
-                                        _cityController.clear();
                                       }
                                     });
                                   }
@@ -1667,7 +1856,7 @@ class _QuickBusinessOnboardingSheetState
                       ),
                     ),
                     const SizedBox(width: 12),
-                    // City Liquid Glass Dropdown
+                    // City Liquid Glass Dropdown (Full list per state)
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1700,32 +1889,17 @@ class _QuickBusinessOnboardingSheetState
                                   final stateCities =
                                       _citiesByState[_selectedState] ??
                                           const <String>[];
-                                  final options = [
-                                    ...stateCities,
-                                    _otherCitySentinel,
-                                  ];
                                   final picked =
                                       await showGlassDropdownMenu<String>(
                                     context: context,
                                     anchorContext: btnCtx,
-                                    items: options,
-                                    labelBuilder: (c) => c == _otherCitySentinel
-                                        ? 'quick_setup.city_other'.tr()
-                                        : c,
+                                    items: stateCities,
+                                    labelBuilder: (c) => c,
                                     selectedValue: _selectedCity,
                                     maxHeight: 250,
                                   );
                                   if (picked != null && mounted) {
-                                    setState(() {
-                                      _selectedCity = picked;
-                                      if (picked == _otherCitySentinel) {
-                                        _customCityMode = true;
-                                        _cityController.clear();
-                                      } else {
-                                        _customCityMode = false;
-                                        _cityController.text = picked;
-                                      }
-                                    });
+                                    setState(() => _selectedCity = picked);
                                   }
                                 },
                                 child: Padding(
@@ -1737,14 +1911,9 @@ class _QuickBusinessOnboardingSheetState
                                     children: [
                                       Expanded(
                                         child: Text(
-                                          _selectedCity == null
-                                              ? 'quick_setup.city_select_hint'
-                                                  .tr()
-                                              : (_selectedCity ==
-                                                      _otherCitySentinel
-                                                  ? 'quick_setup.city_other'
-                                                      .tr()
-                                                  : _selectedCity!),
+                                          _selectedCity ??
+                                              'quick_setup.city_select_hint'
+                                                  .tr(),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
@@ -1773,32 +1942,6 @@ class _QuickBusinessOnboardingSheetState
                     ),
                   ],
                 ),
-                if (_customCityMode) ...[
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _cityController,
-                    textCapitalization: TextCapitalization.words,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: 'quick_setup.city_custom_hint'.tr(),
-                      hintStyle: const TextStyle(color: Colors.white30),
-                      filled: true,
-                      fillColor: NgamSurfaceTokens.darkSubCard,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide.none,
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 14,
-                      ),
-                    ),
-                  ),
-                ],
                 const SizedBox(height: 16),
 
                 // Label above GPS Map Pin Picker Button

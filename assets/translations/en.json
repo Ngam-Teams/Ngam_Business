@@ -3011,7 +3011,13 @@
     "select_state_first": "Please select a state first.",
     "city_select_hint": "Select city",
     "city_other": "Other (Type manually)",
-    "city_custom_hint": "Enter city / town name"
+    "city_custom_hint": "Enter city / town name",
+    "address1_label": "Address 1 *",
+    "address1_hint": "No. 12, Jalan Taman Tasik",
+    "address2_label": "Address 2 (Optional)",
+    "address2_hint": "Apartment, unit, or neighbourhood",
+    "postcode_label": "Postcode *",
+    "postcode_hint": "34000"
   },
   "store_readiness": {
     "manage_hours_title": "Operating Hours & Rush Hour",
