@@ -508,7 +508,7 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                             decoration: BoxDecoration(
                               color: selected
                                   ? const Color(0xFF10B981).withValues(alpha: 0.22)
-                                  : const Color(0xFF0F0F1B),
+                                  : const Color(0xFF0C0C0C),
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
                                 color: selected
@@ -540,7 +540,7 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                         hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.35), fontSize: 13),
                         labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13),
                         filled: true,
-                        fillColor: const Color(0xFF0F0F1B),
+                        fillColor: const Color(0xFF0C0C0C),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
                           borderSide: const BorderSide(color: Colors.white12),
@@ -567,7 +567,7 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                         labelText: 'cash_drawer.opening_float_label'.tr(),
                         labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13),
                         filled: true,
-                        fillColor: const Color(0xFF0F0F1B),
+                        fillColor: const Color(0xFF0C0C0C),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
                           borderSide: const BorderSide(color: Colors.white12),
@@ -772,7 +772,7 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                         labelText: 'Sebab / Butiran Item',
                         labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
                         filled: true,
-                        fillColor: const Color(0xFF0F0F1B),
+                        fillColor: const Color(0xFF0C0C0C),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.white12)),
                         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.white12)),
                       ),
@@ -789,7 +789,7 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                         labelText: 'Jumlah (RM)',
                         labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
                         filled: true,
-                        fillColor: const Color(0xFF0F0F1B),
+                        fillColor: const Color(0xFF0C0C0C),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.white12)),
                         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.white12)),
                       ),
@@ -1031,7 +1031,7 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                               prefixText: 'RM ',
                               prefixStyle: const TextStyle(color: Color(0xFF42A5F5), fontSize: 12, fontWeight: FontWeight.bold),
                               filled: true,
-                              fillColor: const Color(0xFF0F0F1B),
+                              fillColor: const Color(0xFF0C0C0C),
                               isDense: true,
                               contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Colors.white12)),
@@ -1330,7 +1330,7 @@ Status: Syif Ditutup & Disahkan ke Cloud
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F0F1B),
+                    color: const Color(0xFF0C0C0C),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: Colors.white12),
                   ),
@@ -1583,7 +1583,7 @@ Status: Syif Ditutup & Disahkan ke Cloud
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0B0E1A).withValues(alpha: 0.40),
+                      color: const Color(0xFF0C0C0C).withValues(alpha: 0.40),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
                     ),
@@ -1724,7 +1724,7 @@ Menunggu: $pendingCount
           }
         },
         color: const Color(0xFF10B981),
-        backgroundColor: const Color(0xFF141424),
+        backgroundColor: const Color(0xFF1E1E1E),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(18, 68, 18, 32),
@@ -1815,7 +1815,7 @@ Menunggu: $pendingCount
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF141424),
+                    color: const Color(0xFF1E1E1E),
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
                   ),
@@ -1845,7 +1845,7 @@ Menunggu: $pendingCount
                                 prefixText: 'RM ',
                                 prefixStyle: const TextStyle(color: Color(0xFF42A5F5), fontWeight: FontWeight.bold, fontSize: 15),
                                 filled: true,
-                                fillColor: const Color(0xFF0F0F1B),
+                                fillColor: const Color(0xFF0C0C0C),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                                 enabledBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
@@ -1954,7 +1954,7 @@ Menunggu: $pendingCount
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF141424),
+                      color: const Color(0xFF1E1E1E),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
                     ),
@@ -1978,7 +1978,7 @@ Menunggu: $pendingCount
                       margin: const EdgeInsets.only(bottom: 10),
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF141424),
+                        color: const Color(0xFF1E1E1E),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
                       ),
@@ -2130,7 +2130,7 @@ Menunggu: $pendingCount
                     decoration: BoxDecoration(
                       color: active
                           ? const Color(0xFF10B981).withValues(alpha: 0.2)
-                          : const Color(0xFF141424),
+                          : const Color(0xFF1E1E1E),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
                         color: active ? const Color(0xFF10B981) : Colors.white12,
@@ -2156,7 +2156,7 @@ Menunggu: $pendingCount
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: const Color(0xFF141424),
+            color: const Color(0xFF1E1E1E),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
           ),
@@ -2240,7 +2240,7 @@ Menunggu: $pendingCount
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 38, horizontal: 22),
             decoration: BoxDecoration(
-              color: const Color(0xFF141424),
+              color: const Color(0xFF1E1E1E),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
             ),
@@ -2327,7 +2327,7 @@ Menunggu: $pendingCount
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(15),
         decoration: BoxDecoration(
-          color: const Color(0xFF141424),
+          color: const Color(0xFF1E1E1E),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
         ),
@@ -2407,7 +2407,7 @@ Menunggu: $pendingCount
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xFF0E0E1A),
+                color: const Color(0xFF0C0C0C),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
               ),
@@ -2601,7 +2601,7 @@ Menunggu: $pendingCount
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F0F1B),
+                    color: const Color(0xFF0C0C0C),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: Colors.white12),
                   ),
@@ -2647,7 +2647,7 @@ Menunggu: $pendingCount
                       margin: const EdgeInsets.only(bottom: 6),
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0F0F1B),
+                        color: const Color(0xFF0C0C0C),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: Colors.white10),
                       ),
@@ -2722,7 +2722,7 @@ Menunggu: $pendingCount
         gradient: LinearGradient(
           colors: [
             accent.withValues(alpha: 0.16),
-            const Color(0xFF141424),
+            const Color(0xFF1E1E1E),
           ],
         ),
         borderRadius: BorderRadius.circular(16),
@@ -2804,7 +2804,7 @@ Menunggu: $pendingCount
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
@@ -2897,7 +2897,7 @@ Menunggu: $pendingCount
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),

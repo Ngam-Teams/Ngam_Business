@@ -313,7 +313,7 @@ class _OrderPickupQrScannerScreenState extends State<OrderPickupQrScannerScreen>
             bottom: MediaQuery.of(ctx).viewInsets.bottom + 28,
           ),
           decoration: const BoxDecoration(
-            color: Color(0xFF141724),
+            color: Color(0xFF1E1E1E),
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
             border: Border(
               top: BorderSide(color: Colors.white12, width: 1),

@@ -191,7 +191,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
           backgroundColor: Colors.transparent,
           body: Stack(
             children: [
-              Center(child: InteractiveViewer(child: Image.network(url, fit: BoxFit.contain))),
+              Center(child: InteractiveViewer(child: Image.network(url, fit: BoxFit.contain, cacheWidth: 600, gaplessPlayback: true))),
               Positioned(
                 top: 24,
                 right: 20,
@@ -1118,7 +1118,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                             onTap: () => _openImageViewer(url),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(10),
-                              child: Image.network(url, width: 60, height: 60, fit: BoxFit.cover),
+                              child: Image.network(url, width: 60, height: 60, fit: BoxFit.cover, cacheWidth: 600, gaplessPlayback: true),
                             ),
                           );
                         },

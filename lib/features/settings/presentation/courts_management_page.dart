@@ -104,7 +104,7 @@ class CourtsManagementBody extends StatefulWidget {
 }
 
 class CourtsManagementBodyState extends State<CourtsManagementBody> {
-  static const Color _cardDark = Color(0xFF141422);
+  static const Color _cardDark = Color(0xFF1E1E1E);
   static const Color _emerald = Color(0xFF10B981);
   static const Color _emeraldDark = Color(0xFF059669);
 

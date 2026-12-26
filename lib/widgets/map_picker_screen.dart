@@ -840,7 +840,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                             child: Container(
                               height: 44,
                               decoration: BoxDecoration(
-                                color: const Color(0xFF0B0E1A).withValues(alpha: 0.72),
+                                color: const Color(0xFF0C0C0C).withValues(alpha: 0.72),
                                 borderRadius: BorderRadius.circular(26),
                                 border: Border.all(
                                   color: Colors.white.withValues(alpha: 0.14),
@@ -1000,7 +1000,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                   child: Container(
                     padding: const EdgeInsets.fromLTRB(20, 10, 20, 22),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0B0E1A).withValues(alpha: 0.24),
+                      color: const Color(0xFF0C0C0C).withValues(alpha: 0.24),
                       borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
                       border: Border.all(
                         color: Colors.white.withValues(alpha: 0.14),
@@ -1034,7 +1034,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF0B0E1A).withValues(alpha: 0.40),
+                              color: const Color(0xFF0C0C0C).withValues(alpha: 0.40),
                               borderRadius: BorderRadius.circular(18),
                               border: Border.all(
                                 color: Colors.white.withValues(alpha: 0.20),
@@ -1171,7 +1171,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                 width: size,
                 height: size,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0B0E1A).withValues(alpha: 0.72),
+                  color: const Color(0xFF0C0C0C).withValues(alpha: 0.72),
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: Colors.white.withValues(alpha: 0.14),

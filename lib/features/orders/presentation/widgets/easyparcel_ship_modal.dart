@@ -850,7 +850,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                               errorBuilder: (_, __, ___) => const HugeIcon(icon: HugeIcons.strokeRoundedDeliveryTruck01,
                                 color: _epPink,
                                 size: 20,
-                              ),
+                              ), cacheWidth: 600, gaplessPlayback: true
                             )
                           : const HugeIcon(icon: HugeIcons.strokeRoundedDeliveryTruck01, color: _epPink, size: 20),
                     ),
@@ -1250,7 +1250,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                             height: 42,
                             color: Colors.white10,
                             child: const HugeIcon(icon: HugeIcons.strokeRoundedDeliveryTruck01, color: Colors.white70, size: 20),
-                          ),
+                          ), cacheWidth: 600, gaplessPlayback: true
                         ),
                       ),
                     const SizedBox(width: 10),

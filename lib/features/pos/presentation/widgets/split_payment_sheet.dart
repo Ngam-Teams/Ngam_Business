@@ -667,7 +667,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: const Color(0xFF1A1A2E),
+              color: const Color(0xFF1E1E1E),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: Colors.white12),
             ),
@@ -752,7 +752,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF42A5F5).withValues(alpha: 0.2) : const Color(0xFF1A1A2E),
+          color: isSelected ? const Color(0xFF42A5F5).withValues(alpha: 0.2) : const Color(0xFF1E1E1E),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isSelected ? const Color(0xFF42A5F5) : Colors.white12,
@@ -785,7 +785,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
@@ -826,7 +826,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
               prefixText: 'RM ',
               prefixStyle: const TextStyle(color: Color(0xFF42A5F5), fontSize: 18, fontWeight: FontWeight.bold),
               filled: true,
-              fillColor: const Color(0xFF1A1A2E),
+              fillColor: const Color(0xFF1E1E1E),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             ),
@@ -872,7 +872,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
                 prefixText: 'RM ',
                 prefixStyle: const TextStyle(color: Color(0xFF34D399), fontSize: 16, fontWeight: FontWeight.bold),
                 filled: true,
-                fillColor: const Color(0xFF1A1A2E),
+                fillColor: const Color(0xFF1E1E1E),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               ),
@@ -960,7 +960,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
   Widget _buildQuickAmountChip(String label, double val) {
     return ActionChip(
       label: Text(label, style: const TextStyle(color: Colors.white, fontSize: 12)),
-      backgroundColor: const Color(0xFF1A1A2E),
+      backgroundColor: const Color(0xFF1E1E1E),
       side: const BorderSide(color: Colors.white12),
       onPressed: () => _setAmount(val),
     );
@@ -979,7 +979,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
@@ -998,7 +998,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
               labelText: 'Nama Pelanggan',
               labelStyle: const TextStyle(color: Colors.white54, fontSize: 13),
               filled: true,
-              fillColor: const Color(0xFF1A1A2E),
+              fillColor: const Color(0xFF1E1E1E),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             ),
@@ -1011,7 +1011,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
               labelText: 'Nota / Rujukan Meja / Resit',
               labelStyle: const TextStyle(color: Colors.white54, fontSize: 13),
               filled: true,
-              fillColor: const Color(0xFF1A1A2E),
+              fillColor: const Color(0xFF1E1E1E),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             ),

@@ -212,15 +212,36 @@ class GlassNavButton extends StatelessWidget {
 
   /// Safely navigates back without throwing GoRouter errors, leaving the app,
   /// or unexpectedly dropping out to Google Search.
+  static DateTime? _lastBackPopAt;
+
   static void safeNavBack(
     BuildContext context, {
     VoidCallback? onBack,
     String? fallbackRoute,
   }) {
+    if (!context.mounted) return;
+
+    // Guard 1: Prevent duplicate/cascading pops within 350ms (e.g. Android PWA
+    // system back + PopScope + browser popstate firing back-to-back).
+    final now = DateTime.now();
+    if (_lastBackPopAt != null &&
+        now.difference(_lastBackPopAt!).inMilliseconds < 350) {
+      return;
+    }
+
+    // Guard 2: If this route is already popping or not the active top route,
+    // NEVER pop again — otherwise it pops the route underneath and skips screens.
+    final route = ModalRoute.of(context);
+    if (route != null && !route.isCurrent) {
+      return;
+    }
+
     if (onBack != null) {
       onBack();
       return;
     }
+
+    _lastBackPopAt = now;
 
     // 1. Try popping the nearest or root Navigator (for dialogs, modal sheets, stacked routes)
     if (Navigator.of(context, rootNavigator: false).canPop()) {
@@ -684,7 +705,7 @@ class FloatingTopBar extends StatelessWidget {
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
                         color: effectiveDark
-                            ? const Color(0xFF0B0E1A).withValues(alpha: 0.72)
+                            ? const Color(0xFF0C0C0C).withValues(alpha: 0.72)
                             : Colors.white.withValues(alpha: 0.85),
                         borderRadius: BorderRadius.circular(25),
                         border: Border.all(
@@ -790,7 +811,7 @@ class GlassScaffold extends StatelessWidget {
         isDark ?? (Theme.of(context).brightness == Brightness.dark);
     final scaffold = Scaffold(
       backgroundColor: backgroundColor ??
-          (effectiveDark ? const Color(0xFF0C0C0C) : const Color(0xFFF8FAFC)),
+          (effectiveDark ? const Color(0xFF0C0C0C) : const Color(0xFFF2F2F7)),
       floatingActionButton: floatingActionButton,
       bottomNavigationBar: bottomNavigationBar,
       bottomSheet: bottomSheet,

@@ -376,7 +376,7 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
                 padding: const EdgeInsets.all(2),
                 child: ClipOval(
                   child: avatarUrl.isNotEmpty
-                      ? Image.network(avatarUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _buildAvatarFallback(shopName))
+                      ? Image.network(avatarUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _buildAvatarFallback(shopName), cacheWidth: 600, gaplessPlayback: true)
                       : _buildAvatarFallback(shopName),
                 ),
               ),
@@ -609,7 +609,7 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
       onTap: () => _showPhonePreview(post),
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFF141422),
+          color: const Color(0xFF1E1E1E),
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: post.isPinned
@@ -1205,7 +1205,7 @@ class _FeedPostCardThumbnailState extends State<_FeedPostCardThumbnail> {
           child: const Center(
             child: HugeIcon(icon: HugeIcons.strokeRoundedImageNotFound01, color: Colors.white38, size: 40),
           ),
-        ),
+        ), cacheWidth: 600, gaplessPlayback: true
       ),
     );
   }
@@ -2257,7 +2257,7 @@ class _CreateEditPostDialogState extends State<_CreateEditPostDialog> {
                 child: _selectedFileBytes != null
                     ? Image.memory(_selectedFileBytes!, fit: BoxFit.cover)
                     : (_existingMediaUrl != null
-                        ? Image.network(_existingMediaUrl!, fit: BoxFit.cover)
+                        ? Image.network(_existingMediaUrl!, fit: BoxFit.cover, cacheWidth: 600, gaplessPlayback: true)
                         : const SizedBox()),
               ),
             ),
@@ -2606,7 +2606,7 @@ class _PhoneMockupPreviewDialogState extends State<_PhoneMockupPreviewDialog> {
                           if (progress == null) return child;
                           return Container(color: const Color(0xFF1E1E2E));
                         },
-                        errorBuilder: (_, __, ___) => Container(color: Colors.grey.shade900),
+                        errorBuilder: (_, __, ___) => Container(color: Colors.grey.shade900), cacheWidth: 600, gaplessPlayback: true
                       );
                     },
                   ),
@@ -2730,7 +2730,7 @@ class _PhoneMockupPreviewDialogState extends State<_PhoneMockupPreviewDialog> {
                               ? Image.network(
                                   logoUrl,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => Container(color: const Color(0xFFEC4899)),
+                                  errorBuilder: (_, __, ___) => Container(color: const Color(0xFFEC4899)), cacheWidth: 600, gaplessPlayback: true
                                 )
                               : Container(
                                   color: const Color(0xFFEC4899),
@@ -3164,7 +3164,7 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
                   child: Center(
                     child: Text(initial, style: TextStyle(color: Colors.white, fontSize: size * 0.42, fontWeight: FontWeight.bold)),
                   ),
-                ),
+                ), cacheWidth: 600, gaplessPlayback: true
               )
             : Container(
                 color: isOwner ? const Color(0xFFFE2C55) : const Color(0xFF1E293B),
@@ -3416,7 +3416,7 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
                                                 child: Image.network(
                                                   imageUrl,
                                                   fit: BoxFit.cover,
-                                                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                                                  errorBuilder: (_, __, ___) => const SizedBox.shrink(), cacheWidth: 600, gaplessPlayback: true
                                                 ),
                                               ),
                                             ),
@@ -3544,7 +3544,7 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
                                                           child: Image.network(
                                                             rParsed.imageUrl,
                                                             fit: BoxFit.cover,
-                                                            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                                                            errorBuilder: (_, __, ___) => const SizedBox.shrink(), cacheWidth: 600, gaplessPlayback: true
                                                           ),
                                                         ),
                                                       ),

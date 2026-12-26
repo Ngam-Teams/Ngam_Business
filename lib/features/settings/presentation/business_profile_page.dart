@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../widgets/ngam_network_image.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:hugeicons/hugeicons.dart';
@@ -976,19 +977,24 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
           child: Container(
             height: 170,
             width: double.infinity,
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-              image: _coverUrl != null
-                  ? DecorationImage(
-                      image: NetworkImage(_coverUrl!),
-                      fit: BoxFit.cover,
-                    )
-                  : null,
             ),
-            child: _coverUrl == null
-                ? Column(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (_coverUrl != null && _coverUrl!.isNotEmpty)
+                  NgamNetworkImage(
+                    imageUrl: _coverUrl!,
+                    cacheWidth: 960,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_) => const SizedBox.shrink(),
+                  ),
+                if (_coverUrl == null)
+                  Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const HugeIcon(
@@ -1003,7 +1009,8 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                       ),
                     ],
                   )
-                : Align(
+                else
+                  Align(
                     alignment: Alignment.topRight,
                     child: Padding(
                       padding: const EdgeInsets.all(12.0),
@@ -1028,6 +1035,8 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                       ),
                     ),
                   ),
+              ],
+            ),
           ),
         ),
         // Logo Avatar
@@ -1043,16 +1052,27 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                 color: const Color(0xFF1E1E1E),
                 shape: BoxShape.circle,
                 border: Border.all(color: const Color(0xFF0C0C0C), width: 4),
-                image: _logoUrl != null
-                    ? DecorationImage(
-                        image: NetworkImage(_logoUrl!),
-                        fit: BoxFit.cover,
-                      )
-                    : null,
               ),
               child: Stack(
                 children: [
-                  if (_logoUrl == null)
+                  if (_logoUrl != null && _logoUrl!.isNotEmpty)
+                    Positioned.fill(
+                      child: ClipOval(
+                        child: NgamNetworkImage(
+                          imageUrl: _logoUrl!,
+                          cacheWidth: 240,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_) => const Center(
+                            child: HugeIcon(
+                              icon: HugeIcons.strokeRoundedStore01,
+                              color: Colors.white54,
+                              size: 30,
+                            ),
+                          ),
+                        ),
+                      ),
+                    )
+                  else
                     const Center(
                       child: HugeIcon(
                         icon: HugeIcons.strokeRoundedStore01,

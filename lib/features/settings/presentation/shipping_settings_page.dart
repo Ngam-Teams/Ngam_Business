@@ -1014,7 +1014,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                         ? _stateCode
                         : 'sgr',
                     isExpanded: true,
-                    dropdownColor: const Color(0xFF1A1A2E),
+                    dropdownColor: const Color(0xFF1E1E1E),
                     style: const TextStyle(color: Colors.white, fontSize: 13.5),
                     decoration: _inputDecoration('easyparcel.state'.tr()),
                     items: kMalaysiaStates

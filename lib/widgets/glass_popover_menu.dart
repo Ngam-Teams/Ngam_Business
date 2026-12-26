@@ -66,7 +66,7 @@ Future<void> showGlassPopoverMenu({
                     child: Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0B0E1A).withValues(alpha: 0.40),
+                        color: const Color(0xFF0C0C0C).withValues(alpha: 0.40),
                         borderRadius: BorderRadius.circular(20.0),
                         border: Border.all(
                           color: Colors.white.withValues(alpha: 0.20),
@@ -205,7 +205,7 @@ Future<T?> showGlassDropdownMenu<T>({
                     child: Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0B0E1A).withValues(alpha: 0.40),
+                        color: const Color(0xFF0C0C0C).withValues(alpha: 0.40),
                         borderRadius: BorderRadius.circular(20.0),
                         border: Border.all(
                           color: Colors.white.withValues(alpha: 0.20),

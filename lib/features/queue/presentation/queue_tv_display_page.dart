@@ -328,7 +328,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
           constraints: const BoxConstraints(maxWidth: 580),
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: const Color(0xFF101322),
+            color: const Color(0xFF0C0C0C),
             borderRadius: BorderRadius.circular(26),
             border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.35), width: 1.5),
             boxShadow: [
@@ -574,7 +574,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
           constraints: const BoxConstraints(maxWidth: 480),
           padding: const EdgeInsets.all(26),
           decoration: BoxDecoration(
-            color: const Color(0xFF101322),
+            color: const Color(0xFF0C0C0C),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.4), width: 1.5),
             boxShadow: [
@@ -2264,7 +2264,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
     return Container(
       padding: EdgeInsets.all(isMobile ? 10 : (isExpanded ? 18 : 14)),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(isMobile ? 14 : 20),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
@@ -2314,7 +2314,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
                             margin: const EdgeInsets.only(bottom: 6),
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF1A1A2E),
+                              color: const Color(0xFF1E1E1E),
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(color: Colors.white12),
                             ),
@@ -2359,7 +2359,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
                                 margin: const EdgeInsets.only(bottom: 7),
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF1A1A2E),
+                                  color: const Color(0xFF1E1E1E),
                                   borderRadius: BorderRadius.circular(10),
                                   border: Border.all(color: Colors.white12),
                                 ),
@@ -2415,7 +2415,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: const Color(0xFF1A1A2E),
+            color: const Color(0xFF1E1E1E),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.3)),
           ),
@@ -2473,7 +2473,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
     return Container(
       padding: EdgeInsets.all(isMobile ? 10 : (isExpanded ? 18 : 14)),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(isMobile ? 14 : 20),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
@@ -2523,7 +2523,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
                             margin: const EdgeInsets.only(bottom: 6),
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF1A1A2E),
+                              color: const Color(0xFF1E1E1E),
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
                             ),
@@ -2566,7 +2566,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
                                 margin: const EdgeInsets.only(bottom: 7),
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF1A1A2E),
+                                  color: const Color(0xFF1E1E1E),
                                   borderRadius: BorderRadius.circular(10),
                                   border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
                                 ),
@@ -2620,7 +2620,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: const Color(0xFF1A1A2E),
+            color: const Color(0xFF1E1E1E),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
           ),
@@ -2676,7 +2676,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: const Color(0xFF141424),
+          color: const Color(0xFF1E1E1E),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
         ),
@@ -2721,7 +2721,7 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),

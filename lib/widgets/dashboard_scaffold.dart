@@ -6,11 +6,13 @@ import 'package:hugeicons/hugeicons.dart';
 
 import 'bottom_nav.dart';
 import 'glass_toast.dart';
+import 'liquid_glass_compat.dart';
+import 'ngam_network_image.dart';
+import '../core/theme/ngam_surface_tokens.dart';
 import '../features/auth/data/auth_service.dart';
 import '../features/settings/data/business_service.dart';
 import '../features/inbox/data/merchant_chat_service.dart';
 import '../core/services/app_update_service.dart';
-import '../core/services/web_image_recovery.dart';
 
 /// DashboardScaffold — master responsive layout for Ngam Business.
 ///
@@ -42,6 +44,7 @@ class DashboardScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       AppUpdateService.checkOnStartup(context);
     });
@@ -53,7 +56,7 @@ class DashboardScaffold extends StatelessWidget {
         final useSidebar = constraints.maxWidth >= 768 || isLandscape;
 
         return Scaffold(
-          backgroundColor: const Color(0xFF0C0C0C),
+          backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
           extendBody: true,
           bottomNavigationBar: useSidebar
               ? null
@@ -106,7 +109,9 @@ class DashboardScaffold extends StatelessWidget {
     return ValueListenableBuilder<bool>(
       valueListenable: isExpandedNotifier,
       builder: (context, isExpanded, _) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
         final double expandedWidth = (maxAvailableWidth * 0.35).clamp(180.0, 260.0);
+        final double sidebarRadius = isCompactHeight ? 22.0 : 28.0;
         return Padding(
           padding: EdgeInsets.fromLTRB(
             isCompactHeight ? 10 : 16,
@@ -114,30 +119,44 @@ class DashboardScaffold extends StatelessWidget {
             0,
             isCompactHeight ? 8 : 16,
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(isCompactHeight ? 22 : 28),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 30, sigmaY: 30),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
-                curve: Curves.easeInOutCubic,
-                width: isExpanded ? expandedWidth : (isCompactHeight ? 64 : 72),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(isCompactHeight ? 22 : 28),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.12),
-                    width: 1.2,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.35),
-                      blurRadius: 24,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
+          child: GlassContainer(
+            useOwnLayer: true,
+            quality: GlassQuality.standard,
+            shape: LiquidRoundedSuperellipse(borderRadius: sidebarRadius),
+            settings: LiquidGlassSettings(
+              thickness: 0.1,
+              blur: 2.0,
+              refractiveIndex: 1.0,
+              glassColor: isDark
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : Colors.white.withValues(alpha: 0.65),
+              lightAngle: 45.0,
+              lightIntensity: isDark ? 0.3 : 1.0,
+              ambientStrength: isDark ? 0.15 : 0.4,
+              saturation: 1.0,
+              chromaticAberration: 0.0,
+            ),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeInOutCubic,
+              width: isExpanded ? expandedWidth : (isCompactHeight ? 64 : 72),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(sidebarRadius),
+                border: Border.all(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.15)
+                      : Colors.white.withValues(alpha: 0.6),
+                  width: 0.8,
                 ),
-                child: Column(
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.10),
+                    blurRadius: 24,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Column(
                   children: [
                     SizedBox(height: isCompactHeight ? 8 : 16),
 
@@ -417,7 +436,7 @@ class DashboardScaffold extends StatelessWidget {
                         final confirm = await showDialog<bool>(
                           context: context,
                           builder: (ctx) => AlertDialog(
-                            backgroundColor: const Color(0xFF141420),
+                            backgroundColor: const Color(0xFF1E1E1E),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(20),
                               side: BorderSide(
@@ -487,7 +506,6 @@ class DashboardScaffold extends StatelessWidget {
                 ),
               ),
             ),
-          ),
         );
       },
     );
@@ -501,6 +519,7 @@ class DashboardScaffold extends StatelessWidget {
     bool useSidebar, {
     bool isCompactHeight = false,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final bool hasSubtitle = pageSubtitle.trim().isNotEmpty;
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -523,7 +542,7 @@ class DashboardScaffold extends StatelessWidget {
                     Text(
                       pageTitle,
                       style: TextStyle(
-                        color: Colors.white,
+                        color: NgamSurfaceTokens.textPrimary(isDark),
                         fontSize: isCompactHeight ? 20 : 26,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.5,
@@ -536,7 +555,7 @@ class DashboardScaffold extends StatelessWidget {
                       Text(
                         pageSubtitle,
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.4),
+                          color: NgamSurfaceTokens.textSecondary(isDark),
                           fontSize: 14,
                         ),
                         maxLines: 1,
@@ -577,6 +596,7 @@ class _LogoExpandButtonState extends State<_LogoExpandButton> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Tooltip(
       message: _isHovered ? 'dashboard_scaffold.expand_sidebar'.tr() : 'Ngam Business',
       waitDuration: const Duration(milliseconds: 300),
@@ -593,12 +613,12 @@ class _LogoExpandButtonState extends State<_LogoExpandButton> {
             height: 42,
             decoration: BoxDecoration(
               color: _isHovered
-                  ? Colors.white.withValues(alpha: 0.12)
+                  ? (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12)
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: _isHovered
-                    ? Colors.white.withValues(alpha: 0.18)
+                    ? (isDark ? Colors.white : Colors.black).withValues(alpha: 0.16)
                     : Colors.transparent,
                 width: 1,
               ),
@@ -611,10 +631,10 @@ class _LogoExpandButtonState extends State<_LogoExpandButton> {
                 child: ScaleTransition(scale: animation, child: child),
               ),
               child: _isHovered
-                  ? const HugeIcon(
-                      key: ValueKey('expand_icon'),
+                  ? HugeIcon(
+                      key: const ValueKey('expand_icon'),
                       icon: HugeIcons.strokeRoundedSidebarLeft01,
-                      color: Colors.white,
+                      color: NgamSurfaceTokens.textPrimary(isDark),
                       size: 20,
                       strokeWidth: 2.1,
                     )
@@ -676,6 +696,7 @@ class _CollapseSidebarButtonState extends State<_CollapseSidebarButton> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Tooltip(
       message: 'dashboard_scaffold.collapse_sidebar'.tr(),
       waitDuration: const Duration(milliseconds: 300),
@@ -692,20 +713,20 @@ class _CollapseSidebarButtonState extends State<_CollapseSidebarButton> {
             height: 34,
             decoration: BoxDecoration(
               color: _isHovered
-                  ? Colors.white.withValues(alpha: 0.12)
-                  : Colors.white.withValues(alpha: 0.05),
+                  ? (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12)
+                  : (isDark ? Colors.white : Colors.black).withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
                 color: _isHovered
-                    ? Colors.white.withValues(alpha: 0.18)
-                    : Colors.white.withValues(alpha: 0.08),
+                    ? (isDark ? Colors.white : Colors.black).withValues(alpha: 0.18)
+                    : (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
                 width: 1,
               ),
             ),
-            child: const Center(
+            child: Center(
               child: HugeIcon(
                 icon: HugeIcons.strokeRoundedSidebarLeft,
-                color: Colors.white70,
+                color: NgamSurfaceTokens.textSecondary(isDark),
                 size: 18,
                 strokeWidth: 2.0,
               ),
@@ -739,8 +760,12 @@ class _SidebarNavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final unselectedIconColor = isDark ? Colors.white38 : const Color(0xFF636366);
+    final selectedTextColor = isDark ? Colors.white : const Color(0xFF1C1C1E);
+    final unselectedTextColor = isDark ? Colors.white54 : const Color(0xFF636366);
+
     if (!isExpanded) {
-      // Shrunk mode: Icon only with Tooltip
       final size = isCompactHeight ? 38.0 : 48.0;
       final iconSize = isCompactHeight ? 18.0 : 22.0;
       return Tooltip(
@@ -757,7 +782,7 @@ class _SidebarNavItem extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
                 color: selected
-                    ? const Color(0xFF42A5F5).withValues(alpha: 0.18)
+                    ? const Color(0xFF42A5F5).withValues(alpha: 0.16)
                     : Colors.transparent,
                 border: Border.all(
                   color: selected
@@ -769,7 +794,7 @@ class _SidebarNavItem extends StatelessWidget {
               child: Center(
                 child: HugeIcon(
                   icon: icon,
-                  color: selected ? const Color(0xFF42A5F5) : Colors.white38,
+                  color: selected ? const Color(0xFF2196F3) : unselectedIconColor,
                   size: iconSize,
                   strokeWidth: selected ? 2.3 : 1.9,
                 ),
@@ -780,7 +805,6 @@ class _SidebarNavItem extends StatelessWidget {
       );
     }
 
-    // Expanded mode: Icon + Label (Full width rail "cam b4")
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -796,7 +820,7 @@ class _SidebarNavItem extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           color: selected
-              ? const Color(0xFF42A5F5).withValues(alpha: 0.18)
+              ? const Color(0xFF42A5F5).withValues(alpha: 0.16)
               : Colors.transparent,
           border: Border.all(
             color: selected
@@ -809,7 +833,7 @@ class _SidebarNavItem extends StatelessWidget {
           children: [
             HugeIcon(
               icon: icon,
-              color: selected ? const Color(0xFF42A5F5) : Colors.white38,
+              color: selected ? const Color(0xFF2196F3) : unselectedIconColor,
               size: isCompactHeight ? 17 : 20,
               strokeWidth: selected ? 2.3 : 1.9,
             ),
@@ -818,7 +842,7 @@ class _SidebarNavItem extends StatelessWidget {
               child: Text(
                 label,
                 style: TextStyle(
-                  color: selected ? Colors.white : Colors.white54,
+                  color: selected ? selectedTextColor : unselectedTextColor,
                   fontWeight:
                       selected ? FontWeight.w600 : FontWeight.normal,
                   fontSize: 14,
@@ -842,6 +866,7 @@ class _TopBarActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -852,9 +877,9 @@ class _TopBarActions extends StatelessWidget {
               icon: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  const HugeIcon(
+                  HugeIcon(
                     icon: HugeIcons.strokeRoundedNotification02,
-                    color: Colors.white54,
+                    color: NgamSurfaceTokens.iconMuted(isDark),
                     size: 20,
                     strokeWidth: 2.1,
                   ),
@@ -950,37 +975,13 @@ class _StoreAvatar extends StatelessWidget {
 
     final avatarContent = ClipOval(
       child: hasLogo
-          ? ValueListenableBuilder<int>(
-              valueListenable: WebImageRecovery.resumeEpoch,
-              builder: (_, epoch, __) => Image.network(
-                logoUrl!.trim(),
-                key: ValueKey('${logoUrl!.trim()}_$epoch'),
-                width: size,
-                height: size,
-                cacheWidth: 160,
-                fit: BoxFit.cover,
-                gaplessPlayback: true,
-                errorBuilder: (context, error, stackTrace) {
-                  return _buildFallback(initial);
-                },
-                loadingBuilder: (context, child, loadingProgress) {
-                  if (loadingProgress == null) return child;
-                  return Container(
-                    width: size,
-                    height: size,
-                    color: Colors.white.withValues(alpha: 0.05),
-                    alignment: Alignment.center,
-                    child: SizedBox(
-                      width: size * 0.4,
-                      height: size * 0.4,
-                      child: const CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Color(0xFF42A5F5),
-                      ),
-                    ),
-                  );
-                },
-              ),
+          ? NgamNetworkImage(
+              imageUrl: logoUrl!.trim(),
+              width: size,
+              height: size,
+              cacheWidth: 160,
+              fit: BoxFit.cover,
+              errorBuilder: (_) => _buildFallback(initial),
             )
           : _buildFallback(initial),
     );

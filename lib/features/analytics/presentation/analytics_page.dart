@@ -339,7 +339,7 @@ Laporan dijana secara automatik oleh Ngam Business
               const SizedBox(width: 8),
               IconButton(
                 style: IconButton.styleFrom(
-                  backgroundColor: const Color(0xFF141424),
+                  backgroundColor: const Color(0xFF1E1E1E),
                   side: const BorderSide(color: Colors.white12),
                   padding: const EdgeInsets.all(10),
                 ),
@@ -558,7 +558,7 @@ Laporan dijana secara automatik oleh Ngam Business
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF42A5F5) : const Color(0xFF141424),
+          color: isSelected ? const Color(0xFF42A5F5) : const Color(0xFF1E1E1E),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: isSelected ? const Color(0xFF42A5F5) : Colors.white12),
         ),
@@ -764,7 +764,7 @@ Laporan dijana secara automatik oleh Ngam Business
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F0F1B),
+        color: const Color(0xFF0C0C0C),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
       ),

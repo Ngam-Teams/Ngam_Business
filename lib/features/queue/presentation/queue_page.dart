@@ -368,7 +368,7 @@ class _QueuePageState extends State<QueuePage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
@@ -404,7 +404,7 @@ class _QueuePageState extends State<QueuePage> {
         gradient: LinearGradient(
           colors: [
             const Color(0xFF42A5F5).withValues(alpha: 0.25),
-            const Color(0xFF141424),
+            const Color(0xFF1E1E1E),
           ],
         ),
         borderRadius: BorderRadius.circular(18),
@@ -495,7 +495,7 @@ class _QueuePageState extends State<QueuePage> {
               label: Text(t['label']!, style: TextStyle(color: isSel ? Colors.white : Colors.white70, fontSize: 12)),
               selected: isSel,
               selectedColor: const Color(0xFF42A5F5),
-              backgroundColor: const Color(0xFF141424),
+              backgroundColor: const Color(0xFF1E1E1E),
               side: BorderSide(color: isSel ? const Color(0xFF42A5F5) : Colors.white12),
               onSelected: (val) {
                 if (val) setState(() => _selectedTab = t['key']!);
@@ -514,7 +514,7 @@ class _QueuePageState extends State<QueuePage> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: _getStatusBorderColor(ticket.status),

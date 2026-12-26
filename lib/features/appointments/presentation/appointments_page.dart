@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../../widgets/skeleton_box.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -883,7 +884,7 @@ Terima kasih!
         builder: (ctx) => Container(
           padding: const EdgeInsets.all(20),
           decoration: const BoxDecoration(
-            color: Color(0xFF141724),
+            color: Color(0xFF1E1E1E),
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: Column(
@@ -993,7 +994,7 @@ Terima kasih!
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModal) => AlertDialog(
-          backgroundColor: const Color(0xFF141724),
+          backgroundColor: const Color(0xFF1E1E1E),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
           title: const Text(
             'Sebab Penolakan / Pembatalan',
@@ -1281,7 +1282,7 @@ Terima kasih!
               maxHeight: MediaQuery.of(context).size.height * 0.88,
             ),
             decoration: const BoxDecoration(
-              color: Color(0xFF141724),
+              color: Color(0xFF1E1E1E),
               borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
               border: Border(
                 top: BorderSide(color: Colors.white12, width: 1),
@@ -2042,7 +2043,7 @@ Terima kasih!
             ),
             constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.88),
             decoration: const BoxDecoration(
-              color: Color(0xFF141724),
+              color: Color(0xFF1E1E1E),
               borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
             ),
             child: SingleChildScrollView(
@@ -3201,9 +3202,7 @@ Terima kasih!
             // Appointments List
             Expanded(
               child: _isInitialLoading && _appointments.isEmpty
-                  ? const Center(
-                      child: CircularProgressIndicator(color: Color(0xFF42A5F5)),
-                    )
+                  ? SkeletonBox.cardList()
                   : RefreshIndicator(
                       color: const Color(0xFF42A5F5),
                       displacement: 20,
