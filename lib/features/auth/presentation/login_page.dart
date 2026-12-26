@@ -11,6 +11,7 @@ import '../../settings/models/business_type_catalog.dart';
 import '../data/auth_service.dart';
 import '../../../widgets/password_strength_checklist.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
+import '../../../widgets/glass_popover_menu.dart';
 
 // =============================================================================
 // Ngam Business — Unified Auth Portal (Static Left Branding + Dynamic Right Card)
@@ -48,8 +49,11 @@ class _LoginPageState extends State<LoginPage>
   bool _regSuccess = false;
 
   // Forgot Password & Account Recovery controllers
+  static const List<String> _countryCodes = ['+60', '+65', '+62', '+66'];
   final _forgotFormKey = GlobalKey<FormState>();
   final _forgotInputController = TextEditingController();
+  final _forgotPhoneController = TextEditingController();
+  String _forgotCountryCode = '+60';
   bool _forgotEmailSent = false;
   String _forgotMode = 'email'; // 'email' or 'phone'
   String? _recoveredMaskedEmail;
@@ -123,11 +127,23 @@ class _LoginPageState extends State<LoginPage>
     _regEmailController.dispose();
     _regPasswordController.dispose();
     _forgotInputController.dispose();
+    _forgotPhoneController.dispose();
     _fadeController.dispose();
     super.dispose();
   }
 
   void _switchMode(AuthScreenMode mode) {
+    final frontEmail = _emailController.text.trim();
+    if (mode == AuthScreenMode.forgotPassword) {
+      if (frontEmail.isNotEmpty) {
+        _forgotInputController.text = frontEmail;
+      }
+      _forgotEmailSent = false;
+    } else if (mode == AuthScreenMode.register &&
+        _regEmailController.text.trim().isEmpty &&
+        frontEmail.isNotEmpty) {
+      _regEmailController.text = frontEmail;
+    }
     setState(() {
       _currentMode = mode;
       _error = null;
@@ -461,8 +477,14 @@ class _LoginPageState extends State<LoginPage>
 
     try {
       if (_forgotMode == 'phone') {
+        final rawDigits = _forgotPhoneController.text
+            .trim()
+            .replaceAll(RegExp(r'[^0-9]'), '');
+        final normalized =
+            rawDigits.startsWith('0') ? rawDigits.substring(1) : rawDigits;
+        final fullPhone = '$_forgotCountryCode$normalized';
         final res = await AuthService()
-            .lookupAccountByPhone(input)
+            .lookupAccountByPhone(fullPhone)
             .timeout(const Duration(seconds: 15));
         if (res['success'] == true) {
           final targetEmail = res['email']?.toString() ?? '';
@@ -1892,27 +1914,133 @@ class _LoginPageState extends State<LoginPage>
             ),
           ),
           const SizedBox(height: 6),
-          TextFormField(
-            controller: _forgotInputController,
-            style: GoogleFonts.inter(color: textPrimary, fontSize: 13.5),
-            keyboardType: _forgotMode == 'phone' ? TextInputType.phone : TextInputType.emailAddress,
-            decoration: _inputDecoration(
-              hintText: _forgotMode == 'phone' ? '0123456789 atau +6012...' : 'admin@business.com',
-              prefixIcon: _forgotMode == 'phone' ? HugeIcons.strokeRoundedSmartPhone01 : HugeIcons.strokeRoundedMail01,
+          if (_forgotMode == 'phone')
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.05),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.12),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Builder(
+                    builder: (btnCtx) => InkWell(
+                      borderRadius: const BorderRadius.horizontal(
+                        left: Radius.circular(12),
+                      ),
+                      onTap: () async {
+                        FocusScope.of(context).unfocus();
+                        final picked = await showGlassDropdownMenu<String>(
+                          context: context,
+                          anchorContext: btnCtx,
+                          items: _countryCodes,
+                          labelBuilder: (c) => c,
+                          selectedValue: _forgotCountryCode,
+                          menuWidth: 112,
+                          maxHeight: 220,
+                        );
+                        if (picked != null && mounted) {
+                          setState(() => _forgotCountryCode = picked);
+                        }
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 14,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              _forgotCountryCode,
+                              style: GoogleFonts.inter(
+                                color: textPrimary,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            const HugeIcon(
+                              icon: HugeIcons.strokeRoundedArrowDown01,
+                              color: textSecondary,
+                              size: 14,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Container(
+                    width: 1,
+                    height: 22,
+                    color: Colors.white.withValues(alpha: 0.12),
+                  ),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _forgotPhoneController,
+                      style: GoogleFonts.inter(color: textPrimary, fontSize: 13.5),
+                      keyboardType: TextInputType.phone,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(RegExp(r'[0-9\s-]')),
+                        LengthLimitingTextInputFormatter(15),
+                      ],
+                      decoration: InputDecoration(
+                        isDense: true,
+                        hintText: '12 345 6789',
+                        hintStyle: GoogleFonts.inter(
+                          color: Colors.white.withValues(alpha: 0.3),
+                          fontSize: 13,
+                        ),
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        errorBorder: InputBorder.none,
+                        focusedErrorBorder: InputBorder.none,
+                        filled: false,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 14,
+                        ),
+                      ),
+                      validator: (val) {
+                        if (val == null || val.trim().isEmpty) {
+                          return 'quick_setup.error_phone'.tr();
+                        }
+                        final digits = val.replaceAll(RegExp(r'[^0-9]'), '');
+                        final norm = digits.startsWith('0')
+                            ? digits.substring(1)
+                            : digits;
+                        if (norm.length < 8) {
+                          return 'quick_setup.error_phone'.tr();
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            TextFormField(
+              controller: _forgotInputController,
+              style: GoogleFonts.inter(color: textPrimary, fontSize: 13.5),
+              keyboardType: TextInputType.emailAddress,
+              decoration: _inputDecoration(
+                hintText: 'admin@business.com',
+                prefixIcon: HugeIcons.strokeRoundedMail01,
+              ),
+              validator: (val) {
+                if (val == null || val.trim().isEmpty) {
+                  return 'auth.val_enter_email'.tr();
+                }
+                if (!val.contains('@')) {
+                  return 'auth.val_valid_email'.tr();
+                }
+                return null;
+              },
             ),
-            validator: (val) {
-              if (val == null || val.trim().isEmpty) {
-                return _forgotMode == 'phone' ? 'Sila masukkan nombor telefon' : 'Sila masukkan e-mel';
-              }
-              if (_forgotMode == 'email' && !val.contains('@')) {
-                return 'Format e-mel tidak sah';
-              }
-              if (_forgotMode == 'phone' && val.replaceAll(RegExp(r'[^0-9]'), '').length < 8) {
-                return 'Nombor telefon tidak sah';
-              }
-              return null;
-            },
-          ),
           if (_forgotMode == 'phone')
             Padding(
               padding: const EdgeInsets.only(top: 8),
