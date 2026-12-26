@@ -241,14 +241,27 @@ class VoucherService {
       if (row != null) before = Map<String, dynamic>.from(row);
     } catch (_) {}
 
+    final sanitizedUpdates = Map<String, dynamic>.from(updates);
+    final effectiveType = (sanitizedUpdates['discount_type'] ?? before?['discount_type'] ?? '').toString();
+    if (sanitizedUpdates.containsKey('discount_value')) {
+      final rawVal = (sanitizedUpdates['discount_value'] as num?)?.toDouble() ?? 0.0;
+      if (rawVal <= 0 &&
+          (effectiveType == 'free_item' ||
+              effectiveType == 'free_shipping' ||
+              effectiveType == 'buy_x_get_y' ||
+              effectiveType == 'points_multiplier')) {
+        sanitizedUpdates['discount_value'] = 1.0;
+      }
+    }
+
     await _client.from('vouchers').update({
-      ...updates,
+      ...sanitizedUpdates,
       'updated_at': DateTime.now().toUtc().toIso8601String(),
     }).eq('id', id).eq('business_id', businessId);
 
-    final changes = AuditService.computeDiff(before, updates);
+    final changes = AuditService.computeDiff(before, sanitizedUpdates);
     if (changes.isNotEmpty) {
-      final code = (updates['code'] ?? before?['code'] ?? id).toString();
+      final code = (sanitizedUpdates['code'] ?? before?['code'] ?? id).toString();
       await AuditService.log(
         action: 'VOUCHER_UPDATED',
         description: 'Baucar "$code" dikemas kini: ${AuditService.summarizeChanges(changes)}.',
@@ -457,6 +470,7 @@ class VoucherService {
         } catch (_) {}
       } else if (voucher.customerEligibility == 'new_customers') {
         if (userId != null && userId.trim().isNotEmpty) {
+          bool hasPriorActivity = false;
           try {
             final priorOrders = await _client
                 .from('orders')
@@ -466,12 +480,29 @@ class VoucherService {
                 .neq('status', 'cancelled')
                 .limit(1);
             if ((priorOrders as List).isNotEmpty) {
-              return VoucherValidationResult(
-                isValid: false,
-                message: 'Baucar ini khas untuk pelanggan baru kedai ini sahaja.',
-              );
+              hasPriorActivity = true;
             }
           } catch (_) {}
+          if (!hasPriorActivity) {
+            try {
+              final priorBookings = await _client
+                  .from('bookings')
+                  .select('id')
+                  .eq('business_id', bId)
+                  .or('customer_id.eq.$userId,booking_metadata->>customer_auth_id.eq.$userId')
+                  .not('status', 'in', '("cancelled","rejected","holding")')
+                  .limit(1);
+              if ((priorBookings as List).isNotEmpty) {
+                hasPriorActivity = true;
+              }
+            } catch (_) {}
+          }
+          if (hasPriorActivity) {
+            return VoucherValidationResult(
+              isValid: false,
+              message: 'Baucar ini khas untuk pelanggan baru kedai ini sahaja.',
+            );
+          }
         }
       }
 
@@ -529,7 +560,7 @@ class VoucherService {
       final businessId = await _getBusinessId();
       if (businessId == null) return;
 
-      // 1. Rekod transaksi penggunaan
+      // Rekod transaksi penggunaan (trigger pangkalan data akan tambah vouchers.times_used secara automatik)
       await _client.from('voucher_usages').insert({
         'voucher_id': voucherId,
         'business_id': businessId,
@@ -540,15 +571,6 @@ class VoucherService {
         if (userId != null) 'user_id': userId,
         'used_at': DateTime.now().toUtc().toIso8601String(),
       });
-
-      // 2. Kemaskini times_used pada jadual vouchers
-      final voucherData = await _client.from('vouchers').select('times_used').eq('id', voucherId).maybeSingle();
-      final currentTimes = (voucherData?['times_used'] as int?) ?? 0;
-
-      await _client.from('vouchers').update({
-        'times_used': currentTimes + 1,
-        'updated_at': DateTime.now().toUtc().toIso8601String(),
-      }).eq('id', voucherId);
     } catch (e) {
       if (kDebugMode) {
         print('recordVoucherUsage error: $e');

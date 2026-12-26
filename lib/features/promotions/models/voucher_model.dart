@@ -201,13 +201,13 @@ class VoucherModel {
       }
     } else if (isFixedAmount) {
       calculated = discountValue;
-    } else if (isFreeItem) {
-      // Free item is inserted into cart with price RM 0.00 directly
+    } else if (isFreeItem || isBuyXGetY || isPointsMultiplier) {
+      // Non-cash reward types (free item, B1F1, points multiplier) do not deduct cash directly
       calculated = 0.0;
     } else if (isFreeShipping) {
       calculated = discountValue > 0 ? discountValue : 0.0;
     } else {
-      calculated = discountValue;
+      calculated = 0.0;
     }
 
     if (calculated > subtotal) calculated = subtotal;

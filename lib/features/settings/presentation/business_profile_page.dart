@@ -265,7 +265,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
 
     // 2. Tarik profil terkini dari Supabase di latar belakang
     try {
-      final data = await _service.getBusinessProfile(autoCreate: false);
+      final data = await _service.getBusinessProfile(autoCreate: false, forceRefresh: true);
       if (mounted && data != null) {
         _populateProfile(data);
       }
@@ -369,15 +369,25 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
       if (_enableOrder) 'order',
     ];
 
+    // Tarik operating_hours terkini dari pelayan sebelum gabung supaya bilik penginapan / tarikh disekat tidak tertindih
+    Map<String, dynamic> baseOpHours = Map<String, dynamic>.from(_existingOperatingHours);
+    try {
+      final freshProfile = await _service.getBusinessProfile(autoCreate: false, forceRefresh: true);
+      final freshSettings = freshProfile?['settings'];
+      if (freshSettings is Map && freshSettings['operating_hours'] is Map) {
+        baseOpHours = Map<String, dynamic>.from(freshSettings['operating_hours'] as Map);
+      }
+    } catch (_) {}
+
     final mergedOperatingHours = <String, dynamic>{
-      ..._existingOperatingHours,
+      ...baseOpHours,
       if (_selectedIndustry != null) 'business_type': _selectedIndustry,
       if (categoryGroup != null) 'category_group': categoryGroup,
       if (bookingMode != null) 'booking_mode': bookingMode,
       'is_24_hours': _is24Hours,
       'open_time': _is24Hours ? '00:00' : _formatTimeOfDay(_openTime),
       'close_time': _is24Hours ? '23:59' : _formatTimeOfDay(_closeTime),
-      'days': _existingOperatingHours['days'] ??
+      'days': baseOpHours['days'] ??
           ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
       'service_modes': serviceModesList,
       'enable_walkin': _enableWalkIn,
@@ -407,6 +417,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
         settingsData: settingsData,
         complianceData: complianceData,
       );
+      BusinessService.invalidateCache();
 
       if (mounted) {
         showGlassToast(context, 'business_profile.save_success'.tr());
@@ -473,36 +484,6 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
       if (mounted) showGlassToast(context, 'business_profile.upload_error'.tr(args: [e.toString()]), isError: true);
     } finally {
       if (mounted) setState(() => _isSaving = false);
-    }
-  }
-
-  Future<void> _selectTime(bool isOpenTime) async {
-    final initial = isOpenTime ? _openTime : _closeTime;
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: initial,
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: Color(0xFF42A5F5),
-              surface: Color(0xFF303030),
-              onSurface: Colors.white,
-            ),
-          ),
-          child: child!,
-        );
-      },
-    );
-
-    if (picked != null) {
-      setState(() {
-        if (isOpenTime) {
-          _openTime = picked;
-        } else {
-          _closeTime = picked;
-        }
-      });
     }
   }
 
@@ -1563,67 +1544,6 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
     );
   }
 
-  Widget _buildBankDropdown() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: Text(
-            'business_profile.select_bank_label'.tr(),
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-        DropdownButtonFormField<String>(
-          isExpanded: true,
-          value: _selectedBank != null && _malaysianBanks.contains(_selectedBank)
-              ? _selectedBank
-              : null,
-          dropdownColor: const Color(0xFF303030),
-          style: const TextStyle(color: Colors.white, fontSize: 14),
-          decoration: InputDecoration(
-            hintText: 'business_profile.select_bank_label'.tr(),
-            hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.2)),
-            prefixIcon: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: HugeIcon(
-                icon: HugeIcons.strokeRoundedBuilding03,
-                color: Colors.white.withValues(alpha: 0.5),
-                size: 20,
-              ),
-            ),
-            prefixIconConstraints: const BoxConstraints(minWidth: 40),
-            filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.05),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: Color(0xFF42A5F5)),
-            ),
-          ),
-          items: _malaysianBanks.map((bank) {
-            return DropdownMenuItem<String>(
-              value: bank,
-              child: Text(bank, overflow: TextOverflow.ellipsis),
-            );
-          }).toList(),
-          onChanged: (val) => setState(() => _selectedBank = val),
-        ),
-      ],
-    );
-  }
-
   Widget _buildServiceModesSection() {
     final isWalkInOnly = _enableWalkIn && !_enableBooking && !_enableOrder;
     final isWalkInBooking = _enableWalkIn && _enableBooking && !_enableOrder;
@@ -1915,136 +1835,6 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
     );
   }
 
-  Widget _buildEstimatedWaitDropdown() {
-    const waitOptions = [10, 15, 20, 30, 45, 60];
-    final currentVal = waitOptions.contains(_estimatedWaitMinutes) ? _estimatedWaitMinutes : 15;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: Text(
-            'business_profile.walkin_wait_label'.tr(),
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        DropdownButtonFormField<int>(
-          isExpanded: true,
-          value: currentVal,
-          dropdownColor: const Color(0xFF303030),
-          style: const TextStyle(color: Colors.white, fontSize: 13),
-          decoration: InputDecoration(
-            isDense: true,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-            prefixIcon: Padding(
-              padding: const EdgeInsets.only(left: 10, right: 6),
-              child: HugeIcon(
-                icon: HugeIcons.strokeRoundedHourglass,
-                color: Colors.white.withValues(alpha: 0.5),
-                size: 18,
-              ),
-            ),
-            prefixIconConstraints: const BoxConstraints(minWidth: 34),
-            filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.05),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: Color(0xFF10B981)),
-            ),
-          ),
-          items: waitOptions.map((mins) {
-            return DropdownMenuItem<int>(
-              value: mins,
-              child: Text(
-                'business_profile.prep_time_minutes'.tr(args: [mins.toString()]),
-                overflow: TextOverflow.ellipsis,
-              ),
-            );
-          }).toList(),
-          onChanged: (val) {
-            if (val != null) setState(() => _estimatedWaitMinutes = val);
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSlotDurationDropdown() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: Text(
-            'business_profile.booking_slot_duration'.tr(),
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-        DropdownButtonFormField<int>(
-          isExpanded: true,
-          value: _slotDuration,
-          dropdownColor: const Color(0xFF303030),
-          style: const TextStyle(color: Colors.white, fontSize: 14),
-          decoration: InputDecoration(
-            prefixIcon: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: HugeIcon(
-                icon: HugeIcons.strokeRoundedClock01,
-                color: Colors.white.withValues(alpha: 0.5),
-                size: 20,
-              ),
-            ),
-            prefixIconConstraints: const BoxConstraints(minWidth: 40),
-            filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.05),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: Color(0xFF42A5F5)),
-            ),
-          ),
-          items: [
-            DropdownMenuItem(value: 15, child: Text('business_profile.prep_time_minutes'.tr(args: ['15']), overflow: TextOverflow.ellipsis)),
-            DropdownMenuItem(value: 30, child: Text('business_profile.prep_time_minutes'.tr(args: ['30']), overflow: TextOverflow.ellipsis)),
-            DropdownMenuItem(value: 45, child: Text('business_profile.prep_time_minutes'.tr(args: ['45']), overflow: TextOverflow.ellipsis)),
-            DropdownMenuItem(value: 60, child: Text('business_profile.prep_time_minutes'.tr(args: ['60']), overflow: TextOverflow.ellipsis)),
-            DropdownMenuItem(value: 90, child: Text('business_profile.prep_time_minutes'.tr(args: ['90']), overflow: TextOverflow.ellipsis)),
-            DropdownMenuItem(value: 120, child: Text('business_profile.prep_time_minutes'.tr(args: ['120']), overflow: TextOverflow.ellipsis)),
-          ],
-          onChanged: (val) {
-            if (val != null) setState(() => _slotDuration = val);
-          },
-        ),
-      ],
-    );
-  }
-
   Widget _buildHalalSwitch() {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -2128,55 +1918,6 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
             onChanged: (val) => setState(() => _isHalal = val),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildTimePickerTile({
-    required String label,
-    required TimeOfDay time,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-        ),
-        child: Row(
-          children: [
-            const HugeIcon(
-              icon: HugeIcons.strokeRoundedClock01,
-              color: Color(0xFF42A5F5),
-              size: 20,
-            ),
-            const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.5),
-                    fontSize: 11,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '${time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod}:${time.minute.toString().padLeft(2, '0')} ${time.period == DayPeriod.pm ? 'PM' : 'AM'}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
       ),
     );
   }

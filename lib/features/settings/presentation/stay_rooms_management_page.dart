@@ -2,7 +2,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:http/http.dart' as http;
 import 'package:hugeicons/hugeicons.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -150,11 +149,30 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
   late StayProfileConfig _profile;
   Map<String, dynamic> _operatingHours = {};
   List<Map<String, dynamic>> _rooms = [];
+  Map<String, dynamic> _cachedCheckinSecrets = {};
+  Map<String, dynamic> _cachedRoomSecrets = {};
 
   Color get _accent => _profile.accentColor;
   Color get _accentDark => _profile.accentSecondary;
   Color get _accentSoft =>
       _profile.isPetHotel ? const Color(0xFFFDE68A) : const Color(0xFFC4B5FD);
+
+  Map<String, dynamic> _deepCopyMap(Map<dynamic, dynamic> src) {
+    final out = <String, dynamic>{};
+    src.forEach((k, v) {
+      final key = k.toString();
+      if (v is Map) {
+        out[key] = _deepCopyMap(v);
+      } else if (v is List) {
+        out[key] = v
+            .map((e) => e is Map ? _deepCopyMap(e) : e)
+            .toList();
+      } else {
+        out[key] = v;
+      }
+    });
+    return out;
+  }
 
   @override
   void initState() {
@@ -166,7 +184,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
   Future<void> loadRooms() async {
     setState(() => _isLoading = true);
     try {
-      final profile = await _businessService.getBusinessProfile();
+      final profile = await _businessService.getBusinessProfile(forceRefresh: true);
       if (profile == null) {
         if (mounted) setState(() => _isLoading = false);
         return;
@@ -188,7 +206,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
           if (rawRooms is List) {
             _rooms = rawRooms
                 .whereType<Map>()
-                .map((e) => Map<String, dynamic>.from(e))
+                .map((e) => _deepCopyMap(e))
                 .toList();
           } else {
             _rooms = [];
@@ -196,6 +214,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
         } else {
           _operatingHours = {};
           _rooms = [];
+          _cachedCheckinSecrets = {};
+          _cachedRoomSecrets = {};
         }
 
         final resolved = StayProfileConfig.resolve(
@@ -211,7 +231,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
               category:
                   (profile['category'] ?? profile['business_category'])
                       ?.toString(),
-              industry: profile['industry']?.toString(),
+              industry: (profile['business_industry'] ?? profile['industry'])
+                  ?.toString(),
               hasRooms: _rooms.isNotEmpty,
             ) ??
             widget.initialProfile ??
@@ -228,18 +249,26 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     }
   }
 
-  /// Asingkan PIN, kod lockbox & kata laluan Wi-Fi daripada operating_hours
-  /// supaya tidak terdedah secara awam, dan simpan dalam jadual `stay_room_secrets`.
-  Future<Map<String, dynamic>> _stripAndPersistSecrets(
-    Map<String, dynamic> opHours,
-  ) async {
-    final cleaned = Map<String, dynamic>.from(opHours);
+  /// Strips ALL secret keys (PIN, access_code, main_entrance_code, lockbox, Wi-Fi password)
+  /// out of [opHours] without mutating the input map.
+  ({
+    Map<String, dynamic> cleaned,
+    Map<String, dynamic> checkinSecrets,
+    Map<String, dynamic> roomSecrets,
+  }) _extractAndStripSecrets(Map<String, dynamic> opHours) {
+    final cleaned = _deepCopyMap(opHours);
     final checkinSec = <String, dynamic>{};
     final roomSec = <String, dynamic>{};
 
     if (cleaned['checkin_config'] is Map) {
       final cc = Map<String, dynamic>.from(cleaned['checkin_config'] as Map);
-      for (final k in const ['access_code', 'lockbox_code', 'lockbox_location', 'wifi_password']) {
+      for (final k in const [
+        'main_entrance_code',
+        'access_code',
+        'lockbox_code',
+        'lockbox_location',
+        'wifi_password',
+      ]) {
         final v = (cc.remove(k) ?? '').toString().trim();
         if (v.isNotEmpty) checkinSec[k] = v;
       }
@@ -252,25 +281,43 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     if (cleaned['rooms'] is List) {
       final cleanRooms = <Map<String, dynamic>>[];
       for (final item in (cleaned['rooms'] as List).whereType<Map>()) {
-        final r = Map<String, dynamic>.from(item);
+        final r = _deepCopyMap(item);
         final rid = (r['id'] ?? r['name'] ?? '').toString().trim();
         final rSec = <String, dynamic>{};
-        for (final k in const ['pin', 'lockbox_code', 'lockbox_location']) {
+
+        final rawPin = (r.remove('pin') ?? '').toString().trim();
+        final rawAccessCode = (r.remove('access_code') ?? '').toString().trim();
+        if (rawPin.isNotEmpty) {
+          rSec['pin'] = rawPin;
+        } else if (rawAccessCode.isNotEmpty) {
+          rSec['pin'] = rawAccessCode;
+        }
+        for (final k in const ['lockbox_code', 'lockbox_location']) {
           final v = (r.remove(k) ?? '').toString().trim();
           if (v.isNotEmpty) rSec[k] = v;
         }
+
         if (r['unit_list'] is List) {
+          final rawUnits = (r['unit_list'] as List).whereType<Map>().toList();
           final cleanUnits = <Map<String, dynamic>>[];
           final uSecMap = <String, dynamic>{};
-          for (final uItem in (r['unit_list'] as List).whereType<Map>()) {
-            final u = Map<String, dynamic>.from(uItem);
+          for (int idx = 0; idx < rawUnits.length; idx++) {
+            final u = _deepCopyMap(rawUnits[idx]);
             final uno = (u['unit_no'] ?? '').toString().trim();
+            final unitKey = uno.isNotEmpty ? uno : 'unit_${idx + 1}';
             final uSec = <String, dynamic>{};
-            for (final k in const ['pin', 'lockbox_code', 'lockbox_location']) {
+            final uPin = (u.remove('pin') ?? '').toString().trim();
+            final uAccess = (u.remove('access_code') ?? '').toString().trim();
+            if (uPin.isNotEmpty) {
+              uSec['pin'] = uPin;
+            } else if (uAccess.isNotEmpty) {
+              uSec['pin'] = uAccess;
+            }
+            for (final k in const ['lockbox_code', 'lockbox_location']) {
               final v = (u.remove(k) ?? '').toString().trim();
               if (v.isNotEmpty) uSec[k] = v;
             }
-            if (uno.isNotEmpty && uSec.isNotEmpty) uSecMap[uno] = uSec;
+            if (uSec.isNotEmpty) uSecMap[unitKey] = uSec;
             cleanUnits.add(u);
           }
           r['unit_list'] = cleanUnits;
@@ -282,23 +329,71 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
       cleaned['rooms'] = cleanRooms;
     }
 
-    if (_businessId != null) {
+    return (
+      cleaned: cleaned,
+      checkinSecrets: checkinSec,
+      roomSecrets: roomSec,
+    );
+  }
+
+  /// Asingkan PIN, kod pintu masuk, kod lockbox & kata laluan Wi-Fi daripada operating_hours
+  /// supaya tidak terdedah secara awam, dan gabungkan dengan cache rahsia sebelum simpan
+  /// dalam jadual `stay_room_secrets` (tanpa memadam rahsia sedia ada semasa simpanan separa).
+  Future<Map<String, dynamic>> _stripAndPersistSecrets(
+    Map<String, dynamic> opHours, {
+    bool replaceCheckinSecrets = false,
+    String? replacedRoomId,
+    String? removedRoomId,
+    bool persistSecrets = true,
+  }) async {
+    final extracted = _extractAndStripSecrets(opHours);
+
+    if (persistSecrets && _businessId != null) {
+      final finalCheckinSec = replaceCheckinSecrets
+          ? _deepCopyMap(extracted.checkinSecrets)
+          : (<String, dynamic>{
+              ..._deepCopyMap(_cachedCheckinSecrets),
+              ..._deepCopyMap(extracted.checkinSecrets),
+            });
+
+      final finalRoomSec = _deepCopyMap(_cachedRoomSecrets);
+      if (removedRoomId != null && removedRoomId.isNotEmpty) {
+        finalRoomSec.remove(removedRoomId);
+      }
+      if (replacedRoomId != null && replacedRoomId.isNotEmpty) {
+        if (extracted.roomSecrets.containsKey(replacedRoomId)) {
+          finalRoomSec[replacedRoomId] =
+              _deepCopyMap(extracted.roomSecrets[replacedRoomId] as Map);
+        } else {
+          finalRoomSec.remove(replacedRoomId);
+        }
+      }
+      extracted.roomSecrets.forEach((rid, val) {
+        if (rid != replacedRoomId && val is Map) {
+          finalRoomSec[rid] = _deepCopyMap(val);
+        }
+      });
+
       try {
         await _client.from('stay_room_secrets').upsert({
           'business_id': _businessId!,
-          'checkin_secrets': checkinSec,
-          'room_secrets': roomSec,
+          'checkin_secrets': finalCheckinSec,
+          'room_secrets': finalRoomSec,
           'updated_at': DateTime.now().toUtc().toIso8601String(),
         });
+        _cachedCheckinSecrets = finalCheckinSec;
+        _cachedRoomSecrets = finalRoomSec;
       } catch (e) {
         debugPrint('[StayRooms] stay_room_secrets upsert notice: $e');
       }
     }
-    return cleaned;
+    return extracted.cleaned;
   }
 
   Future<void> _mergeSecretsFromDb(Map<String, dynamic> opHours) async {
     if (_businessId == null) return;
+    _cachedCheckinSecrets = {};
+    _cachedRoomSecrets = {};
     try {
       final sec = await _client
           .from('stay_room_secrets')
@@ -307,11 +402,14 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
           .maybeSingle();
       if (sec == null) return;
       final cSec = sec['checkin_secrets'] is Map
-          ? Map<String, dynamic>.from(sec['checkin_secrets'] as Map)
-          : const <String, dynamic>{};
+          ? _deepCopyMap(sec['checkin_secrets'] as Map)
+          : <String, dynamic>{};
       final rSec = sec['room_secrets'] is Map
-          ? Map<String, dynamic>.from(sec['room_secrets'] as Map)
-          : const <String, dynamic>{};
+          ? _deepCopyMap(sec['room_secrets'] as Map)
+          : <String, dynamic>{};
+
+      _cachedCheckinSecrets = _deepCopyMap(cSec);
+      _cachedRoomSecrets = _deepCopyMap(rSec);
 
       if (cSec.isNotEmpty) {
         final cc = opHours['checkin_config'] is Map
@@ -324,27 +422,40 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
       if (rSec.isNotEmpty && opHours['rooms'] is List) {
         final mergedRooms = <Map<String, dynamic>>[];
         for (final item in (opHours['rooms'] as List).whereType<Map>()) {
-          final r = Map<String, dynamic>.from(item);
+          final r = _deepCopyMap(item);
           final rid = (r['id'] ?? r['name'] ?? '').toString().trim();
           final rs = rSec[rid];
           if (rs is Map) {
             for (final k in const ['pin', 'lockbox_code', 'lockbox_location']) {
               if (rs[k] != null) r[k] = rs[k];
             }
+            if (rs['pin'] != null &&
+                (r['access_code'] ?? '').toString().trim().isEmpty) {
+              r['access_code'] = rs['pin'];
+            }
             final uSecMap = rs['units'];
             if (uSecMap is Map && r['unit_list'] is List) {
-              r['unit_list'] = (r['unit_list'] as List).map((uItem) {
-                if (uItem is! Map) return uItem;
-                final u = Map<String, dynamic>.from(uItem);
+              final rawUnits = r['unit_list'] as List;
+              final mergedUnits = <dynamic>[];
+              for (int idx = 0; idx < rawUnits.length; idx++) {
+                final uItem = rawUnits[idx];
+                if (uItem is! Map) {
+                  mergedUnits.add(uItem);
+                  continue;
+                }
+                final u = _deepCopyMap(uItem);
                 final uno = (u['unit_no'] ?? '').toString().trim();
-                final us = uSecMap[uno];
+                final fallbackKey = 'unit_${idx + 1}';
+                final us = (uno.isNotEmpty ? uSecMap[uno] : null) ??
+                    uSecMap[fallbackKey];
                 if (us is Map) {
                   for (final k in const ['pin', 'lockbox_code', 'lockbox_location']) {
                     if (us[k] != null) u[k] = us[k];
                   }
                 }
-                return u;
-              }).toList();
+                mergedUnits.add(u);
+              }
+              r['unit_list'] = mergedUnits;
             }
           }
           mergedRooms.add(r);
@@ -356,13 +467,22 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     }
   }
 
-  Future<bool> _persistRooms(List<Map<String, dynamic>> updated) async {
+  Future<bool> _persistRooms(
+    List<Map<String, dynamic>> updated, {
+    String? replacedRoomId,
+    String? removedRoomId,
+  }) async {
     if (_businessId == null) return false;
     setState(() => _isSaving = true);
     try {
-      final mergedRaw = Map<String, dynamic>.from(_operatingHours);
-      mergedRaw['rooms'] = updated;
-      final merged = await _stripAndPersistSecrets(mergedRaw);
+      final mergedRaw = _deepCopyMap(_operatingHours);
+      mergedRaw['rooms'] = updated.map((e) => _deepCopyMap(e)).toList();
+      final merged = await _stripAndPersistSecrets(
+        mergedRaw,
+        replacedRoomId: replacedRoomId,
+        removedRoomId: removedRoomId,
+        persistSecrets: true,
+      );
 
       final existing = await _client
           .from('business_settings')
@@ -381,6 +501,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
           'operating_hours': merged,
         });
       }
+      BusinessService.invalidateCache();
 
       if (mounted) {
         setState(() {
@@ -403,17 +524,24 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
 
   Map<String, dynamic> get _checkinConfig {
     final raw = _operatingHours['checkin_config'];
-    if (raw is Map) return Map<String, dynamic>.from(raw);
-    return const {};
+    final base = raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
+    if (_cachedCheckinSecrets.isNotEmpty) {
+      base.addAll(_cachedCheckinSecrets);
+    }
+    return base;
   }
 
   Future<bool> _persistCheckinConfig(Map<String, dynamic> config) async {
     if (_businessId == null) return false;
     setState(() => _isSaving = true);
     try {
-      final mergedRaw = Map<String, dynamic>.from(_operatingHours);
-      mergedRaw['checkin_config'] = config;
-      final merged = await _stripAndPersistSecrets(mergedRaw);
+      final mergedRaw = _deepCopyMap(_operatingHours);
+      mergedRaw['checkin_config'] = Map<String, dynamic>.from(config);
+      final merged = await _stripAndPersistSecrets(
+        mergedRaw,
+        replaceCheckinSecrets: true,
+        persistSecrets: true,
+      );
 
       final existing = await _client
           .from('business_settings')
@@ -432,6 +560,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
           'operating_hours': merged,
         });
       }
+      BusinessService.invalidateCache();
 
       if (mounted) {
         setState(() => _operatingHours = merged);
@@ -964,95 +1093,11 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     );
   }
 
-  Widget _buildCheckinGuideCard() {
-    final cfg = _checkinConfig;
-    final method = (cfg['method'] ?? '').toString();
-    final hasConfig = method.isNotEmpty;
-    final methodLabel = method == 'smart_lock'
-        ? 'checkin_guide.method_smart_lock'.tr()
-        : (method == 'lockbox'
-            ? 'checkin_guide.method_lockbox'.tr()
-            : (method == 'meet_host'
-                ? 'checkin_guide.method_meet_host'.tr()
-                : 'checkin_guide.method_reception'.tr()));
-
-    return Container(
-      margin: const EdgeInsets.only(top: 12, bottom: 14),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: _cardDark,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: const Color(0xFF10B981).withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(13),
-            ),
-            child: const HugeIcon(
-              icon: HugeIcons.strokeRoundedKey01,
-              color: Color(0xFF10B981),
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'checkin_guide.section_title'.tr(),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  hasConfig
-                      ? methodLabel
-                      : 'checkin_guide.not_configured'.tr(),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: hasConfig ? const Color(0xFF34D399) : Colors.white54,
-                    fontSize: 11.5,
-                    fontWeight: hasConfig ? FontWeight.w700 : FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          TextButton(
-            onPressed: _openCheckinGuideEditor,
-            style: TextButton.styleFrom(
-              backgroundColor: _accent.withValues(alpha: 0.18),
-              foregroundColor: _accentSoft,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(11),
-              ),
-            ),
-            child: Text(
-              'checkin_guide.edit_btn'.tr(),
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   String _fmtMoney(num v) =>
       v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(2);
 
   Future<void> _toggleRoomActive(int index, bool value) async {
-    final updated = _rooms.map((c) => Map<String, dynamic>.from(c)).toList();
+    final updated = _rooms.map((c) => _deepCopyMap(c)).toList();
     updated[index]['is_active'] = value;
     final ok = await _persistRooms(updated);
     if (ok && mounted) {
@@ -1109,10 +1154,11 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
       ),
     );
     if (confirm != true) return;
-    final deletedRoom = Map<String, dynamic>.from(_rooms[index]);
-    final updated = _rooms.map((c) => Map<String, dynamic>.from(c)).toList()
+    final deletedRoom = _deepCopyMap(_rooms[index]);
+    final deletedRoomId = (deletedRoom['id'] ?? deletedRoom['name'] ?? '').toString().trim();
+    final updated = _rooms.map((c) => _deepCopyMap(c)).toList()
       ..removeAt(index);
-    final ok = await _persistRooms(updated);
+    final ok = await _persistRooms(updated, removedRoomId: deletedRoomId);
     if (ok) {
       // Bersihkan gambar unit & bilik anak di Cloudflare R2 secara latar belakang
       final urls = <String>[];
@@ -3038,6 +3084,9 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                     'unit_list': builtUnitList,
                                     if (existingBlockedDates.isNotEmpty)
                                       'blocked_dates': existingBlockedDates,
+                                    if (target?['ical_url'] != null &&
+                                        target!['ical_url'].toString().trim().isNotEmpty)
+                                      'ical_url': target['ical_url'].toString().trim(),
                                     'check_in_time': checkInTime,
                                     'check_out_time': checkOutTime,
                                     'amenities': selectedAmenities.toList(),
@@ -3096,13 +3145,14 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     }
 
     if (saved == null) return;
-    final updated = _rooms.map((c) => Map<String, dynamic>.from(c)).toList();
+    final updated = _rooms.map((c) => _deepCopyMap(c)).toList();
     if (isEdit) {
       updated[editIndex] = saved;
     } else {
       updated.add(saved);
     }
-    final ok = await _persistRooms(updated);
+    final savedRoomId = (saved['id'] ?? saved['name'] ?? '').toString().trim();
+    final ok = await _persistRooms(updated, replacedRoomId: savedRoomId);
     if (ok && mounted) {
       HapticFeedback.mediumImpact();
       showGlassToast(
@@ -3387,8 +3437,14 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     if (_businessId == null) return false;
     setState(() => _isSaving = true);
     try {
-      final merged = Map<String, dynamic>.from(_operatingHours);
-      merged[key] = value;
+      final mergedRaw = _deepCopyMap(_operatingHours);
+      mergedRaw[key] = value;
+      // Strip secrets so public business_settings never leaks merged secrets,
+      // while leaving stay_room_secrets intact.
+      final merged = await _stripAndPersistSecrets(
+        mergedRaw,
+        persistSecrets: false,
+      );
 
       final existing = await _client
           .from('business_settings')
@@ -3407,6 +3463,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
           'operating_hours': merged,
         });
       }
+      BusinessService.invalidateCache();
 
       if (mounted) {
         setState(() => _operatingHours = merged);
@@ -3429,142 +3486,6 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
       return customLabel.trim();
     }
     return 'stay_gallery.cat_$catKey'.tr();
-  }
-
-  Widget _buildPropertyGalleryCard() {
-    final photos = _propertyGallery;
-    return GestureDetector(
-      onTap: _openPropertyGalleryEditor,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 14),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: _cardDark,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: _accent.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Center(
-                    child: HugeIcon(
-                      icon: HugeIcons.strokeRoundedImage02,
-                      color: _accent,
-                      size: 19,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'stay_gallery.card_title'.tr(),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        photos.isEmpty
-                            ? 'stay_gallery.card_subtitle_empty'.tr()
-                            : 'stay_gallery.card_subtitle_count'.tr(args: ['${photos.length}']),
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.62),
-                          fontSize: 11.5,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: _accent.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    'stay_gallery.manage_btn'.tr(),
-                    style: TextStyle(
-                      color: _accent,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            if (photos.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 62,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: photos.length > 8 ? 8 : photos.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
-                  itemBuilder: (_, i) {
-                    final p = photos[i];
-                    final url = (p['url'] ?? '').toString();
-                    final label = _galleryCategoryLabel(
-                      (p['category'] ?? 'custom').toString(),
-                      (p['custom_label'] ?? '').toString(),
-                    );
-                    return Stack(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: NgamNetworkImage(
-                            imageUrl: url,
-                            width: 84,
-                            height: 62,
-                            fit: BoxFit.cover,
-                            cacheWidth: 200,
-                          ),
-                        ),
-                        Positioned(
-                          left: 4,
-                          right: 4,
-                          bottom: 4,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.65),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 9,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
   }
 
   Future<void> _openPropertyGalleryEditor() async {
@@ -3883,81 +3804,6 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
           },
         );
       },
-    );
-  }
-
-  Widget _buildStayPoliciesCard() {
-    final pol = _stayPolicies;
-    final String cancel = (pol['cancellation'] ?? 'flexible').toString();
-    final num dep = (pol['security_deposit'] is num)
-        ? pol['security_deposit'] as num
-        : (num.tryParse((pol['security_deposit'] ?? '0').toString()) ?? 0);
-    final String policyLabel = 'stay_policies.policy_$cancel'.tr();
-    final String depLabel = dep > 0
-        ? 'stay_policies.deposit_badge'.tr(args: [dep.toStringAsFixed(0)])
-        : 'stay_policies.no_deposit'.tr();
-
-    return GestureDetector(
-      onTap: _openStayPoliciesEditor,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 14),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: _cardDark,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: _accent.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Center(
-                child: HugeIcon(
-                  icon: HugeIcons.strokeRoundedShield01,
-                  color: _accent,
-                  size: 19,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'stay_policies.card_title'.tr(),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    '$policyLabel • $depLabel',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.62),
-                      fontSize: 11.5,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            HugeIcon(
-              icon: HugeIcons.strokeRoundedArrowRight01,
-              color: Colors.white54,
-              size: 18,
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -4514,444 +4360,16 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
       initialRooms: _rooms,
       initialRoomIndex: roomIndex,
       onRoomsUpdated: (updated) async {
-        await _persistRooms(updated);
-      },
-    );
-    return;
-    // Legacy sheet below (unreachable)
-    final room = _rooms[roomIndex];
-    final int totalUnits = ((room['units_count'] as num?)?.toInt() ?? 1).clamp(1, 99);
-    final List<Map<String, dynamic>> ranges = room['blocked_dates'] is List
-        ? (room['blocked_dates'] as List)
-            .whereType<Map>()
-            .map((e) => Map<String, dynamic>.from(e))
-            .toList()
-        : <Map<String, dynamic>>[];
-
-    String fmtIso(DateTime d) =>
-        '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-
-    int blockedCountOn(String isoDate) {
-      int count = 0;
-      for (final r in ranges) {
-        final s = (r['start'] ?? '').toString().trim();
-        final e = (r['end'] ?? '').toString().trim();
-        if (s.isNotEmpty && e.isNotEmpty && isoDate.compareTo(s) >= 0 && isoDate.compareTo(e) <= 0) {
-          count += ((r['units'] as num?)?.toInt() ?? 1).clamp(1, 99);
-        }
-      }
-      return count;
-    }
-
-    final icalCtrl = TextEditingController(
-      text: (room['ical_url'] ?? '').toString().trim(),
-    );
-    bool isSyncingIcal = false;
-
-    List<Map<String, dynamic>> parseIcalRanges(String icsBody) {
-      final out = <Map<String, dynamic>>[];
-      final lines = icsBody.replaceAll('\r\n', '\n').split('\n');
-      String? curStart;
-      String? curEnd;
-      bool inEvent = false;
-      String? toIso(String raw) {
-        final m = RegExp(r'(\d{4})(\d{2})(\d{2})').firstMatch(raw);
-        if (m == null) return null;
-        return '${m.group(1)}-${m.group(2)}-${m.group(3)}';
-      }
-      final todayIso = fmtIso(DateTime.now());
-      for (final rawLine in lines) {
-        final line = rawLine.trim();
-        if (line == 'BEGIN:VEVENT') {
-          inEvent = true;
-          curStart = null;
-          curEnd = null;
-        } else if (line == 'END:VEVENT') {
-          if (inEvent && curStart != null) {
-            final endIso = curEnd ?? curStart;
-            if (endIso.compareTo(todayIso) >= 0) {
-              out.add({
-                'start': curStart,
-                'end': endIso,
-                'units': 1,
-                'source': 'ical',
-              });
-            }
-          }
-          inEvent = false;
-        } else if (inEvent) {
-          if (line.startsWith('DTSTART')) {
-            final idx = line.indexOf(':');
-            if (idx > 0) curStart = toIso(line.substring(idx + 1));
-          } else if (line.startsWith('DTEND')) {
-            final idx = line.indexOf(':');
-            if (idx > 0) curEnd = toIso(line.substring(idx + 1));
+        // Hanya kemas kini blocked_dates & ical_url supaya rahsia PIN/lockbox kekal selamat
+        final merged = _rooms.map((c) => Map<String, dynamic>.from(c)).toList();
+        for (int i = 0; i < merged.length && i < updated.length; i++) {
+          merged[i]['blocked_dates'] = updated[i]['blocked_dates'];
+          if (updated[i]['ical_url'] != null) {
+            merged[i]['ical_url'] = updated[i]['ical_url'];
           }
         }
-      }
-      return out;
-    }
-
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (ctx, setModal) {
-            return Padding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.of(ctx).viewInsets.bottom,
-              ),
-              child: Container(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.of(ctx).size.height * 0.85,
-              ),
-              decoration: BoxDecoration(
-                color: _cardDark,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(28),
-                ),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.1),
-                ),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Colors.white24,
-                          borderRadius: BorderRadius.circular(100),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      'stay_rooms.block_dates_title'.tr(),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'stay_rooms.block_dates_hint'.tr(),
-                      style: const TextStyle(
-                        color: Colors.white60,
-                        fontSize: 12,
-                        height: 1.35,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    // iCal Auto-Sync Card
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF00E5FF).withValues(alpha: 0.06),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: const Color(0xFF00E5FF).withValues(alpha: 0.22),
-                        ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'stay_rooms.ical_sync_title'.tr(),
-                            style: const TextStyle(
-                              color: Color(0xFF00E5FF),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          _buildDarkInput(
-                            controller: icalCtrl,
-                            hint: 'stay_rooms.ical_url_hint'.tr(),
-                          ),
-                          const SizedBox(height: 8),
-                          SizedBox(
-                            width: double.infinity,
-                            height: 40,
-                            child: ElevatedButton.icon(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF0EA5E9),
-                                foregroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              onPressed: isSyncingIcal
-                                  ? null
-                                  : () async {
-                                      final urlStr = icalCtrl.text.trim();
-                                      final uri = Uri.tryParse(urlStr);
-                                      if (uri == null || !uri.hasScheme) {
-                                        showGlassToast(
-                                          ctx,
-                                          'stay_rooms.ical_sync_failed'.tr(),
-                                          isError: true,
-                                        );
-                                        return;
-                                      }
-                                      setModal(() => isSyncingIcal = true);
-                                      try {
-                                        final resp = await http
-                                            .get(uri)
-                                            .timeout(const Duration(seconds: 12));
-                                        if (resp.statusCode != 200) {
-                                          throw Exception('HTTP ${resp.statusCode}');
-                                        }
-                                        final parsed = parseIcalRanges(resp.body);
-                                        setModal(() {
-                                          ranges.removeWhere((r) => r['source'] == 'ical');
-                                          ranges.addAll(parsed);
-                                        });
-                                        final updated = _rooms
-                                            .map((c) => Map<String, dynamic>.from(c))
-                                            .toList();
-                                        updated[roomIndex]['ical_url'] = urlStr;
-                                        updated[roomIndex]['blocked_dates'] =
-                                            List<Map<String, dynamic>>.from(ranges);
-                                        await _persistRooms(updated);
-                                        if (ctx.mounted) {
-                                          showGlassToast(
-                                            ctx,
-                                            'stay_rooms.ical_sync_success'
-                                                .tr(args: ['${parsed.length}']),
-                                          );
-                                        }
-                                      } catch (_) {
-                                        if (ctx.mounted) {
-                                          showGlassToast(
-                                            ctx,
-                                            'stay_rooms.ical_sync_failed'.tr(),
-                                            isError: true,
-                                          );
-                                        }
-                                      } finally {
-                                        if (ctx.mounted) {
-                                          setModal(() => isSyncingIcal = false);
-                                        }
-                                      }
-                                    },
-                              icon: isSyncingIcal
-                                  ? const SizedBox(
-                                      width: 15,
-                                      height: 15,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white,
-                                      ),
-                                    )
-                                  : const HugeIcon(
-                                      icon: HugeIcons.strokeRoundedRefresh,
-                                      size: 16,
-                                    ),
-                              label: Text(
-                                'stay_rooms.ical_sync_btn'.tr(),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 12.5,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 46,
-                      child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFF97316),
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        onPressed: () async {
-                          final now = DateTime.now();
-                          final picked = await showDateRangePicker(
-                            context: ctx,
-                            firstDate: DateTime(now.year, now.month, now.day),
-                            lastDate: now.add(const Duration(days: 365)),
-                          );
-                          if (picked == null) return;
-                          // Validate that no date in the picked range exceeds totalUnits
-                          DateTime cursor = DateTime(
-                            picked.start.year,
-                            picked.start.month,
-                            picked.start.day,
-                          );
-                          final endDay = DateTime(
-                            picked.end.year,
-                            picked.end.month,
-                            picked.end.day,
-                          );
-                          while (!cursor.isAfter(endDay)) {
-                            final iso = fmtIso(cursor);
-                            final alreadyBlocked = blockedCountOn(iso);
-                            if (alreadyBlocked >= totalUnits) {
-                              if (ctx.mounted) {
-                                showGlassToast(
-                                  ctx,
-                                  'stay_rooms.block_dates_full_error'.tr(
-                                    args: [iso, '$alreadyBlocked', '$totalUnits'],
-                                  ),
-                                  isError: true,
-                                );
-                              }
-                              return;
-                            }
-                            cursor = cursor.add(const Duration(days: 1));
-                          }
-                          setModal(() {
-                            ranges.add({
-                              'start': fmtIso(picked.start),
-                              'end': fmtIso(picked.end),
-                              'units': 1,
-                            });
-                          });
-                          final updated = _rooms
-                              .map((c) => Map<String, dynamic>.from(c))
-                              .toList();
-                          updated[roomIndex]['blocked_dates'] =
-                              List<Map<String, dynamic>>.from(ranges);
-                          await _persistRooms(updated);
-                        },
-                        icon: const HugeIcon(
-                          icon: HugeIcons.strokeRoundedCalendar03,
-                          size: 18,
-                        ),
-                        label: Text(
-                          'stay_rooms.block_dates_add_btn'.tr(),
-                          style: const TextStyle(fontWeight: FontWeight.w800),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    if (ranges.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        child: Center(
-                          child: Text(
-                            'stay_rooms.block_dates_empty'.tr(),
-                            style: const TextStyle(
-                              color: Colors.white54,
-                              fontSize: 12.5,
-                            ),
-                          ),
-                        ),
-                      )
-                    else
-                      Flexible(
-                        child: ListView.separated(
-                          shrinkWrap: true,
-                          itemCount: ranges.length,
-                          separatorBuilder: (_, __) =>
-                              const SizedBox(height: 8),
-                          itemBuilder: (_, i) {
-                            final rMap = ranges[i];
-                            final sIso = (rMap['start'] ?? '').toString().trim();
-                            final blockedOnStart = blockedCountOn(sIso);
-                            final remaining = (totalUnits - blockedOnStart).clamp(0, totalUnits);
-                            final isFull = remaining == 0;
-                            return Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 10,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.05),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.08),
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  const HugeIcon(
-                                    icon: HugeIcons.strokeRoundedCalendar03,
-                                    size: 16,
-                                    color: Color(0xFFF97316),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          '${rMap['start']} → ${rMap['end']}',
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          isFull
-                                              ? 'stay_rooms.block_dates_full_badge'.tr(
-                                                  args: ['$blockedOnStart', '$totalUnits'],
-                                                )
-                                              : 'stay_rooms.block_dates_remaining_badge'.tr(
-                                                  args: ['$remaining', '$totalUnits'],
-                                                ),
-                                          style: TextStyle(
-                                            color: isFull
-                                                ? Colors.redAccent
-                                                : const Color(0xFFF59E0B),
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  IconButton(
-                                    icon: const HugeIcon(
-                                      icon: HugeIcons.strokeRoundedDelete02,
-                                      size: 18,
-                                      color: Colors.redAccent,
-                                    ),
-                                    onPressed: () async {
-                                      setModal(() => ranges.removeAt(i));
-                                      final updated = _rooms
-                                          .map((c) =>
-                                              Map<String, dynamic>.from(c))
-                                          .toList();
-                                      updated[roomIndex]['blocked_dates'] =
-                                          List<Map<String, dynamic>>.from(
-                                              ranges);
-                                      await _persistRooms(updated);
-                                    },
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              ),
-            );
-          },
-        );
+        await _persistRooms(merged);
       },
     );
-    icalCtrl.dispose();
   }
 }

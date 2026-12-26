@@ -1156,11 +1156,21 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
     final limitPerUser = int.tryParse(_limitPerUserCtrl.text.trim()) ?? 1;
 
     final rewardName = _discountType == 'free_item' ? _rewardItemCtrl.text.trim() : null;
-    String? descToSave = _descriptionCtrl.text.trim().isEmpty ? null : _descriptionCtrl.text.trim();
+    final rawDesc = _descriptionCtrl.text
+        .trim()
+        .replaceFirst(RegExp(r'^\[Reward:\s*.*?\]\s*'), '')
+        .trim();
+    String? descToSave = rawDesc.isEmpty ? null : rawDesc;
     if (rewardName != null && rewardName.isNotEmpty) {
       final tag = '[Reward: $rewardName]';
       descToSave = (descToSave == null || descToSave.isEmpty) ? tag : '$tag $descToSave';
     }
+    final isNonCashReward = _discountType == 'free_item' ||
+        _discountType == 'free_shipping' ||
+        _discountType == 'buy_x_get_y';
+    final effectiveDiscountVal = isNonCashReward
+        ? (discountVal > 0 ? discountVal : 1.0)
+        : discountVal;
 
     setState(() => _isSaving = true);
 
@@ -1171,7 +1181,7 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
           title: title,
           description: descToSave,
           discountType: _discountType,
-          discountValue: _discountType == 'free_item' ? 0.0 : discountVal,
+          discountValue: effectiveDiscountVal,
           maxDiscountAmount: maxCap,
           minSpend: minSpend,
           totalUsageLimit: totalQuota,
@@ -1190,7 +1200,7 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
           'title': title,
           'description': descToSave,
           'discount_type': _discountType,
-          'discount_value': _discountType == 'free_item' ? 0.0 : discountVal,
+          'discount_value': effectiveDiscountVal,
           'max_discount_amount': maxCap,
           'min_spend': minSpend,
           'total_usage_limit': totalQuota,
@@ -1447,7 +1457,7 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (_discountType != 'free_item') ...[
+                        if (_discountType != 'free_item' && _discountType != 'buy_x_get_y') ...[
                           Expanded(
                             child: TextFormField(
                               controller: _discountValCtrl,
@@ -1850,7 +1860,8 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
       onTap: () {
         setState(() {
           _discountType = type;
-          if (type == 'free_item' && _discountValCtrl.text.isEmpty) {
+          if ((type == 'free_item' || type == 'buy_x_get_y') &&
+              _discountValCtrl.text.isEmpty) {
             _discountValCtrl.text = '1';
           }
         });

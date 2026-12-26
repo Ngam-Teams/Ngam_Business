@@ -14,6 +14,7 @@ import '../../../widgets/glass_toast.dart';
 import '../../../shared/widgets/unified_block_dates_sheet.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../settings/data/business_service.dart';
+import '../../settings/models/stay_profile_config.dart';
 import '../../pos/presentation/widgets/payment_terminal_modal.dart';
 import '../../orders/presentation/widgets/order_pickup_qr_scanner_screen.dart';
 import '../../inbox/data/merchant_dispute_service.dart';
@@ -41,7 +42,42 @@ class AppointmentsPage extends StatefulWidget {
 
 class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBindingObserver {
   int _selectedFilterIndex = 0;
-  final List<String> _filters = ['Semua', 'Menunggu', 'Disahkan', 'Selesai'];
+  List<String> get _filters => [
+        'Semua',
+        'Menunggu',
+        'Disahkan',
+        'Selesai',
+        'stay_mgmt.filter_cancelled'.tr(),
+      ];
+
+  bool get _isStayBusiness {
+    final p = BusinessService.cachedProfile;
+    if (p != null) {
+      final cfg = StayProfileConfig.resolve(
+        businessType: p['business_type']?.toString(),
+        categoryGroup: p['category_group']?.toString(),
+        bookingMode: p['booking_mode']?.toString(),
+        industry: p['business_industry']?.toString(),
+      );
+      if (cfg != null) return true;
+    }
+    return _appointments.any(_isStayAppt);
+  }
+
+  bool _isStayAppt(Map<String, dynamic> appt) {
+    final rawMeta = appt['raw_meta'];
+    if (rawMeta is! Map) return false;
+    final bt = (rawMeta['booking_type'] ?? '').toString().toLowerCase().trim();
+    if (bt == 'hospitality' || bt == 'pethotel') return true;
+    if ((rawMeta['room_id'] ?? '').toString().trim().isNotEmpty ||
+        (rawMeta['room_name'] ?? '').toString().trim().isNotEmpty ||
+        (rawMeta['check_out_date'] ?? '').toString().trim().isNotEmpty ||
+        (rawMeta['stay_kind'] ?? '').toString().trim().isNotEmpty) {
+      return true;
+    }
+    final n = int.tryParse((rawMeta['nights_count'] ?? '').toString()) ?? 0;
+    return n > 0;
+  }
 
   late List<Map<String, dynamic>> _appointments;
   StreamSubscription<List<Map<String, dynamic>>>? _bookingsSub;
@@ -182,19 +218,43 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
           ? rawMetaBookingRef.toUpperCase()
           : NgamRef.booking(b['id']?.toString(), bookingCreatedDt);
 
+      final rawCheckIn = (meta['check_in_date'] ?? b['booking_date'] ?? '').toString().trim();
+      final rawCheckOut = (meta['check_out_date'] ?? '').toString().trim();
+      final nightsMeta = int.tryParse((meta['nights_count'] ?? '').toString()) ?? 0;
+      String formattedDateTime;
+      if (rawCheckIn.isNotEmpty && (rawCheckOut.isNotEmpty || nightsMeta > 0)) {
+        final inDt = DateTime.tryParse(rawCheckIn.length >= 10 ? rawCheckIn.substring(0, 10) : rawCheckIn);
+        DateTime? outDt = rawCheckOut.isNotEmpty
+            ? DateTime.tryParse(rawCheckOut.length >= 10 ? rawCheckOut.substring(0, 10) : rawCheckOut)
+            : null;
+        if (outDt == null && inDt != null && nightsMeta > 0) {
+          outDt = inDt.add(Duration(days: nightsMeta));
+        }
+        if (inDt != null && outDt != null && outDt.isAfter(inDt)) {
+          final effN = nightsMeta > 0 ? nightsMeta : outDt.difference(inDt).inDays;
+          formattedDateTime =
+              '${DateFormat('d MMM').format(inDt)} → ${DateFormat('d MMM').format(outDt)} (${'stay_mgmt.nights_unit'.tr(args: ['$effN'])})';
+        } else {
+          formattedDateTime = '$rawCheckIn, ${b['booking_time'] ?? ''}';
+        }
+      } else if (meta['time_range'] != null && meta['time_range'].toString().trim().isNotEmpty) {
+        formattedDateTime = '${b['booking_date'] ?? 'Hari Ini'}, ${meta['time_range']}';
+      } else {
+        formattedDateTime = '${b['booking_date'] ?? 'Hari Ini'}, ${b['booking_time'] ?? ''}';
+      }
+
       return {
         'db_id': b['id'],
-        'customer_id': (b['customer_id'] ?? b['user_id'] ?? meta['customer_id'] ?? meta['user_id'] ?? '').toString(),
+        'customer_id': (b['customer_id'] ?? b['user_id'] ?? meta['customer_auth_id'] ?? meta['customer_id'] ?? meta['user_id'] ?? '').toString(),
         'id': formattedBookingRef,
         'customerName': b['customer_name'] ?? meta['customer_name'] ?? 'Pelanggan Ngam',
         'phone': (meta['phone'] != null && meta['phone'].toString().trim().isNotEmpty)
             ? meta['phone'].toString().trim()
             : '-',
         'service': serviceLabel,
-        'dateTime': (meta['time_range'] != null && meta['time_range'].toString().trim().isNotEmpty)
-            ? '${b['booking_date'] ?? 'Hari Ini'}, ${meta['time_range']}'
-            : '${b['booking_date'] ?? 'Hari Ini'}, ${b['booking_time'] ?? ''}',
-        'staff': meta['court_name'] ?? meta['provider_name'] ?? 'Staff',
+        'dateTime': formattedDateTime,
+        'raw_booking_date': b['booking_date']?.toString() ?? '',
+        'staff': meta['room_name'] ?? meta['court_name'] ?? meta['provider_name'] ?? 'Staff',
         'price': price,
         'deposit': isPaidOnline ? price : 0.0,
         'payment_status': payStatus,
@@ -380,6 +440,11 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
               a['status'] == AppointmentStatus.inProgress)
           .toList();
     }
+    if (_selectedFilterIndex == 4) {
+      return _appointments
+          .where((a) => a['status'] == AppointmentStatus.cancelled)
+          .toList();
+    }
     final targetStatus = _selectedFilterIndex == 1
         ? AppointmentStatus.pending
         : AppointmentStatus.completed;
@@ -451,11 +516,31 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
     }
   }
 
-  void _updateStatus(Map<String, dynamic> appt, AppointmentStatus newStatus) {
+  Future<void> _notifyCustomerBookingStatus(
+    Map<String, dynamic> appt, {
+    required String title,
+    required String message,
+  }) async {
+    final custId = (appt['customer_id'] ?? '').toString().trim();
+    if (custId.isEmpty) return;
+    try {
+      await Supabase.instance.client.from('notifications').insert({
+        'user_id': custId,
+        if (_businessId != null && _businessId!.isNotEmpty) 'business_id': _businessId,
+        'title': title,
+        'message': message,
+        'type': 'tempahan',
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _updateStatus(Map<String, dynamic> appt, AppointmentStatus newStatus) async {
     final oldStatus = appt['status'] as AppointmentStatus?;
     final oldStatusStr = _appointmentStatusToDb(oldStatus);
     final statusStr = _appointmentStatusToDb(newStatus);
     final bookingRef = (appt['id'] ?? '').toString();
+    final isStay = _isStayAppt(appt);
+    final bizName = (BusinessService.cachedProfile?['business_name'] ?? 'Ngam').toString().trim();
 
     setState(() {
       appt['status'] = newStatus;
@@ -463,14 +548,16 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
 
     final dbId = appt['db_id'];
     if (dbId != null) {
-      var query = Supabase.instance.client
-          .from('bookings')
-          .update({'status': statusStr})
-          .eq('id', dbId);
-      if (_businessId != null && _businessId!.isNotEmpty) {
-        query = query.eq('business_id', _businessId!);
-      }
-      query.then((_) {
+      try {
+        var query = Supabase.instance.client
+            .from('bookings')
+            .update({'status': statusStr})
+            .eq('id', dbId);
+        if (_businessId != null && _businessId!.isNotEmpty) {
+          query = query.eq('business_id', _businessId!);
+        }
+        await query;
+
         if (oldStatusStr != statusStr) {
           final changes = [
             AuditService.singleChange(
@@ -498,18 +585,56 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
               'changes': changes,
             },
           ));
+
+          // Notify customer on status transition
+          final String notifTitle;
+          final String notifBody;
+          if (newStatus == AppointmentStatus.confirmed) {
+            notifTitle = 'Tempahan Disahkan • $bizName';
+            notifBody = 'Tempahan $bookingRef (${appt['service']}) pada ${appt['dateTime']} telah disahkan.';
+          } else if (newStatus == AppointmentStatus.inProgress) {
+            notifTitle = 'Daftar Masuk Berjaya • $bizName';
+            notifBody = 'Anda telah didaftar masuk untuk tempahan $bookingRef. Selamat menikmati penginapan/servis!';
+          } else if (newStatus == AppointmentStatus.completed) {
+            notifTitle = isStay ? 'Daftar Keluar Selesai • $bizName' : 'Tempahan Selesai • $bizName';
+            notifBody = 'Tempahan $bookingRef di $bizName telah selesai. Terima kasih!';
+          } else {
+            notifTitle = 'Status Tempahan Dikemas Kini • $bizName';
+            notifBody = 'Status tempahan $bookingRef kini: $statusStr.';
+          }
+          unawaited(_notifyCustomerBookingStatus(appt, title: notifTitle, message: notifBody));
         }
-      }).catchError((e) {
+      } catch (e) {
         debugPrint('Error updating booking status: $e');
-      });
+        if (mounted && oldStatus != null) {
+          setState(() => appt['status'] = oldStatus);
+          showGlassToast(context, 'Gagal mengemas kini status tempahan: $e', isError: true);
+        }
+        return;
+      }
     }
 
-    final statusLabel = newStatus == AppointmentStatus.confirmed
-        ? 'Disahkan'
-        : newStatus == AppointmentStatus.completed
-            ? 'Selesai'
-            : 'Dibatalkan';
-    showGlassToast(context, 'Tempahan ${appt['id']} ditandakan sebagai $statusLabel');
+    if (!mounted) return;
+    if (newStatus == AppointmentStatus.inProgress) {
+      showGlassToast(
+        context,
+        'stay_mgmt.checkin_success_toast'.tr(args: [bookingRef]),
+        customColor: const Color(0xFF10B981),
+      );
+    } else if (newStatus == AppointmentStatus.completed && isStay) {
+      showGlassToast(
+        context,
+        'stay_mgmt.checkout_success_toast'.tr(args: [bookingRef]),
+        customColor: const Color(0xFF44CF6C),
+      );
+    } else {
+      final statusLabel = newStatus == AppointmentStatus.confirmed
+          ? 'Disahkan'
+          : newStatus == AppointmentStatus.completed
+              ? 'Selesai'
+              : 'Dibatalkan';
+      showGlassToast(context, 'Tempahan ${appt['id']} ditandakan sebagai $statusLabel');
+    }
   }
 
   Future<void> _payAppointmentAtPos(Map<String, dynamic> appt) async {
@@ -537,11 +662,16 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
     if (result == null || !result.isSuccess || !mounted) return;
 
     try {
+      final isStay = _isStayAppt(appt);
       final oldStatusStr = _appointmentStatusToDb(appt['status'] as AppointmentStatus?);
       final oldPaymentStatus = (appt['payment_status'] ?? 'unpaid').toString();
       final oldPaymentMethod = appt['payment_method']?.toString();
       final newPaymentMethod = 'POS (${result.paymentMethod.toUpperCase()})';
       final bookingRef = (appt['id'] ?? '').toString();
+      // Stay bookings advance to Checked-In (in_progress) when paid at front desk, NOT completed!
+      final AppointmentStatus nextStatus =
+          isStay ? AppointmentStatus.inProgress : AppointmentStatus.completed;
+      final String nextStatusDb = isStay ? 'in_progress' : 'completed';
 
       final rawMeta = (appt['raw_meta'] is Map)
           ? Map<String, dynamic>.from(appt['raw_meta'] as Map)
@@ -557,13 +687,13 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
         appt['payment_method'] = newPaymentMethod;
         appt['deposit'] = price;
         appt['raw_meta'] = updatedMeta;
-        appt['status'] = AppointmentStatus.completed;
+        appt['status'] = nextStatus;
       });
       final dbId = appt['db_id'];
       if (dbId != null) {
         try {
           var query = Supabase.instance.client.from('bookings').update({
-            'status': 'completed',
+            'status': nextStatusDb,
             'total_price': price,
             'booking_metadata': updatedMeta,
           }).eq('id', dbId);
@@ -579,13 +709,13 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
               'payment_method': oldPaymentMethod,
             },
             {
-              'status': 'completed',
+              'status': nextStatusDb,
               'payment_status': 'paid',
               'payment_method': newPaymentMethod,
             },
           );
           unawaited(AuditService.log(
-            action: 'BOOKING_COMPLETED',
+            action: isStay ? 'BOOKING_PAID_CHECKED_IN' : 'BOOKING_COMPLETED',
             severity: 'info',
             targetType: 'booking',
             targetId: dbId.toString(),
@@ -600,13 +730,23 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
               },
             },
           ));
+          final bizName = (BusinessService.cachedProfile?['business_name'] ?? 'Ngam').toString().trim();
+          unawaited(_notifyCustomerBookingStatus(
+            appt,
+            title: isStay ? 'Bayaran & Daftar Masuk • $bizName' : 'Bayaran Diterima • $bizName',
+            message: isStay
+                ? 'Bayaran RM ${amount.toStringAsFixed(2)} untuk tempahan $bookingRef diterima dan anda telah didaftar masuk.'
+                : 'Bayaran RM ${amount.toStringAsFixed(2)} untuk tempahan $bookingRef telah selesai. Terima kasih!',
+          ));
         } catch (_) {}
       }
 
       if (!mounted) return;
       showGlassToast(
         context,
-        'Bayaran Tempahan ${appt['id']} Selesai (RM ${amount.toStringAsFixed(2)})!',
+        isStay
+            ? 'stay_mgmt.paid_checked_in_toast'.tr()
+            : 'Bayaran Tempahan ${appt['id']} Selesai (RM ${amount.toStringAsFixed(2)})!',
         customColor: const Color(0xFF44CF6C),
       );
     } catch (e) {
@@ -903,29 +1043,34 @@ Terima kasih!
 
     if (confirmed != true) return;
 
-    final oldStatusStr = _appointmentStatusToDb(appt['status'] as AppointmentStatus?);
+    final oldStatus = appt['status'] as AppointmentStatus?;
+    final oldStatusStr = _appointmentStatusToDb(oldStatus);
     final oldPaymentStatus = (appt['payment_status'] ?? 'unpaid').toString();
     final bookingRef = (appt['id'] ?? '').toString();
+    final isPaid = oldPaymentStatus == 'paid';
+    final rawMeta = (appt['raw_meta'] is Map)
+        ? Map<String, dynamic>.from(appt['raw_meta'] as Map)
+        : <String, dynamic>{};
+    final updatedMeta = <String, dynamic>{
+      ...rawMeta,
+      'cancellation_reason': selectedReason,
+      'cancelled_by_merchant': true,
+      'cancelled_at': DateTime.now().toUtc().toIso8601String(),
+      if (isPaid) 'payment_status': 'refund_pending',
+    };
 
     setState(() {
       appt['status'] = AppointmentStatus.cancelled;
+      appt['raw_meta'] = updatedMeta;
+      if (isPaid) appt['payment_status'] = 'refund_pending';
     });
 
     final dbId = appt['db_id'];
     if (dbId != null) {
-      final rawMeta = (appt['raw_meta'] is Map)
-          ? Map<String, dynamic>.from(appt['raw_meta'] as Map)
-          : <String, dynamic>{};
-      final isPaid = oldPaymentStatus == 'paid';
       try {
         var query = Supabase.instance.client.from('bookings').update({
           'status': 'cancelled',
-          'booking_metadata': {
-            ...rawMeta,
-            'cancellation_reason': selectedReason,
-            'cancelled_by_merchant': true,
-            if (isPaid) 'payment_status': 'refund_pending',
-          },
+          'booking_metadata': updatedMeta,
         }).eq('id', dbId);
         if (_businessId != null && _businessId!.isNotEmpty) {
           query = query.eq('business_id', _businessId!);
@@ -957,8 +1102,25 @@ Terima kasih!
             },
           },
         ));
+        final bizName = (BusinessService.cachedProfile?['business_name'] ?? 'Ngam').toString().trim();
+        unawaited(_notifyCustomerBookingStatus(
+          appt,
+          title: 'Tempahan Dibatalkan • $bizName',
+          message: isPaid
+              ? 'Tempahan $bookingRef dibatalkan ($selectedReason). Pemulangan wang sedang diproses.'
+              : 'Tempahan $bookingRef dibatalkan oleh peniaga ($selectedReason).',
+        ));
       } catch (e) {
         debugPrint('Error rejecting booking: $e');
+        if (mounted && oldStatus != null) {
+          setState(() {
+            appt['status'] = oldStatus;
+            appt['raw_meta'] = rawMeta;
+            appt['payment_status'] = oldPaymentStatus;
+          });
+          showGlassToast(context, 'Gagal membatalkan tempahan: $e', isError: true);
+        }
+        return;
       }
     }
     if (mounted) {
@@ -982,10 +1144,10 @@ Terima kasih!
   }
 
   Future<void> _openChangeRoomDialog(Map<String, dynamic> appt) async {
-    final bookingId = appt['id']?.toString() ?? '';
-    if (bookingId.isEmpty) return;
-    final rawMeta = appt['raw_metadata'] is Map
-        ? Map<String, dynamic>.from(appt['raw_metadata'] as Map)
+    final dbId = appt['db_id']?.toString() ?? '';
+    if (dbId.isEmpty) return;
+    final rawMeta = appt['raw_meta'] is Map
+        ? Map<String, dynamic>.from(appt['raw_meta'] as Map)
         : (appt['booking_metadata'] is Map
             ? Map<String, dynamic>.from(appt['booking_metadata'] as Map)
             : <String, dynamic>{});
@@ -1068,18 +1230,24 @@ Terima kasih!
       updatedMeta.remove('checkin_access_code');
     }
     try {
-      await Supabase.instance.client
+      var query = Supabase.instance.client
           .from('bookings')
           .update({'booking_metadata': updatedMeta})
-          .eq('id', bookingId);
-      appt['raw_metadata'] = updatedMeta;
-      appt['booking_metadata'] = updatedMeta;
+          .eq('id', dbId);
+      if (_businessId != null && _businessId!.isNotEmpty) {
+        query = query.eq('business_id', _businessId!);
+      }
+      await query;
+      appt['raw_meta'] = updatedMeta;
       if (mounted) {
         showGlassToast(context, 'stay_rooms.change_room_saved'.tr());
         setState(() {});
       }
     } catch (e) {
       debugPrint('[AppointmentsPage] change room error: $e');
+      if (mounted) {
+        showGlassToast(context, 'Gagal mengemas kini bilik/PIN: $e', isError: true);
+      }
     }
   }
 
@@ -1265,73 +1433,146 @@ Terima kasih!
                     ),
                     child: Column(
                       children: [
-                        _buildDetailRow(
-                          icon: HugeIcons.strokeRoundedBookmark01,
-                          label: 'Perkhidmatan',
-                          value: service,
-                        ),
-                        const Divider(color: Colors.white10, height: 20),
-                        _buildDetailRow(
-                          icon: HugeIcons.strokeRoundedCalendar03,
-                          label: 'Tarikh & Masa',
-                          value: dateTime,
-                        ),
-                        const Divider(color: Colors.white10, height: 20),
-                        _buildDetailRow(
-                          icon: HugeIcons.strokeRoundedUserIdVerification,
-                          label: 'Kakitangan / Staf',
-                          value: staff,
-                          trailing: InkWell(
-                            onTap: () async {
-                              Navigator.pop(modalCtx);
-                              await _reassignStaff(appt);
-                            },
-                            borderRadius: BorderRadius.circular(6),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.3)),
-                              ),
-                              child: const Text('Tukar', style: TextStyle(color: Color(0xFF42A5F5), fontSize: 11, fontWeight: FontWeight.bold)),
+                        ...() {
+                          final isStay = _isStayAppt(appt);
+                          final rMeta = appt['raw_meta'] is Map
+                              ? Map<String, dynamic>.from(appt['raw_meta'] as Map)
+                              : const <String, dynamic>{};
+                          final nightsVal = int.tryParse((rMeta['nights_count'] ?? '').toString()) ?? 0;
+                          final roomsVal = int.tryParse((rMeta['rooms_count'] ?? '1').toString()) ?? 1;
+                          final assignedNo = (rMeta['checkin_room_no'] ?? '').toString().trim();
+                          final voucherCode = (rMeta['voucher_code'] ?? '').toString().trim();
+                          final discountVal = (rMeta['discount_amount'] as num?)?.toDouble() ??
+                              double.tryParse((rMeta['discount_amount'] ?? '').toString()) ??
+                              0.0;
+                          final depositRaw = (rMeta['security_deposit'] ?? '').toString().trim();
+                          final depositVal = double.tryParse(depositRaw.replaceAll(RegExp(r'[^0-9.]'), '')) ?? 0.0;
+                          final stayEta = (rMeta['stay_eta'] ?? '').toString().trim();
+                          final stayReqsRaw = rMeta['stay_special_requests'];
+                          final stayReqs = stayReqsRaw is List
+                              ? stayReqsRaw.map((e) => e.toString().replaceFirst('req_', '').replaceAll('_', ' ')).where((s) => s.isNotEmpty).toList()
+                              : const <String>[];
+
+                          return <Widget>[
+                            _buildDetailRow(
+                              icon: HugeIcons.strokeRoundedBookmark01,
+                              label: isStay ? 'stay_mgmt.walkin_select_room'.tr() : 'Perkhidmatan',
+                              value: isStay ? (rMeta['room_name']?.toString().trim().isNotEmpty == true ? rMeta['room_name'].toString() : service) : service,
                             ),
-                          ),
-                        ),
-                        const Divider(color: Colors.white10, height: 20),
-                        _buildDetailRow(
-                          icon: HugeIcons.strokeRoundedUserGroup,
-                          label: 'Bilangan Pax',
-                          value: '$pax Orang',
-                        ),
-                        const Divider(color: Colors.white10, height: 20),
-                        _buildDetailRow(
-                          icon: HugeIcons.strokeRoundedMoney03,
-                          label: 'Jumlah Harga',
-                          value: 'RM ${price.toStringAsFixed(2)}',
-                          valueColor: const Color(0xFF44CF6C),
-                          isBold: true,
-                        ),
-                        const Divider(color: Colors.white10, height: 20),
-                        _buildDetailRow(
-                          icon: HugeIcons.strokeRoundedWallet01,
-                          label: 'Kaedah Bayaran',
-                          value: paymentMethod,
-                        ),
-                        const Divider(color: Colors.white10, height: 20),
-                        _buildDetailRow(
-                          icon: HugeIcons.strokeRoundedCheckmarkBadge01,
-                          label: 'Status Bayaran',
-                          value: appt['payment_status'] == 'paid'
-                              ? 'SUDAH DIBAYAR PENUH ONLINE'
-                              : (appt['payment_status'] == 'refund_pending'
-                                  ? 'PEMULANGAN WANG DIPROSES'
-                                  : 'BELUM DIBAYAR BAYAR DI KEDAI'),
-                          valueColor: appt['payment_status'] == 'paid'
-                              ? const Color(0xFF44CF6C)
-                              : Colors.orangeAccent,
-                          isBold: true,
-                        ),
+                            const Divider(color: Colors.white10, height: 20),
+                            _buildDetailRow(
+                              icon: HugeIcons.strokeRoundedCalendar03,
+                              label: isStay ? 'stay_mgmt.stay_dates_label'.tr() : 'Tarikh & Masa',
+                              value: dateTime,
+                            ),
+                            if (isStay && (nightsVal > 0 || roomsVal > 0)) ...[
+                              const Divider(color: Colors.white10, height: 20),
+                              _buildDetailRow(
+                                icon: HugeIcons.strokeRoundedBedDouble,
+                                label: 'stay_mgmt.walkin_rooms_count'.tr(),
+                                value: [
+                                  'stay_mgmt.rooms_unit'.tr(args: ['$roomsVal']),
+                                  if (nightsVal > 0) 'stay_mgmt.nights_unit'.tr(args: ['$nightsVal']),
+                                  if (assignedNo.isNotEmpty) '#$assignedNo',
+                                ].join(' • '),
+                              ),
+                            ],
+                            if (!isStay) ...[
+                              const Divider(color: Colors.white10, height: 20),
+                              _buildDetailRow(
+                                icon: HugeIcons.strokeRoundedUserIdVerification,
+                                label: 'Kakitangan / Staf',
+                                value: staff,
+                                trailing: InkWell(
+                                  onTap: () async {
+                                    Navigator.pop(modalCtx);
+                                    await _reassignStaff(appt);
+                                  },
+                                  borderRadius: BorderRadius.circular(6),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
+                                      borderRadius: BorderRadius.circular(6),
+                                      border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.3)),
+                                    ),
+                                    child: const Text('Tukar', style: TextStyle(color: Color(0xFF42A5F5), fontSize: 11, fontWeight: FontWeight.bold)),
+                                  ),
+                                ),
+                              ),
+                            ],
+                            const Divider(color: Colors.white10, height: 20),
+                            _buildDetailRow(
+                              icon: HugeIcons.strokeRoundedUserGroup,
+                              label: 'Bilangan Pax',
+                              value: '$pax Orang',
+                            ),
+                            if (isStay && stayEta.isNotEmpty) ...[
+                              const Divider(color: Colors.white10, height: 20),
+                              _buildDetailRow(
+                                icon: HugeIcons.strokeRoundedClock01,
+                                label: 'stay_mgmt.guest_eta'.tr(),
+                                value: stayEta,
+                              ),
+                            ],
+                            if (isStay && stayReqs.isNotEmpty) ...[
+                              const Divider(color: Colors.white10, height: 20),
+                              _buildDetailRow(
+                                icon: HugeIcons.strokeRoundedNoteEdit,
+                                label: 'stay_mgmt.special_requests'.tr(),
+                                value: stayReqs.join(', '),
+                              ),
+                            ],
+                            if (discountVal > 0) ...[
+                              const Divider(color: Colors.white10, height: 20),
+                              _buildDetailRow(
+                                icon: HugeIcons.strokeRoundedTicket02,
+                                label: voucherCode.isNotEmpty
+                                    ? 'stay_mgmt.voucher_applied'.tr(args: [voucherCode])
+                                    : 'stay_mgmt.discount_label'.tr(),
+                                value: '-RM ${discountVal.toStringAsFixed(2)}',
+                                valueColor: const Color(0xFF38BDF8),
+                              ),
+                            ],
+                            if (isStay && depositVal > 0) ...[
+                              const Divider(color: Colors.white10, height: 20),
+                              _buildDetailRow(
+                                icon: HugeIcons.strokeRoundedShield01,
+                                label: 'stay_mgmt.security_deposit'.tr(),
+                                value: 'RM ${depositVal.toStringAsFixed(2)}',
+                                valueColor: Colors.amberAccent,
+                              ),
+                            ],
+                            const Divider(color: Colors.white10, height: 20),
+                            _buildDetailRow(
+                              icon: HugeIcons.strokeRoundedMoney03,
+                              label: 'Jumlah Harga',
+                              value: 'RM ${price.toStringAsFixed(2)}',
+                              valueColor: const Color(0xFF44CF6C),
+                              isBold: true,
+                            ),
+                            const Divider(color: Colors.white10, height: 20),
+                            _buildDetailRow(
+                              icon: HugeIcons.strokeRoundedWallet01,
+                              label: 'Kaedah Bayaran',
+                              value: paymentMethod,
+                            ),
+                            const Divider(color: Colors.white10, height: 20),
+                            _buildDetailRow(
+                              icon: HugeIcons.strokeRoundedCheckmarkBadge01,
+                              label: 'Status Bayaran',
+                              value: appt['payment_status'] == 'paid'
+                                  ? 'SUDAH DIBAYAR PENUH ONLINE'
+                                  : (appt['payment_status'] == 'refund_pending'
+                                      ? 'PEMULANGAN WANG DIPROSES'
+                                      : 'BELUM DIBAYAR BAYAR DI KEDAI'),
+                              valueColor: appt['payment_status'] == 'paid'
+                                  ? const Color(0xFF44CF6C)
+                                  : Colors.orangeAccent,
+                              isBold: true,
+                            ),
+                          ];
+                        }(),
                       ],
                     ),
                   ),
@@ -1431,15 +1672,10 @@ Terima kasih!
                   ],
 
                   ...() {
-                    final rMeta = appt['raw_metadata'] is Map
-                        ? appt['raw_metadata'] as Map
-                        : (appt['booking_metadata'] is Map
-                            ? appt['booking_metadata'] as Map
-                            : const {});
-                    final isStay = rMeta['room_id'] != null ||
-                        rMeta['room_name'] != null ||
-                        rMeta['nights_count'] != null;
-                    if (!isStay) return const <Widget>[];
+                    final rMeta = appt['raw_meta'] is Map
+                        ? appt['raw_meta'] as Map
+                        : const {};
+                    if (!_isStayAppt(appt)) return const <Widget>[];
                     final assignedNo = (rMeta['checkin_room_no'] ?? '').toString().trim();
                     return <Widget>[
                       const SizedBox(height: 12),
@@ -1475,99 +1711,150 @@ Terima kasih!
                   const SizedBox(height: 20),
 
                   // Bottom Action Buttons in Modal
-                  Row(
-                    children: [
-                      if (status == AppointmentStatus.pending) ...[
-                        Expanded(
+                  ...() {
+                    final isStay = _isStayAppt(appt);
+                    return <Widget>[
+                      Row(
+                        children: [
+                          if (status == AppointmentStatus.pending) ...[
+                            Expanded(
+                              child: OutlinedButton(
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: Colors.redAccent,
+                                  side: const BorderSide(color: Colors.redAccent),
+                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                ),
+                                onPressed: () {
+                                  Navigator.pop(modalCtx);
+                                  _rejectWithReason(appt);
+                                },
+                                child: const Text('Tolak / Batal', style: TextStyle(fontWeight: FontWeight.bold)),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                ),
+                                onPressed: () {
+                                  Navigator.pop(modalCtx);
+                                  _updateStatus(appt, AppointmentStatus.confirmed);
+                                },
+                                child: const Text('Terima Tempahan', style: TextStyle(fontWeight: FontWeight.bold)),
+                              ),
+                            ),
+                          ] else if (status == AppointmentStatus.confirmed || status == AppointmentStatus.inProgress) ...[
+                            if (appt['payment_status'] != 'paid') ...[
+                              Expanded(
+                                child: ElevatedButton.icon(
+                                  style: ElevatedButton.styleFrom(
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(vertical: 14),
+                                  ),
+                                  onPressed: () {
+                                    Navigator.pop(modalCtx);
+                                    _payAppointmentAtPos(appt);
+                                  },
+                                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedFlash, size: 18),
+                                  label: const Text('Bayar POS', style: TextStyle(fontWeight: FontWeight.bold)),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                            ],
+                            if (status == AppointmentStatus.confirmed) ...[
+                              Expanded(
+                                child: ElevatedButton.icon(
+                                  style: ElevatedButton.styleFrom(
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(vertical: 14),
+                                  ),
+                                  onPressed: () {
+                                    Navigator.pop(modalCtx);
+                                    _updateStatus(appt, AppointmentStatus.inProgress);
+                                  },
+                                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedQrCode01, size: 18),
+                                  label: Text(
+                                    'stay_mgmt.checkin_btn'.tr(),
+                                    style: const TextStyle(fontWeight: FontWeight.bold),
+                                  ),
+                                ),
+                              ),
+                              if (!isStay && appt['payment_status'] == 'paid') ...[
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: ElevatedButton.icon(
+                                    style: ElevatedButton.styleFrom(
+                                      foregroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(vertical: 14),
+                                    ),
+                                    onPressed: () {
+                                      Navigator.pop(modalCtx);
+                                      _updateStatus(appt, AppointmentStatus.completed);
+                                    },
+                                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, size: 18),
+                                    label: const Text('Tanda Selesai', style: TextStyle(fontWeight: FontWeight.bold)),
+                                  ),
+                                ),
+                              ],
+                            ] else ...[
+                              Expanded(
+                                child: ElevatedButton.icon(
+                                  style: ElevatedButton.styleFrom(
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(vertical: 14),
+                                  ),
+                                  onPressed: () {
+                                    Navigator.pop(modalCtx);
+                                    _updateStatus(appt, AppointmentStatus.completed);
+                                  },
+                                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, size: 18),
+                                  label: Text(
+                                    isStay ? 'stay_mgmt.checkout_btn'.tr() : 'Tanda Selesai',
+                                    style: const TextStyle(fontWeight: FontWeight.bold),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ] else ...[
+                            Expanded(
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                ),
+                                onPressed: () => Navigator.pop(modalCtx),
+                                child: const Text('Tutup', style: TextStyle(fontWeight: FontWeight.bold)),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                      if (status == AppointmentStatus.confirmed || status == AppointmentStatus.inProgress) ...[
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          width: double.infinity,
                           child: OutlinedButton(
                             style: OutlinedButton.styleFrom(
                               foregroundColor: Colors.redAccent,
-                              side: const BorderSide(color: Colors.redAccent),
-                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              side: BorderSide(color: Colors.redAccent.withValues(alpha: 0.45)),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                             ),
                             onPressed: () {
                               Navigator.pop(modalCtx);
                               _rejectWithReason(appt);
                             },
-                            child: const Text('Tolak / Batal', style: TextStyle(fontWeight: FontWeight.bold)),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 14),
+                            child: Text(
+                              'stay_mgmt.cancel_booking_btn'.tr(),
+                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                             ),
-                            onPressed: () {
-                              Navigator.pop(modalCtx);
-                              _updateStatus(appt, AppointmentStatus.confirmed);
-                            },
-                            child: const Text('Terima Tempahan', style: TextStyle(fontWeight: FontWeight.bold)),
-                          ),
-                        ),
-                      ] else if (status == AppointmentStatus.confirmed || status == AppointmentStatus.inProgress) ...[
-                        if (appt['payment_status'] != 'paid') ...[
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              style: ElevatedButton.styleFrom(
-                                foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(vertical: 14),
-                              ),
-                              onPressed: () {
-                                Navigator.pop(modalCtx);
-                                _payAppointmentAtPos(appt);
-                              },
-                              icon: const HugeIcon(icon: HugeIcons.strokeRoundedFlash, size: 18),
-                              label: const Text('Bayar POS', style: TextStyle(fontWeight: FontWeight.bold)),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                        ] else if (status == AppointmentStatus.confirmed) ...[
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              style: ElevatedButton.styleFrom(
-                                foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(vertical: 14),
-                              ),
-                              onPressed: () {
-                                Navigator.pop(modalCtx);
-                                _updateStatus(appt, AppointmentStatus.inProgress);
-                              },
-                              icon: const HugeIcon(icon: HugeIcons.strokeRoundedQrCode01, size: 18),
-                              label: const Text('Check-In Hadir', style: TextStyle(fontWeight: FontWeight.bold)),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                        ],
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            style: ElevatedButton.styleFrom(
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                            ),
-                            onPressed: () {
-                              Navigator.pop(modalCtx);
-                              _updateStatus(appt, AppointmentStatus.completed);
-                            },
-                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, size: 18),
-                            label: const Text('Tanda Selesai', style: TextStyle(fontWeight: FontWeight.bold)),
-                          ),
-                        ),
-                      ] else ...[
-                        Expanded(
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                            ),
-                            onPressed: () => Navigator.pop(modalCtx),
-                            child: const Text('Tutup', style: TextStyle(fontWeight: FontWeight.bold)),
                           ),
                         ),
                       ],
-                    ],
-                  ),
+                    ];
+                  }(),
                 ],
               ),
             ),
@@ -1596,11 +1883,156 @@ Terima kasih!
       'Penyelenggaraan / Baik Pulih',
     ];
 
+    // Load active Stay rooms when business is a Stay/Hospitality property
+    List<Map<String, dynamic>> stayRooms = [];
+    final bool isStayBiz = _isStayBusiness;
+    if (isStayBiz && _businessId != null && _businessId!.isNotEmpty) {
+      try {
+        final sRow = await Supabase.instance.client
+            .from('business_settings')
+            .select('operating_hours')
+            .eq('business_id', _businessId!)
+            .maybeSingle();
+        final oh = sRow?['operating_hours'];
+        if (oh is Map && oh['rooms'] is List) {
+          stayRooms = (oh['rooms'] as List)
+              .whereType<Map>()
+              .map((r) => Map<String, dynamic>.from(r))
+              .where((r) => r['is_active'] != false && (r['name'] ?? '').toString().trim().isNotEmpty)
+              .toList();
+        }
+      } catch (_) {}
+    }
+    final bool useStayMode = isStayBiz && stayRooms.isNotEmpty;
+    final now = DateTime.now();
+    DateTime walkInCheckIn = DateTime(now.year, now.month, now.day);
+    DateTime walkInCheckOut = DateTime(now.year, now.month, now.day + 1);
+    int selectedRoomIdx = 0;
+    int walkInRoomsCount = 1;
+    int walkInPax = 2;
+
+    double computeWalkInStayPrice(Map<String, dynamic> room, DateTime ci, DateTime co, int rc) {
+      final nights = co.difference(ci).inDays.clamp(1, 30);
+      final nightRate = (room['night_rate'] as num?)?.toDouble() ??
+          double.tryParse((room['night_rate'] ?? '0').toString()) ??
+          0.0;
+      final weekendRate = (room['weekend_rate'] as num?)?.toDouble() ??
+          double.tryParse((room['weekend_rate'] ?? '0').toString()) ??
+          0.0;
+      double total = 0.0;
+      for (int i = 0; i < nights; i++) {
+        final d = DateTime(ci.year, ci.month, ci.day + i);
+        final isWknd = d.weekday == DateTime.friday || d.weekday == DateTime.saturday;
+        total += (isWknd && weekendRate > 0) ? weekendRate : nightRate;
+      }
+      return double.parse((total * rc).toStringAsFixed(2));
+    }
+
+    int effectiveRoomUnits(Map<String, dynamic> room) {
+      final rawUnits = room['unit_list'];
+      if (rawUnits is List && rawUnits.isNotEmpty) {
+        int c = 0;
+        for (final u in rawUnits) {
+          if (u is Map) {
+            final st = (u['status'] ?? 'available').toString().trim().toLowerCase();
+            if (st != 'maintenance' && st != 'cleaning' && st != 'inactive') c++;
+          } else {
+            c++;
+          }
+        }
+        return c;
+      }
+      return ((room['units_count'] as num?)?.toInt() ?? 1).clamp(1, 99);
+    }
+
+    int walkInRemainingUnits(Map<String, dynamic> room, DateTime ci, DateTime co) {
+      final cap = effectiveRoomUnits(room);
+      if (cap <= 0) return 0;
+      final roomId = (room['id'] ?? '').toString().trim().toLowerCase();
+      final roomName = (room['name'] ?? '').toString().trim().toLowerCase();
+      final rawBlocked = room['blocked_dates'] is List ? (room['blocked_dates'] as List) : const [];
+      int minRem = cap;
+      for (DateTime d = ci; d.isBefore(co); d = DateTime(d.year, d.month, d.day + 1)) {
+        int blocked = 0;
+        for (final entry in rawBlocked.whereType<Map>()) {
+          final s = DateTime.tryParse((entry['start'] ?? entry['from'] ?? '').toString().trim());
+          final e = DateTime.tryParse((entry['end'] ?? entry['to'] ?? entry['start'] ?? '').toString().trim());
+          if (s == null || e == null) continue;
+          final ps = DateTime(s.year, s.month, s.day);
+          final pe = DateTime(e.year, e.month, e.day);
+          if ((ps == pe && d == ps) || (pe.isAfter(ps) && !d.isBefore(ps) && d.isBefore(pe))) {
+            final u = (entry['units'] as num?)?.toInt() ?? (entry['units_blocked'] as num?)?.toInt() ?? cap;
+            blocked += u.clamp(1, 99);
+          }
+        }
+        int booked = 0;
+        for (final a in _appointments) {
+          final st = a['status'] as AppointmentStatus?;
+          if (st == AppointmentStatus.cancelled) continue;
+          final m = a['raw_meta'] is Map ? a['raw_meta'] as Map : const {};
+          if (m['source']?.toString() == 'manual_block') continue;
+          final bRid = (m['room_id'] ?? '').toString().trim().toLowerCase();
+          final bRname = (m['room_name'] ?? a['service'] ?? '').toString().trim().toLowerCase();
+          final sameRoom = (bRid.isNotEmpty && bRid == roomId) ||
+              (bRid.isEmpty && bRname.isNotEmpty && bRname == roomName);
+          if (!sameRoom) continue;
+          final bStartRaw = (m['check_in_date'] ?? a['raw_booking_date'] ?? '').toString().trim();
+          final bStart = bStartRaw.length >= 10 ? DateTime.tryParse(bStartRaw.substring(0, 10)) : null;
+          if (bStart == null) continue;
+          final pbs = DateTime(bStart.year, bStart.month, bStart.day);
+          final bOutRaw = (m['check_out_date'] ?? '').toString().trim();
+          DateTime? bEnd = bOutRaw.length >= 10 ? DateTime.tryParse(bOutRaw.substring(0, 10)) : null;
+          if (bEnd == null || !bEnd.isAfter(pbs)) {
+            final n = int.tryParse((m['nights_count'] ?? '1').toString()) ?? 1;
+            bEnd = DateTime(pbs.year, pbs.month, pbs.day + n.clamp(1, 365));
+          }
+          final pbe = DateTime(bEnd.year, bEnd.month, bEnd.day);
+          if (st == AppointmentStatus.completed && !DateTime(now.year, now.month, now.day).isBefore(pbe)) {
+            continue;
+          }
+          if (!d.isBefore(pbs) && d.isBefore(pbe)) {
+            final rc = (m['rooms_count'] as num?)?.toInt() ?? 1;
+            booked += rc.clamp(1, 99);
+          }
+        }
+        final rem = (cap - blocked - booked).clamp(0, cap);
+        if (rem < minRem) minRem = rem;
+        if (minRem <= 0) return 0;
+      }
+      return minRem;
+    }
+
+    if (useStayMode) {
+      final r = stayRooms[0];
+      serviceCtrl.text = (r['name'] ?? '').toString();
+      final p = computeWalkInStayPrice(r, walkInCheckIn, walkInCheckOut, walkInRoomsCount);
+      priceCtrl.text = p.toStringAsFixed(2);
+    }
+
+    if (!mounted) {
+      nameCtrl.dispose();
+      phoneCtrl.dispose();
+      serviceCtrl.dispose();
+      staffCtrl.dispose();
+      priceCtrl.dispose();
+      depositCtrl.dispose();
+      notesCtrl.dispose();
+      return;
+    }
+
     await showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
         builder: (modalCtx, setModalState) {
+          void syncStayPrice() {
+            if (!useStayMode) return;
+            final r = stayRooms[selectedRoomIdx];
+            serviceCtrl.text = (r['name'] ?? '').toString();
+            final p = computeWalkInStayPrice(r, walkInCheckIn, walkInCheckOut, walkInRoomsCount);
+            priceCtrl.text = p.toStringAsFixed(2);
+          }
+
           return Container(
             padding: EdgeInsets.only(
               left: 24,
@@ -1676,103 +2108,319 @@ Terima kasih!
                   ),
                   const SizedBox(height: 12),
 
-                  // 3. Nama Servis / Perkhidmatan / Meja
-                  TextField(
-                    controller: serviceCtrl,
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
-                    decoration: InputDecoration(
-                      labelText: 'Servis / Perkhidmatan / Meja *',
-                      hintText: 'Cth: Konsultasi / Servis Kereta / Gunting Rambut / Meja VIP',
-                      hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
-                      labelStyle: const TextStyle(color: Colors.white70),
-                      filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.05),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  if (useStayMode) ...[
+                    // Stay Room Type Selector
+                    Text(
+                      'stay_mgmt.walkin_select_room'.tr(),
+                      style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
                     ),
-                  ),
-                  const SizedBox(height: 8),
+                    const SizedBox(height: 8),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: List.generate(stayRooms.length, (i) {
+                          final r = stayRooms[i];
+                          final isSel = selectedRoomIdx == i;
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: ChoiceChip(
+                              label: Text(
+                                (r['name'] ?? 'Bilik ${i + 1}').toString(),
+                                style: TextStyle(
+                                  color: isSel ? Colors.black : Colors.white70,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              selected: isSel,
+                              selectedColor: const Color(0xFF42A5F5),
+                              onSelected: (_) => setModalState(() {
+                                selectedRoomIdx = i;
+                                final maxU = effectiveRoomUnits(stayRooms[i]).clamp(1, 20);
+                                if (walkInRoomsCount > maxU) walkInRoomsCount = maxU;
+                                syncStayPrice();
+                              }),
+                            ),
+                          );
+                        }),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
 
-                  // Quick service suggestions chips
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: sampleServices.map((sample) {
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 6),
-                          child: ActionChip(
-                            label: Text(sample, style: const TextStyle(fontSize: 11, color: Colors.white70)),
-                            side: const BorderSide(color: Colors.white12),
-                            onPressed: () {
-                              setModalState(() {
-                                serviceCtrl.text = sample;
-                              });
+                    // Check-In & Check-Out Date Pickers
+                    Row(
+                      children: [
+                        Expanded(
+                          child: InkWell(
+                            onTap: () async {
+                              final picked = await showDatePicker(
+                                context: modalCtx,
+                                initialDate: walkInCheckIn,
+                                firstDate: DateTime(now.year, now.month, now.day),
+                                lastDate: DateTime(now.year + 1, now.month, now.day),
+                              );
+                              if (picked != null) {
+                                setModalState(() {
+                                  walkInCheckIn = DateTime(picked.year, picked.month, picked.day);
+                                  if (!walkInCheckOut.isAfter(walkInCheckIn)) {
+                                    walkInCheckOut = DateTime(walkInCheckIn.year, walkInCheckIn.month, walkInCheckIn.day + 1);
+                                  }
+                                  syncStayPrice();
+                                });
+                              }
                             },
+                            borderRadius: BorderRadius.circular(12),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.05),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: Colors.white12),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('stay_mgmt.walkin_checkin'.tr(), style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    DateFormat('d MMM yyyy').format(walkInCheckIn),
+                                    style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w700),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
-                        );
-                      }).toList(),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-
-                  // 4. Staf / Meja / Bilik
-                  TextField(
-                    controller: staffCtrl,
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
-                    decoration: InputDecoration(
-                      labelText: 'Penyedia Khidmat Meja Bilik Pilihan',
-                      hintText: 'Cth: En. Farid / Meja 04 / Bilik 2 / Mana-mana staf sedia ada',
-                      hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
-                      labelStyle: const TextStyle(color: Colors.white70),
-                      filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.05),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-
-                  // 5. Tarikh & Masa Row
-                  const Text('Tarikh & Masa Slot', style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 6),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: ['Hari Ini', 'Esok', 'Lusa'].map((d) {
-                        final isSel = selectedDateText == d;
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 6),
-                          child: ChoiceChip(
-                            label: Text(d, style: TextStyle(color: isSel ? Colors.black : Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
-                            selected: isSel,
-                            selectedColor: const Color(0xFF42A5F5),
-                            onSelected: (_) => setModalState(() => selectedDateText = d),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: InkWell(
+                            onTap: () async {
+                              final minOut = DateTime(walkInCheckIn.year, walkInCheckIn.month, walkInCheckIn.day + 1);
+                              final picked = await showDatePicker(
+                                context: modalCtx,
+                                initialDate: walkInCheckOut.isBefore(minOut) ? minOut : walkInCheckOut,
+                                firstDate: minOut,
+                                lastDate: DateTime(walkInCheckIn.year, walkInCheckIn.month, walkInCheckIn.day + 30),
+                              );
+                              if (picked != null) {
+                                setModalState(() {
+                                  walkInCheckOut = DateTime(picked.year, picked.month, picked.day);
+                                  syncStayPrice();
+                                });
+                              }
+                            },
+                            borderRadius: BorderRadius.circular(12),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.05),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: Colors.white12),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('stay_mgmt.walkin_checkout'.tr(), style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    DateFormat('d MMM yyyy').format(walkInCheckOut),
+                                    style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w700),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
-                        );
-                      }).toList(),
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 8),
+                    const SizedBox(height: 12),
 
-                  // Time Slots
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: ['10:00 AM', '11:30 AM', '02:30 PM', '04:00 PM', '05:30 PM', '08:00 PM'].map((t) {
-                        final isSel = selectedTimeText == t;
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 6),
-                          child: ChoiceChip(
-                            label: Text(t, style: TextStyle(color: isSel ? Colors.black : Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
-                            selected: isSel,
-                            selectedColor: const Color(0xFF10B981),
-                            onSelected: (_) => setModalState(() => selectedTimeText = t),
+                    // Rooms Count & Pax Steppers
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.05),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text('stay_mgmt.walkin_rooms_count'.tr(), style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
+                                Row(
+                                  children: [
+                                    IconButton(
+                                      constraints: const BoxConstraints(),
+                                      padding: const EdgeInsets.all(4),
+                                      onPressed: walkInRoomsCount > 1
+                                          ? () => setModalState(() {
+                                                walkInRoomsCount--;
+                                                syncStayPrice();
+                                              })
+                                          : null,
+                                      icon: const HugeIcon(icon: HugeIcons.strokeRoundedRemoveCircle, size: 20, color: Color(0xFF42A5F5)),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                                      child: Text('$walkInRoomsCount', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                                    ),
+                                    IconButton(
+                                      constraints: const BoxConstraints(),
+                                      padding: const EdgeInsets.all(4),
+                                      onPressed: walkInRoomsCount < effectiveRoomUnits(stayRooms[selectedRoomIdx]).clamp(1, 20)
+                                          ? () => setModalState(() {
+                                                walkInRoomsCount++;
+                                                syncStayPrice();
+                                              })
+                                          : null,
+                                      icon: const HugeIcon(icon: HugeIcons.strokeRoundedAddCircle, size: 20, color: Color(0xFF42A5F5)),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
-                        );
-                      }).toList(),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.05),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text('Pax', style: TextStyle(color: Colors.white70, fontSize: 12.5)),
+                                Row(
+                                  children: [
+                                    IconButton(
+                                      constraints: const BoxConstraints(),
+                                      padding: const EdgeInsets.all(4),
+                                      onPressed: walkInPax > 1 ? () => setModalState(() => walkInPax--) : null,
+                                      icon: const HugeIcon(icon: HugeIcons.strokeRoundedRemoveCircle, size: 20, color: Color(0xFF10B981)),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                                      child: Text('$walkInPax', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                                    ),
+                                    IconButton(
+                                      constraints: const BoxConstraints(),
+                                      padding: const EdgeInsets.all(4),
+                                      onPressed: walkInPax < 30 ? () => setModalState(() => walkInPax++) : null,
+                                      icon: const HugeIcon(icon: HugeIcons.strokeRoundedAddCircle, size: 20, color: Color(0xFF10B981)),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 14),
+                    const SizedBox(height: 14),
+                  ] else ...[
+                    // 3. Nama Servis / Perkhidmatan / Meja
+                    TextField(
+                      controller: serviceCtrl,
+                      style: const TextStyle(color: Colors.white, fontSize: 14),
+                      decoration: InputDecoration(
+                        labelText: 'Servis / Perkhidmatan / Meja *',
+                        hintText: 'Cth: Konsultasi / Servis Kereta / Gunting Rambut / Meja VIP',
+                        hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
+                        labelStyle: const TextStyle(color: Colors.white70),
+                        filled: true,
+                        fillColor: Colors.white.withValues(alpha: 0.05),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+
+                    // Quick service suggestions chips
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: sampleServices.map((sample) {
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 6),
+                            child: ActionChip(
+                              label: Text(sample, style: const TextStyle(fontSize: 11, color: Colors.white70)),
+                              side: const BorderSide(color: Colors.white12),
+                              onPressed: () {
+                                setModalState(() {
+                                  serviceCtrl.text = sample;
+                                });
+                              },
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // 4. Staf / Meja / Bilik
+                    TextField(
+                      controller: staffCtrl,
+                      style: const TextStyle(color: Colors.white, fontSize: 14),
+                      decoration: InputDecoration(
+                        labelText: 'Penyedia Khidmat Meja Bilik Pilihan',
+                        hintText: 'Cth: En. Farid / Meja 04 / Bilik 2 / Mana-mana staf sedia ada',
+                        hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
+                        labelStyle: const TextStyle(color: Colors.white70),
+                        filled: true,
+                        fillColor: Colors.white.withValues(alpha: 0.05),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // 5. Tarikh & Masa Row
+                    const Text('Tarikh & Masa Slot', style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 6),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: ['Hari Ini', 'Esok', 'Lusa'].map((d) {
+                          final isSel = selectedDateText == d;
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 6),
+                            child: ChoiceChip(
+                              label: Text(d, style: TextStyle(color: isSel ? Colors.black : Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
+                              selected: isSel,
+                              selectedColor: const Color(0xFF42A5F5),
+                              onSelected: (_) => setModalState(() => selectedDateText = d),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+
+                    // Time Slots
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: ['10:00 AM', '11:30 AM', '02:30 PM', '04:00 PM', '05:30 PM', '08:00 PM'].map((t) {
+                          final isSel = selectedTimeText == t;
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 6),
+                            child: ChoiceChip(
+                              label: Text(t, style: TextStyle(color: isSel ? Colors.black : Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
+                              selected: isSel,
+                              selectedColor: const Color(0xFF10B981),
+                              onSelected: (_) => setModalState(() => selectedTimeText = t),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
 
                   // 6. Harga Penuh & Deposit Row
                   Row(
@@ -1844,8 +2492,6 @@ Terima kasih!
                       onPressed: () async {
                         final name = nameCtrl.text.trim();
                         final phone = phoneCtrl.text.trim();
-                        final service = serviceCtrl.text.trim();
-                        final staff = staffCtrl.text.trim().isEmpty ? 'Kakitangan Bertugas' : staffCtrl.text.trim();
                         final priceVal = double.tryParse(priceCtrl.text.trim()) ?? 0.0;
                         final deposit = double.tryParse(depositCtrl.text.trim()) ?? 0.0;
                         final notes = notesCtrl.text.trim();
@@ -1854,44 +2500,71 @@ Terima kasih!
                           showGlassToast(context, 'Sila masukkan nama pelanggan', isError: true);
                           return;
                         }
-                        if (service.isEmpty) {
-                          showGlassToast(context, 'Sila masukkan jenis servis / perkhidmatan / meja', isError: true);
-                          return;
-                        }
 
                         final bookingId = NgamRef.booking();
-                        final dateTimeStr = '$selectedDateText, $selectedTimeText';
-                        final int addDays = selectedDateText == 'Hari Ini' ? 0 : (selectedDateText == 'Esok' ? 1 : 2);
-                        final String bookingDateIso = DateFormat('yyyy-MM-dd').format(DateTime.now().add(Duration(days: addDays)));
+                        String service;
+                        String bookingDateIso;
+                        String bookingTimeStr;
+                        Map<String, dynamic> rawMeta;
 
-                        final rawMeta = <String, dynamic>{
-                          'booking_id': bookingId,
-                          'short_ref': bookingId,
-                          'phone': phone,
-                          'provider_name': staff,
-                          'total_price': priceVal,
-                          'deposit': deposit,
-                          'payment_status': 'unpaid',
-                          'notes': notes,
-                        };
+                        if (useStayMode) {
+                          final room = stayRooms[selectedRoomIdx];
+                          final rem = walkInRemainingUnits(room, walkInCheckIn, walkInCheckOut);
+                          if (rem < walkInRoomsCount) {
+                            showGlassToast(context, 'stay_mgmt.walkin_overlap_error'.tr(), isError: true);
+                            return;
+                          }
+                          final roomId = (room['id'] ?? '').toString();
+                          final roomName = (room['name'] ?? '').toString();
+                          final nightsCount = walkInCheckOut.difference(walkInCheckIn).inDays.clamp(1, 30);
+                          bookingDateIso = DateFormat('yyyy-MM-dd').format(walkInCheckIn);
+                          final checkOutIso = DateFormat('yyyy-MM-dd').format(walkInCheckOut);
+                          bookingTimeStr = (room['check_in_time'] ?? '15:00').toString().trim();
+                          service = '$roomName (${'stay_mgmt.nights_unit'.tr(args: ['$nightsCount'])})';
+                          rawMeta = <String, dynamic>{
+                            'booking_id': bookingId,
+                            'short_ref': bookingId,
+                            'source': 'walk_in',
+                            'booking_type': 'hospitality',
+                            'phone': phone,
+                            'room_id': roomId,
+                            'room_name': roomName,
+                            'provider_name': roomName,
+                            'check_in_date': bookingDateIso,
+                            'check_out_date': checkOutIso,
+                            'nights_count': nightsCount,
+                            'rooms_count': walkInRoomsCount,
+                            'pax': walkInPax,
+                            'total_price': priceVal,
+                            'deposit': deposit,
+                            'payment_status': (deposit >= priceVal && priceVal > 0) ? 'paid' : 'unpaid',
+                            'payment_method': 'Walk-In / Kaunter',
+                            'notes': notes,
+                          };
+                        } else {
+                          service = serviceCtrl.text.trim();
+                          final staff = staffCtrl.text.trim().isEmpty ? 'Kakitangan Bertugas' : staffCtrl.text.trim();
+                          if (service.isEmpty) {
+                            showGlassToast(context, 'Sila masukkan jenis servis / perkhidmatan / meja', isError: true);
+                            return;
+                          }
+                          final int addDays = selectedDateText == 'Hari Ini' ? 0 : (selectedDateText == 'Esok' ? 1 : 2);
+                          bookingDateIso = DateFormat('yyyy-MM-dd').format(DateTime.now().add(Duration(days: addDays)));
+                          bookingTimeStr = selectedTimeText;
+                          rawMeta = <String, dynamic>{
+                            'booking_id': bookingId,
+                            'short_ref': bookingId,
+                            'source': 'walk_in',
+                            'phone': phone,
+                            'provider_name': staff,
+                            'total_price': priceVal,
+                            'deposit': deposit,
+                            'payment_status': 'unpaid',
+                            'notes': notes,
+                          };
+                        }
 
-                        final newBookingMap = <String, dynamic>{
-                          'db_id': null,
-                          'id': bookingId,
-                          'customerName': name,
-                          'phone': phone.isEmpty ? 'Walk-in' : phone,
-                          'service': service,
-                          'dateTime': dateTimeStr,
-                          'staff': staff,
-                          'price': priceVal,
-                          'deposit': deposit,
-                          'payment_status': 'unpaid',
-                          'raw_meta': rawMeta,
-                          'status': AppointmentStatus.confirmed,
-                          'notes': notes,
-                        };
-
-                        // 1. Persist directly to Supabase bookings table
+                        // Persist directly to Supabase bookings table
                         try {
                           final profile = await BusinessService().getBusinessProfile();
                           final bId = profile?['id']?.toString() ?? _businessId;
@@ -1904,7 +2577,8 @@ Terima kasih!
                             'customer_name': name,
                             'service_name': service,
                             'booking_date': bookingDateIso,
-                            'booking_time': selectedTimeText,
+                            'booking_time': bookingTimeStr,
+                            'pax': useStayMode ? walkInPax : 1,
                             'total_price': priceVal,
                             'status': 'confirmed',
                             'booking_metadata': rawMeta,
@@ -1913,12 +2587,16 @@ Terima kasih!
                           if (ctx.mounted) {
                             Navigator.pop(ctx);
                           }
+                          unawaited(_fetchBookingsHttp(silent: true));
                           if (mounted) {
                             showGlassToast(context, 'Tempahan $bookingId berjaya didaftarkan!', customColor: const Color(0xFF10B981));
                           }
                         } catch (e) {
                           if (mounted) {
-                            showGlassToast(context, 'Ralat mendaftar tempahan: $e', isError: true);
+                            final msg = e.toString().contains('23505')
+                                ? 'stay_mgmt.walkin_overlap_error'.tr()
+                                : 'Ralat mendaftar tempahan: $e';
+                            showGlassToast(context, msg, isError: true);
                           }
                         }
                       },
@@ -2317,44 +2995,46 @@ Terima kasih!
           padding: EdgeInsets.fromLTRB(widget.isEmbedded ? 0 : 20, 4, widget.isEmbedded ? 0 : 20, 8),
           child: Row(
             children: [
-              Expanded(
-                child: InkWell(
-                  onTap: _openBlockDatesSheet,
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.35)),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const HugeIcon(
-                          icon: HugeIcons.strokeRoundedCalendarBlock01,
-                          color: Color(0xFFF59E0B),
-                          size: 15,
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            'appointments.block_dates_btn'.tr(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Color(0xFFF59E0B),
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.bold,
+              if (_isStayBusiness) ...[
+                Expanded(
+                  child: InkWell(
+                    onTap: _openBlockDatesSheet,
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.35)),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const HugeIcon(
+                            icon: HugeIcons.strokeRoundedCalendarBlock01,
+                            color: Color(0xFFF59E0B),
+                            size: 15,
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              'appointments.block_dates_btn'.tr(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Color(0xFFF59E0B),
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
+                const SizedBox(width: 8),
+              ],
               Expanded(
                 child: InkWell(
                   onTap: _shareDirectBookingLink,
@@ -2653,19 +3333,73 @@ Terima kasih!
                                       style: const TextStyle(color: Colors.white70, fontSize: 13),
                                     ),
                                   ),
-                                  const SizedBox(width: 12),
-                                  const HugeIcon(icon: HugeIcons.strokeRoundedUser, size: 14, color: Colors.white54),
-                                  const SizedBox(width: 4),
-                                  Flexible(
-                                    child: Text(
-                                      (appt['staff'] ?? '').toString(),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(color: Colors.white54, fontSize: 12),
+                                  if (!_isStayAppt(appt)) ...[
+                                    const SizedBox(width: 12),
+                                    const HugeIcon(icon: HugeIcons.strokeRoundedUser, size: 14, color: Colors.white54),
+                                    const SizedBox(width: 4),
+                                    Flexible(
+                                      child: Text(
+                                        (appt['staff'] ?? '').toString(),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(color: Colors.white54, fontSize: 12),
+                                      ),
                                     ),
-                                  ),
+                                  ],
                                 ],
                               ),
+
+                              ...() {
+                                final isStay = _isStayAppt(appt);
+                                final rMeta = appt['raw_meta'] is Map
+                                    ? appt['raw_meta'] as Map
+                                    : const {};
+                                final roomsCnt = int.tryParse((rMeta['rooms_count'] ?? '1').toString()) ?? 1;
+                                final assignedNo = (rMeta['checkin_room_no'] ?? '').toString().trim();
+                                final vCode = (rMeta['voucher_code'] ?? '').toString().trim();
+                                final discVal = (rMeta['discount_amount'] as num?)?.toDouble() ??
+                                    double.tryParse((rMeta['discount_amount'] ?? '').toString()) ??
+                                    0.0;
+                                final depRaw = (rMeta['security_deposit'] ?? '').toString().trim();
+                                final depVal = double.tryParse(depRaw.replaceAll(RegExp(r'[^0-9.]'), '')) ?? 0.0;
+                                final paxNum = int.tryParse((appt['pax'] ?? '1').toString()) ?? 1;
+                                if (!isStay && discVal <= 0) return const <Widget>[];
+                                final pills = <Widget>[];
+                                if (isStay) {
+                                  pills.add(_buildStayMiniChip(
+                                    'stay_mgmt.rooms_unit'.tr(args: ['$roomsCnt']),
+                                    const Color(0xFF42A5F5),
+                                  ));
+                                  pills.add(_buildStayMiniChip(
+                                    '$paxNum Pax',
+                                    const Color(0xFF10B981),
+                                  ));
+                                  if (assignedNo.isNotEmpty) {
+                                    pills.add(_buildStayMiniChip(
+                                      '#$assignedNo',
+                                      const Color(0xFF00E5FF),
+                                    ));
+                                  }
+                                  if (depVal > 0) {
+                                    pills.add(_buildStayMiniChip(
+                                      '${'stay_mgmt.security_deposit'.tr()}: RM${depVal.toStringAsFixed(0)}',
+                                      Colors.amberAccent,
+                                    ));
+                                  }
+                                }
+                                if (discVal > 0) {
+                                  pills.add(_buildStayMiniChip(
+                                    vCode.isNotEmpty
+                                        ? '$vCode (-RM${discVal.toStringAsFixed(2)})'
+                                        : '-RM${discVal.toStringAsFixed(2)}',
+                                    const Color(0xFF38BDF8),
+                                  ));
+                                }
+                                return <Widget>[
+                                  const SizedBox(height: 8),
+                                  Wrap(spacing: 6, runSpacing: 6, children: pills),
+                                ];
+                              }(),
 
                               if ((appt['notes'] ?? '').toString().isNotEmpty) ...[
                                 const SizedBox(height: 8),
@@ -2816,19 +3550,44 @@ Terima kasih!
                                       ),
                                       const SizedBox(width: 6),
                                     ],
-                                    Expanded(
-                                      child: ElevatedButton(
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: const Color(0xFF44CF6C),
-                                          foregroundColor: Colors.white,
-                                          elevation: 0,
-                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                    if (_isStayAppt(appt) && status == AppointmentStatus.confirmed)
+                                      Expanded(
+                                        child: ElevatedButton(
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: const Color(0xFF42A5F5),
+                                            foregroundColor: Colors.white,
+                                            elevation: 0,
+                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                          ),
+                                          onPressed: () => _updateStatus(appt, AppointmentStatus.inProgress),
+                                          child: Text(
+                                            'stay_mgmt.checkin_btn'.tr(),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
+                                          ),
                                         ),
-                                        onPressed: () => _updateStatus(appt, AppointmentStatus.completed),
-                                        child: const Text('Selesai', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
+                                      )
+                                    else
+                                      Expanded(
+                                        child: ElevatedButton(
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: const Color(0xFF44CF6C),
+                                            foregroundColor: Colors.white,
+                                            elevation: 0,
+                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                          ),
+                                          onPressed: () => _updateStatus(appt, AppointmentStatus.completed),
+                                          child: Text(
+                                            _isStayAppt(appt) ? 'stay_mgmt.checkout_btn'.tr() : 'Selesai',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
+                                          ),
+                                        ),
                                       ),
-                                    ),
                                   ],
                                 ],
                               ),
@@ -2876,6 +3635,25 @@ Terima kasih!
         GlassNavButton.safeNavBack(context, fallbackRoute: '/home');
       },
       child: scaffold,
+    );
+  }
+
+  Widget _buildStayMiniChip(String label, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
     );
   }
 }

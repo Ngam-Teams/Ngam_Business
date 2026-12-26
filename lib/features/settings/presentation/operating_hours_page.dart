@@ -58,7 +58,7 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
 
   Future<void> _loadLiveSchedule() async {
     try {
-      final profile = await BusinessService().getBusinessProfile();
+      final profile = await BusinessService().getBusinessProfile(forceRefresh: true);
       if (profile != null && mounted) {
         _businessId = profile['id'];
         final settings = profile['settings'] as Map<String, dynamic>?;
@@ -167,6 +167,13 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
   Future<void> _saveScheduleSilently() async {
     if (_businessId == null) return;
     try {
+      final bizService = BusinessService();
+      final freshProfile = await bizService.getBusinessProfile(forceRefresh: true);
+      final freshSettings = freshProfile?['settings'];
+      final baseOpHours = (freshSettings is Map && freshSettings['operating_hours'] is Map)
+          ? Map<String, dynamic>.from(freshSettings['operating_hours'] as Map)
+          : Map<String, dynamic>.from(_existingOperatingHours);
+
       final weeklySerialized = _schedule.map((item) {
         final open = item['open'] as TimeOfDay;
         final close = item['close'] as TimeOfDay;
@@ -183,7 +190,7 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
       final closeStr = _formatTimeOfDay(firstOpen['close'] as TimeOfDay);
 
       final mergedOp = <String, dynamic>{
-        ..._existingOperatingHours,
+        ...baseOpHours,
         'open_time': openStr,
         'close_time': closeStr,
         'is_rush_mode': _isRushMode,
@@ -197,7 +204,8 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
         'operating_hours': mergedOp,
       };
 
-      await BusinessService().saveBusinessSettings(_businessId!, payload);
+      await bizService.saveBusinessSettings(_businessId!, payload);
+      BusinessService.invalidateCache();
     } catch (e) {
       debugPrint('Error saving schedule: $e');
     }

@@ -1,6 +1,6 @@
 {
-  "version": "1.0.301",
-  "build_number": 281,
-  "released_at": "2026-12-26T11:02:38Z",
-  "changelog": "Aurora penuh skrin tanpa garisan (70%/40%) serta glassmorphism Dark (5%/5px) & Light (20%/5px) mengikut nilai pilihan."
+  "version": "1.0.302",
+  "build_number": 282,
+  "released_at": "2026-12-26T12:43:30Z",
+  "changelog": "Pembaikan menyeluruh pengurusan Stay: sekat tarikh seluruh premis & amaran konflik, pembaikan Tukar Bilik/PIN, aliran Check-In/Check-Out & Bayar POS Stay, tempahan walk-in bilik, keselamatan PIN bilik, dan baucar kedai."
 }

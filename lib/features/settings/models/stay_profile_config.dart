@@ -479,7 +479,7 @@ class StayProfileConfig {
     final cat = (category ?? '').trim().toLowerCase();
     final ind = (industry ?? '').trim().toLowerCase();
 
-    // 1. Explicit non-stay exclusions (never absorb pet retail/grooming/vet/cafe)
+    // 1. Explicit non-stay exclusions (never absorb pet retail/grooming/vet/cafe or sports)
     const nonStayPetTypes = {
       'pet_shop',
       'pet_grooming',
@@ -487,7 +487,17 @@ class StayProfileConfig {
       'pet_cafe',
     };
     if (nonStayPetTypes.contains(bType)) return null;
-    if (cGroup == 'sports' && bType != 'pet_hotel') return null;
+
+    const sportsTypes = {
+      'futsal_court',
+      'badminton_court',
+      'pickleball_court',
+      'sports_complex',
+      'fitness_gym',
+      'yoga_pilates',
+      'swimming_academy',
+    };
+    if (cGroup == 'sports' || sportsTypes.contains(bType)) return null;
 
     // 2. Direct taxonomy business_type match
     final direct = fromKindId(bType);

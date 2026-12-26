@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:hugeicons/hugeicons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/services/audit_service.dart';
 import '../../features/settings/data/business_service.dart';
 import '../../widgets/glass_nav_button.dart';
 import '../../widgets/glass_toast.dart';
@@ -65,6 +66,7 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
   bool _isSaving = false;
   bool _isSyncingIcal = false;
   bool _showIcal = false;
+  bool _blockAllRooms = false;
 
   Map<String, dynamic> _operatingHours = {};
   List<Map<String, dynamic>> _rooms = [];
@@ -104,9 +106,9 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
             .maybeSingle(),
         _client
             .from('bookings')
-            .select('id, service_name, booking_date, status, booking_metadata')
+            .select('id, service_name, booking_date, status, created_at, booking_metadata')
             .eq('business_id', widget.businessId)
-            .not('status', 'in', '("cancelled","rejected","no_show","completed")'),
+            .not('status', 'in', '("cancelled","rejected","no_show")'),
       ]);
 
       final settingsRow = results[0] as Map<String, dynamic>?;
@@ -169,13 +171,34 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
           ? _rooms[_selectedRoomIdx]
           : null;
 
-  int get _totalUnits {
-    final r = _currentRoom;
-    if (r == null) return 1;
+  /// Effective bookable units count for [r], respecting `unit_list`
+  /// `cleaning`, `maintenance`, and `inactive` statuses.
+  int _effectiveUnitsForRoom(Map<String, dynamic> r) {
+    final rawList = r['unit_list'];
+    if (rawList is List && rawList.isNotEmpty) {
+      int avail = 0;
+      for (final u in rawList) {
+        if (u is Map) {
+          final st = (u['status'] ?? 'available').toString().trim().toLowerCase();
+          if (st != 'maintenance' && st != 'cleaning' && st != 'inactive') {
+            avail++;
+          }
+        } else {
+          avail++;
+        }
+      }
+      return avail;
+    }
     final raw = (r['units_count'] as num?)?.toInt() ??
         (r['unit_count'] as num?)?.toInt() ??
         1;
     return raw.clamp(1, 99);
+  }
+
+  int get _totalUnits {
+    final r = _currentRoom;
+    if (r == null) return 1;
+    return _effectiveUnitsForRoom(r);
   }
 
   String _fmtIso(DateTime d) =>
@@ -184,11 +207,12 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
   DateTime? _parseIso(String raw) {
     final s = raw.trim();
     if (s.length < 10) return null;
-    return DateTime.tryParse(s.substring(0, 10));
+    final p = DateTime.tryParse(s.substring(0, 10));
+    if (p == null) return null;
+    return DateTime(p.year, p.month, p.day);
   }
 
-  List<Map<String, dynamic>> _currentBlockedRanges() {
-    final r = _currentRoom;
+  List<Map<String, dynamic>> _blockedRangesForRoom(Map<String, dynamic>? r) {
     if (r == null) return [];
     final raw = r['blocked_dates'];
     if (raw is List) {
@@ -197,61 +221,105 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
     return [];
   }
 
-  /// Counts how many units of the selected room are manually/iCal blocked on [day].
-  int _blockedUnitsOn(DateTime day) {
+  List<Map<String, dynamic>> _currentBlockedRanges() =>
+      _blockedRangesForRoom(_currentRoom);
+
+  /// Counts how many units of [room] are manually/iCal blocked on [day].
+  int _blockedUnitsForRoom(Map<String, dynamic>? room, DateTime day) {
+    if (room == null) return 0;
     final d = DateTime(day.year, day.month, day.day);
+    final totalCap = _effectiveUnitsForRoom(room);
     int total = 0;
-    for (final r in _currentBlockedRanges()) {
+    for (final r in _blockedRangesForRoom(room)) {
       final s = _parseIso((r['start'] ?? r['from'] ?? '').toString());
-      final e = _parseIso((r['end'] ?? r['to'] ?? '').toString());
+      final e = _parseIso((r['end'] ?? r['to'] ?? r['start'] ?? r['from'] ?? '').toString());
       if (s == null || e == null) continue;
       final bool inRange = !d.isBefore(s) && (s.isAtSameMomentAs(e) ? !d.isAfter(e) : d.isBefore(e));
       if (inRange) {
         final u = (r['units'] as num?)?.toInt() ??
             (r['units_blocked'] as num?)?.toInt() ??
-            1;
+            (totalCap > 0 ? totalCap : 1);
         total += u.clamp(1, 99);
       }
     }
     return total;
   }
 
-  /// Counts how many real customer bookings overlap [day] for the selected room.
-  int _bookedUnitsOn(DateTime day) {
-    final room = _currentRoom;
-    final roomId = (room?['id'] ?? '').toString().trim();
-    final roomName = (room?['name'] ?? '').toString().trim().toLowerCase();
-    final d = DateTime(day.year, day.month, day.day);
+  bool _bookingMatchesRoom(
+    Map<String, dynamic> b,
+    Map<String, dynamic> meta,
+    Map<String, dynamic>? room,
+  ) {
+    if (room == null) return true;
+    final roomId = (room['id'] ?? '').toString().trim().toLowerCase();
+    final roomName = (room['name'] ?? '').toString().trim().toLowerCase();
+    final bRoomId = (meta['room_id'] ?? '').toString().trim().toLowerCase();
+    final bRoomName = (meta['room_name'] ?? '').toString().trim().toLowerCase();
+    final bService = (b['service_name'] ?? '').toString().trim().toLowerCase();
+    if (bRoomId.isNotEmpty) {
+      return roomId.isNotEmpty && bRoomId == roomId;
+    }
+    if (bRoomName.isNotEmpty) {
+      return roomName.isNotEmpty && bRoomName == roomName;
+    }
+    if (_rooms.length == 1) return true;
+    return roomName.isNotEmpty && bService == roomName;
+  }
 
+  bool _isActiveCustomerBookingRow(
+    Map<String, dynamic> b,
+    Map<String, dynamic> meta,
+    DateTime start,
+    DateTime end,
+  ) {
+    if (meta['source']?.toString().toLowerCase() == 'manual_block') return false;
+    final st = (b['status'] ?? '').toString().toLowerCase().trim();
+    if (st == 'cancelled' || st == 'rejected' || st == 'no_show') return false;
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    // Keep ongoing stays even if host marked them 'completed' before check-out date
+    if (st == 'completed' && !today.isBefore(end)) {
+      return false;
+    }
+
+    // Honor active non-expired 'holding' holds (payment_expires_at or created_at + 10m)
+    if (st == 'holding') {
+      final paySt = (meta['payment_status'] ?? '').toString().toLowerCase().trim();
+      if (paySt != 'paid') {
+        final nowUtc = now.toUtc();
+        final expStr = (meta['payment_expires_at'] ?? '').toString().trim();
+        DateTime? expDt = expStr.isNotEmpty ? DateTime.tryParse(expStr)?.toUtc() : null;
+        if (expDt == null) {
+          final created = DateTime.tryParse((b['created_at'] ?? '').toString())?.toUtc();
+          if (created != null) expDt = created.add(const Duration(minutes: 10));
+        }
+        if (expDt != null && expDt.isBefore(nowUtc)) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  /// Counts how many real customer bookings overlap [day] for [room].
+  int _bookedUnitsForRoom(Map<String, dynamic>? room, DateTime day) {
+    final d = DateTime(day.year, day.month, day.day);
     int count = 0;
     for (final b in _activeBookings) {
       final meta = b['booking_metadata'] is Map
           ? Map<String, dynamic>.from(b['booking_metadata'] as Map)
           : const <String, dynamic>{};
-      // Skip legacy manual_block rows so we never double-count with blocked_dates
-      if (meta['source']?.toString() == 'manual_block') continue;
-      // Skip abandoned unpaid holding rows
-      final st = (b['status'] ?? '').toString().toLowerCase().trim();
-      final paySt = (meta['payment_status'] ?? '').toString().toLowerCase().trim();
-      if (st == 'holding' && paySt != 'paid') continue;
-
-      // Match room if multiple rooms exist
-      if (_rooms.length > 1 && room != null) {
-        final bRoomId = (meta['room_id'] ?? '').toString().trim();
-        final bRoomName = (meta['room_name'] ?? '').toString().trim().toLowerCase();
-        final bService = (b['service_name'] ?? '').toString().trim().toLowerCase();
-        final matched = (roomId.isNotEmpty && bRoomId == roomId) ||
-            (roomName.isNotEmpty && (bRoomName == roomName || bService.contains(roomName)));
-        if (!matched) continue;
-      }
-
       final start = _parseIso((meta['check_in_date'] ?? b['booking_date'] ?? '').toString());
       if (start == null) continue;
       DateTime? end = _parseIso((meta['check_out_date'] ?? '').toString());
-      if (end == null) {
+      if (end == null || !end.isAfter(start)) {
         final nights = int.tryParse('${meta['nights_count'] ?? 1}') ?? 1;
-        end = start.add(Duration(days: nights.clamp(1, 365)));
+        end = DateTime(start.year, start.month, start.day + nights.clamp(1, 365));
       }
+      if (!_isActiveCustomerBookingRow(b, meta, start, end)) continue;
+      if (!_bookingMatchesRoom(b, meta, room)) continue;
+
       if (!d.isBefore(start) && d.isBefore(end)) {
         final qty = (meta['rooms_count'] as num?)?.toInt() ?? 1;
         count += qty.clamp(1, 99);
@@ -260,24 +328,78 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
     return count;
   }
 
-  int _remainingUnitsOn(DateTime day) {
-    final used = _bookedUnitsOn(day) + _blockedUnitsOn(day);
-    return (_totalUnits - used).clamp(0, _totalUnits);
+  int _remainingUnitsForRoom(Map<String, dynamic>? room, DateTime day) {
+    if (room == null) return 0;
+    final cap = _effectiveUnitsForRoom(room);
+    if (cap <= 0) return 0;
+    final used = _bookedUnitsForRoom(room, day) + _blockedUnitsForRoom(room, day);
+    return (cap - used).clamp(0, cap);
+  }
+
+  int _remainingUnitsOn(DateTime day) => _remainingUnitsForRoom(_currentRoom, day);
+
+  int _minRemainingForRoomInRange(
+    Map<String, dynamic> room,
+    DateTime start,
+    DateTime end,
+  ) {
+    final cap = _effectiveUnitsForRoom(room);
+    if (cap <= 0) return 0;
+    int minRem = cap;
+    for (DateTime cur = start; cur.isBefore(end); cur = DateTime(cur.year, cur.month, cur.day + 1)) {
+      final rem = _remainingUnitsForRoom(room, cur);
+      if (rem < minRem) minRem = rem;
+      if (minRem <= 0) return 0;
+    }
+    return minRem;
   }
 
   /// Minimum remaining units across every night in [_checkIn, _checkOut).
   int _minRemainingInSelection() {
-    if (_checkIn == null) return 0;
+    if (_checkIn == null || _currentRoom == null) return 0;
     final start = _checkIn!;
     final end = (_checkOut != null && _checkOut!.isAfter(start))
         ? _checkOut!
-        : start.add(const Duration(days: 1));
-    int minRem = _totalUnits;
-    for (DateTime cur = start; cur.isBefore(end); cur = cur.add(const Duration(days: 1))) {
-      final rem = _remainingUnitsOn(cur);
-      if (rem < minRem) minRem = rem;
+        : DateTime(start.year, start.month, start.day + 1);
+    if (_blockAllRooms) {
+      int totalRem = 0;
+      for (final r in _rooms) {
+        if (r['is_active'] == false) continue;
+        totalRem += _minRemainingForRoomInRange(r, start, end);
+      }
+      return totalRem;
     }
-    return minRem;
+    return _minRemainingForRoomInRange(_currentRoom!, start, end);
+  }
+
+  int _countOverlappingCustomerBookings(
+    DateTime start,
+    DateTime end, {
+    required bool allRooms,
+  }) {
+    final targetRooms = allRooms
+        ? _rooms.where((r) => r['is_active'] != false).toList()
+        : (_currentRoom != null ? [_currentRoom!] : <Map<String, dynamic>>[]);
+    final Set<String> matchingIds = {};
+    for (final b in _activeBookings) {
+      final meta = b['booking_metadata'] is Map
+          ? Map<String, dynamic>.from(b['booking_metadata'] as Map)
+          : const <String, dynamic>{};
+      final bStart = _parseIso((meta['check_in_date'] ?? b['booking_date'] ?? '').toString());
+      if (bStart == null) continue;
+      DateTime? bEnd = _parseIso((meta['check_out_date'] ?? '').toString());
+      if (bEnd == null || !bEnd.isAfter(bStart)) {
+        final nights = int.tryParse('${meta['nights_count'] ?? 1}') ?? 1;
+        bEnd = DateTime(bStart.year, bStart.month, bStart.day + nights.clamp(1, 365));
+      }
+      if (!_isActiveCustomerBookingRow(b, meta, bStart, bEnd)) continue;
+      if (!(start.isBefore(bEnd) && bStart.isBefore(end))) continue;
+      final matchesAny = targetRooms.any((r) => _bookingMatchesRoom(b, meta, r));
+      if (matchesAny) {
+        matchingIds.add(b['id']?.toString() ?? '${bStart}_$bEnd');
+      }
+    }
+    return matchingIds.length;
   }
 
   void _onDayTapped(DateTime day) {
@@ -285,9 +407,13 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
     final today = DateTime(now.year, now.month, now.day);
     if (day.isBefore(today)) return;
 
-    // Don't allow picking a completely full day as check-in
+    // Don't allow picking a completely full day as check-in (unless blocking whole property where another room may still have units)
+    final bool hasSpaceOnDay = _blockAllRooms
+        ? _rooms.any((r) => r['is_active'] != false && _remainingUnitsForRoom(r, day) > 0)
+        : _remainingUnitsOn(day) > 0;
+
     if (_checkIn == null || (_checkIn != null && _checkOut != null)) {
-      if (_remainingUnitsOn(day) <= 0) {
+      if (!hasSpaceOnDay) {
         showGlassToast(
           context,
           'stay_rooms.date_already_full'.tr(),
@@ -305,30 +431,35 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
 
     // Picking check-out date
     if (day.isAfter(_checkIn!)) {
-      // Verify every night in [_checkIn, day) has at least 1 unit remaining
-      for (DateTime cur = _checkIn!; cur.isBefore(day); cur = cur.add(const Duration(days: 1))) {
-        if (_remainingUnitsOn(cur) <= 0) {
-          showGlassToast(
-            context,
-            'stay_rooms.range_contains_full_date'.tr(),
-            type: GlassToastType.error,
-          );
-          return;
+      if (!_blockAllRooms) {
+        for (DateTime cur = _checkIn!; cur.isBefore(day); cur = DateTime(cur.year, cur.month, cur.day + 1)) {
+          if (_remainingUnitsOn(cur) <= 0) {
+            showGlassToast(
+              context,
+              'stay_rooms.range_contains_full_date'.tr(),
+              type: GlassToastType.error,
+            );
+            return;
+          }
         }
       }
       setState(() {
         _checkOut = day;
         final maxRem = _minRemainingInSelection();
-        if (_unitsToBlock > maxRem) _unitsToBlock = maxRem.clamp(1, _totalUnits);
+        if (!_blockAllRooms && _unitsToBlock > maxRem) {
+          _unitsToBlock = maxRem.clamp(1, _totalUnits > 0 ? _totalUnits : 1);
+        }
       });
     } else if (day.isAtSameMomentAs(_checkIn!)) {
       setState(() {
-        _checkOut = day.add(const Duration(days: 1));
+        _checkOut = DateTime(day.year, day.month, day.day + 1);
         final maxRem = _minRemainingInSelection();
-        if (_unitsToBlock > maxRem) _unitsToBlock = maxRem.clamp(1, _totalUnits);
+        if (!_blockAllRooms && _unitsToBlock > maxRem) {
+          _unitsToBlock = maxRem.clamp(1, _totalUnits > 0 ? _totalUnits : 1);
+        }
       });
     } else {
-      if (_remainingUnitsOn(day) <= 0) {
+      if (!hasSpaceOnDay) {
         showGlassToast(
           context,
           'stay_rooms.date_already_full'.tr(),
@@ -344,13 +475,46 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
     }
   }
 
+  /// Strips secret access credentials before persisting to public `business_settings`.
+  List<Map<String, dynamic>> _stripSecretsFromRooms(List<Map<String, dynamic>> rooms) {
+    return rooms.map((r) {
+      final copy = Map<String, dynamic>.from(r);
+      copy.remove('access_code');
+      copy.remove('lockbox_code');
+      copy.remove('lockbox_location');
+      copy.remove('wifi_password');
+      if (copy['unit_list'] is List) {
+        copy['unit_list'] = (copy['unit_list'] as List).map((u) {
+          if (u is! Map) return u;
+          final um = Map<String, dynamic>.from(u);
+          um.remove('pin');
+          um.remove('lockbox_code');
+          um.remove('lockbox_location');
+          return um;
+        }).toList();
+      }
+      return copy;
+    }).toList();
+  }
+
   Future<void> _persistRoomsToDb(List<Map<String, dynamic>> updatedRooms) async {
+    final sanitizedRooms = _stripSecretsFromRooms(updatedRooms);
     if (widget.onRoomsUpdated != null) {
-      await widget.onRoomsUpdated!(updatedRooms);
+      await widget.onRoomsUpdated!(sanitizedRooms);
+      BusinessService.invalidateCache();
       return;
     }
     final merged = Map<String, dynamic>.from(_operatingHours);
-    merged['rooms'] = updatedRooms;
+    if (merged['checkin_config'] is Map) {
+      final cfg = Map<String, dynamic>.from(merged['checkin_config'] as Map);
+      cfg.remove('access_code');
+      cfg.remove('main_entrance_code');
+      cfg.remove('lockbox_code');
+      cfg.remove('lockbox_location');
+      cfg.remove('wifi_password');
+      merged['checkin_config'] = cfg;
+    }
+    merged['rooms'] = sanitizedRooms;
     final existing = await _client
         .from('business_settings')
         .select('business_id')
@@ -369,6 +533,7 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
       });
     }
     _operatingHours = merged;
+    BusinessService.invalidateCache();
   }
 
   Future<void> _saveBlockRange() async {
@@ -376,7 +541,7 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
     final start = _checkIn!;
     final end = (_checkOut != null && _checkOut!.isAfter(start))
         ? _checkOut!
-        : start.add(const Duration(days: 1));
+        : DateTime(start.year, start.month, start.day + 1);
 
     // Hard server-safe capacity check: NEVER exceed remaining units
     final maxRem = _minRemainingInSelection();
@@ -388,7 +553,50 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
       );
       return;
     }
-    final qty = _unitsToBlock.clamp(1, maxRem);
+
+    // Warn merchant if active customer bookings already exist in this date range
+    final conflictCount = _countOverlappingCustomerBookings(
+      start,
+      end,
+      allRooms: _blockAllRooms,
+    );
+    if (conflictCount > 0 && mounted) {
+      final proceed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: const Color(0xFF1E1E1E),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: Text(
+            'stay_mgmt.block_conflict_title'.tr(),
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16),
+          ),
+          content: Text(
+            'stay_mgmt.block_conflict_warning'.tr(args: ['$conflictCount']),
+            style: const TextStyle(color: Colors.white70, fontSize: 13.5, height: 1.4),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text('common.cancel'.tr(), style: const TextStyle(color: Colors.white60)),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFF59E0B),
+                foregroundColor: Colors.black,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              child: Text(
+                'stay_mgmt.block_proceed'.tr(),
+                style: const TextStyle(fontWeight: FontWeight.w800),
+              ),
+            ),
+          ],
+        ),
+      );
+      if (proceed != true) return;
+    }
+
     final startStr = _fmtIso(start);
     final endStr = _fmtIso(end);
     final note = _noteCtrl.text.trim();
@@ -396,25 +604,69 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
     setState(() => _isSaving = true);
     try {
       final updatedRooms = _rooms.map((r) => Map<String, dynamic>.from(r)).toList();
-      final room = updatedRooms[_selectedRoomIdx];
-      final existing = room['blocked_dates'] is List
-          ? (room['blocked_dates'] as List)
-              .whereType<Map>()
-              .map((e) => Map<String, dynamic>.from(e))
-              .toList()
-          : <Map<String, dynamic>>[];
+      int roomsAffected = 0;
 
-      existing.add({
-        'start': startStr,
-        'end': endStr,
-        'units': qty,
-        'units_blocked': qty,
-        'source': 'manual',
-        if (note.isNotEmpty) 'note': note,
-      });
-      room['blocked_dates'] = existing;
+      if (_blockAllRooms) {
+        for (int i = 0; i < updatedRooms.length; i++) {
+          final room = updatedRooms[i];
+          if (room['is_active'] == false) continue;
+          final roomRem = _minRemainingForRoomInRange(room, start, end);
+          if (roomRem <= 0) continue; // Never overbook existing customers
+          final existing = room['blocked_dates'] is List
+              ? (room['blocked_dates'] as List)
+                  .whereType<Map>()
+                  .map((e) => Map<String, dynamic>.from(e))
+                  .toList()
+              : <Map<String, dynamic>>[];
+          existing.add({
+            'start': startStr,
+            'end': endStr,
+            'units': roomRem,
+            'units_blocked': roomRem,
+            'source': 'manual',
+            if (note.isNotEmpty) 'note': note,
+          });
+          room['blocked_dates'] = existing;
+          roomsAffected++;
+        }
+      } else {
+        final qty = _unitsToBlock.clamp(1, maxRem);
+        final room = updatedRooms[_selectedRoomIdx];
+        final existing = room['blocked_dates'] is List
+            ? (room['blocked_dates'] as List)
+                .whereType<Map>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList()
+            : <Map<String, dynamic>>[];
+
+        existing.add({
+          'start': startStr,
+          'end': endStr,
+          'units': qty,
+          'units_blocked': qty,
+          'source': 'manual',
+          if (note.isNotEmpty) 'note': note,
+        });
+        room['blocked_dates'] = existing;
+        roomsAffected = 1;
+      }
 
       await _persistRoomsToDb(updatedRooms);
+      AuditService.log(
+        action: 'stay_dates_blocked',
+        description: _blockAllRooms
+            ? 'Blocked $startStr → $endStr across $roomsAffected room(s)'
+            : 'Blocked $startStr → $endStr (${_currentRoom?['name'] ?? ''})',
+        targetType: 'business_settings',
+        targetId: widget.businessId,
+        metadata: {
+          'start': startStr,
+          'end': endStr,
+          'all_rooms': _blockAllRooms,
+          'rooms_affected': roomsAffected,
+          if (note.isNotEmpty) 'note': note,
+        },
+      );
 
       if (mounted) {
         setState(() {
@@ -457,11 +709,18 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
               .toList()
           : <Map<String, dynamic>>[];
 
+      Map<String, dynamic>? removed;
       if (rangeIndex >= 0 && rangeIndex < existing.length) {
-        existing.removeAt(rangeIndex);
+        removed = existing.removeAt(rangeIndex);
       }
       room['blocked_dates'] = existing;
       await _persistRoomsToDb(updatedRooms);
+      AuditService.log(
+        action: 'stay_dates_unblocked',
+        description: 'Removed blocked range ${removed?['start']} → ${removed?['end']} (${room['name'] ?? ''})',
+        targetType: 'business_settings',
+        targetId: widget.businessId,
+      );
 
       if (mounted) {
         setState(() {
@@ -598,15 +857,13 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                                     itemBuilder: (_, i) {
                                       final r = _rooms[i];
                                       final name = (r['name'] ?? 'Unit ${i + 1}').toString();
-                                      final uCount = ((r['units_count'] as num?)?.toInt() ??
-                                              (r['unit_count'] as num?)?.toInt() ??
-                                              1)
-                                          .clamp(1, 99);
-                                      final selected = _selectedRoomIdx == i;
+                                      final uCount = _effectiveUnitsForRoom(r);
+                                      final selected = !_blockAllRooms && _selectedRoomIdx == i;
                                       return Padding(
                                         padding: const EdgeInsets.only(right: 8),
                                         child: GestureDetector(
                                           onTap: () => setState(() {
+                                            _blockAllRooms = false;
                                             _selectedRoomIdx = i;
                                             _checkIn = null;
                                             _checkOut = null;
@@ -664,6 +921,66 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                                     },
                                   ),
                                 ),
+                                if (_rooms.length > 1) ...[
+                                  const SizedBox(height: 12),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                                    decoration: BoxDecoration(
+                                      color: _blockAllRooms
+                                          ? const Color(0xFFF59E0B).withValues(alpha: 0.14)
+                                          : Colors.white.withValues(alpha: 0.05),
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(
+                                        color: _blockAllRooms
+                                            ? const Color(0xFFF59E0B).withValues(alpha: 0.45)
+                                            : Colors.white.withValues(alpha: 0.1),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        const HugeIcon(
+                                          icon: HugeIcons.strokeRoundedBuilding03,
+                                          color: Color(0xFFF59E0B),
+                                          size: 18,
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                'stay_mgmt.block_all_rooms'.tr(),
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                'stay_mgmt.block_all_rooms_sub'.tr(),
+                                                style: const TextStyle(
+                                                  color: Colors.white60,
+                                                  fontSize: 11.5,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Switch.adaptive(
+                                          value: _blockAllRooms,
+                                          activeThumbColor: const Color(0xFFF59E0B),
+                                          onChanged: (v) => setState(() {
+                                            _blockAllRooms = v;
+                                            _checkIn = null;
+                                            _checkOut = null;
+                                            _unitsToBlock = 1;
+                                          }),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                                 const SizedBox(height: 16),
 
                                 // 2. Ngam-style Inline Calendar with Live Remaining Units per Day

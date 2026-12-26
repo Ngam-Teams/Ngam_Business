@@ -3121,5 +3121,32 @@
     "success_set": "Kata laluan ditetapkan! Anda kini boleh log masuk guna Emel atau Google di Ngam & Ngam Business.",
     "success_changed": "Kata laluan berjaya dikemas kini.",
     "google_linked_note": "Log masuk dengan Google ({}). Tetapkan kata laluan supaya anda boleh log masuk guna Emel dan Kata Laluan juga."
+  },
+  "stay_mgmt": {
+    "block_all_rooms": "Sekat Seluruh Premis (Semua Bilik)",
+    "block_all_rooms_sub": "Sekat tarikh pilihan bagi semua jenis bilik aktif serentak",
+    "block_conflict_warning": "Amaran: Terdapat {} tempahan pelanggan aktif dalam julat tarikh ini.",
+    "block_conflict_title": "Tempahan Pelanggan Sedia Ada",
+    "block_proceed": "Sekat Baki Unit",
+    "checkin_success_toast": "Tempahan {} ditandakan sebagai Daftar Masuk",
+    "checkout_success_toast": "Tempahan {} ditandakan sebagai Daftar Keluar & Selesai",
+    "cancel_booking_btn": "Batalkan Tempahan",
+    "checkout_btn": "Daftar Keluar & Selesai",
+    "checkin_btn": "Daftar Masuk Tetamu",
+    "stay_dates_label": "Tarikh Penginapan",
+    "nights_unit": "{} malam",
+    "rooms_unit": "{} unit",
+    "voucher_applied": "Baucar ({})",
+    "discount_label": "Diskaun",
+    "security_deposit": "Deposit Keselamatan",
+    "guest_eta": "Anggaran Tiba",
+    "special_requests": "Permintaan Khas",
+    "filter_cancelled": "Dibatalkan",
+    "walkin_select_room": "Pilih Jenis Bilik",
+    "walkin_checkin": "Tarikh Daftar Masuk",
+    "walkin_checkout": "Tarikh Daftar Keluar",
+    "walkin_rooms_count": "Bilangan Bilik",
+    "walkin_overlap_error": "Tarikh pilihan telah penuh atau disekat untuk bilik ini.",
+    "paid_checked_in_toast": "Bayaran direkodkan & tetamu ditandakan Daftar Masuk"
   }
 }

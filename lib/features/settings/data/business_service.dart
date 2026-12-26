@@ -90,6 +90,16 @@ class BusinessService {
     }
   }
 
+  /// Invalidates cached profile & inflight fetch so the next fetch reads fresh
+  /// data from Supabase (e.g. after updating `business_settings.operating_hours`).
+  static void invalidateCache() {
+    _cachedProfile = null;
+    _inflightFetch = null;
+    SharedPreferences.getInstance()
+        .then((prefs) => prefs.remove(_storageKey))
+        .catchError((_) => false);
+  }
+
   static void clearCache() {
     _cachedProfile = null;
     _inflightFetch = null;
@@ -666,6 +676,8 @@ class BusinessService {
         debugPrint('Fallback business_settings failed: $err');
       }
     }
+
+    invalidateCache();
 
     final changes = AuditService.computeDiff(before, settings);
     if (changes.isNotEmpty) {

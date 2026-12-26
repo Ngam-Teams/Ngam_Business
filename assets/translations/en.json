@@ -3121,5 +3121,32 @@
     "success_set": "Password set! You can now sign in with Email or Google on Ngam & Ngam Business.",
     "success_changed": "Password updated successfully.",
     "google_linked_note": "Signed in with Google ({}). Setting a password lets you sign in with Email and Password too."
+  },
+  "stay_mgmt": {
+    "block_all_rooms": "Block Entire Property (All Rooms)",
+    "block_all_rooms_sub": "Block selected dates across all active room types at once",
+    "block_conflict_warning": "Warning: {} active guest booking(s) already exist in this date range.",
+    "block_conflict_title": "Existing Customer Bookings",
+    "block_proceed": "Block Remaining Units",
+    "checkin_success_toast": "Booking {} marked as Checked-In",
+    "checkout_success_toast": "Booking {} marked as Checked-Out & Completed",
+    "cancel_booking_btn": "Cancel Booking",
+    "checkout_btn": "Check-Out & Complete",
+    "checkin_btn": "Check-In Guest",
+    "stay_dates_label": "Stay Dates",
+    "nights_unit": "{} night(s)",
+    "rooms_unit": "{} unit(s)",
+    "voucher_applied": "Voucher ({})",
+    "discount_label": "Discount",
+    "security_deposit": "Security Deposit",
+    "guest_eta": "Est. Arrival",
+    "special_requests": "Special Requests",
+    "filter_cancelled": "Cancelled",
+    "walkin_select_room": "Select Room Type",
+    "walkin_checkin": "Check-In Date",
+    "walkin_checkout": "Check-Out Date",
+    "walkin_rooms_count": "Rooms",
+    "walkin_overlap_error": "Selected dates are fully booked or blocked for this room.",
+    "paid_checked_in_toast": "Payment recorded & guest marked as Checked-In"
   }
 }

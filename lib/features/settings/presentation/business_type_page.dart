@@ -62,7 +62,7 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
 
   Future<void> _syncCurrentTypeFromServer() async {
     try {
-      final profile = await BusinessService().getBusinessProfile();
+      final profile = await BusinessService().getBusinessProfile(forceRefresh: true);
       final resolved = _extractTypeFromProfile(profile);
       if (mounted && resolved != null && resolved != _selectedId) {
         setState(() => _selectedId = resolved);
@@ -90,7 +90,7 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
 
     try {
       final bizService = BusinessService();
-      final profile = await bizService.getBusinessProfile();
+      final profile = await bizService.getBusinessProfile(forceRefresh: true);
       final bizId = profile?['id']?.toString();
       final selectedItem = BusinessTypeCatalog.findById(chosenId);
 
@@ -123,6 +123,7 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
           opHours['enable_order'] = rec.order;
         }
         await bizService.saveBusinessSettings(bizId, {'operating_hours': opHours});
+        BusinessService.invalidateCache();
       }
 
       if (mounted) {
