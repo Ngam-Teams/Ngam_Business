@@ -1376,6 +1376,9 @@ class _LoginPageState extends State<LoginPage>
           backgroundColor: color,
           foregroundColor: Colors.white,
           elevation: 0,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          minimumSize: Size.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
@@ -1466,6 +1469,8 @@ class _LoginPageState extends State<LoginPage>
         style: OutlinedButton.styleFrom(
           foregroundColor: palette.textPrimary,
           padding: const EdgeInsets.symmetric(horizontal: 16),
+          minimumSize: Size.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           backgroundColor: palette.secondaryBtnBg,
           side: BorderSide(color: palette.secondaryBtnBorder, width: 1),
           shape: RoundedRectangleBorder(
