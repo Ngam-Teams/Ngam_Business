@@ -320,6 +320,8 @@ class _SettingsPageState extends State<SettingsPage> {
                       _buildAppInfoPanel(),
                       const SizedBox(height: 32),
                       _buildSignOutButton(),
+                      const SizedBox(height: 12),
+                      _buildDeleteAccountButton(),
                     ],
                   ),
                 ),
@@ -351,6 +353,8 @@ class _SettingsPageState extends State<SettingsPage> {
               _buildAppInfoPanel(),
               const SizedBox(height: 32),
               _buildSignOutButton(),
+              const SizedBox(height: 12),
+              _buildDeleteAccountButton(),
             ],
           ),
         );
@@ -1001,6 +1005,242 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                 ],
               ),
+      ),
+    );
+  }
+
+  String _mapDeleteAccountError(String? code) {
+    switch (code) {
+      case 'active_balance':
+        return 'settings.delete_error_active_balance'.tr();
+      case 'active_bookings':
+        return 'settings.delete_error_active_bookings'.tr();
+      case 'active_orders':
+        return 'settings.delete_error_active_orders'.tr();
+      default:
+        return 'settings.delete_error_generic'.tr();
+    }
+  }
+
+  Widget _buildDeleteAccountButton() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return SizedBox(
+      width: double.infinity,
+      height: 46,
+      child: TextButton.icon(
+        onPressed: _signingOut ? null : _showDeleteAccountDialog,
+        style: TextButton.styleFrom(
+          foregroundColor: NgamSurfaceTokens.textSecondary(isDark),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+        icon: const HugeIcon(
+          icon: HugeIcons.strokeRoundedUserRemove02,
+          color: Colors.redAccent,
+          size: 16,
+          strokeWidth: 2.0,
+        ),
+        label: Text(
+          'settings.delete_account'.tr(),
+          style: const TextStyle(
+            color: Colors.redAccent,
+            fontSize: 13.5,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showDeleteAccountDialog() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    bool isDeleting = false;
+
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      barrierColor: Colors.black.withValues(alpha: 0.6),
+      builder: (dialogCtx) => StatefulBuilder(
+        builder: (dialogCtx, setDialogState) => PopScope(
+          canPop: !isDeleting,
+          child: Dialog(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Container(
+                padding: const EdgeInsets.all(24),
+                decoration: NgamSurfaceTokens.cardDecoration(
+                  isDark: isDark,
+                  radius: 26,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.redAccent.withValues(alpha: 0.14),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const HugeIcon(
+                        icon: HugeIcons.strokeRoundedUserRemove02,
+                        color: Colors.redAccent,
+                        size: 30,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Text(
+                      'settings.delete_confirm_title'.tr(),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        color: NgamSurfaceTokens.textPrimary(isDark),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'settings.delete_confirm_desc'.tr(),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        height: 1.5,
+                        color: NgamSurfaceTokens.textSecondary(isDark),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextButton(
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
+                            ),
+                            onPressed: isDeleting ? null : () => Navigator.pop(dialogCtx),
+                            child: Text(
+                              'common.cancel'.tr(),
+                              style: TextStyle(
+                                color: NgamSurfaceTokens.textPrimary(isDark),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              backgroundColor: Colors.redAccent,
+                              disabledBackgroundColor:
+                                  Colors.redAccent.withValues(alpha: 0.5),
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                            ),
+                            onPressed: isDeleting
+                                ? null
+                                : () async {
+                                    setDialogState(() => isDeleting = true);
+                                    try {
+                                      final res = await _client.functions
+                                          .invoke('delete-account');
+                                      final data = res.data is Map
+                                          ? Map<String, dynamic>.from(res.data as Map)
+                                          : <String, dynamic>{};
+
+                                      if (data['ok'] != true) {
+                                        final code = data['code']?.toString();
+                                        if (dialogCtx.mounted) {
+                                          setDialogState(() => isDeleting = false);
+                                        }
+                                        if (mounted) {
+                                          showGlassToast(
+                                            context,
+                                            _mapDeleteAccountError(code),
+                                            isError: true,
+                                          );
+                                        }
+                                        return;
+                                      }
+
+                                      await AuthService.cleanSessionData();
+                                      try {
+                                        await AuthService().signOut();
+                                      } catch (_) {}
+
+                                      if (dialogCtx.mounted) {
+                                        Navigator.pop(dialogCtx);
+                                      }
+                                      if (mounted) {
+                                        showGlassToast(
+                                          context,
+                                          'settings.delete_success'.tr(),
+                                        );
+                                        context.go('/login');
+                                      }
+                                    } on FunctionException catch (e) {
+                                      String? code;
+                                      if (e.details is Map) {
+                                        code = (e.details as Map)['code']?.toString();
+                                      }
+                                      if (dialogCtx.mounted) {
+                                        setDialogState(() => isDeleting = false);
+                                      }
+                                      if (mounted) {
+                                        showGlassToast(
+                                          context,
+                                          _mapDeleteAccountError(code),
+                                          isError: true,
+                                        );
+                                      }
+                                    } catch (_) {
+                                      if (dialogCtx.mounted) {
+                                        setDialogState(() => isDeleting = false);
+                                      }
+                                      if (mounted) {
+                                        showGlassToast(
+                                          context,
+                                          'settings.delete_error_generic'.tr(),
+                                          isError: true,
+                                        );
+                                      }
+                                    }
+                                  },
+                            child: isDeleting
+                                ? const SizedBox(
+                                    height: 18,
+                                    width: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : Text(
+                                    'settings.delete_confirm_btn'.tr(),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
