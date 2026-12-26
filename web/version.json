@@ -1,6 +1,6 @@
 {
-  "version": "1.0.300",
-  "build_number": 280,
-  "released_at": "2026-12-26T08:04:12Z",
-  "changelog": "Baiki teks butang terpotong, pin hak cipta 2 baris di bawah, panjangkan Aurora dari bawah, perkemas glassmorphism Mod Cerah, dan guna nama Business."
+  "version": "1.0.301",
+  "build_number": 281,
+  "released_at": "2026-12-26T11:02:38Z",
+  "changelog": "Aurora penuh skrin tanpa garisan (70%/40%) serta glassmorphism Dark (5%/5px) & Light (20%/5px) mengikut nilai pilihan."
 }
