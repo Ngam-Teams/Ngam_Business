@@ -875,96 +875,75 @@ class _QuickBusinessOnboardingSheetState
                                 ),
                               ),
                             ),
-                            // Compact Language + Theme + Sign Out Icon Controls
+                            // Compact borderless Language + Theme + Red Logout Icons
                             Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Tooltip(
                                   message: 'auth.tooltip_language'.tr(),
-                                  child: Material(
-                                    color: NgamSurfaceTokens.cardBg(_isDark),
-                                    borderRadius: BorderRadius.circular(11),
-                                    child: InkWell(
-                                      borderRadius: BorderRadius.circular(11),
-                                      onTap: () {
-                                        final next =
-                                            context.locale.languageCode == 'en'
-                                                ? const Locale('ms')
-                                                : const Locale('en');
-                                        context.setLocale(next);
-                                      },
-                                      child: SizedBox(
-                                        width: 36,
-                                        height: 36,
-                                        child: Center(
-                                          child: HugeIcon(
-                                            icon: HugeIcons.strokeRoundedTranslate,
-                                            color: _textSecondary,
-                                            size: 18,
-                                          ),
-                                        ),
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(20),
+                                    onTap: () {
+                                      final next =
+                                          context.locale.languageCode == 'en'
+                                              ? const Locale('ms')
+                                              : const Locale('en');
+                                      context.setLocale(next);
+                                    },
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(7),
+                                      child: HugeIcon(
+                                        icon: HugeIcons.strokeRoundedTranslate,
+                                        color: _textSecondary,
+                                        size: 20,
                                       ),
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 6),
+                                const SizedBox(width: 2),
                                 Tooltip(
                                   message: 'auth.tooltip_theme'.tr(),
-                                  child: Material(
-                                    color: NgamSurfaceTokens.cardBg(_isDark),
-                                    borderRadius: BorderRadius.circular(11),
-                                    child: InkWell(
-                                      borderRadius: BorderRadius.circular(11),
-                                      onTap: () =>
-                                          setState(() => _isDark = !_isDark),
-                                      child: SizedBox(
-                                        width: 36,
-                                        height: 36,
-                                        child: Center(
-                                          child: HugeIcon(
-                                            icon: _isDark
-                                                ? HugeIcons.strokeRoundedSun01
-                                                : HugeIcons.strokeRoundedMoon02,
-                                            color: _textSecondary,
-                                            size: 18,
-                                          ),
-                                        ),
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(20),
+                                    onTap: () =>
+                                        setState(() => _isDark = !_isDark),
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(7),
+                                      child: HugeIcon(
+                                        icon: _isDark
+                                            ? HugeIcons.strokeRoundedSun01
+                                            : HugeIcons.strokeRoundedMoon02,
+                                        color: _textSecondary,
+                                        size: 20,
                                       ),
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 6),
+                                const SizedBox(width: 2),
                                 Tooltip(
                                   message: 'settings.sign_out'.tr(),
-                                  child: Material(
-                                    color: NgamSurfaceTokens.cardBg(_isDark),
-                                    borderRadius: BorderRadius.circular(11),
-                                    child: InkWell(
-                                      borderRadius: BorderRadius.circular(11),
-                                      onTap: (_isSaving || _isSigningOut)
-                                          ? null
-                                          : _signOut,
-                                      child: SizedBox(
-                                        width: 36,
-                                        height: 36,
-                                        child: Center(
-                                          child: _isSigningOut
-                                              ? SizedBox(
-                                                  width: 14,
-                                                  height: 14,
-                                                  child: CircularProgressIndicator(
-                                                    strokeWidth: 2,
-                                                    color: _textMuted,
-                                                  ),
-                                                )
-                                              : HugeIcon(
-                                                  icon: HugeIcons
-                                                      .strokeRoundedLogout03,
-                                                  color: _textSecondary,
-                                                  size: 18,
-                                                ),
-                                        ),
-                                      ),
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(20),
+                                    onTap: (_isSaving || _isSigningOut)
+                                        ? null
+                                        : _signOut,
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(7),
+                                      child: _isSigningOut
+                                          ? const SizedBox(
+                                              width: 16,
+                                              height: 16,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: Color(0xFFEF4444),
+                                              ),
+                                            )
+                                          : const HugeIcon(
+                                              icon: HugeIcons
+                                                  .strokeRoundedLogout03,
+                                              color: Color(0xFFEF4444),
+                                              size: 20,
+                                            ),
                                     ),
                                   ),
                                 ),
