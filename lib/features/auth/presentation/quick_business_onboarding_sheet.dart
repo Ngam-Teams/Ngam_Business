@@ -509,27 +509,32 @@ class _QuickBusinessOnboardingSheetState
   }
 
   static const Set<String> _reservedHandles = {
-    'home',
-    'login',
-    'signup',
-    'register',
     'admin',
-    'store',
-    'book',
-    'booking',
-    'bookings',
-    'api',
+    'administrator',
     'support',
     'help',
-    'settings',
-    'explore',
-    'feed',
-    'profile',
-    'onboarding',
+    'helpdesk',
+    'official',
+    'verified',
+    'staff',
+    'moderator',
+    'system',
+    'root',
+    'security',
+    'billing',
+    'api',
     'staging',
     'ngam',
+    'ngamdev',
+    'ngamapp',
+    'ngambusiness',
+    'ngamadmin',
+    'ngamteams',
+    'ngammaps',
+    'ngampay',
+    'ngamstay',
+    'ngamfood',
     'business',
-    't',
   };
 
   bool _isHandleLengthValid(String h) => h.length >= 6 && h.length <= 30;
@@ -1261,7 +1266,7 @@ class _QuickBusinessOnboardingSheetState
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
-                        'ngam.dev/',
+                        'ngam.dev/@',
                         style: TextStyle(
                           color: _textPrimary,
                           fontSize: 15,

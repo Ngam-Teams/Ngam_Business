@@ -1990,7 +1990,7 @@ Terima kasih!
       if (bizId.isEmpty) return;
       final handle = (profile?['business_handle'] ?? profile?['handle'] ?? '').toString().trim();
       final url = handle.isNotEmpty
-          ? 'ngam.dev/$handle'
+          ? 'ngam.dev/@$handle'
           : 'ngam.dev/store/${Uri.encodeComponent(bizId)}';
       await Clipboard.setData(ClipboardData(text: url));
       if (!mounted) return;

@@ -1260,7 +1260,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                     ),
                     children: [
                       const TextSpan(
-                        text: 'ngam.dev/',
+                        text: 'ngam.dev/@',
                         style: TextStyle(
                           color: Color(0xFF90CAF9),
                           fontWeight: FontWeight.w500,
@@ -1281,7 +1281,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
               if (rawHandle.isNotEmpty)
                 GestureDetector(
                   onTap: () {
-                    final url = 'ngam.dev/$rawHandle';
+                    final url = 'ngam.dev/@$rawHandle';
                     Clipboard.setData(ClipboardData(text: url));
                     showGlassToast(context, 'business_profile.link_copied_toast'.tr(args: [url]));
                   },

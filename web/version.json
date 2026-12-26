@@ -1,6 +1,6 @@
 {
-  "version": "1.0.293",
-  "build_number": 273,
-  "released_at": "2026-12-26T04:22:00Z",
-  "changelog": "Tambah pilihan Tetapkan / Tukar Kata Laluan dalam Tetapan untuk pengguna Google supaya boleh log masuk guna Emel + Kata Laluan juga."
+  "version": "1.0.294",
+  "build_number": 274,
+  "released_at": "2026-12-26T04:29:00Z",
+  "changelog": "Selaraskan format pautan kedai rasmi kepada ngam.dev/@handle di onboarding, profil perniagaan dan pautan tempahan supaya tiada pertindihan laluan sistem."
 }
