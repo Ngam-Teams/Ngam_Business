@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:video_compress/video_compress.dart';
 
 import 'web_compressor_stub.dart'
-    if (dart.library.html) 'web_compressor_web.dart' as web_comp;
+    if (dart.library.js_interop) 'web_compressor_web.dart' as web_comp;
 
 // =============================================================================
 // VideoCompressionService — Pemampat Video Pintar (Auto 720p H.264 Compressor)

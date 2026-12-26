@@ -9,7 +9,7 @@
 import 'package:flutter/material.dart';
 
 import 'modal_back_web_stub.dart'
-    if (dart.library.html) 'modal_back_web.dart';
+    if (dart.library.js_interop) 'modal_back_web.dart';
 
 class ModalBackNavigatorObserver extends NavigatorObserver {
   ModalBackNavigatorObserver._() {

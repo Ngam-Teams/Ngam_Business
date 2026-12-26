@@ -1,6 +1,6 @@
 {
-  "version": "1.0.294",
-  "build_number": 274,
-  "released_at": "2026-12-26T04:29:00Z",
-  "changelog": "Selaraskan format pautan kedai rasmi kepada ngam.dev/@handle di onboarding, profil perniagaan dan pautan tempahan supaya tiada pertindihan laluan sistem."
+  "version": "1.0.295",
+  "build_number": 275,
+  "released_at": "2026-12-26T04:34:00Z",
+  "changelog": "Baiki 2 bug WASM (migrasi web_compressor_web & modal_back_web ke dart:js_interop) supaya mampatan video & butang Back tutup modal berfungsi lancar di PWA."
 }

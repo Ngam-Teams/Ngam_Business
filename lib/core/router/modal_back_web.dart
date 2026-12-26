@@ -1,12 +1,21 @@
 // =============================================================================
 // modal_back_web.dart
-// Web/PWA implementation that intercepts browser/Android-Chrome Back gestures
-// in capture phase so open BottomSheets & Dialogs close BEFORE GoRouter
-// navigates away from the underlying page.
+// Web/PWA (WASM-safe dart:js_interop) implementation that intercepts
+// browser/Android-Chrome Back gestures in capture phase so open BottomSheets
+// & Dialogs close BEFORE GoRouter navigates away from the underlying page.
 // =============================================================================
 
-// ignore_for_file: avoid_web_libraries_in_flutter, deprecated_member_use
-import 'dart:html' as html;
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
+
+@JS('window')
+external JSObject get _window;
+
+@JS('window.history')
+external JSObject get _history;
+
+@JS('window.location')
+external JSObject get _location;
 
 const String _kModalStateKey = 'ngam_modal_id';
 
@@ -16,11 +25,12 @@ bool Function()? _onBrowserBackCallback;
 
 int? _readCurrentSentinelId() {
   try {
-    final state = html.window.history.state;
-    if (state is Map && state.containsKey(_kModalStateKey)) {
-      final raw = state[_kModalStateKey];
-      if (raw is int) return raw;
-      if (raw is num) return raw.toInt();
+    final state = _history.getProperty('state'.toJS);
+    if (state != null && state.isA<JSObject>()) {
+      final raw = (state as JSObject).getProperty(_kModalStateKey.toJS);
+      if (raw != null && raw.isA<JSNumber>()) {
+        return (raw as JSNumber).toDartInt;
+      }
     }
   } catch (_) {}
   return null;
@@ -33,28 +43,33 @@ void registerWebModalBackListener(bool Function() onBrowserBack) {
 
   // Use capture phase (useCapture: true) so we run BEFORE Flutter's
   // BrowserHistory / GoRouter popstate listener.
-  html.window.addEventListener('popstate', (html.Event event) {
+  final listener = ((JSAny? event) {
     if (_ignoreNextPopStates > 0) {
       _ignoreNextPopStates--;
-      event.stopImmediatePropagation();
+      if (event != null && event.isA<JSObject>()) {
+        (event as JSObject).callMethod('stopImmediatePropagation'.toJS);
+      }
       return;
     }
 
     final handled = _onBrowserBackCallback?.call() ?? false;
-    if (handled) {
+    if (handled && event != null && event.isA<JSObject>()) {
       // Stop GoRouter from navigating the background page!
-      event.stopImmediatePropagation();
+      (event as JSObject).callMethod('stopImmediatePropagation'.toJS);
     }
-  }, true);
+  }).toJS;
+
+  try {
+    _window.callMethod('addEventListener'.toJS, 'popstate'.toJS, listener, true.toJS);
+  } catch (_) {}
 }
 
 void pushWebModalHistorySentinel(int modalId) {
   try {
-    html.window.history.pushState(
-      <String, dynamic>{_kModalStateKey: modalId},
-      '',
-      html.window.location.href,
-    );
+    final stateObj = JSObject();
+    stateObj.setProperty(_kModalStateKey.toJS, modalId.toJS);
+    final href = (_location.getProperty('href'.toJS) as JSString?) ?? ''.toJS;
+    _history.callMethod('pushState'.toJS, stateObj, ''.toJS, href);
   } catch (_) {}
 }
 
@@ -66,7 +81,7 @@ void popWebModalHistorySentinelIfTop(int modalId) {
     try {
       if (_readCurrentSentinelId() == modalId) {
         _ignoreNextPopStates++;
-        html.window.history.back();
+        _history.callMethod('back'.toJS);
       }
     } catch (_) {}
   });
