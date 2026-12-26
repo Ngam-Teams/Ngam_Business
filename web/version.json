@@ -1,6 +1,6 @@
 {
-  "version": "1.0.291",
-  "build_number": 271,
-  "released_at": "2026-12-26T04:05:00Z",
-  "changelog": "Segerak warna bar notifikasi sistem/PWA (Mod Cerah #F2F2F7, Mod Gelap #0C0C0C) serta buang kelewatan animasi warna pada medan handle semasa tukar tema."
+  "version": "1.0.292",
+  "build_number": 272,
+  "released_at": "2026-12-26T04:13:00Z",
+  "changelog": "Gantikan popup ralat borang onboarding kepada bingkai & teks merah terus pada medan wajib, serta lengkapkan terjemahan BM/EN pada pemilih peta."
 }

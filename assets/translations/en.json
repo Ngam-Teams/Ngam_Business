@@ -3026,7 +3026,9 @@
     "edit_handle": "Edit link",
     "done_edit_handle": "Done",
     "error_address": "Please enter Address 1.",
-    "error_postcode": "Please enter a valid 5-digit postcode."
+    "error_postcode": "Please enter a valid 5-digit postcode.",
+    "error_state": "Please select a state",
+    "error_city": "Please select a city"
   },
   "store_readiness": {
     "manage_hours_title": "Operating Hours & Rush Hour",
@@ -3062,5 +3064,17 @@
     "publish_btn": "Go Live",
     "show_checklist": "View Checklist",
     "hide_checklist": "Hide"
+  },
+  "map_picker": {
+    "loading_address": "Loading address...",
+    "searching_details": "Finding location details...",
+    "near_road": "Near {}",
+    "selected_location": "Selected Location",
+    "location_fallback": "Location",
+    "store_location": "Store Location",
+    "back": "Back",
+    "search_hint": "Search address, road, or area...",
+    "my_location": "My Location",
+    "confirm_location": "Choose This Location"
   }
 }

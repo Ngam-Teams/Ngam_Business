@@ -241,10 +241,44 @@ class _QuickBusinessOnboardingSheetState
   bool _isSaving = false;
   bool _isSigningOut = false;
 
+  static const Color _errorRed = Color(0xFFEF4444);
+  String? _nameError;
+  String? _handleError;
+  String? _categoryError;
+  String? _typeError;
+  String? _phoneError;
+  String? _address1Error;
+  String? _postcodeError;
+  String? _stateError;
+  String? _cityError;
+
   Color get _textPrimary => _isDark ? Colors.white : const Color(0xFF1E1E1E);
   Color get _textSecondary => _isDark ? Colors.white70 : const Color(0xFF4B5563);
   Color get _textMuted => _isDark ? Colors.white54 : const Color(0xFF6B7280);
   Color get _textHint => _isDark ? Colors.white30 : const Color(0xFF9CA3AF);
+
+  OutlineInputBorder _fieldBorder(bool hasError) => OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: hasError
+            ? const BorderSide(color: _errorRed, width: 1.2)
+            : BorderSide.none,
+      );
+
+  Widget _buildFieldError(String? error) {
+    if (error == null || error.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 6, left: 4),
+      child: Text(
+        error,
+        style: const TextStyle(
+          color: _errorRed,
+          fontSize: 11.5,
+          fontWeight: FontWeight.w600,
+          height: 1.25,
+        ),
+      ),
+    );
+  }
 
   String get _draftKey {
     final uid = AuthService().currentUser?.id?.toString() ?? 'guest';
@@ -438,6 +472,7 @@ class _QuickBusinessOnboardingSheetState
 
   void _onNameChanged() {
     final rawName = _nameController.text.trim();
+    if (rawName.isNotEmpty) _nameError = null;
     if (!_hasCustomHandle || _handleController.text.trim().isEmpty) {
       _hasCustomHandle = false;
       final generated = rawName.isEmpty
@@ -448,6 +483,7 @@ class _QuickBusinessOnboardingSheetState
         _handleController.selection = TextSelection.collapsed(
           offset: generated.length,
         );
+        _handleError = null;
         _scheduleHandleAvailabilityCheck();
       }
     }
@@ -565,29 +601,37 @@ class _QuickBusinessOnboardingSheetState
     FocusScope.of(context).unfocus();
     if (_currentStep == 0) {
       final name = _nameController.text.trim();
-      if (name.isEmpty) {
-        showGlassToast(context, 'quick_setup.error_name'.tr(), isError: true);
-        return;
-      }
       final handle = _handleController.text
           .trim()
           .toLowerCase()
           .replaceAll('@', '');
+
+      String? nameErr;
+      String? handleErr;
+      if (name.isEmpty) {
+        nameErr = 'quick_setup.error_name'.tr();
+      }
       if (!_isHandleLengthValid(handle) ||
           !_isHandleCharsValid(handle) ||
           !_isHandleDotsValid(handle)) {
-        showGlassToast(context, 'quick_setup.error_handle'.tr(), isError: true);
+        handleErr = 'quick_setup.error_handle'.tr();
+      } else if (_reservedHandles.contains(handle)) {
+        handleErr = 'quick_setup.handle_reserved_error'.tr();
+      }
+
+      if (nameErr != null || handleErr != null) {
+        setState(() {
+          _nameError = nameErr;
+          _handleError = handleErr;
+        });
         return;
       }
-      if (_reservedHandles.contains(handle)) {
-        showGlassToast(
-          context,
-          'quick_setup.handle_reserved_error'.tr(),
-          isError: true,
-        );
-        return;
-      }
-      setState(() => _isSaving = true);
+
+      setState(() {
+        _nameError = null;
+        _handleError = null;
+        _isSaving = true;
+      });
       try {
         final existingBizId = widget.profile?['id']?.toString();
         final available = await BusinessService().isHandleAvailable(
@@ -596,11 +640,9 @@ class _QuickBusinessOnboardingSheetState
         );
         if (!mounted) return;
         if (!available) {
-          showGlassToast(
-            context,
-            'quick_setup.handle_taken_error'.tr(),
-            isError: true,
-          );
+          setState(() {
+            _handleError = 'quick_setup.handle_taken_error'.tr();
+          });
           return;
         }
         _goToStep(1);
@@ -612,18 +654,20 @@ class _QuickBusinessOnboardingSheetState
 
     if (_currentStep == 1) {
       if (_selectedCategory == null || _selectedCategory!.isEmpty) {
-        showGlassToast(context, 'quick_setup.error_type'.tr(), isError: true);
+        setState(() => _categoryError = 'quick_setup.error_type'.tr());
         return;
       }
+      setState(() => _categoryError = null);
       _goToStep(2);
       return;
     }
 
     if (_currentStep == 2) {
       if (_selectedTypeId == null || _selectedTypeId!.isEmpty) {
-        showGlassToast(context, 'quick_setup.error_type'.tr(), isError: true);
+        setState(() => _typeError = 'quick_setup.error_type'.tr());
         return;
       }
+      setState(() => _typeError = null);
       _goToStep(3);
       return;
     }
@@ -670,55 +714,72 @@ class _QuickBusinessOnboardingSheetState
     final postcode = _postcodeController.text.trim();
     final city = (_selectedCity ?? '').trim();
 
-    if (name.isEmpty) {
-      showGlassToast(context, 'quick_setup.error_name'.tr(), isError: true);
-      _goToStep(0);
-      return;
-    }
-    if (!_isHandleLengthValid(rawHandle) ||
+    if (name.isEmpty ||
+        !_isHandleLengthValid(rawHandle) ||
         !_isHandleCharsValid(rawHandle) ||
-        !_isHandleDotsValid(rawHandle)) {
-      showGlassToast(context, 'quick_setup.error_handle'.tr(), isError: true);
-      _goToStep(0);
-      return;
-    }
-    if (_reservedHandles.contains(rawHandle)) {
-      showGlassToast(
-        context,
-        'quick_setup.handle_reserved_error'.tr(),
-        isError: true,
-      );
+        !_isHandleDotsValid(rawHandle) ||
+        _reservedHandles.contains(rawHandle)) {
+      setState(() {
+        _nameError = name.isEmpty ? 'quick_setup.error_name'.tr() : null;
+        if (!_isHandleLengthValid(rawHandle) ||
+            !_isHandleCharsValid(rawHandle) ||
+            !_isHandleDotsValid(rawHandle)) {
+          _handleError = 'quick_setup.error_handle'.tr();
+        } else if (_reservedHandles.contains(rawHandle)) {
+          _handleError = 'quick_setup.handle_reserved_error'.tr();
+        } else {
+          _handleError = null;
+        }
+      });
       _goToStep(0);
       return;
     }
     if (_selectedCategory == null || _selectedCategory!.isEmpty) {
-      showGlassToast(context, 'quick_setup.error_type'.tr(), isError: true);
+      setState(() => _categoryError = 'quick_setup.error_type'.tr());
       _goToStep(1);
       return;
     }
     if (_selectedTypeId == null || _selectedTypeId!.isEmpty) {
-      showGlassToast(context, 'quick_setup.error_type'.tr(), isError: true);
+      setState(() => _typeError = 'quick_setup.error_type'.tr());
       _goToStep(2);
       return;
     }
-    if (normalizedDigits.length < 8) {
-      showGlassToast(context, 'quick_setup.error_phone'.tr(), isError: true);
-      return;
-    }
-    if (address1.isEmpty) {
-      showGlassToast(context, 'quick_setup.error_address'.tr(), isError: true);
-      return;
-    }
-    if (postcode.length != 5) {
-      showGlassToast(context, 'quick_setup.error_postcode'.tr(), isError: true);
-      return;
-    }
-    if (city.isEmpty || _selectedState == null || _selectedState!.isEmpty) {
-      showGlassToast(context, 'quick_setup.error_location'.tr(), isError: true);
+
+    final phoneErr =
+        normalizedDigits.length < 8 ? 'quick_setup.error_phone'.tr() : null;
+    final addr1Err =
+        address1.isEmpty ? 'quick_setup.error_address'.tr() : null;
+    final postErr =
+        postcode.length != 5 ? 'quick_setup.error_postcode'.tr() : null;
+    final stateErr = (_selectedState == null || _selectedState!.isEmpty)
+        ? 'quick_setup.error_state'.tr()
+        : null;
+    final cityErr =
+        city.isEmpty ? 'quick_setup.error_city'.tr() : null;
+
+    if (phoneErr != null ||
+        addr1Err != null ||
+        postErr != null ||
+        stateErr != null ||
+        cityErr != null) {
+      setState(() {
+        _phoneError = phoneErr;
+        _address1Error = addr1Err;
+        _postcodeError = postErr;
+        _stateError = stateErr;
+        _cityError = cityErr;
+      });
       return;
     }
 
-    setState(() => _isSaving = true);
+    setState(() {
+      _phoneError = null;
+      _address1Error = null;
+      _postcodeError = null;
+      _stateError = null;
+      _cityError = null;
+      _isSaving = true;
+    });
     try {
       final bizService = BusinessService();
       final selectedItem = BusinessTypeCatalog.findById(_selectedTypeId!);
@@ -735,11 +796,9 @@ class _QuickBusinessOnboardingSheetState
       );
       if (!mounted) return;
       if (!available) {
-        showGlassToast(
-          context,
-          'quick_setup.handle_taken_error'.tr(),
-          isError: true,
-        );
+        setState(() {
+          _handleError = 'quick_setup.handle_taken_error'.tr();
+        });
         _goToStep(0);
         return;
       }
@@ -1158,9 +1217,14 @@ class _QuickBusinessOnboardingSheetState
                     hintStyle: TextStyle(color: _textHint),
                     filled: true,
                     fillColor: NgamSurfaceTokens.subCardBg(_isDark),
-                    border: OutlineInputBorder(
+                    border: _fieldBorder(_nameError != null),
+                    enabledBorder: _fieldBorder(_nameError != null),
+                    focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide.none,
+                      borderSide: BorderSide(
+                        color: _nameError != null ? _errorRed : _brandBlue,
+                        width: 1.2,
+                      ),
                     ),
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 14,
@@ -1168,6 +1232,7 @@ class _QuickBusinessOnboardingSheetState
                     ),
                   ),
                 ),
+                _buildFieldError(_nameError),
                 const SizedBox(height: 18),
                 Text(
                   'quick_setup.handle_label'.tr(),
@@ -1183,9 +1248,11 @@ class _QuickBusinessOnboardingSheetState
                     color: NgamSurfaceTokens.subCardBg(_isDark),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: _isEditingHandle
-                          ? _brandBlue
-                          : Colors.transparent,
+                      color: _handleError != null
+                          ? _errorRed
+                          : (_isEditingHandle
+                              ? _brandBlue
+                              : Colors.transparent),
                       width: 1.2,
                     ),
                   ),
@@ -1227,6 +1294,7 @@ class _QuickBusinessOnboardingSheetState
                           ],
                           onChanged: (v) {
                             _hasCustomHandle = v.trim().isNotEmpty;
+                            _handleError = null;
                             setState(() {});
                             _saveDraft();
                             _scheduleHandleAvailabilityCheck();
@@ -1260,6 +1328,7 @@ class _QuickBusinessOnboardingSheetState
                             final trimmed = _handleController.text.trim();
                             setState(() {
                               _isEditingHandle = false;
+                              _handleError = null;
                               if (trimmed.isEmpty) {
                                 _hasCustomHandle = false;
                                 final rawName = _nameController.text.trim();
@@ -1295,6 +1364,7 @@ class _QuickBusinessOnboardingSheetState
                     ],
                   ),
                 ),
+                _buildFieldError(_handleError),
                 Builder(
                   builder: (context) {
                     final h = _handleController.text
@@ -1488,7 +1558,11 @@ class _QuickBusinessOnboardingSheetState
               ),
             ),
           ),
-          const SizedBox(height: 14),
+          if (_categoryError != null) ...[
+            _buildFieldError(_categoryError),
+            const SizedBox(height: 8),
+          ] else
+            const SizedBox(height: 14),
 
           Expanded(
             child: query.isEmpty
@@ -1504,7 +1578,6 @@ class _QuickBusinessOnboardingSheetState
                     itemCount: BusinessTypeCatalog.mainCategories.length,
                     itemBuilder: (_, idx) {
                       final cat = BusinessTypeCatalog.mainCategories[idx];
-                      final count = BusinessTypeCatalog.countForCategory(cat);
                       final hasActive = _selectedCategory == cat ||
                           selectedItem?.categoryGroup == cat;
                       return Material(
@@ -1517,6 +1590,7 @@ class _QuickBusinessOnboardingSheetState
                           onTap: () {
                             setState(() {
                               _selectedCategory = cat;
+                              _categoryError = null;
                               if (selectedItem?.categoryGroup != cat) {
                                 _selectedTypeId = null;
                               }
@@ -1629,7 +1703,11 @@ class _QuickBusinessOnboardingSheetState
             'quick_setup.step3_sub'.tr(),
             style: TextStyle(color: _textMuted, fontSize: 13),
           ),
-          const SizedBox(height: 16),
+          if (_typeError != null) ...[
+            _buildFieldError(_typeError),
+            const SizedBox(height: 10),
+          ] else
+            const SizedBox(height: 16),
           Expanded(
             child: ListView.separated(
               padding: const EdgeInsets.only(bottom: 16),
@@ -1657,6 +1735,8 @@ class _QuickBusinessOnboardingSheetState
           setState(() {
             _selectedCategory = item.categoryGroup;
             _selectedTypeId = item.id;
+            _categoryError = null;
+            _typeError = null;
           });
           if (jumpToStep4) {
             _searchController.clear();
@@ -1778,6 +1858,11 @@ class _QuickBusinessOnboardingSheetState
                   decoration: BoxDecoration(
                     color: NgamSurfaceTokens.subCardBg(_isDark),
                     borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color:
+                          _phoneError != null ? _errorRed : Colors.transparent,
+                      width: 1.2,
+                    ),
                   ),
                   child: Row(
                     children: [
@@ -1837,6 +1922,11 @@ class _QuickBusinessOnboardingSheetState
                         child: TextField(
                           controller: _phoneController,
                           keyboardType: TextInputType.phone,
+                          onChanged: (_) {
+                            if (_phoneError != null) {
+                              setState(() => _phoneError = null);
+                            }
+                          },
                           inputFormatters: [
                             FilteringTextInputFormatter.allow(
                               RegExp(r'[0-9\s-]'),
@@ -1866,6 +1956,7 @@ class _QuickBusinessOnboardingSheetState
                     ],
                   ),
                 ),
+                _buildFieldError(_phoneError),
                 const SizedBox(height: 16),
 
                 Text(
@@ -1880,6 +1971,11 @@ class _QuickBusinessOnboardingSheetState
                 TextField(
                   controller: _addressController,
                   textCapitalization: TextCapitalization.words,
+                  onChanged: (_) {
+                    if (_address1Error != null) {
+                      setState(() => _address1Error = null);
+                    }
+                  },
                   style: TextStyle(
                     color: _textPrimary,
                     fontSize: 14.5,
@@ -1890,9 +1986,15 @@ class _QuickBusinessOnboardingSheetState
                     hintStyle: TextStyle(color: _textHint),
                     filled: true,
                     fillColor: NgamSurfaceTokens.subCardBg(_isDark),
-                    border: OutlineInputBorder(
+                    border: _fieldBorder(_address1Error != null),
+                    enabledBorder: _fieldBorder(_address1Error != null),
+                    focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide.none,
+                      borderSide: BorderSide(
+                        color:
+                            _address1Error != null ? _errorRed : _brandBlue,
+                        width: 1.2,
+                      ),
                     ),
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 14,
@@ -1900,6 +2002,7 @@ class _QuickBusinessOnboardingSheetState
                     ),
                   ),
                 ),
+                _buildFieldError(_address1Error),
                 const SizedBox(height: 14),
 
                 Text(
@@ -1948,6 +2051,11 @@ class _QuickBusinessOnboardingSheetState
                 TextField(
                   controller: _postcodeController,
                   keyboardType: TextInputType.number,
+                  onChanged: (_) {
+                    if (_postcodeError != null) {
+                      setState(() => _postcodeError = null);
+                    }
+                  },
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
                     LengthLimitingTextInputFormatter(5),
@@ -1962,9 +2070,15 @@ class _QuickBusinessOnboardingSheetState
                     hintStyle: TextStyle(color: _textHint),
                     filled: true,
                     fillColor: NgamSurfaceTokens.subCardBg(_isDark),
-                    border: OutlineInputBorder(
+                    border: _fieldBorder(_postcodeError != null),
+                    enabledBorder: _fieldBorder(_postcodeError != null),
+                    focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide.none,
+                      borderSide: BorderSide(
+                        color:
+                            _postcodeError != null ? _errorRed : _brandBlue,
+                        width: 1.2,
+                      ),
                     ),
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 14,
@@ -1972,9 +2086,11 @@ class _QuickBusinessOnboardingSheetState
                     ),
                   ),
                 ),
+                _buildFieldError(_postcodeError),
                 const SizedBox(height: 16),
 
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // State Liquid Glass Dropdown
                     Expanded(
@@ -1991,65 +2107,80 @@ class _QuickBusinessOnboardingSheetState
                           ),
                           const SizedBox(height: 8),
                           Builder(
-                            builder: (btnCtx) => Material(
-                              color: NgamSurfaceTokens.subCardBg(_isDark),
-                              borderRadius: BorderRadius.circular(14),
-                              child: InkWell(
+                            builder: (btnCtx) => Container(
+                              decoration: BoxDecoration(
+                                color: NgamSurfaceTokens.subCardBg(_isDark),
                                 borderRadius: BorderRadius.circular(14),
-                                onTap: () async {
-                                  FocusScope.of(context).unfocus();
-                                  final picked =
-                                      await showGlassDropdownMenu<String>(
-                                    context: context,
-                                    anchorContext: btnCtx,
-                                    items: _malaysianStates,
-                                    labelBuilder: (s) => s,
-                                    selectedValue: _selectedState,
-                                    maxHeight: 250,
-                                  );
-                                  if (picked != null && mounted) {
-                                    setState(() {
-                                      if (_selectedState != picked) {
-                                        _selectedState = picked;
-                                        _selectedCity = null;
-                                      }
-                                    });
-                                  }
-                                },
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 14,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          _selectedState ??
-                                              'quick_setup.state_hint'.tr(),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            color: _selectedState != null
-                                                ? _textPrimary
-                                                : _textHint,
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w600,
+                                border: Border.all(
+                                  color: _stateError != null
+                                      ? _errorRed
+                                      : Colors.transparent,
+                                  width: 1.2,
+                                ),
+                              ),
+                              child: Material(
+                                color: Colors.transparent,
+                                borderRadius: BorderRadius.circular(14),
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(14),
+                                  onTap: () async {
+                                    FocusScope.of(context).unfocus();
+                                    final picked =
+                                        await showGlassDropdownMenu<String>(
+                                      context: context,
+                                      anchorContext: btnCtx,
+                                      items: _malaysianStates,
+                                      labelBuilder: (s) => s,
+                                      selectedValue: _selectedState,
+                                      maxHeight: 250,
+                                    );
+                                    if (picked != null && mounted) {
+                                      setState(() {
+                                        _stateError = null;
+                                        if (_selectedState != picked) {
+                                          _selectedState = picked;
+                                          _selectedCity = null;
+                                          _cityError = null;
+                                        }
+                                      });
+                                    }
+                                  },
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 14,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            _selectedState ??
+                                                'quick_setup.state_hint'.tr(),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              color: _selectedState != null
+                                                  ? _textPrimary
+                                                  : _textHint,
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w600,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      HugeIcon(
-                                        icon: HugeIcons.strokeRoundedArrowDown01,
-                                        color: _textMuted,
-                                        size: 16,
-                                      ),
-                                    ],
+                                        const SizedBox(width: 6),
+                                        HugeIcon(
+                                          icon: HugeIcons.strokeRoundedArrowDown01,
+                                          color: _textMuted,
+                                          size: 16,
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
+                          _buildFieldError(_stateError),
                         ],
                       ),
                     ),
@@ -2069,72 +2200,88 @@ class _QuickBusinessOnboardingSheetState
                           ),
                           const SizedBox(height: 8),
                           Builder(
-                            builder: (btnCtx) => Material(
-                              color: NgamSurfaceTokens.subCardBg(_isDark),
-                              borderRadius: BorderRadius.circular(14),
-                              child: InkWell(
+                            builder: (btnCtx) => Container(
+                              decoration: BoxDecoration(
+                                color: NgamSurfaceTokens.subCardBg(_isDark),
                                 borderRadius: BorderRadius.circular(14),
-                                onTap: () async {
-                                  FocusScope.of(context).unfocus();
-                                  if (_selectedState == null) {
-                                    showGlassToast(
-                                      context,
-                                      'quick_setup.select_state_first'.tr(),
-                                      isError: true,
+                                border: Border.all(
+                                  color: _cityError != null
+                                      ? _errorRed
+                                      : Colors.transparent,
+                                  width: 1.2,
+                                ),
+                              ),
+                              child: Material(
+                                color: Colors.transparent,
+                                borderRadius: BorderRadius.circular(14),
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(14),
+                                  onTap: () async {
+                                    FocusScope.of(context).unfocus();
+                                    if (_selectedState == null) {
+                                      setState(() {
+                                        _stateError =
+                                            'quick_setup.select_state_first'
+                                                .tr();
+                                      });
+                                      return;
+                                    }
+                                    final stateCities =
+                                        _citiesByState[_selectedState] ??
+                                            const <String>[];
+                                    final picked =
+                                        await showGlassDropdownMenu<String>(
+                                      context: context,
+                                      anchorContext: btnCtx,
+                                      items: stateCities,
+                                      labelBuilder: (c) => c,
+                                      selectedValue: _selectedCity,
+                                      maxHeight: 250,
                                     );
-                                    return;
-                                  }
-                                  final stateCities =
-                                      _citiesByState[_selectedState] ??
-                                          const <String>[];
-                                  final picked =
-                                      await showGlassDropdownMenu<String>(
-                                    context: context,
-                                    anchorContext: btnCtx,
-                                    items: stateCities,
-                                    labelBuilder: (c) => c,
-                                    selectedValue: _selectedCity,
-                                    maxHeight: 250,
-                                  );
-                                  if (picked != null && mounted) {
-                                    setState(() => _selectedCity = picked);
-                                  }
-                                },
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 14,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          _selectedCity ??
-                                              'quick_setup.city_select_hint'
-                                                  .tr(),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            color: _selectedCity != null
-                                                ? _textPrimary
-                                                : _textHint,
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w600,
+                                    if (picked != null && mounted) {
+                                      setState(() {
+                                        _selectedCity = picked;
+                                        _cityError = null;
+                                      });
+                                    }
+                                  },
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 14,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            _selectedCity ??
+                                                'quick_setup.city_select_hint'
+                                                    .tr(),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              color: _selectedCity != null
+                                                  ? _textPrimary
+                                                  : _textHint,
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w600,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      HugeIcon(
-                                        icon: HugeIcons.strokeRoundedArrowDown01,
-                                        color: _textMuted,
-                                        size: 16,
-                                      ),
-                                    ],
+                                        const SizedBox(width: 6),
+                                        HugeIcon(
+                                          icon: HugeIcons.strokeRoundedArrowDown01,
+                                          color: _textMuted,
+                                          size: 16,
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
+                          _buildFieldError(_cityError),
                         ],
                       ),
                     ),

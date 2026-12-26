@@ -48,8 +48,8 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
   bool _isSearching = false;
 
   // Live Reverse Geocoding State (Grab-style)
-  String _currentAddressTitle = 'Memuatkan alamat...';
-  String _currentAddressSubtitle = 'Mencari lokasi terperinci...';
+  String _currentAddressTitle = 'map_picker.loading_address'.tr();
+  String _currentAddressSubtitle = 'map_picker.searching_details'.tr();
   bool _isReverseGeocoding = false;
   Timer? _reverseGeocodeDebounce;
 
@@ -154,11 +154,11 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
           if (houseNumber.isNotEmpty && road.isNotEmpty) {
             title = '$houseNumber, $road';
           } else if (road.isNotEmpty) {
-            title = 'Near $road';
+            title = 'map_picker.near_road'.tr(args: [road]);
           } else if (name.isNotEmpty) {
             title = name;
           } else {
-            title = 'Lokasi Dipilih';
+            title = 'map_picker.selected_location'.tr();
           }
 
           final subtitleParts = [
@@ -179,7 +179,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
       } catch (_) {
         if (mounted) {
           setState(() {
-            _currentAddressTitle = 'Lokasi Dipilih';
+            _currentAddressTitle = 'map_picker.selected_location'.tr();
             _currentAddressSubtitle = 'GPS: ${_currentCenter.latitude.toStringAsFixed(4)}, ${_currentCenter.longitude.toStringAsFixed(4)}';
             _isReverseGeocoding = false;
           });
@@ -266,7 +266,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                   ].where((p) => p != null && p.toString().isNotEmpty && p != name).join(', ');
 
                   results.add({
-                    'title': name.isNotEmpty ? name : (parts.isNotEmpty ? parts : 'Lokasi'),
+                    'title': name.isNotEmpty ? name : (parts.isNotEmpty ? parts : 'map_picker.location_fallback'.tr()),
                     'subtitle': parts,
                     'lat': lat,
                     'lng': lon,
@@ -753,12 +753,12 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                           ),
                         ],
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            'Lokasi Kedai',
-                            style: TextStyle(
+                            'map_picker.store_location'.tr(),
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
@@ -827,7 +827,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                             );
                           }
                         },
-                        tooltip: 'Kembali',
+                        tooltip: 'map_picker.back'.tr(),
                       ),
                       const SizedBox(width: 10),
 
@@ -863,7 +863,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                                       onChanged: _onSearchChanged,
                                       style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w500),
                                       decoration: InputDecoration(
-                                        hintText: 'Cari alamat, jalan, atau kawasan...',
+                                        hintText: 'map_picker.search_hint'.tr(),
                                         hintStyle: const TextStyle(color: Colors.white54, fontSize: 13.5),
                                         filled: false,
                                         fillColor: Colors.transparent,
@@ -982,7 +982,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                     iconColor: Colors.white,
                     isLoading: _isLocating,
                     onTap: () => _locateMe(isAuto: false),
-                    tooltip: 'Lokasi Saya',
+                    tooltip: 'map_picker.my_location'.tr(),
                   ),
                 ],
               ),
@@ -1123,9 +1123,9 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                                   borderRadius: BorderRadius.circular(25),
                                 ),
                               ),
-                              child: const Text(
-                                'Choose This Destination',
-                                style: TextStyle(
+                              child: Text(
+                                'map_picker.confirm_location'.tr(),
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 15.5,
                                   fontWeight: FontWeight.bold,

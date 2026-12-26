@@ -3026,7 +3026,9 @@
     "edit_handle": "Sunting pautan",
     "done_edit_handle": "Selesai",
     "error_address": "Sila masukkan Alamat 1.",
-    "error_postcode": "Sila masukkan poskod 5 digit yang sah."
+    "error_postcode": "Sila masukkan poskod 5 digit yang sah.",
+    "error_state": "Sila pilih negeri",
+    "error_city": "Sila pilih bandar"
   },
   "store_readiness": {
     "manage_hours_title": "Waktu Operasi & Waktu Puncak",
@@ -3062,5 +3064,17 @@
     "publish_btn": "Lancarkan",
     "show_checklist": "Lihat Senarai Semak",
     "hide_checklist": "Sembunyi"
+  },
+  "map_picker": {
+    "loading_address": "Memuatkan alamat...",
+    "searching_details": "Mencari lokasi terperinci...",
+    "near_road": "Berhampiran {}",
+    "selected_location": "Lokasi Dipilih",
+    "location_fallback": "Lokasi",
+    "store_location": "Lokasi Kedai",
+    "back": "Kembali",
+    "search_hint": "Cari alamat, jalan, atau kawasan...",
+    "my_location": "Lokasi Saya",
+    "confirm_location": "Pilih Lokasi Ini"
   }
 }
