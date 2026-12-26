@@ -1100,7 +1100,17 @@
     "theme_dark": "Dark Mode",
     "theme_light": "Light Mode",
     "theme_system": "System Default",
-    "theme_changed": "Appearance switched to {}"
+    "theme_changed": "Appearance switched to {}",
+    "delete_account": "Delete Account",
+    "delete_confirm_title": "Delete Merchant Account?",
+    "delete_confirm_desc": "This action is permanent and cannot be undone. Active balances, pending payouts, and active bookings must be settled first. Personal account data will be erased permanently.",
+    "delete_confirm_btn": "Delete Permanently",
+    "delete_deleting": "Deleting account...",
+    "delete_success": "Your account has been permanently deleted.",
+    "delete_error_active_balance": "You still have an active balance or pending payout. Please settle your balance before deleting your account.",
+    "delete_error_active_bookings": "Your store still has active bookings. Please complete or cancel them before deleting your account.",
+    "delete_error_active_orders": "Your store still has ongoing orders. Please complete them before deleting your account.",
+    "delete_error_generic": "Unable to delete account right now. Please try again or contact support@ngam.dev."
   },
   "business_profile": {
     "title": "Business Profile",

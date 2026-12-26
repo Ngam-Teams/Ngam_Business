@@ -54,7 +54,7 @@
             "name": "Urus Pesanan",
             "short_name": "Pesanan",
             "description": "Pantau dan proses pesanan masuk",
-            "url": "/",
+            "url": "/orders",
             "icons": [
                 {
                     "src": "icons/shortcuts/orders.png",
@@ -67,7 +67,7 @@
             "name": "Sistem Kaunter POS",
             "short_name": "POS",
             "description": "Kaunter jualan dan resit pantas",
-            "url": "/",
+            "url": "/pos",
             "icons": [
                 {
                     "src": "icons/shortcuts/pos.png",
@@ -80,7 +80,7 @@
             "name": "Standee QR & Meja",
             "short_name": "QR Standee",
             "description": "Jana kod QR untuk meja dan kaunter",
-            "url": "/",
+            "url": "/qr-generator",
             "icons": [
                 {
                     "src": "icons/shortcuts/qr.png",
@@ -93,7 +93,7 @@
             "name": "Analitik Jualan",
             "short_name": "Analitik",
             "description": "Pantau prestasi jualan dan laporan kedai",
-            "url": "/",
+            "url": "/analytics",
             "icons": [
                 {
                     "src": "icons/shortcuts/analytics.png",

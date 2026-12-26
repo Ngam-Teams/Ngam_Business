@@ -1100,7 +1100,17 @@
     "theme_dark": "Mod Gelap",
     "theme_light": "Mod Cerah",
     "theme_system": "Ikut Sistem",
-    "theme_changed": "Paparan tema ditukar kepada {}"
+    "theme_changed": "Paparan tema ditukar kepada {}",
+    "delete_account": "Padam Akaun",
+    "delete_confirm_title": "Padam Akaun Peniaga?",
+    "delete_confirm_desc": "Tindakan ini kekal dan tidak boleh diundur. Baki jualan, pengeluaran (payout), dan tempahan aktif mesti diselesaikan dahulu. Data peribadi akaun akan dipadamkan secara kekal.",
+    "delete_confirm_btn": "Padam Secara Kekal",
+    "delete_deleting": "Memadam akaun...",
+    "delete_success": "Akaun anda telah berjaya dipadamkan secara kekal.",
+    "delete_error_active_balance": "Akaun masih mempunyai baki jualan atau payout belum selesai. Sila keluarkan baki terlebih dahulu.",
+    "delete_error_active_bookings": "Kedai anda masih mempunyai tempahan aktif. Sila selesaikan atau batalkan dahulu.",
+    "delete_error_active_orders": "Kedai anda masih mempunyai pesanan yang belum selesai. Sila selesaikan dahulu.",
+    "delete_error_generic": "Tidak dapat memadam akaun buat masa ini. Sila cuba lagi atau hubungi support@ngam.dev."
   },
   "business_profile": {
     "title": "Profil Perniagaan",
