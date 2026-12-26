@@ -263,7 +263,7 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
         constraints: const BoxConstraints(maxHeight: 680),
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: const Color(0xFF141424),
+          color: const Color(0xFF1E1E1E),
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
           boxShadow: [
@@ -650,7 +650,7 @@ class PosHeldOrdersModal extends StatelessWidget {
         constraints: const BoxConstraints(maxHeight: 640),
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: const Color(0xFF141424),
+          color: const Color(0xFF1E1E1E),
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
         ),
@@ -943,7 +943,7 @@ class _PosManualDiscountModalState extends State<PosManualDiscountModal> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: const Color(0xFF141424),
+      backgroundColor: const Color(0xFF1E1E1E),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),
         side: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
@@ -1264,7 +1264,7 @@ class _PosRecentOrdersVoidModalState extends State<PosRecentOrdersVoidModal> {
         constraints: const BoxConstraints(maxHeight: 650),
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: const Color(0xFF141424),
+          color: const Color(0xFF1E1E1E),
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
         ),

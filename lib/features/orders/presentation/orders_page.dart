@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../../widgets/skeleton_box.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:flutter_ringtone_player/flutter_ringtone_player.dart';
@@ -166,7 +167,7 @@ class _OrdersPageState extends State<OrdersPage> {
           builder: (ctx) => Container(
             padding: const EdgeInsets.all(24),
             decoration: const BoxDecoration(
-              color: Color(0xFF141724),
+              color: Color(0xFF1E1E1E),
               borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
               border: Border(top: BorderSide(color: Color(0xFF00E676), width: 1.5)),
             ),
@@ -246,7 +247,7 @@ class _OrdersPageState extends State<OrdersPage> {
         builder: (ctx) => Container(
           padding: const EdgeInsets.all(24),
           decoration: const BoxDecoration(
-            color: Color(0xFF141724),
+            color: Color(0xFF1E1E1E),
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
             border: Border(top: BorderSide(color: Colors.amber, width: 1.5)),
           ),
@@ -539,7 +540,7 @@ class _OrdersPageState extends State<OrdersPage> {
         final borderRadius = isDialog
             ? BorderRadius.circular(_glassRadius)
             : BorderRadius.vertical(top: Radius.circular(_glassRadius));
-        final innerCardColor = const Color(0xFF0E1322).withValues(alpha: _glassCardAlpha);
+        final innerCardColor = const Color(0xFF0C0C0C).withValues(alpha: _glassCardAlpha);
         final innerCardBorder = Border.all(
           color: Colors.white.withValues(alpha: _glassCardBorderAlpha),
         );
@@ -550,7 +551,7 @@ class _OrdersPageState extends State<OrdersPage> {
             filter: ui.ImageFilter.blur(sigmaX: _glassBlur, sigmaY: _glassBlur),
             child: Container(
               decoration: BoxDecoration(
-                color: const Color(0xFF0B0E1A).withValues(alpha: _glassTintAlpha),
+                color: const Color(0xFF0C0C0C).withValues(alpha: _glassTintAlpha),
                 borderRadius: borderRadius,
                 border: Border.all(
                   color: Colors.white.withValues(alpha: _glassBorderAlpha),
@@ -1808,7 +1809,7 @@ class _OrdersPageState extends State<OrdersPage> {
     final confirm = await showDialog<bool>(
       context: modalCtx,
       builder: (dlgCtx) => AlertDialog(
-        backgroundColor: const Color(0xFF141422),
+        backgroundColor: const Color(0xFF1E1E1E),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
@@ -2163,7 +2164,7 @@ class _OrdersPageState extends State<OrdersPage> {
 
                   // 3. Masih menunggu muatan pertama dan tiada data cache
                   if (snapshot.connectionState == ConnectionState.waiting && allOrders.isEmpty) {
-                    return const Center(child: CircularProgressIndicator(color: Color(0xFF42A5F5)));
+                    return SkeletonBox.cardList();
                   }
 
                   // Check for new incoming orders to trigger sound
@@ -2410,13 +2411,11 @@ class _OrdersPageState extends State<OrdersPage> {
         padding: const EdgeInsets.symmetric(horizontal: 24),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(24),
-          child: BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-            child: Container(
+          child: Container(
               constraints: const BoxConstraints(maxWidth: 420),
               padding: const EdgeInsets.all(28),
               decoration: BoxDecoration(
-                color: const Color(0xFF141724).withValues(alpha: 0.85),
+                color: const Color(0xFF1E1E1E).withValues(alpha: 0.85),
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(
                   color: Colors.white.withValues(alpha: 0.12),
@@ -2548,7 +2547,6 @@ class _OrdersPageState extends State<OrdersPage> {
                 ],
               ),
             ),
-          ),
         ),
       ),
     );

@@ -2,12 +2,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+import '../core/theme/ngam_surface_tokens.dart';
 import 'skeleton_box.dart';
 
 // =============================================================================
 // StatCard
-// Compact form-factor, ambient sparkline wave, glowing pulse status pill,
-// and zero-overflow metric display matching Ngam's signature design system.
+// Borderless Graphite Neutral KPI card with honest sparkline telemetry,
+// dark + light mode support, and zero-overflow metric display.
 // =============================================================================
 
 class StatCard extends StatefulWidget {
@@ -45,72 +46,70 @@ class _StatCardState extends State<StatCard> {
     if (widget.sparklineData != null && widget.sparklineData!.length >= 2) {
       return widget.sparklineData!;
     }
-    // Default subtle aesthetic wave
-    return const [2.5, 3.8, 3.2, 5.0, 5.8, 7.2, 6.9, 8.8, 9.5];
+    return const [];
   }
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final effectiveBadgeColor = widget.badgeColor ?? widget.accentColor;
     final sparkline = _resolveSparkline();
+    final primaryText = NgamSurfaceTokens.textPrimary(isDark);
+    final secondaryText = NgamSurfaceTokens.textSecondary(isDark);
+    final baseCardColor = NgamSurfaceTokens.card(isDark);
 
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
-      cursor: widget.onTap != null ? SystemMouseCursors.click : SystemMouseCursors.basic,
+      cursor: widget.onTap != null
+          ? SystemMouseCursors.click
+          : SystemMouseCursors.basic,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: widget.onTap,
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(18),
           splashColor: widget.accentColor.withValues(alpha: 0.12),
-          highlightColor: Colors.white.withValues(alpha: 0.04),
+          highlightColor:
+              (isDark ? Colors.white : Colors.black).withValues(alpha: 0.04),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeOut,
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  widget.accentColor.withValues(alpha: _isHovered ? 0.09 : 0.045),
-                  const Color(0xFF111422).withValues(alpha: 0.94),
-                  const Color(0xFF0C0E18).withValues(alpha: 0.98),
-                ],
-                stops: const [0.0, 0.45, 1.0],
-              ),
-              borderRadius: BorderRadius.circular(15),
-              border: Border.all(
-                color: _isHovered
-                    ? widget.accentColor.withValues(alpha: 0.50)
-                    : Colors.white.withValues(alpha: 0.10),
-                width: 1.2,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: _isHovered ? 0.28 : 0.14),
-                  blurRadius: _isHovered ? 12 : 8,
-                  offset: const Offset(0, 4),
-                ),
-                if (_isHovered)
-                  BoxShadow(
-                    color: widget.accentColor.withValues(alpha: 0.10),
-                    blurRadius: 10,
-                    offset: const Offset(0, 2),
-                  ),
-              ],
+              color: _isHovered
+                  ? Color.alphaBlend(
+                      widget.accentColor.withValues(alpha: isDark ? 0.08 : 0.05),
+                      baseCardColor,
+                    )
+                  : baseCardColor,
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: isDark
+                  ? (_isHovered
+                      ? [
+                          BoxShadow(
+                            color: widget.accentColor.withValues(alpha: 0.12),
+                            blurRadius: 14,
+                            offset: const Offset(0, 4),
+                          ),
+                        ]
+                      : null)
+                  : [
+                      BoxShadow(
+                        color: Colors.black
+                            .withValues(alpha: _isHovered ? 0.08 : 0.04),
+                        blurRadius: _isHovered ? 16 : 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
             ),
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final cardWidth = constraints.maxWidth;
-                // Proportional dynamic sparkline width based on card width:
-                // Mobile (cardWidth ~160px): 62px (neat & compact, matching image.png)
-                // Tablet (cardWidth ~220px): 84px
-                // Laptop (cardWidth ~300px): 114px
-                // Desktop (cardWidth >= 360px): 130px - 140px (rich, spacious, visible telemetry wave)
-                final double sparklineWidth = (cardWidth * 0.38).clamp(62.0, 140.0);
-                final double sparklineHeight = (sparklineWidth * 0.35).clamp(24.0, 29.0);
+                final double sparklineWidth =
+                    (cardWidth * 0.36).clamp(58.0, 136.0);
+                final double sparklineHeight =
+                    (sparklineWidth * 0.35).clamp(22.0, 28.0);
 
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -121,16 +120,11 @@ class _StatCardState extends State<StatCard> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(6),
+                          padding: const EdgeInsets.all(6.5),
                           decoration: BoxDecoration(
-                            color: widget.accentColor.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(9),
-                            border: Border.all(
-                              color: widget.accentColor.withValues(
-                                alpha: _isHovered ? 0.40 : 0.25,
-                              ),
-                              width: 1,
-                            ),
+                            color: widget.accentColor
+                                .withValues(alpha: isDark ? 0.15 : 0.12),
+                            borderRadius: BorderRadius.circular(10),
                           ),
                           child: widget.icon is IconData
                               ? Icon(
@@ -145,19 +139,17 @@ class _StatCardState extends State<StatCard> {
                                   strokeWidth: 2.1,
                                 ),
                         ),
-                        if (widget.subtitle != null && widget.subtitle!.isNotEmpty)
+                        if (widget.subtitle != null &&
+                            widget.subtitle!.isNotEmpty)
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 7.5,
+                              horizontal: 8,
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: effectiveBadgeColor.withValues(alpha: 0.14),
+                              color: effectiveBadgeColor
+                                  .withValues(alpha: isDark ? 0.14 : 0.12),
                               borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: effectiveBadgeColor.withValues(alpha: 0.32),
-                                width: 0.9,
-                              ),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -168,12 +160,6 @@ class _StatCardState extends State<StatCard> {
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     color: effectiveBadgeColor,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: effectiveBadgeColor.withValues(alpha: 0.8),
-                                        blurRadius: 3,
-                                      ),
-                                    ],
                                   ),
                                 ),
                                 const SizedBox(width: 4.5),
@@ -193,7 +179,7 @@ class _StatCardState extends State<StatCard> {
                     ),
                     const SizedBox(height: 8),
 
-                    // 2. Middle: Metric Value on left + Proportional Dynamic Sparkline on right
+                    // 2. Middle: Metric Value on left + Honest Sparkline on right
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
@@ -204,7 +190,8 @@ class _StatCardState extends State<StatCard> {
                                   child: SkeletonBox(
                                     width: 75,
                                     height: 20,
-                                    borderRadius: BorderRadius.all(Radius.circular(6)),
+                                    borderRadius:
+                                        BorderRadius.all(Radius.circular(6)),
                                   ),
                                 )
                               : FittedBox(
@@ -212,29 +199,31 @@ class _StatCardState extends State<StatCard> {
                                   alignment: Alignment.centerLeft,
                                   child: Text(
                                     widget.value,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 19.5,
                                       fontWeight: FontWeight.w800,
-                                      color: Colors.white,
+                                      color: primaryText,
                                       letterSpacing: -0.5,
                                       height: 1.1,
                                     ),
                                   ),
                                 ),
                         ),
-                        const SizedBox(width: 8),
-                        SizedBox(
-                          width: sparklineWidth,
-                          height: sparklineHeight,
-                          child: CustomPaint(
-                            size: Size(sparklineWidth, sparklineHeight),
-                            painter: _StatCardSparklinePainter(
-                              data: sparkline,
-                              color: widget.accentColor,
-                              isHovered: _isHovered,
+                        if (sparkline.length >= 2) ...[
+                          const SizedBox(width: 8),
+                          SizedBox(
+                            width: sparklineWidth,
+                            height: sparklineHeight,
+                            child: CustomPaint(
+                              size: Size(sparklineWidth, sparklineHeight),
+                              painter: _StatCardSparklinePainter(
+                                data: sparkline,
+                                color: widget.accentColor,
+                                isHovered: _isHovered,
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                     const SizedBox(height: 4),
@@ -246,7 +235,7 @@ class _StatCardState extends State<StatCard> {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 11.5,
-                        color: Colors.white.withValues(alpha: 0.65),
+                        color: secondaryText,
                         fontWeight: FontWeight.w600,
                         letterSpacing: -0.1,
                       ),
@@ -264,7 +253,8 @@ class _StatCardState extends State<StatCard> {
 
 // =============================================================================
 // _StatCardSparklinePainter
-// Lightweight cubic-bezier sparkline with smooth gradient fill and terminal pulse dot.
+// Honest cubic-bezier sparkline: flat muted baseline when all metrics are 0,
+// accurate trend line when real non-zero telemetry is present.
 // =============================================================================
 
 class _StatCardSparklinePainter extends CustomPainter {
@@ -284,41 +274,45 @@ class _StatCardSparklinePainter extends CustomPainter {
 
     final double minVal = data.reduce(math.min);
     final double maxVal = data.reduce(math.max);
-    final bool isAllZero = maxVal == 0.0 && minVal == 0.0;
-    final List<double> drawData;
-    if (isAllZero) {
-      // Smooth, elegant baseline telemetry ripple when no transactions yet
-      drawData = const [1.0, 1.8, 1.3, 2.2, 1.9, 2.8, 3.2];
-    } else if (maxVal == minVal) {
-      drawData = [minVal * 0.85, minVal * 1.05, minVal * 0.95, minVal * 1.08, minVal];
-    } else {
-      drawData = data;
+    final bool isFlat = maxVal == minVal;
+    final double drawWidth = math.max(1.0, size.width - 4.0);
+
+    // Honest flat baseline when all values are zero or identical (no fake growth wave)
+    if (isFlat) {
+      final y = maxVal == 0.0 ? size.height * 0.78 : size.height * 0.50;
+      final linePaint = Paint()
+        ..color = color.withValues(alpha: maxVal == 0.0 ? 0.25 : 0.55)
+        ..strokeWidth = 1.6
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round;
+      canvas.drawLine(Offset(0, y), Offset(drawWidth, y), linePaint);
+      canvas.drawCircle(
+        Offset(drawWidth, y),
+        2.0,
+        Paint()..color = color.withValues(alpha: maxVal == 0.0 ? 0.35 : 0.75),
+      );
+      return;
     }
 
-    final double effMin = drawData.reduce(math.min);
-    final double effMax = drawData.reduce(math.max);
-    final double range = (effMax - effMin) == 0 ? 1.0 : (effMax - effMin);
-
+    final double range = maxVal - minVal;
     final path = Path();
     final fillPath = Path();
-
-    // Leave a small 4px margin on the right for the terminal pulse dot halo
-    final double drawWidth = math.max(1.0, size.width - 4.0);
-    final stepX = drawWidth / (drawData.length - 1);
+    final stepX = drawWidth / (data.length - 1);
 
     double getY(double val) {
-      final normalized = (val - effMin) / range;
-      return size.height - (normalized * (size.height * 0.70) + (size.height * 0.15));
+      final normalized = (val - minVal) / range;
+      return size.height -
+          (normalized * (size.height * 0.70) + (size.height * 0.15));
     }
 
-    final pStart = Offset(0, getY(drawData[0]));
+    final pStart = Offset(0, getY(data[0]));
     path.moveTo(pStart.dx, pStart.dy);
     fillPath.moveTo(0, size.height);
     fillPath.lineTo(pStart.dx, pStart.dy);
 
-    for (int i = 0; i < drawData.length - 1; i++) {
-      final p0 = Offset(i * stepX, getY(drawData[i]));
-      final p1 = Offset((i + 1) * stepX, getY(drawData[i + 1]));
+    for (int i = 0; i < data.length - 1; i++) {
+      final p0 = Offset(i * stepX, getY(data[i]));
+      final p1 = Offset((i + 1) * stepX, getY(data[i + 1]));
 
       final controlPoint1 = Offset(p0.dx + (p1.dx - p0.dx) / 2, p0.dy);
       final controlPoint2 = Offset(p0.dx + (p1.dx - p0.dx) / 2, p1.dy);
@@ -344,48 +338,39 @@ class _StatCardSparklinePainter extends CustomPainter {
     fillPath.lineTo(drawWidth, size.height);
     fillPath.close();
 
-    final double fillAlpha = isAllZero
-        ? (isHovered ? 0.15 : 0.08)
-        : (isHovered ? 0.24 : 0.14);
-    final double strokeAlpha = isAllZero
-        ? (isHovered ? 0.55 : 0.38)
-        : (isHovered ? 0.88 : 0.65);
-
-    // 1. Soft vertical gradient fill
     final fillPaint = Paint()
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          color.withValues(alpha: fillAlpha),
+          color.withValues(alpha: isHovered ? 0.24 : 0.14),
           color.withValues(alpha: 0.0),
         ],
       ).createShader(Rect.fromLTWH(0, 0, drawWidth, size.height))
       ..style = PaintingStyle.fill;
     canvas.drawPath(fillPath, fillPaint);
 
-    // 2. Glowing curved stroke line with responsive stroke weight
     final double strokeWidth = size.width >= 160 ? 2.1 : 1.8;
     final linePaint = Paint()
-      ..color = color.withValues(alpha: strokeAlpha)
+      ..color = color.withValues(alpha: isHovered ? 0.88 : 0.68)
       ..strokeWidth = strokeWidth
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
     canvas.drawPath(path, linePaint);
 
-    // 3. Terminal live pulse dot at the end of the sparkline
-    final lastPoint = Offset(drawWidth, getY(drawData.last));
-    final dotPaint = Paint()
-      ..color = color.withValues(alpha: isHovered ? 1.0 : 0.85)
-      ..style = PaintingStyle.fill;
-    final dotGlow = Paint()
-      ..color = color.withValues(alpha: isAllZero ? 0.20 : 0.35)
-      ..style = PaintingStyle.fill;
-
+    final lastPoint = Offset(drawWidth, getY(data.last));
     final double dotRadius = size.width >= 160 ? 2.4 : 2.0;
     final double glowRadius = size.width >= 160 ? 4.8 : 3.8;
-    canvas.drawCircle(lastPoint, glowRadius, dotGlow);
-    canvas.drawCircle(lastPoint, dotRadius, dotPaint);
+    canvas.drawCircle(
+      lastPoint,
+      glowRadius,
+      Paint()..color = color.withValues(alpha: 0.30),
+    );
+    canvas.drawCircle(
+      lastPoint,
+      dotRadius,
+      Paint()..color = color.withValues(alpha: isHovered ? 1.0 : 0.85),
+    );
   }
 
   @override

@@ -133,7 +133,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF141424),
+        backgroundColor: const Color(0xFF1E1E1E),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           'payroll.approve_dialog_title'.tr(),
@@ -189,7 +189,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF141424),
+        backgroundColor: const Color(0xFF1E1E1E),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           'payroll.mark_paid_dialog_title'.tr(),
@@ -968,7 +968,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
             hintText: hint,
             hintStyle: const TextStyle(color: Colors.white30, fontSize: 12.5),
             filled: true,
-            fillColor: const Color(0xFF1A1A2E),
+            fillColor: const Color(0xFF1E1E1E),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide.none,
@@ -1100,7 +1100,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
     final status = _runStatus;
     return RefreshIndicator(
       color: const Color(0xFF10B981),
-      backgroundColor: const Color(0xFF141424),
+      backgroundColor: const Color(0xFF1E1E1E),
       onRefresh: () => _loadData(forceRefresh: true),
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(
@@ -1114,7 +1114,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: const Color(0xFF141424),
+                color: const Color(0xFF1E1E1E),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
               ),
@@ -1235,7 +1235,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                 padding:
                     const EdgeInsets.symmetric(horizontal: 24, vertical: 38),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF141424),
+                  color: const Color(0xFF1E1E1E),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: Colors.white10),
                 ),
@@ -1300,7 +1300,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
         gradient: LinearGradient(
           colors: [
             const Color(0xFF10B981).withValues(alpha: 0.22),
-            const Color(0xFF141424),
+            const Color(0xFF1E1E1E),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -1425,7 +1425,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
@@ -1674,7 +1674,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(15),
           decoration: BoxDecoration(
-            color: const Color(0xFF141424),
+            color: const Color(0xFF1E1E1E),
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
           ),
@@ -1790,7 +1790,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
               gradient: LinearGradient(
                 colors: [
                   const Color(0xFF2563EB).withValues(alpha: 0.25),
-                  const Color(0xFF141424),
+                  const Color(0xFF1E1E1E),
                 ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -1845,7 +1845,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFF141424),
+              color: const Color(0xFF1E1E1E),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
             ),
@@ -1944,7 +1944,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFF141424),
+              color: const Color(0xFF1E1E1E),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
             ),

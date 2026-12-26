@@ -305,7 +305,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
             hintText: hint,
             hintStyle: const TextStyle(color: Colors.white30, fontSize: 13),
             filled: true,
-            fillColor: const Color(0xFF1A1A2E),
+            fillColor: const Color(0xFF1E1E1E),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           ),
@@ -656,7 +656,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
             hintText: hint,
             hintStyle: const TextStyle(color: Colors.white30, fontSize: 13),
             filled: true,
-            fillColor: const Color(0xFF1A1A2E),
+            fillColor: const Color(0xFF1E1E1E),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           ),
@@ -674,7 +674,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
         gradient: LinearGradient(
           colors: [
             const Color(0xFF6366F1).withValues(alpha: 0.25),
-            const Color(0xFF141424),
+            const Color(0xFF1E1E1E),
           ],
         ),
         borderRadius: BorderRadius.circular(22),
@@ -761,7 +761,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
@@ -793,7 +793,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                     hintStyle: const TextStyle(color: Colors.white30, fontSize: 12),
                     prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedCall, color: Colors.white38, size: 18),
                     filled: true,
-                    fillColor: const Color(0xFF1A1A2E),
+                    fillColor: const Color(0xFF1E1E1E),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                   ),
@@ -809,7 +809,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                     hintText: 'Nama (Pilihan)',
                     hintStyle: const TextStyle(color: Colors.white30, fontSize: 12),
                     filled: true,
-                    fillColor: const Color(0xFF1A1A2E),
+                    fillColor: const Color(0xFF1E1E1E),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                   ),
@@ -865,7 +865,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
       ),
       selected: isSel,
       selectedColor: highlight ? const Color(0xFF10B981) : const Color(0xFF42A5F5),
-      backgroundColor: const Color(0xFF141424),
+      backgroundColor: const Color(0xFF1E1E1E),
       side: BorderSide(color: isSel ? Colors.transparent : (highlight ? const Color(0xFF10B981) : Colors.white12)),
       onSelected: (val) {
         if (val) setState(() => _filter = key);
@@ -878,7 +878,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: card.isRewardReady
@@ -987,7 +987,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
           decoration: BoxDecoration(
             color: isStamped
                 ? (isRewardSlot ? const Color(0xFFF59E0B) : const Color(0xFF42A5F5))
-                : const Color(0xFF1A1A2E),
+                : const Color(0xFF1E1E1E),
             shape: BoxShape.circle,
             border: Border.all(
               color: isStamped

@@ -271,7 +271,7 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
                               label: const Text('Mana-mana Krew', style: TextStyle(fontSize: 12)),
                               selected: _selectedStaffId == null,
                               selectedColor: const Color(0xFF42A5F5),
-                              backgroundColor: const Color(0xFF1A1A2E),
+                              backgroundColor: const Color(0xFF1E1E1E),
                               side: BorderSide(color: _selectedStaffId == null ? const Color(0xFF42A5F5) : Colors.white12),
                               onSelected: (val) {
                                 if (val) {
@@ -290,7 +290,7 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
                                 label: Text(staffName, style: TextStyle(color: isSel ? Colors.white : Colors.white70, fontSize: 12)),
                                 selected: isSel,
                                 selectedColor: const Color(0xFF42A5F5),
-                                backgroundColor: const Color(0xFF1A1A2E),
+                                backgroundColor: const Color(0xFF1E1E1E),
                                 side: BorderSide(color: isSel ? const Color(0xFF42A5F5) : Colors.white12),
                                 onSelected: (val) {
                                   if (val) {
@@ -322,7 +322,7 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
                             label: Text(srv, style: TextStyle(color: isSel ? Colors.white : Colors.white70, fontSize: 12)),
                             selected: isSel,
                             selectedColor: const Color(0xFF42A5F5),
-                            backgroundColor: const Color(0xFF1A1A2E),
+                            backgroundColor: const Color(0xFF1E1E1E),
                             side: BorderSide(color: isSel ? const Color(0xFF42A5F5) : Colors.white12),
                             onSelected: (val) {
                               if (val) setState(() => _serviceCtrl.text = srv);
@@ -339,7 +339,7 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
                           hintText: 'queue.custom_service_hint'.tr(),
                           hintStyle: const TextStyle(color: Colors.white30, fontSize: 12),
                           filled: true,
-                          fillColor: const Color(0xFF1A1A2E),
+                          fillColor: const Color(0xFF1E1E1E),
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                         ),
@@ -361,7 +361,7 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
                             label: Text(st, style: TextStyle(color: isSel ? Colors.white : Colors.white70, fontSize: 12)),
                             selected: isSel,
                             selectedColor: const Color(0xFF10B981),
-                            backgroundColor: const Color(0xFF1A1A2E),
+                            backgroundColor: const Color(0xFF1E1E1E),
                             side: BorderSide(color: isSel ? const Color(0xFF10B981) : Colors.white12),
                             onSelected: (val) {
                               if (val) setState(() => _chairCtrl.text = st);
@@ -450,7 +450,7 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
             hintText: hint,
             hintStyle: const TextStyle(color: Colors.white30, fontSize: 13),
             filled: true,
-            fillColor: const Color(0xFF1A1A2E),
+            fillColor: const Color(0xFF1E1E1E),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           ),

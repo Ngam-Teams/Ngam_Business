@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
+import '../../../widgets/ngam_network_image.dart';
 import 'package:intl/intl.dart';
 
 import '../../pos/data/pos_service.dart';
@@ -782,7 +783,7 @@ class _PosPageState extends State<PosPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF141424),
+        backgroundColor: const Color(0xFF1E1E1E),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
@@ -946,7 +947,7 @@ class _PosPageState extends State<PosPage> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF141424),
+        backgroundColor: const Color(0xFF1E1E1E),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
@@ -1062,7 +1063,7 @@ class _PosPageState extends State<PosPage> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF141424),
+        backgroundColor: const Color(0xFF1E1E1E),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
@@ -1888,12 +1889,19 @@ class _PosPageState extends State<PosPage> {
                       // Top Image
                       Expanded(
                         flex: 5,
-                        child: Container(
+                        child: SizedBox(
                           width: double.infinity,
-                          decoration: BoxDecoration(
-                            image: DecorationImage(
-                              image: NetworkImage(product.imageUrl!),
-                              fit: BoxFit.cover,
+                          child: NgamNetworkImage(
+                            imageUrl: product.imageUrl!,
+                            cacheWidth: 480,
+                            fit: BoxFit.cover,
+                            preserveTransparentCutout: true,
+                            errorBuilder: (_) => Center(
+                              child: HugeIcon(
+                                icon: HugeIcons.strokeRoundedPackage,
+                                color: Colors.white.withValues(alpha: 0.25),
+                                size: 28,
+                              ),
                             ),
                           ),
                         ),
@@ -2226,7 +2234,7 @@ class _PosPageState extends State<PosPage> {
         filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
         child: Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF141424),
+            color: const Color(0xFF1E1E1E),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
               color: Colors.white.withValues(alpha: 0.12),

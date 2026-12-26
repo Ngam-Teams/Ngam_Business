@@ -425,7 +425,7 @@ class _InventoryPageState extends State<InventoryPage> {
                                                       errorBuilder: (_, __, ___) => Container(
                                                         color: Colors.white.withValues(alpha: 0.05),
                                                         child: const HugeIcon(icon: HugeIcons.strokeRoundedImage01, color: Colors.white24, size: 22),
-                                                      ),
+                                                      ), cacheWidth: 600, gaplessPlayback: true
                                                     )
                                                   : Container(
                                                       color: Colors.white.withValues(alpha: 0.05),

@@ -1071,7 +1071,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
   Widget _buildCashChip(String label, double val) {
     return ActionChip(
       label: Text(label, style: const TextStyle(color: Colors.white, fontSize: 11)),
-      backgroundColor: const Color(0xFF1A1A2E),
+      backgroundColor: const Color(0xFF1E1E1E),
       side: const BorderSide(color: Colors.white12),
       onPressed: () {
         setState(() {

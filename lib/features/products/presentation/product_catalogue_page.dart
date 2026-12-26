@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'dart:ui';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import '../../../widgets/ngam_network_image.dart';
+import '../../../widgets/skeleton_box.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:image_picker/image_picker.dart';
@@ -196,7 +198,7 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF141422),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: badgeColor.withValues(alpha: 0.35)),
       ),
@@ -211,7 +213,15 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
             ),
             clipBehavior: Clip.antiAlias,
             child: item.imageUrl != null && item.imageUrl!.isNotEmpty
-                ? Image.network(item.imageUrl!, fit: BoxFit.cover)
+                ? NgamNetworkImage(
+                    imageUrl: item.imageUrl!,
+                    width: 48,
+                    height: 48,
+                    cacheWidth: 160,
+                    fit: BoxFit.cover,
+                    preserveTransparentCutout: true,
+                    errorBuilder: (_) => HugeIcon(icon: HugeIcons.strokeRoundedPackage, color: badgeColor, size: 22),
+                  )
                 : HugeIcon(icon: HugeIcons.strokeRoundedPackage, color: badgeColor, size: 22),
           ),
           const SizedBox(width: 12),
@@ -288,7 +298,7 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
         ),
       ],
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFF42A5F5)))
+          ? SkeletonBox.productGrid()
           : RefreshIndicator(
               color: const Color(0xFF42A5F5),
               onRefresh: _loadProducts,
@@ -300,7 +310,12 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                   ),
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      padding: EdgeInsets.fromLTRB(
+                        ((MediaQuery.sizeOf(context).width - 1200.0) / 2).clamp(16.0, double.infinity),
+                        0,
+                        ((MediaQuery.sizeOf(context).width - 1200.0) / 2).clamp(16.0, double.infinity),
+                        12,
+                      ),
                       child: Column(
                         children: [
                           // Search Bar
@@ -408,7 +423,12 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                       )
                     else
                       SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
+                        padding: EdgeInsets.fromLTRB(
+                          ((MediaQuery.sizeOf(context).width - 1200.0) / 2).clamp(16.0, double.infinity),
+                          4,
+                          ((MediaQuery.sizeOf(context).width - 1200.0) / 2).clamp(16.0, double.infinity),
+                          100,
+                        ),
                         sliver: SliverList(
                           delegate: SliverChildBuilderDelegate(
                             (context, index) => _buildLowStockRow(filtered[index]),
@@ -423,7 +443,12 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                     )
                   else
                     SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+                      padding: EdgeInsets.fromLTRB(
+                        ((MediaQuery.sizeOf(context).width - 1200.0) / 2).clamp(16.0, double.infinity),
+                        0,
+                        ((MediaQuery.sizeOf(context).width - 1200.0) / 2).clamp(16.0, double.infinity),
+                        100,
+                      ),
                       sliver: SliverGrid(
                         gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                           maxCrossAxisExtent: 220,
@@ -523,19 +548,26 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                 flex: 4,
                 child: Stack(
                   children: [
-                    Container(
+                    SizedBox(
                       width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.3),
-                        image: item.imageUrl != null
-                            ? DecorationImage(
-                                image: NetworkImage(item.imageUrl!),
-                                fit: BoxFit.cover,
-                              )
-                            : null,
-                      ),
-                      child: item.imageUrl == null
-                          ? Center(
+                      height: double.infinity,
+                      child: (item.imageUrl != null && item.imageUrl!.isNotEmpty)
+                          ? NgamNetworkImage(
+                              imageUrl: item.imageUrl!,
+                              cacheWidth: 500,
+                              fit: BoxFit.cover,
+                              preserveTransparentCutout: true,
+                              errorBuilder: (_) => Center(
+                                child: HugeIcon(
+                                  icon: item.isService
+                                      ? HugeIcons.strokeRoundedClock01
+                                      : HugeIcons.strokeRoundedPackage,
+                                  color: Colors.white.withValues(alpha: 0.2),
+                                  size: 32,
+                                ),
+                              ),
+                            )
+                          : Center(
                               child: HugeIcon(
                                 icon: item.isService
                                     ? HugeIcons.strokeRoundedClock01
@@ -543,8 +575,7 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                                 color: Colors.white.withValues(alpha: 0.2),
                                 size: 32,
                               ),
-                            )
-                          : null,
+                            ),
                     ),
 
                     // Type Badge (Product or Service)
@@ -1413,9 +1444,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
       ),
       child: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
+        child: Container(
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
               color: const Color(0xFF1E1E1E).withValues(alpha: 0.96),
@@ -2099,7 +2128,6 @@ class _AddProductSheetState extends State<_AddProductSheet> {
               ),
             ),
           ),
-        ),
       ),
     );
   }
@@ -2356,7 +2384,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                             errorBuilder: (_, __, ___) => const Center(
                               child: HugeIcon(icon: HugeIcons.strokeRoundedImageNotFound01,
                                   color: Colors.white38, size: 22),
-                            ),
+                            ), cacheWidth: 600, gaplessPlayback: true
                           ),
                         // Top-right remove button
                         Positioned(
@@ -3329,7 +3357,7 @@ class _TwoTierVariantMatrixDialogState
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(9),
-                          child: Image.network(url, fit: BoxFit.cover),
+                          child: Image.network(url, fit: BoxFit.cover, cacheWidth: 600, gaplessPlayback: true),
                         ),
                       ),
                     );
@@ -3424,11 +3452,9 @@ class _TwoTierVariantMatrixDialogState
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(24),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-            child: Container(
+          child: Container(
               decoration: BoxDecoration(
-                color: const Color(0xFF101322).withValues(alpha: 0.94),
+                color: const Color(0xFF0C0C0C).withValues(alpha: 0.94),
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
               ),
@@ -3950,7 +3976,6 @@ class _TwoTierVariantMatrixDialogState
                 ],
               ),
             ),
-          ),
         ),
       ),
     );

@@ -693,7 +693,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                               prefixText: '# ',
                               prefixStyle: const TextStyle(color: Color(0xFF42A5F5), fontWeight: FontWeight.bold),
                               filled: true,
-                              fillColor: const Color(0xFF0F0F1B),
+                              fillColor: const Color(0xFF0C0C0C),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.white12)),
                               focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF42A5F5))),
                             ),
@@ -1106,7 +1106,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                               child: Image.network(
                                 _storeLogoUrl!,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                                errorBuilder: (_, __, ___) => const SizedBox.shrink(), cacheWidth: 600, gaplessPlayback: true
                               ),
                             ),
                           ),
@@ -1502,7 +1502,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: isSel ? _accentColor : const Color(0xFF141424),
+          color: isSel ? _accentColor : const Color(0xFF1E1E1E),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: isSel ? _accentColor : Colors.white12),
         ),
@@ -1532,7 +1532,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
@@ -1976,7 +1976,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
@@ -2040,7 +2040,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.3)),
       ),
@@ -2075,7 +2075,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
       ),
@@ -2132,7 +2132,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
@@ -2270,7 +2270,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
@@ -2369,7 +2369,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),

@@ -50,7 +50,8 @@
     "phone": "Phone Number",
     "date": "Date",
     "time": "Time",
-    "retry": "Retry"
+    "retry": "Retry",
+    "component_load_error": "Error Loading Component"
   },
   "nav": {
     "overview": "Overview",
@@ -1093,7 +1094,13 @@
     "search_hint": "Search settings (e.g. courier, staff, receipt)...",
     "group_store": "Store & Catalog",
     "group_marketing": "Marketing & Customers",
-    "group_operations": "Operations & Finance"
+    "group_operations": "Operations & Finance",
+    "appearance": "Appearance",
+    "select_theme": "Choose Appearance",
+    "theme_dark": "Dark Mode",
+    "theme_light": "Light Mode",
+    "theme_system": "System Default",
+    "theme_changed": "Appearance switched to {}"
   },
   "business_profile": {
     "title": "Business Profile",

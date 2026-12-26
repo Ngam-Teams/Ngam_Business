@@ -11,7 +11,9 @@ import '../data/business_service.dart';
 import '../../../core/services/app_update_service.dart';
 import '../../../core/services/web_image_recovery.dart';
 import '../../../core/theme/ngam_surface_tokens.dart';
+import '../../../core/theme/theme_controller.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
+import '../../../widgets/ngam_network_image.dart';
 import '../../../widgets/password_setup_sheet.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -93,7 +95,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0B0E1A).withValues(alpha: 0.40),
+                    color: const Color(0xFF0C0C0C).withValues(alpha: 0.40),
                     borderRadius: BorderRadius.circular(28.0),
                     border: Border.all(
                       color: Colors.white.withValues(alpha: 0.20),
@@ -800,6 +802,24 @@ class _SettingsPageState extends State<SettingsPage> {
               );
             },
           ),
+          ValueListenableBuilder<ThemeMode>(
+            valueListenable: BusinessThemeController.instance,
+            builder: (context, mode, _) {
+              final themeLabel = mode == ThemeMode.light
+                  ? 'settings.theme_light'.tr()
+                  : (mode == ThemeMode.system
+                      ? 'settings.theme_system'.tr()
+                      : 'settings.theme_dark'.tr());
+              return _buildNavRow(
+                label: 'settings.appearance'.tr(),
+                subtitle: themeLabel,
+                icon: mode == ThemeMode.light
+                    ? HugeIcons.strokeRoundedSun03
+                    : HugeIcons.strokeRoundedMoon02,
+                onTap: () => _showThemeModal(context),
+              );
+            },
+          ),
           _buildNavRow(
             label: 'settings.language'.tr(),
             subtitle: currentLangLabel,
@@ -809,6 +829,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ValueListenableBuilder<String>(
             valueListenable: AppUpdateService.versionNotifier,
             builder: (context, ver, _) {
+              final isDark = Theme.of(context).brightness == Brightness.dark;
               return ValueListenableBuilder<AppReleaseInfo?>(
                 valueListenable: AppUpdateService.availableUpdateNotifier,
                 builder: (context, update, _) {
@@ -837,9 +858,9 @@ class _SettingsPageState extends State<SettingsPage> {
                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
                       child: Row(
                         children: [
-                          const HugeIcon(
+                          HugeIcon(
                             icon: HugeIcons.strokeRoundedCode,
-                            color: Colors.white,
+                            color: NgamSurfaceTokens.textPrimary(isDark),
                             size: 20,
                           ),
                           const SizedBox(width: 14),
@@ -849,8 +870,8 @@ class _SettingsPageState extends State<SettingsPage> {
                               children: [
                                 Text(
                                   'settings.app_version'.tr(),
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: NgamSurfaceTokens.textPrimary(isDark),
                                     fontSize: 14.5,
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -990,20 +1011,23 @@ class _SettingsPageState extends State<SettingsPage> {
     required dynamic icon,
     Color? valueColor,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryText = NgamSurfaceTokens.textPrimary(isDark);
+    final secondaryText = NgamSurfaceTokens.textSecondary(isDark);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
       child: Row(
         children: [
           HugeIcon(
             icon: icon,
-            color: Colors.white,
+            color: primaryText,
             size: 20,
           ),
           const SizedBox(width: 14),
           Text(
             label,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: primaryText,
               fontSize: 14.5,
               fontWeight: FontWeight.w500,
             ),
@@ -1016,7 +1040,7 @@ class _SettingsPageState extends State<SettingsPage> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: valueColor ?? Colors.grey,
+                color: valueColor ?? secondaryText,
                 fontSize: 13.5,
                 fontWeight: FontWeight.w500,
               ),
@@ -1035,6 +1059,11 @@ class _SettingsPageState extends State<SettingsPage> {
     required String? logoUrl,
     required String? coverUrl,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = NgamSurfaceTokens.cardBg(isDark);
+    final primaryText = NgamSurfaceTokens.textPrimary(isDark);
+    final secondaryText = NgamSurfaceTokens.textSecondary(isDark);
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -1044,12 +1073,12 @@ class _SettingsPageState extends State<SettingsPage> {
         },
         borderRadius: BorderRadius.circular(24),
         splashColor: Colors.transparent,
-        highlightColor: Colors.white.withValues(alpha: 0.04),
+        highlightColor: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.04),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(22),
           child: Container(
             decoration: NgamSurfaceTokens.cardDecoration(
-              isDark: true,
+              isDark: isDark,
               radius: 22.0,
             ),
             child: Column(
@@ -1064,12 +1093,11 @@ class _SettingsPageState extends State<SettingsPage> {
                       height: 120,
                       width: double.infinity,
                       margin: const EdgeInsets.only(bottom: 42),
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [
-                            Color(0xFF1E2640),
-                            Color(0xFF0F1424),
-                          ],
+                          colors: isDark
+                              ? const [Color(0xFF28282A), Color(0xFF1A1A1C)]
+                              : const [Color(0xFFDBEAFE), Color(0xFFE0E7FF)],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
@@ -1078,25 +1106,20 @@ class _SettingsPageState extends State<SettingsPage> {
                         fit: StackFit.expand,
                         children: [
                           if (coverUrl != null && coverUrl.isNotEmpty)
-                            ValueListenableBuilder<int>(
-                              valueListenable: WebImageRecovery.resumeEpoch,
-                              builder: (_, epoch, __) => Image.network(
-                                coverUrl,
-                                key: ValueKey('${coverUrl}_$epoch'),
-                                cacheWidth: 900,
-                                fit: BoxFit.cover,
-                                gaplessPlayback: true,
-                                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                              ),
+                            NgamNetworkImage(
+                              imageUrl: coverUrl,
+                              cacheWidth: 900,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_) => const SizedBox.shrink(),
                             ),
                           // Contrast overlay gradient
                           Container(
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 colors: [
-                                  Colors.black.withValues(alpha: 0.3),
+                                  Colors.black.withValues(alpha: 0.25),
                                   Colors.transparent,
-                                  Colors.black.withValues(alpha: 0.65),
+                                  Colors.black.withValues(alpha: 0.55),
                                 ],
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
@@ -1116,18 +1139,18 @@ class _SettingsPageState extends State<SettingsPage> {
                                   color: Colors.white.withValues(alpha: 0.25),
                                 ),
                               ),
-                              child: const Row(
+                              child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  HugeIcon(
+                                  const HugeIcon(
                                     icon: HugeIcons.strokeRoundedEdit02,
                                     color: Colors.white,
                                     size: 13,
                                   ),
-                                  SizedBox(width: 4),
+                                  const SizedBox(width: 4),
                                   Text(
-                                    'Edit',
-                                    style: TextStyle(
+                                    'common.edit'.tr(),
+                                    style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
@@ -1148,15 +1171,15 @@ class _SettingsPageState extends State<SettingsPage> {
                         width: 84,
                         height: 84,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF131422),
+                          color: cardBg,
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: const Color(0xFF131422),
+                            color: cardBg,
                             width: 4,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.45),
+                              color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.14),
                               blurRadius: 10,
                               offset: const Offset(0, 4),
                             ),
@@ -1164,7 +1187,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                         child: Container(
                           decoration: BoxDecoration(
-                            color: const Color(0xFF1A1A28),
+                            color: NgamSurfaceTokens.subCardBg(isDark),
                             shape: BoxShape.circle,
                             border: Border.all(
                               color: const Color(0xFF42A5F5).withValues(alpha: 0.7),
@@ -1173,22 +1196,17 @@ class _SettingsPageState extends State<SettingsPage> {
                           ),
                           child: ClipOval(
                             child: (logoUrl != null && logoUrl.isNotEmpty)
-                                ? ValueListenableBuilder<int>(
-                                    valueListenable: WebImageRecovery.resumeEpoch,
-                                    builder: (_, epoch, __) => Image.network(
-                                      logoUrl,
-                                      key: ValueKey('${logoUrl}_$epoch'),
-                                      width: 84,
-                                      height: 84,
-                                      cacheWidth: 240,
-                                      fit: BoxFit.cover,
-                                      gaplessPlayback: true,
-                                      errorBuilder: (_, __, ___) => const Center(
-                                        child: HugeIcon(
-                                          icon: HugeIcons.strokeRoundedStore01,
-                                          color: Color(0xFF42A5F5),
-                                          size: 34,
-                                        ),
+                                ? NgamNetworkImage(
+                                    imageUrl: logoUrl,
+                                    width: 84,
+                                    height: 84,
+                                    cacheWidth: 240,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_) => const Center(
+                                      child: HugeIcon(
+                                        icon: HugeIcons.strokeRoundedStore01,
+                                        color: Color(0xFF42A5F5),
+                                        size: 34,
                                       ),
                                     ),
                                   )
@@ -1215,8 +1233,8 @@ class _SettingsPageState extends State<SettingsPage> {
                       Text(
                         _loadingBusiness ? 'common.loading'.tr() : businessName,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: primaryText,
                           fontWeight: FontWeight.bold,
                           fontSize: 19,
                           letterSpacing: -0.2,
@@ -1256,7 +1274,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           HugeIcon(
                             icon: HugeIcons.strokeRoundedLocation01,
                             color: hasLocation || locationText.isNotEmpty
-                                ? Colors.white60
+                                ? secondaryText
                                 : const Color(0xFFF9C80E),
                             size: 14,
                           ),
@@ -1534,6 +1552,10 @@ class _SettingsPageState extends State<SettingsPage> {
     required VoidCallback onTap,
     String? subtitle,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryText = NgamSurfaceTokens.textPrimary(isDark);
+    final secondaryText = NgamSurfaceTokens.textSecondary(isDark);
+
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -1542,7 +1564,7 @@ class _SettingsPageState extends State<SettingsPage> {
           children: [
             HugeIcon(
               icon: icon,
-              color: Colors.white,
+              color: primaryText,
               size: 20,
             ),
             const SizedBox(width: 14),
@@ -1553,8 +1575,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 children: [
                   Text(
                     label,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: primaryText,
                       fontSize: 14.5,
                       fontWeight: FontWeight.w500,
                     ),
@@ -1563,8 +1585,8 @@ class _SettingsPageState extends State<SettingsPage> {
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      style: const TextStyle(
-                        color: Colors.grey,
+                      style: TextStyle(
+                        color: secondaryText,
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                       ),
@@ -1573,9 +1595,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 ],
               ),
             ),
-            const HugeIcon(
+            HugeIcon(
               icon: HugeIcons.strokeRoundedArrowRight01,
-              color: Colors.grey,
+              color: secondaryText,
               size: 18,
             ),
           ],
@@ -1584,12 +1606,13 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-
-  void _showLanguageModal(BuildContext context) {
-    final currentLang = context.locale.languageCode;
+  void _showThemeModal(BuildContext context) {
+    final currentMode = BusinessThemeController.instance.value;
     showGlassModalBottomSheet(
       context: context,
       builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        final primaryText = NgamSurfaceTokens.textPrimary(isDark);
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -1602,7 +1625,150 @@ class _SettingsPageState extends State<SettingsPage> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white24,
+                      color: isDark ? Colors.white24 : Colors.black12,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  'settings.select_theme'.tr(),
+                  style: TextStyle(
+                    color: primaryText,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                _buildThemeOption(
+                  ctx: ctx,
+                  mode: ThemeMode.dark,
+                  icon: HugeIcons.strokeRoundedMoon02,
+                  title: 'settings.theme_dark'.tr(),
+                  isSelected: currentMode == ThemeMode.dark,
+                ),
+                const SizedBox(height: 10),
+                _buildThemeOption(
+                  ctx: ctx,
+                  mode: ThemeMode.light,
+                  icon: HugeIcons.strokeRoundedSun03,
+                  title: 'settings.theme_light'.tr(),
+                  isSelected: currentMode == ThemeMode.light,
+                ),
+                const SizedBox(height: 10),
+                _buildThemeOption(
+                  ctx: ctx,
+                  mode: ThemeMode.system,
+                  icon: HugeIcons.strokeRoundedSmartPhone01,
+                  title: 'settings.theme_system'.tr(),
+                  isSelected: currentMode == ThemeMode.system,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildThemeOption({
+    required BuildContext ctx,
+    required ThemeMode mode,
+    required dynamic icon,
+    required String title,
+    required bool isSelected,
+  }) {
+    final isDark = Theme.of(ctx).brightness == Brightness.dark;
+    final primaryText = NgamSurfaceTokens.textPrimary(isDark);
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () async {
+          await BusinessThemeController.instance.setThemeMode(mode);
+          if (ctx.mounted) Navigator.pop(ctx);
+          if (mounted) {
+            showGlassToast(
+              context,
+              'settings.theme_changed'.tr(args: [title]),
+            );
+          }
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? const Color(0xFF2196F3).withValues(alpha: 0.12)
+                : NgamSurfaceTokens.subCardBg(isDark),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: isSelected
+                  ? const Color(0xFF2196F3)
+                  : Colors.transparent,
+              width: 1.2,
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? const Color(0xFF2196F3).withValues(alpha: 0.16)
+                      : (isDark ? Colors.white : Colors.black).withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: HugeIcon(
+                  icon: icon,
+                  color: isSelected ? const Color(0xFF2196F3) : primaryText,
+                  size: 18,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: isSelected ? const Color(0xFF2196F3) : primaryText,
+                    fontSize: 15,
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                  ),
+                ),
+              ),
+              if (isSelected)
+                const HugeIcon(
+                  icon: HugeIcons.strokeRoundedTick01,
+                  color: Color(0xFF2196F3),
+                  size: 20,
+                  strokeWidth: 2.5,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showLanguageModal(BuildContext context) {
+    final currentLang = context.locale.languageCode;
+    showGlassModalBottomSheet(
+      context: context,
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        final primaryText = NgamSurfaceTokens.textPrimary(isDark);
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: isDark ? Colors.white24 : Colors.black12,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -1610,8 +1776,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 const SizedBox(height: 18),
                 Text(
                   'settings.select_language'.tr(),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: primaryText,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -1644,6 +1810,8 @@ class _SettingsPageState extends State<SettingsPage> {
     required String title,
     required bool isSelected,
   }) {
+    final isDark = Theme.of(ctx).brightness == Brightness.dark;
+    final primaryText = NgamSurfaceTokens.textPrimary(isDark);
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -1663,12 +1831,12 @@ class _SettingsPageState extends State<SettingsPage> {
           decoration: BoxDecoration(
             color: isSelected
                 ? const Color(0xFF42A5F5).withValues(alpha: 0.12)
-                : Colors.white.withValues(alpha: 0.04),
+                : NgamSurfaceTokens.subCardBg(isDark),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: isSelected
                   ? const Color(0xFF42A5F5)
-                  : Colors.white.withValues(alpha: 0.08),
+                  : Colors.transparent,
               width: 1.2,
             ),
           ),
@@ -1679,13 +1847,13 @@ class _SettingsPageState extends State<SettingsPage> {
                 decoration: BoxDecoration(
                   color: isSelected
                       ? const Color(0xFF42A5F5).withValues(alpha: 0.18)
-                      : Colors.white.withValues(alpha: 0.08),
+                      : (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   code == 'ms' ? 'BM' : 'EN',
                   style: TextStyle(
-                    color: isSelected ? const Color(0xFF42A5F5) : Colors.white70,
+                    color: isSelected ? const Color(0xFF42A5F5) : primaryText,
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
                   ),
@@ -1696,7 +1864,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 child: Text(
                   title,
                   style: TextStyle(
-                    color: isSelected ? const Color(0xFF42A5F5) : Colors.white,
+                    color: isSelected ? const Color(0xFF42A5F5) : primaryText,
                     fontSize: 15,
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                   ),
@@ -1722,6 +1890,7 @@ class _SettingsPageState extends State<SettingsPage> {
     required Widget child,
     bool isTileList = true,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1729,8 +1898,8 @@ class _SettingsPageState extends State<SettingsPage> {
           padding: const EdgeInsets.only(left: 8, bottom: 8),
           child: Text(
             title.toUpperCase(),
-            style: const TextStyle(
-              color: Colors.grey,
+            style: TextStyle(
+              color: NgamSurfaceTokens.textSecondary(isDark),
               fontSize: 11.5,
               fontWeight: FontWeight.bold,
               letterSpacing: 1.2,
@@ -1743,7 +1912,7 @@ class _SettingsPageState extends State<SettingsPage> {
               ? const EdgeInsets.symmetric(vertical: 6)
               : const EdgeInsets.fromLTRB(20, 16, 20, 16),
           decoration: NgamSurfaceTokens.cardDecoration(
-            isDark: true,
+            isDark: isDark,
             radius: 22.0,
           ),
           clipBehavior: Clip.antiAlias,

@@ -124,7 +124,7 @@ class StayRoomsManagementBody extends StatefulWidget {
 }
 
 class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
-  static const Color _cardDark = Color(0xFF141422);
+  static const Color _cardDark = Color(0xFF1E1E1E);
 
   static const List<String> _checkInOptions = [
     '13:00',

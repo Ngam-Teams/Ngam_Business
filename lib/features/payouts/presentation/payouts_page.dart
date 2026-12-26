@@ -288,7 +288,7 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                         hintText: '0.00',
                         hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3)),
                         filled: true,
-                        fillColor: const Color(0xFF0F0F1B),
+                        fillColor: const Color(0xFF0C0C0C),
                         suffixIcon: TextButton(
                           onPressed: () {
                             setModalState(() {
@@ -480,7 +480,7 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                     labelText: 'Bank Name (e.g. Public Bank / Hong Leong)',
                     labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
                     filled: true,
-                    fillColor: const Color(0xFF0F0F1B),
+                    fillColor: const Color(0xFF0C0C0C),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.white12)),
                   ),
                 ),
@@ -493,7 +493,7 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                     labelText: 'Account Number',
                     labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
                     filled: true,
-                    fillColor: const Color(0xFF0F0F1B),
+                    fillColor: const Color(0xFF0C0C0C),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.white12)),
                   ),
                 ),
@@ -505,7 +505,7 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                     labelText: 'Account Holder Name',
                     labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
                     filled: true,
-                    fillColor: const Color(0xFF0F0F1B),
+                    fillColor: const Color(0xFF0C0C0C),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.white12)),
                   ),
                 ),
@@ -814,7 +814,7 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: isDefault ? const Color(0xFF42A5F5).withValues(alpha: 0.4) : Colors.white.withValues(alpha: 0.08),
@@ -902,7 +902,7 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0xFF141424),
+            color: const Color(0xFF1E1E1E),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
           ),
