@@ -1,6 +1,6 @@
 {
-  "version": "1.0.297",
-  "build_number": 277,
-  "released_at": "2026-12-26T04:46:00Z",
-  "changelog": "Auto-isi e-mel dari skrin log masuk ke Lupa Kata Laluan serta medan no. telefon dengan dropdown kod negara (+60/+65/+62/+66) gaya glassmorphism onboarding."
+  "version": "1.0.298",
+  "build_number": 278,
+  "released_at": "2026-12-26T05:27:30Z",
+  "changelog": "Reka bentuk semula skrin Log Masuk Aurora 60fps (2 lajur desktop + mudah alih, mod Gelap & Cerah, logo rasmi Ngam)."
 }
