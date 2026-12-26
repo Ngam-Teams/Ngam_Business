@@ -30,7 +30,7 @@ class ServicesManagementPage extends StatefulWidget {
 
 class _ServicesManagementPageState extends State<ServicesManagementPage> {
   static const Color _bgDark = Color(0xFF0C0C0C);
-  static const Color _cardDark = Color(0xFF141422);
+  static const Color _cardDark = Color(0xFF1E1E1E);
   static const Color _emerald = Color(0xFF10B981);
   static const Color _blue = Color(0xFF42A5F5);
 
@@ -273,7 +273,7 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: s.imageUrl != null && s.imageUrl!.isNotEmpty
-                    ? Image.network(s.imageUrl!, fit: BoxFit.cover)
+                    ? Image.network(s.imageUrl!, fit: BoxFit.cover, cacheWidth: 600, gaplessPlayback: true)
                     : const Center(
                         child: HugeIcon(
                           icon: HugeIcons.strokeRoundedSparkles,

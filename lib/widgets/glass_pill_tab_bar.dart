@@ -130,7 +130,7 @@ class GlassPillTabBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: frosted
             ? (isDark
-                ? const Color(0xFF0B0E1A).withValues(alpha: 0.72)
+                ? const Color(0xFF0C0C0C).withValues(alpha: 0.72)
                 : Colors.white.withValues(alpha: 0.85))
             : (isDark
                 ? Colors.white.withValues(alpha: 0.06)

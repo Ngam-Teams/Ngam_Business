@@ -1,29 +1,44 @@
+import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
 import 'core/services/resilient_asset_loader.dart';
 import 'package:hugeicons/hugeicons.dart';
 // =============================================================================
 // main.dart
 // Entry point for Ngam Business – Merchant Portal.
-// Bootstraps Supabase via .env, wires GoRouter, and applies the dark theme.
+// Bootstraps Supabase via .env, wires GoRouter, and applies unified Graphite
+// Light & Dark Theme parity with Ngam Customer App.
 // =============================================================================
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'core/router/app_router.dart';
 import 'core/router/url_strategy.dart';
 import 'core/services/app_update_service.dart';
 import 'core/services/network_status_service.dart';
 import 'core/services/web_image_recovery.dart';
-import 'core/utils/pwa_theme_bridge.dart';
+import 'core/theme/app_theme.dart';
+import 'core/theme/ngam_surface_tokens.dart';
+import 'core/theme/theme_controller.dart';
 import 'features/auth/data/auth_service.dart';
 import 'features/settings/data/business_service.dart';
 import 'widgets/offline_banner.dart';
 import 'widgets/responsive_landscape_scale.dart';
+
+class _BizScrollBehavior extends MaterialScrollBehavior {
+  const _BizScrollBehavior();
+
+  @override
+  Set<ui.PointerDeviceKind> get dragDevices => const {
+        ui.PointerDeviceKind.touch,
+        ui.PointerDeviceKind.mouse,
+        ui.PointerDeviceKind.trackpad,
+        ui.PointerDeviceKind.stylus,
+        ui.PointerDeviceKind.unknown,
+      };
+}
 
 AppLifecycleListener? _bizLifecycleListener;
 DateTime? _bizLastPausedAt;
@@ -63,7 +78,6 @@ void _handleBizAppResumed() {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  applyAppThemeOverlay(true);
   PaintingBinding.instance.imageCache.maximumSize = 400;
   PaintingBinding.instance.imageCache.maximumSizeBytes = 120 * 1024 * 1024;
   _bizLifecycleListener ??= AppLifecycleListener(
@@ -75,9 +89,10 @@ void main() async {
   AppUpdateService.getAppVersion();
   NetworkStatusService.instance.initialize();
 
-  // Jalankan EasyLocalization & .env secara serentak untuk percepatkan permulaan PWA
+  // Jalankan EasyLocalization, Theme & .env secara serentak untuk percepatkan permulaan PWA
   await Future.wait([
     EasyLocalization.ensureInitialized(),
+    BusinessThemeController.instance.load(),
     dotenv.load(fileName: '.env').catchError((_) {}),
   ]);
 
@@ -113,32 +128,36 @@ void main() async {
 
   // Custom error widget so Flutter Web/Desktop never displays a solid grey screen
   ErrorWidget.builder = (FlutterErrorDetails details) {
+    final isDark = BusinessThemeController.instance.isDarkEffective;
     return Material(
-      color: const Color(0xFF10121D),
+      color: NgamSurfaceTokens.scaffoldBg(isDark),
       child: Center(
         child: Container(
           constraints: const BoxConstraints(maxWidth: 420),
           margin: const EdgeInsets.all(24),
           padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-          ),
+          decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 22),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               const HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: Colors.amberAccent, size: 40),
               const SizedBox(height: 12),
-              const Text(
-                'Ralat Memuatkan Komponen',
-                style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+              Text(
+                'common.component_load_error'.tr(),
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textPrimary(isDark),
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
                 details.exceptionAsString(),
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11.5),
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textSecondary(isDark),
+                  fontSize: 11.5,
+                ),
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -167,87 +186,42 @@ class NgamBusinessApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: (kIsWeb && Uri.base.host.contains('staging'))
-          ? '[STAGING] Ngam Business'
-          : 'Ngam Business',
-      debugShowCheckedModeBanner: false,
-      routerConfig: appRouter,
-      localizationsDelegates: context.localizationDelegates,
-      supportedLocales: context.supportedLocales,
-      locale: context.locale,
-      builder: (context, child) {
-        final content = child != null
-            ? ResponsiveLandscapeScale(child: child)
-            : const SizedBox.shrink();
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            content,
-            const Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: OfflineBanner(),
-            ),
-          ],
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: BusinessThemeController.instance,
+      builder: (context, themeMode, _) {
+        return MaterialApp.router(
+          title: (kIsWeb && Uri.base.host.contains('staging'))
+              ? '[STAGING] Ngam Business'
+              : 'Ngam Business',
+          debugShowCheckedModeBanner: false,
+          scrollBehavior: const _BizScrollBehavior(),
+          routerConfig: appRouter,
+          localizationsDelegates: context.localizationDelegates,
+          supportedLocales: context.supportedLocales,
+          locale: context.locale,
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: themeMode,
+          themeAnimationDuration: Duration.zero,
+          builder: (context, child) {
+            final content = child != null
+                ? ResponsiveLandscapeScale(child: child)
+                : const SizedBox.shrink();
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                content,
+                const Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: OfflineBanner(),
+                ),
+              ],
+            );
+          },
         );
       },
-      theme: ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF0C0C0C),
-        splashColor: Colors.transparent,
-        highlightColor: Colors.white.withValues(alpha: 0.04),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2196F3),
-          brightness: Brightness.dark,
-          surface: const Color(0xFF0C0C0C),
-        ),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF0C0C0C),
-          foregroundColor: Colors.white,
-          elevation: 0,
-          systemOverlayStyle: SystemUiOverlayStyle(
-            statusBarColor: Colors.transparent,
-            statusBarIconBrightness: Brightness.light,
-            statusBarBrightness: Brightness.dark,
-            systemNavigationBarColor: Color(0xFF0C0C0C),
-            systemNavigationBarIconBrightness: Brightness.light,
-            systemNavigationBarDividerColor: Colors.transparent,
-          ),
-        ),
-        cardTheme: CardThemeData(
-          elevation: 0,
-          shadowColor: Colors.transparent,
-          color: const Color(0xFF1E1E1E),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
-          ),
-        ),
-        textTheme: GoogleFonts.interTextTheme(
-          ThemeData.dark().textTheme,
-        ),
-        iconTheme: const IconThemeData(color: Colors.white70),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF2196F3),
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-        ),
-        outlinedButtonTheme: OutlinedButtonThemeData(
-          style: OutlinedButton.styleFrom(
-            foregroundColor: Colors.white,
-            side: const BorderSide(color: Color(0xFF333333)),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

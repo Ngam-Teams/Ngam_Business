@@ -50,7 +50,8 @@
     "phone": "Nombor Telefon",
     "date": "Tarikh",
     "time": "Masa",
-    "retry": "Cuba Semula"
+    "retry": "Cuba Semula",
+    "component_load_error": "Ralat Memuatkan Komponen"
   },
   "nav": {
     "overview": "Ringkasan",
@@ -1093,7 +1094,13 @@
     "search_hint": "Cari tetapan (cth. kurier, staf, resit)...",
     "group_store": "Kedai & Katalog",
     "group_marketing": "Pemasaran & Pelanggan",
-    "group_operations": "Operasi & Kewangan"
+    "group_operations": "Operasi & Kewangan",
+    "appearance": "Paparan Tema",
+    "select_theme": "Pilih Paparan Tema",
+    "theme_dark": "Mod Gelap",
+    "theme_light": "Mod Cerah",
+    "theme_system": "Ikut Sistem",
+    "theme_changed": "Paparan tema ditukar kepada {}"
   },
   "business_profile": {
     "title": "Profil Perniagaan",

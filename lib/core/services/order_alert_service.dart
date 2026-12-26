@@ -286,13 +286,11 @@ class OrderAlertService {
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(28),
-                  child: BackdropFilter(
-                    filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-                    child: Container(
+                  child: Container(
                       width: double.infinity,
                       padding: const EdgeInsets.fromLTRB(22, 24, 22, 18),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF12121C).withValues(alpha: 0.94),
+                        color: const Color(0xFF1E1E1E).withValues(alpha: 0.94),
                         borderRadius: BorderRadius.circular(28),
                         border: Border.all(
                           color: Colors.white.withValues(alpha: 0.12),
@@ -626,7 +624,6 @@ class OrderAlertService {
                         ),
                       ),
                     ),
-                  ),
                 ),
               ),
             ),

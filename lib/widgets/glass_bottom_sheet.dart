@@ -1,9 +1,8 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../core/theme/ngam_surface_tokens.dart';
 
-/// Bekas glassmorphism untuk semua bottom sheet Ngam Business:
-/// - Bekas luar (g1): blur 2.0, tint #0B0E1A 0.24, border putih 0.14, radius 28.0
-/// - Elemen dalaman (g2): tint #0B0E1A 0.40, border putih 0.20
+/// Clean borderless Graphite Neutral bottom sheet shell for Ngam Business
+/// (zero BackdropFilter lag, full Dark + Light Mode support).
 class GlassBottomSheetShell extends StatelessWidget {
   final Widget child;
   final double radius;
@@ -16,58 +15,55 @@ class GlassBottomSheetShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final borderRadius = BorderRadius.vertical(top: Radius.circular(radius));
     final baseTheme = Theme.of(context);
-    final g1Fill = const Color(0xFF0B0E1A).withValues(alpha: 0.40);
-    final g1Border = Colors.white.withValues(alpha: 0.20);
+    final surfaceFill = NgamSurfaceTokens.cardBg(isDark);
+    final fieldFill = NgamSurfaceTokens.subCardBg(isDark);
 
     return ClipRRect(
       borderRadius: borderRadius,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
-        child: Container(
-          decoration: BoxDecoration(
-            color: const Color(0xFF0B0E1A).withValues(alpha: 0.24),
-            borderRadius: borderRadius,
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.14),
-              width: 1.0,
+      child: Container(
+        decoration: BoxDecoration(
+          color: surfaceFill,
+          borderRadius: borderRadius,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.42 : 0.14),
+              blurRadius: 24,
+              offset: const Offset(0, -4),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.30),
-                blurRadius: 20,
-                offset: const Offset(0, -4),
+          ],
+        ),
+        child: Theme(
+          data: baseTheme.copyWith(
+            cardColor: fieldFill,
+            inputDecorationTheme: baseTheme.inputDecorationTheme.copyWith(
+              filled: true,
+              fillColor: fieldFill,
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide.none,
               ),
-            ],
-          ),
-          child: Theme(
-            data: baseTheme.copyWith(
-              cardColor: g1Fill,
-              inputDecorationTheme: baseTheme.inputDecorationTheme.copyWith(
-                filled: true,
-                fillColor: g1Fill,
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(color: g1Border, width: 1.0),
-                ),
-              ),
-              outlinedButtonTheme: OutlinedButtonThemeData(
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: g1Fill,
-                  side: BorderSide(color: g1Border, width: 1.0),
+            ),
+            outlinedButtonTheme: OutlinedButtonThemeData(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: fieldFill,
+                side: BorderSide(
+                  color: NgamSurfaceTokens.divider(isDark),
+                  width: 1.0,
                 ),
               ),
             ),
-            child: child,
           ),
+          child: child,
         ),
       ),
     );
   }
 }
 
-/// Drop-in wrapper untuk `showModalBottomSheet` dengan gaya glassmorphism rata Ngam Business.
+/// Drop-in wrapper untuk `showModalBottomSheet` dengan gaya Graphite Neutral Ngam Business.
 Future<T?> showGlassModalBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -93,7 +89,7 @@ Future<T?> showGlassModalBottomSheet<T>({
     transitionAnimationController: transitionAnimationController,
     anchorPoint: anchorPoint,
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withValues(alpha: 0.25),
+    barrierColor: Colors.black.withValues(alpha: 0.45),
     elevation: 0,
     builder: (ctx) => GlassBottomSheetShell(child: builder(ctx)),
   );

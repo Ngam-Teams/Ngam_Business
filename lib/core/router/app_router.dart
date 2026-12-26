@@ -47,10 +47,8 @@ import '../../features/feed/presentation/feed_management_page.dart';
 import '../../features/integrations/presentation/integrations_page.dart';
 import '../../features/support/presentation/merchant_help_center_page.dart';
 import '../../widgets/dashboard_scaffold.dart';
-import '../../widgets/glass_toast.dart';
 import '../services/merchant_notification_service.dart';
 import '../../features/settings/data/business_service.dart';
-import 'package:flutter/services.dart';
 import 'modal_back_observer.dart';
 
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -154,7 +152,7 @@ class _AppShellState extends State<_AppShell> {
   late int _selectedIndex;
   late final Set<int> _activatedTabs;
   final List<int> _tabHistory = [];
-  DateTime? _lastBackPressTime;
+  bool _isUpdatingTabInternally = false;
   late bool _checkingOnboarding;
 
   @override
@@ -170,6 +168,8 @@ class _AppShellState extends State<_AppShell> {
         _onTabSelected(index, updateRoute: true);
       }
     };
+    ModalBackNavigatorObserver.instance.setCanRouterPop(() => appRouter.canPop());
+    ModalBackNavigatorObserver.instance.setRootShellBackHandler(_handleShellBack);
     _initOrderAlerts();
   }
 
@@ -178,8 +178,11 @@ class _AppShellState extends State<_AppShell> {
     super.didUpdateWidget(oldWidget);
     if (widget.initialTab != oldWidget.initialTab && widget.initialTab != _selectedIndex) {
       final newIndex = widget.initialTab.clamp(0, 4);
-      if (_selectedIndex != newIndex) {
+      if (!_isUpdatingTabInternally && _selectedIndex != newIndex) {
         _tabHistory.add(_selectedIndex);
+        if (_tabHistory.length > 25) {
+          _tabHistory.removeAt(0);
+        }
       }
       setState(() {
         _selectedIndex = newIndex;
@@ -188,18 +191,62 @@ class _AppShellState extends State<_AppShell> {
     }
   }
 
-  void _onTabSelected(int index, {bool updateRoute = true}) {
+  void _onTabSelected(int index, {bool updateRoute = true, bool recordHistory = true}) {
     if (index < 0 || index >= _tabPaths.length) return;
-    if (_selectedIndex != index) {
-      _tabHistory.add(_selectedIndex);
+    final changed = _selectedIndex != index;
+    if (changed) {
+      if (recordHistory) {
+        _tabHistory.add(_selectedIndex);
+        if (_tabHistory.length > 25) {
+          _tabHistory.removeAt(0);
+        }
+      }
       setState(() {
         _selectedIndex = index;
         _activatedTabs.add(index);
       });
     }
     if (updateRoute && mounted) {
-      context.go(_tabPaths[index]);
+      _isUpdatingTabInternally = true;
+      Router.neglect(context, () {
+        context.go(_tabPaths[index]);
+      });
+      if (changed && recordHistory) {
+        ModalBackNavigatorObserver.instance.recordWebTabChange();
+      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _isUpdatingTabInternally = false;
+      });
     }
+  }
+
+  void _handleShellBack() {
+    if (!mounted) return;
+
+    // 0. Dismiss any open BottomSheet, Dialog, or imperative Navigator.push page first
+    if (ModalBackNavigatorObserver.instance.dismissTopModal()) {
+      return;
+    }
+
+    // 1. Pop back through previously visited tabs in history
+    while (_tabHistory.isNotEmpty) {
+      final previousTab = _tabHistory.removeLast();
+      if (previousTab != _selectedIndex &&
+          previousTab >= 0 &&
+          previousTab < _tabPaths.length) {
+        _onTabSelected(previousTab, updateRoute: true, recordHistory: false);
+        return;
+      }
+    }
+
+    // 2. If user is on a tab other than Home (0), return to Home first
+    if (_selectedIndex != 0) {
+      _onTabSelected(0, updateRoute: true, recordHistory: false);
+      return;
+    }
+
+    // 3. Already on Home (Overview) tab: stay safely on Home and NEVER exit
+    // the app on single or double system back press.
   }
 
   Future<void> _initOrderAlerts() async {
@@ -238,6 +285,7 @@ class _AppShellState extends State<_AppShell> {
 
   @override
   void dispose() {
+    ModalBackNavigatorObserver.instance.setRootShellBackHandler(null);
     MerchantNotificationService.instance.dispose();
     super.dispose();
   }
@@ -289,9 +337,9 @@ class _AppShellState extends State<_AppShell> {
   @override
   Widget build(BuildContext context) {
     if (_checkingOnboarding) {
-      return const Scaffold(
-        backgroundColor: Color(0xFF0C0C0C),
-        body: Center(
+      return Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        body: const Center(
           child: CircularProgressIndicator(
             strokeWidth: 2.5,
             color: Color(0xFF2196F3),
@@ -308,48 +356,7 @@ class _AppShellState extends State<_AppShell> {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
-
-        // 0. Dismiss any open BottomSheet or Dialog before switching tabs/pages
-        if (ModalBackNavigatorObserver.instance.dismissTopModal()) {
-          return;
-        }
-
-        // 1. Pop back through previously visited tabs in history
-        while (_tabHistory.isNotEmpty) {
-          final previousTab = _tabHistory.removeLast();
-          if (previousTab != _selectedIndex && previousTab >= 0 && previousTab < _tabPaths.length) {
-            setState(() {
-              _selectedIndex = previousTab;
-              _activatedTabs.add(previousTab);
-            });
-            context.go(_tabPaths[previousTab]);
-            return;
-          }
-        }
-
-        // 2. If user is on a tab other than Home (0), return to Home first
-        if (_selectedIndex != 0) {
-          setState(() {
-            _selectedIndex = 0;
-            _activatedTabs.add(0);
-          });
-          context.go(_tabPaths[0]);
-          return;
-        }
-
-        // 3. User is on Home (Overview) tab. Protect against accidental exit
-        final now = DateTime.now();
-        if (_lastBackPressTime == null || now.difference(_lastBackPressTime!) > const Duration(seconds: 2)) {
-          _lastBackPressTime = now;
-          showGlassToast(
-            context,
-            'common.press_back_again_to_exit'.tr(),
-          );
-          return;
-        }
-
-        // 4. Double-tap back confirmed: exit cleanly
-        SystemNavigator.pop();
+        _handleShellBack();
       },
       child: DashboardScaffold(
         selectedIndex: _selectedIndex,

@@ -1591,7 +1591,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
         return BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
           child: Dialog(
-            backgroundColor: const Color(0xFF141420),
+            backgroundColor: const Color(0xFF1E1E1E),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(24),
               side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
@@ -1831,9 +1831,7 @@ class _InviteStaffSheetState extends State<_InviteStaffSheet> {
       ),
       child: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
+        child: Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
               color: const Color(0xFF1E1E1E).withValues(alpha: 0.95),
@@ -2018,7 +2016,6 @@ class _InviteStaffSheetState extends State<_InviteStaffSheet> {
               ),
             ),
           ),
-        ),
       ),
     );
   }
@@ -2133,9 +2130,7 @@ class _EditStaffSheetState extends State<_EditStaffSheet> {
       ),
       child: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
+        child: Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
               color: const Color(0xFF1E1E1E).withValues(alpha: 0.95),
@@ -2306,7 +2301,6 @@ class _EditStaffSheetState extends State<_EditStaffSheet> {
               ),
             ),
           ),
-        ),
       ),
     );
   }
@@ -2399,9 +2393,7 @@ class _AddAnnouncementSheetState extends State<_AddAnnouncementSheet> {
       ),
       child: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
+        child: Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
               color: const Color(0xFF1E1E1E).withValues(alpha: 0.95),
@@ -2511,7 +2503,6 @@ class _AddAnnouncementSheetState extends State<_AddAnnouncementSheet> {
               ),
             ),
           ),
-        ),
       ),
     );
   }

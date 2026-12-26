@@ -156,7 +156,7 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
     final pageBg = isDark ? theme.scaffoldBackgroundColor : const Color(0xFFF8FAFC);
     final cardBg = isDark ? const Color(0xFF131322) : Colors.white;
     final chipBg = isDark ? const Color(0xFF161626) : const Color(0xFFF1F5F9);
-    final bottomBarBg = isDark ? const Color(0xFF0E0E1A) : Colors.white;
+    final bottomBarBg = isDark ? const Color(0xFF0C0C0C) : Colors.white;
     final borderColor = isDark
         ? Colors.white.withValues(alpha: 0.09)
         : const Color(0xFFE2E8F0);

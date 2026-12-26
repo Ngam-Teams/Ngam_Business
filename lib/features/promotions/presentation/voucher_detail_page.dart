@@ -505,7 +505,7 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0F0F1B),
+                      color: const Color(0xFF0C0C0C),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: Colors.white12),
                     ),
@@ -528,7 +528,7 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0F0F1B),
+                      color: const Color(0xFF0C0C0C),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: Colors.white12),
                     ),
@@ -566,7 +566,7 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
       labelText: label,
       labelStyle: const TextStyle(color: Colors.white60, fontSize: 12),
       filled: true,
-      fillColor: const Color(0xFF0F0F1B),
+      fillColor: const Color(0xFF0C0C0C),
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.white12)),
       focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF42A5F5))),

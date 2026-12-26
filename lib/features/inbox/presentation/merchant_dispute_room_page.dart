@@ -32,7 +32,7 @@ class MerchantDisputesListPage extends StatelessWidget {
     final currFmt = NumberFormat.currency(locale: 'ms_MY', symbol: 'RM ');
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0D18),
+      backgroundColor: const Color(0xFF0C0C0C),
       body: Stack(
         children: [
           StreamBuilder<List<MerchantDisputeCase>>(
@@ -230,7 +230,7 @@ class MerchantDisputesListPage extends StatelessWidget {
           FloatingTopBar(
             isDark: true,
             top: topPad + 10,
-            onBack: () => Navigator.pop(context),
+            onBack: () => GlassNavButton.safeNavBack(context, fallbackRoute: '/merchant-inbox'),
             title: 'dispute.center_title'.tr(),
             subtitle: businessName,
           ),
@@ -414,7 +414,7 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                                     e.value,
                                     width: 72,
                                     height: 72,
-                                    fit: BoxFit.cover,
+                                    fit: BoxFit.cover, cacheWidth: 600, gaplessPlayback: true
                                   ),
                                 ),
                                 Positioned(
@@ -749,7 +749,7 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
         child: Stack(
           children: [
             InteractiveViewer(
-              child: Center(child: Image.network(url, fit: BoxFit.contain)),
+              child: Center(child: Image.network(url, fit: BoxFit.contain, cacheWidth: 600, gaplessPlayback: true)),
             ),
             Positioned(
               top: 8,
@@ -771,7 +771,7 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
     final currFmt = NumberFormat.currency(locale: 'ms_MY', symbol: 'RM ');
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0D18),
+      backgroundColor: const Color(0xFF0C0C0C),
       body: StreamBuilder<MerchantDisputeCase>(
         stream: MerchantDisputeService.watchDispute(widget.initialDispute.id),
         initialData: widget.initialDispute,
@@ -1095,9 +1095,7 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                   // ── Composer ──
                   if (!dispute.isResolved)
                     ClipRRect(
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                        child: Container(
+                      child: Container(
                           padding: EdgeInsets.fromLTRB(
                             12,
                             10,
@@ -1107,7 +1105,7 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                                 : 12,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF121624).withValues(alpha: 0.92),
+                            color: const Color(0xFF1E1E1E).withValues(alpha: 0.92),
                             border: const Border(
                               top: BorderSide(color: Colors.white12),
                             ),
@@ -1176,14 +1174,13 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                             ],
                           ),
                         ),
-                      ),
                     ),
                 ],
               ),
               FloatingTopBar(
                 isDark: true,
                 top: topPad + 10,
-                onBack: () => Navigator.pop(context),
+                onBack: () => GlassNavButton.safeNavBack(context, fallbackRoute: '/merchant-inbox'),
                 title: 'dispute.case_prefix'.tr(args: [dispute.caseNumber]),
                 subtitle: '${'dispute.customer_label'.tr()}: ${dispute.customerName}',
               ),
@@ -1206,7 +1203,7 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(8),
-          child: Image.network(url, width: 44, height: 44, fit: BoxFit.cover),
+          child: Image.network(url, width: 44, height: 44, fit: BoxFit.cover, cacheWidth: 600, gaplessPlayback: true),
         ),
       ),
     );
@@ -1356,7 +1353,7 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                             u,
                             width: 120,
                             height: 120,
-                            fit: BoxFit.cover,
+                            fit: BoxFit.cover, cacheWidth: 600, gaplessPlayback: true
                           ),
                         ),
                       ),

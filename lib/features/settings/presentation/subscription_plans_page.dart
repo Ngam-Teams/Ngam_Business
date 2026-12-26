@@ -193,7 +193,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFF42A5F5).withValues(alpha: 0.12) : const Color(0xFF0F0F1B),
+          color: selected ? const Color(0xFF42A5F5).withValues(alpha: 0.12) : const Color(0xFF0C0C0C),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: selected ? const Color(0xFF42A5F5) : Colors.white12),
         ),
@@ -270,7 +270,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
               child: Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF141424),
+                  color: const Color(0xFF1E1E1E),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: Colors.white12),
                 ),
@@ -446,7 +446,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
         gradient: LinearGradient(
           colors: [
             const Color(0xFF42A5F5).withValues(alpha: 0.18),
-            const Color(0xFF141424),
+            const Color(0xFF1E1E1E),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -585,7 +585,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: isHighlighted
@@ -740,7 +740,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
   Widget _buildFaqTile({required String question, required String answer}) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),

@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../widgets/ngam_network_image.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -1486,7 +1487,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
       backgroundColor: const Color(0xFF0C0C0C),
       title: 'inbox.title'.tr(),
       subtitle: 'inbox.subtitle'.tr(),
-      onBack: () => Navigator.pop(context),
+      onBack: () => GlassNavButton.safeNavBack(context, fallbackRoute: '/home'),
       body: Padding(
         padding: const EdgeInsets.only(top: 68),
         child: isDesktop ? _buildDesktopLayout() : _buildMobileLayout(),
@@ -1501,7 +1502,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
         Container(
           width: 360,
           decoration: BoxDecoration(
-            color: const Color(0xFF0E0E1A),
+            color: const Color(0xFF0C0C0C),
             border: Border(right: BorderSide(color: Colors.white.withValues(alpha: 0.08))),
           ),
           child: Column(
@@ -1808,22 +1809,35 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                     Container(
                       width: 46,
                       height: 46,
-                      decoration: BoxDecoration(
+                      decoration: const BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           colors: [Color(0xFF42A5F5), Color(0xFF6C5CE7)],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
-                        image: conv.customerAvatarUrl != null && conv.customerAvatarUrl!.isNotEmpty
-                            ? DecorationImage(
-                                image: NetworkImage(conv.customerAvatarUrl!),
-                                fit: BoxFit.cover,
-                              )
-                            : null,
                       ),
-                      child: conv.customerAvatarUrl == null || conv.customerAvatarUrl!.isEmpty
-                          ? Center(
+                      child: conv.customerAvatarUrl != null && conv.customerAvatarUrl!.isNotEmpty
+                          ? ClipOval(
+                              child: NgamNetworkImage(
+                                imageUrl: conv.customerAvatarUrl!,
+                                width: 46,
+                                height: 46,
+                                cacheWidth: 160,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_) => Center(
+                                  child: Text(
+                                    initial,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 17,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            )
+                          : Center(
                               child: Text(
                                 initial,
                                 style: const TextStyle(
@@ -1832,8 +1846,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                   fontSize: 17,
                                 ),
                               ),
-                            )
-                          : null,
+                            ),
                     ),
                     if (conv.contextType == 'order' || conv.contextType == 'booking')
                       Positioned(
@@ -2801,7 +2814,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                   errorBuilder: (_, __, ___) => const Padding(
                                     padding: EdgeInsets.all(16),
                                     child: HugeIcon(icon: HugeIcons.strokeRoundedImageNotFound01, color: Colors.white54),
-                                  ),
+                                  ), cacheWidth: 600, gaplessPlayback: true
                                 ),
                               ),
                             ),
@@ -2936,7 +2949,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
             InteractiveViewer(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),
-                child: Image.network(url, fit: BoxFit.contain),
+                child: Image.network(url, fit: BoxFit.contain, cacheWidth: 600, gaplessPlayback: true),
               ),
             ),
             IconButton(

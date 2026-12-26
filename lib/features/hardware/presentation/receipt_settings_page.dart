@@ -1123,7 +1123,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF2196F3).withValues(alpha: 0.15) : const Color(0xFF141424),
+          color: isSelected ? const Color(0xFF2196F3).withValues(alpha: 0.15) : const Color(0xFF1E1E1E),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isSelected ? const Color(0xFF2196F3) : Colors.white.withValues(alpha: 0.08),
@@ -1453,7 +1453,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
               child: Container(
                 constraints: const BoxConstraints(maxWidth: 440, maxHeight: 540),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF141424).withValues(alpha: 0.82),
+                  color: const Color(0xFF1E1E1E).withValues(alpha: 0.82),
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(
                     color: Colors.white.withValues(alpha: 0.14),
@@ -1606,7 +1606,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
@@ -1660,7 +1660,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
@@ -1722,7 +1722,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
@@ -1745,7 +1745,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                           ? Image.network(
                               _logoUrl,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => const HugeIcon(icon: HugeIcons.strokeRoundedStore01, color: Colors.white70, size: 24),
+                              errorBuilder: (_, __, ___) => const HugeIcon(icon: HugeIcons.strokeRoundedStore01, color: Colors.white70, size: 24), cacheWidth: 600, gaplessPlayback: true
                             )
                           : const HugeIcon(icon: HugeIcons.strokeRoundedStore01, color: Colors.white70, size: 24),
                 ),
@@ -1853,7 +1853,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
@@ -1901,7 +1901,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
@@ -2041,7 +2041,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: _isConnected
@@ -2319,7 +2319,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                                   ? Image.network(
                                       _logoUrl,
                                       fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) => const HugeIcon(icon: HugeIcons.strokeRoundedStore01, color: Colors.black87, size: 24),
+                                      errorBuilder: (_, __, ___) => const HugeIcon(icon: HugeIcons.strokeRoundedStore01, color: Colors.black87, size: 24), cacheWidth: 600, gaplessPlayback: true
                                     )
                                   : const HugeIcon(icon: HugeIcons.strokeRoundedStore01, color: Colors.black87, size: 24),
                         ),
@@ -3058,7 +3058,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
         labelText: label,
         labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 12.0),
         filled: true,
-        fillColor: const Color(0xFF141424),
+        fillColor: const Color(0xFF1E1E1E),
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.white12)),
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.white12)),

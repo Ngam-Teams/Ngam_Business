@@ -1161,7 +1161,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                                     width: 50,
                                     height: 54,
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF1A1A2E),
+                                      color: const Color(0xFF1E1E1E),
                                       borderRadius: BorderRadius.circular(10),
                                       border: Border.all(
                                         color: isSel ? const Color(0xFFEC4899) : Colors.white24,
@@ -1192,7 +1192,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                                         else if (item.bytes != null)
                                           Image.memory(item.bytes!, fit: BoxFit.cover)
                                         else if (item.uploadedUrl != null)
-                                          Image.network(item.uploadedUrl!, fit: BoxFit.cover)
+                                          Image.network(item.uploadedUrl!, fit: BoxFit.cover, cacheWidth: 600, gaplessPlayback: true)
                                         else
                                           const SizedBox.shrink(),
 
@@ -1520,7 +1520,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
               return Image.memory(item.bytes!, fit: BoxFit.contain);
             }
             if (item.uploadedUrl != null) {
-              return Image.network(item.uploadedUrl!, fit: BoxFit.contain);
+              return Image.network(item.uploadedUrl!, fit: BoxFit.contain, cacheWidth: 600, gaplessPlayback: true);
             }
             return const SizedBox.shrink();
           },
@@ -1840,7 +1840,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                       if (_mediaItems.isNotEmpty && _mediaItems.first.type == 'image' && _mediaItems.first.bytes != null)
                         Image.memory(_mediaItems.first.bytes!, fit: BoxFit.cover)
                       else if (_mediaItems.isNotEmpty && _mediaItems.first.type == 'image' && _mediaItems.first.uploadedUrl != null)
-                        Image.network(_mediaItems.first.uploadedUrl!, fit: BoxFit.cover)
+                        Image.network(_mediaItems.first.uploadedUrl!, fit: BoxFit.cover, cacheWidth: 600, gaplessPlayback: true)
                       else if (_mediaItems.isNotEmpty && _mediaItems.first.videoInitialized && _mediaItems.first.videoController != null)
                         FittedBox(
                           fit: BoxFit.cover,

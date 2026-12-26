@@ -745,7 +745,7 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
       backgroundColor: const Color(0xFF0C0C0C),
       title: 'integrations.title'.tr(),
       subtitle: 'integrations.subtitle'.tr(),
-      onBack: () => Navigator.pop(context),
+      onBack: () => GlassNavButton.safeNavBack(context, fallbackRoute: '/settings'),
       actionItems: [
         GlassNavPillItem(
           icon: HugeIcons.strokeRoundedWebhook,
@@ -887,7 +887,7 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
                 gradient: isSel
                     ? const LinearGradient(colors: [Color(0xFF42A5F5), Color(0xFF2563EB)])
                     : null,
-                color: isSel ? null : const Color(0xFF141424),
+                color: isSel ? null : const Color(0xFF1E1E1E),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: isSel ? Colors.transparent : Colors.white.withValues(alpha: 0.09),
@@ -918,7 +918,7 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF141424),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: connected

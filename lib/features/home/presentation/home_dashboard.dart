@@ -12,6 +12,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../../widgets/stat_card.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../core/utils/file_saver/file_saver.dart';
 import '../../analytics/data/analytics_service.dart';
 import '../../orders/data/orders_service.dart';
@@ -320,9 +321,10 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                 !_readinessReport!.isPublished;
 
             // In landscape or wide screens: ALWAYS keep Recent Activity & Quick Actions SIDE-BY-SIDE!
+            final hasTopBanners = _showNotificationPrompt || showReadinessCard || showBanner;
             if (isLandscape) {
-              // Full-viewport non-scrolling layout when height is sufficient (fills full screen like before)
-              if (height >= 480) {
+              // Only lock into full-viewport non-scrolling layout when vertical space is genuinely comfortable
+              if (height >= (hasTopBanners ? 700 : 560)) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -411,7 +413,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                 ]);
               },
               color: const Color(0xFF42A5F5),
-              backgroundColor: const Color(0xFF141424),
+              backgroundColor: const Color(0xFF1E1E1E),
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(0, 0, 0, 100),
                 physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
@@ -1328,87 +1330,76 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
     Widget? trailing,
     bool expand = false,
   }) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          height: expand ? double.infinity : null,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.07),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.15),
-              width: 1.2,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.2),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      height: expand ? double.infinity : null,
+      padding: const EdgeInsets.all(16),
+      decoration: NgamSurfaceTokens.cardDecoration(
+        isDark: isDark,
+        radius: 22.0,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: HugeIcon(
-                      icon: icon,
-                      color: const Color(0xFF42A5F5),
-                      size: 18,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  if (trailing != null) ...[
-                    const Spacer(),
-                    trailing,
-                  ],
-                ],
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF42A5F5).withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: HugeIcon(
+                  icon: icon,
+                  color: const Color(0xFF42A5F5),
+                  size: 18,
+                ),
               ),
-              const SizedBox(height: 16),
-              if (expand)
-                Expanded(child: child)
-              else
-                child,
+              const SizedBox(width: 12),
+              Text(
+                title,
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textPrimary(isDark),
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              if (trailing != null) ...[
+                const Spacer(),
+                trailing,
+              ],
             ],
           ),
-        ),
+          const SizedBox(height: 16),
+          if (expand)
+            Expanded(child: child)
+          else
+            child,
+        ],
       ),
     );
   }
 
   Widget _buildTemplateChip(String label, int index, int selectedIdx, VoidCallback onTap) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isSel = index == selectedIdx;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: isSel ? const Color(0xFF25D366).withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.05),
+          color: isSel
+              ? const Color(0xFF25D366).withValues(alpha: 0.2)
+              : NgamSurfaceTokens.subCardBg(isDark),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: isSel ? const Color(0xFF25D366) : Colors.white12),
+          border: Border.all(
+            color: isSel ? const Color(0xFF25D366) : Colors.transparent,
+          ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: isSel ? const Color(0xFF25D366) : Colors.white70,
+            color: isSel ? const Color(0xFF25D366) : NgamSurfaceTokens.textSecondary(isDark),
             fontSize: 11,
             fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
           ),
@@ -1455,10 +1446,14 @@ class _QuickActionButtonState extends State<_QuickActionButton> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isSpacious = widget.cardHeight >= 92;
     final iconBoxSize = isSpacious ? 32.0 : 26.0;
     final iconSize = isSpacious ? 17.0 : 14.0;
     final fontSize = isSpacious ? 11.0 : (widget.cardHeight >= 82 ? 10.5 : 9.5);
+    final baseTileColor = isDark
+        ? Colors.white.withValues(alpha: _isHovered ? 0.08 : 0.04)
+        : (_isHovered ? const Color(0xFFE5E5EA) : const Color(0xFFF2F2F7));
 
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
@@ -1473,15 +1468,13 @@ class _QuickActionButtonState extends State<_QuickActionButton> {
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
-              color: Colors.white.withValues(
-                alpha: _isHovered ? 0.08 : 0.04,
-              ),
-              border: Border.all(
-                color: _isHovered
-                    ? widget.color.withValues(alpha: 0.45)
-                    : Colors.white.withValues(alpha: 0.08),
-                width: 1,
-              ),
+              color: baseTileColor,
+              border: _isHovered
+                  ? Border.all(
+                      color: widget.color.withValues(alpha: 0.45),
+                      width: 1,
+                    )
+                  : null,
               boxShadow: _isHovered
                   ? [
                       BoxShadow(
@@ -1525,7 +1518,7 @@ class _QuickActionButtonState extends State<_QuickActionButton> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: Colors.white,
+                      color: NgamSurfaceTokens.textPrimary(isDark),
                       fontSize: fontSize,
                       fontWeight: FontWeight.w600,
                       height: 1.15,
@@ -1589,7 +1582,7 @@ class _WhatsAppBroadcastSheetState extends State<_WhatsAppBroadcastSheet> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
-          color: isSel ? const Color(0xFF25D366).withValues(alpha: 0.22) : const Color(0xFF0B0E1A).withValues(alpha: 0.40),
+          color: isSel ? const Color(0xFF25D366).withValues(alpha: 0.22) : const Color(0xFF0C0C0C).withValues(alpha: 0.40),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSel ? const Color(0xFF25D366) : Colors.white.withValues(alpha: 0.20),
@@ -1666,7 +1659,7 @@ class _WhatsAppBroadcastSheetState extends State<_WhatsAppBroadcastSheet> {
             style: const TextStyle(color: Colors.white, fontSize: 13),
             decoration: InputDecoration(
               filled: true,
-              fillColor: const Color(0xFF0B0E1A).withValues(alpha: 0.40),
+              fillColor: const Color(0xFF0C0C0C).withValues(alpha: 0.40),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.20))),
               enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.20))),
               focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF25D366))),
