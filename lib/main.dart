@@ -9,7 +9,7 @@ import 'package:hugeicons/hugeicons.dart';
 // Light & Dark Theme parity with Ngam Customer App.
 // =============================================================================
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -17,6 +17,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'core/router/app_router.dart';
 import 'core/router/url_strategy.dart';
 import 'core/services/app_update_service.dart';
+import 'core/services/error_reporter_service.dart';
 import 'core/services/network_status_service.dart';
 import 'core/services/web_image_recovery.dart';
 import 'core/theme/app_theme.dart';
@@ -119,6 +120,9 @@ void main() async {
     debugPrint('Supabase init error: $e');
   }
 
+  // Install global production crash/error reporter
+  NgamErrorReporter.install();
+
   // Pre-load business profile from persistent local cache for instant zero-latency UI
   try {
     await BusinessService.loadCachedProfile();
@@ -150,17 +154,19 @@ void main() async {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 8),
-              Text(
-                details.exceptionAsString(),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: NgamSurfaceTokens.textSecondary(isDark),
-                  fontSize: 11.5,
+              if (kDebugMode) ...[
+                const SizedBox(height: 8),
+                Text(
+                  details.exceptionAsString(),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textSecondary(isDark),
+                    fontSize: 11.5,
+                  ),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-              ),
+              ],
             ],
           ),
         ),

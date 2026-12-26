@@ -1,6 +1,6 @@
 {
-  "version": "1.0.303",
-  "build_number": 283,
-  "released_at": "2026-12-26T16:45:22Z",
-  "changelog": "Penambahbaikan UI/UX menyeluruh, Mod Gelap & Cerah, serta navigasi Back: sokongan penuh Mod Cerah & Gelap Graphite Neutral (pilihan Tema di Tetapan), betulkan Back sistem supaya sentiasa kembali ke halaman/modal/tab sebelumnya dan tidak lagi menutup app, buang blur berat pada kad/modal & gantikan graf palsu, lindungi imej WebGL/PWA, tambah Shimmer Skeleton semasa memuat, serta kemaskan susun atur & skrol Desktop."
+  "version": "1.0.304",
+  "build_number": 284,
+  "released_at": "2026-12-26T17:11:26Z",
+  "changelog": "Persediaan pra-pelancaran: butang Padam Akaun patuh PDPA/Play Store di Tetapan, pemantauan ralat automatik (client_error_logs), pembetulan laluan shortcut PWA (/orders, /pos, /qr-generator, /analytics), preconnect media.ngam.dev, build Play Store .aab, serta Mod Cerah/Gelap Graphite Neutral & navigasi Back."
 }
