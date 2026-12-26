@@ -12,6 +12,7 @@ import '../../../core/services/app_update_service.dart';
 import '../../../core/services/web_image_recovery.dart';
 import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
+import '../../../widgets/password_setup_sheet.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -780,6 +781,24 @@ class _SettingsPageState extends State<SettingsPage> {
             subtitle: 'settings.report_feedback_desc'.tr(),
             icon: HugeIcons.strokeRoundedAlert02,
             onTap: () => context.push('/help-center?tab=report'),
+          ),
+          Builder(
+            builder: (context) {
+              final hasPass = hasEmailPasswordIdentity();
+              return _buildNavRow(
+                label: hasPass
+                    ? 'password_setup.change_password_title'.tr()
+                    : 'password_setup.set_password_title'.tr(),
+                subtitle: hasPass
+                    ? 'password_setup.change_password_subtitle'.tr()
+                    : 'password_setup.set_password_subtitle'.tr(),
+                icon: HugeIcons.strokeRoundedLockPassword,
+                onTap: () async {
+                  final updated = await showPasswordSetupSheet(context);
+                  if (updated && mounted) setState(() {});
+                },
+              );
+            },
           ),
           _buildNavRow(
             label: 'settings.language'.tr(),

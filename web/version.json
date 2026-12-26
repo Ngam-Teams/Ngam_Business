@@ -1,6 +1,6 @@
 {
-  "version": "1.0.292",
-  "build_number": 272,
-  "released_at": "2026-12-26T04:13:00Z",
-  "changelog": "Gantikan popup ralat borang onboarding kepada bingkai & teks merah terus pada medan wajib, serta lengkapkan terjemahan BM/EN pada pemilih peta."
+  "version": "1.0.293",
+  "build_number": 273,
+  "released_at": "2026-12-26T04:22:00Z",
+  "changelog": "Tambah pilihan Tetapkan / Tukar Kata Laluan dalam Tetapan untuk pengguna Google supaya boleh log masuk guna Emel + Kata Laluan juga."
 }
