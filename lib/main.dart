@@ -19,6 +19,7 @@ import 'core/router/url_strategy.dart';
 import 'core/services/app_update_service.dart';
 import 'core/services/network_status_service.dart';
 import 'core/services/web_image_recovery.dart';
+import 'core/utils/pwa_theme_bridge.dart';
 import 'features/auth/data/auth_service.dart';
 import 'features/settings/data/business_service.dart';
 import 'widgets/offline_banner.dart';
@@ -62,6 +63,7 @@ void _handleBizAppResumed() {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  applyAppThemeOverlay(true);
   PaintingBinding.instance.imageCache.maximumSize = 400;
   PaintingBinding.instance.imageCache.maximumSizeBytes = 120 * 1024 * 1024;
   _bizLifecycleListener ??= AppLifecycleListener(

@@ -9,6 +9,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/theme/ngam_surface_tokens.dart';
+import '../../../core/utils/pwa_theme_bridge.dart';
 import '../../../widgets/glass_popover_menu.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../../widgets/map_picker_screen.dart';
@@ -416,6 +417,7 @@ class _QuickBusinessOnboardingSheetState
 
   @override
   void dispose() {
+    applyAppThemeOverlay(true);
     _handleDebounce?.cancel();
     _handleFocusNode.dispose();
     _pageController.dispose();
@@ -905,8 +907,11 @@ class _QuickBusinessOnboardingSheetState
                                   message: 'auth.tooltip_theme'.tr(),
                                   child: InkWell(
                                     borderRadius: BorderRadius.circular(20),
-                                    onTap: () =>
-                                        setState(() => _isDark = !_isDark),
+                                    onTap: () {
+                                      final nextDark = !_isDark;
+                                      setState(() => _isDark = nextDark);
+                                      applyAppThemeOverlay(nextDark);
+                                    },
                                     child: Padding(
                                       padding: const EdgeInsets.all(7),
                                       child: HugeIcon(
@@ -957,8 +962,7 @@ class _QuickBusinessOnboardingSheetState
                           children: List.generate(_totalSteps, (idx) {
                             final active = idx <= _currentStep;
                             return Expanded(
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 240),
+                              child: Container(
                                 height: 4.5,
                                 margin: EdgeInsets.only(
                                   right: idx < _totalSteps - 1 ? 6 : 0,
@@ -1174,8 +1178,7 @@ class _QuickBusinessOnboardingSheetState
                   ),
                 ),
                 const SizedBox(height: 8),
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
+                Container(
                   decoration: BoxDecoration(
                     color: NgamSurfaceTokens.subCardBg(_isDark),
                     borderRadius: BorderRadius.circular(14),

@@ -334,38 +334,40 @@
     };
   </script>
 
-  <!-- PWA Theme Color (Dark Merchant Portal) -->
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0C0C0C">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0C0C0C">
+  <!-- PWA Theme Color (Single dynamic meta so in-app Light/Dark toggle always overrides OS dark mode) -->
   <meta name="theme-color" content="#0C0C0C">
 
   <!-- PWA Theme Color Auto-sync & Bridge -->
   <script>
-    (function() {
-      try {
-        var color = '#0C0C0C';
-        var metas = document.querySelectorAll('meta[name="theme-color"]');
-        metas.forEach(function(m) {
-          m.setAttribute('content', color);
-        });
-        if (document.body) {
-          document.body.style.backgroundColor = color;
-        }
-      } catch (e) {}
-    })();
-
     window.updatePwaThemeColor = function(isDark) {
       try {
-        var color = '#0C0C0C';
+        var color = isDark ? '#0C0C0C' : '#F2F2F7';
         var metas = document.querySelectorAll('meta[name="theme-color"]');
-        metas.forEach(function(m) {
-          m.setAttribute('content', color);
-        });
+        if (metas.length === 0) {
+          var meta = document.createElement('meta');
+          meta.setAttribute('name', 'theme-color');
+          meta.setAttribute('content', color);
+          document.head.appendChild(meta);
+        } else {
+          metas.forEach(function(m) {
+            m.removeAttribute('media');
+            m.setAttribute('content', color);
+          });
+        }
+        if (document.documentElement) {
+          document.documentElement.style.backgroundColor = color;
+        }
         if (document.body) {
           document.body.style.backgroundColor = color;
         }
       } catch (e) {}
     };
+
+    (function() {
+      try {
+        window.updatePwaThemeColor(true);
+      } catch (e) {}
+    })();
   </script>
   <!-- Auto-redirect from root .pages.dev to official business.ngam.dev (allow staging/dev previews) -->
   <script>

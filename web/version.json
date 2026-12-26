@@ -1,6 +1,6 @@
 {
-  "version": "1.0.290",
-  "build_number": 270,
-  "released_at": "2026-12-26T02:49:00Z",
-  "changelog": "Pembaikan menyeluruh sistem Kemas Kini PWA: segerak versi kompilasi (--dart-define=APP_VERSION), buang cache WASM/MJS & Service Worker secara berurutan, URL cache-bust unik, serta paparan loading semasa memuat semula."
+  "version": "1.0.291",
+  "build_number": 271,
+  "released_at": "2026-12-26T04:05:00Z",
+  "changelog": "Segerak warna bar notifikasi sistem/PWA (Mod Cerah #F2F2F7, Mod Gelap #0C0C0C) serta buang kelewatan animasi warna pada medan handle semasa tukar tema."
 }
