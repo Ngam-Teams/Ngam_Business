@@ -27,6 +27,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage>
   bool _obscureNew = true;
   bool _obscureConfirm = true;
   bool _isLoading = false;
+  bool _isSuccess = false;
   String? _error;
 
   late AnimationController _fadeController;
@@ -88,21 +89,8 @@ class _ResetPasswordPageState extends State<ResetPasswordPage>
 
       setState(() {
         _isLoading = false;
+        _isSuccess = true;
       });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'auth.password_changed'.tr(),
-            style: GoogleFonts.inter(color: Colors.white),
-          ),
-          backgroundColor: const Color(0xFF10B981),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-
-      // Navigasi terus ke Portal Utama peniaga
-      context.go('/home');
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -336,7 +324,102 @@ class _ResetPasswordPageState extends State<ResetPasswordPage>
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 460),
                       child: _buildCardShell(
-                        child: Form(
+                        child: _isSuccess
+                            ? Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Center(
+                                    child: Container(
+                                      width: 66,
+                                      height: 66,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: const Color(0xFF10B981)
+                                            .withValues(alpha: 0.16),
+                                        border: Border.all(
+                                          color: const Color(0xFF10B981)
+                                              .withValues(alpha: 0.45),
+                                        ),
+                                      ),
+                                      child: const Center(
+                                        child: HugeIcon(
+                                          icon: HugeIcons
+                                              .strokeRoundedCheckmarkCircle02,
+                                          color: Color(0xFF10B981),
+                                          size: 32,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 18),
+                                  Text(
+                                    'auth.reset_success_title'.tr(),
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.outfit(
+                                      fontSize: 21,
+                                      fontWeight: FontWeight.w800,
+                                      color: textPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    'auth.reset_success_subtitle'.tr(),
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.inter(
+                                      fontSize: 13,
+                                      color: textSecondary,
+                                      height: 1.45,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 26),
+                                  SizedBox(
+                                    height: 48,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        gradient: const LinearGradient(
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                          colors: [
+                                            Color(0xFF2196F3),
+                                            Color(0xFF1976D2),
+                                          ],
+                                        ),
+                                        borderRadius: BorderRadius.circular(14),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: accentBlue
+                                                .withValues(alpha: 0.35),
+                                            blurRadius: 18,
+                                            offset: const Offset(0, 6),
+                                          ),
+                                        ],
+                                      ),
+                                      child: ElevatedButton(
+                                        onPressed: () => context.go('/home'),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Colors.transparent,
+                                          shadowColor: Colors.transparent,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(14),
+                                          ),
+                                        ),
+                                        child: Text(
+                                          'auth.reset_success_cta'.tr(),
+                                          style: GoogleFonts.outfit(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w800,
+                                            letterSpacing: 1.2,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : Form(
                           key: _formKey,
                           child: Column(
                             mainAxisSize: MainAxisSize.min,

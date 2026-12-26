@@ -1,6 +1,6 @@
 {
-  "version": "1.0.295",
-  "build_number": 275,
-  "released_at": "2026-12-26T04:34:00Z",
-  "changelog": "Baiki 2 bug WASM (migrasi web_compressor_web & modal_back_web ke dart:js_interop) supaya mampatan video & butang Back tutup modal berfungsi lancar di PWA."
+  "version": "1.0.296",
+  "build_number": 276,
+  "released_at": "2026-12-26T04:40:00Z",
+  "changelog": "Gantikan default SnackBar pada Reset Kata Laluan kepada paparan kejayaan terus dalam kad dengan butang Teruskan ke halaman onboarding/utama."
 }
