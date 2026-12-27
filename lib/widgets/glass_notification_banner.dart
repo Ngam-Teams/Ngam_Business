@@ -189,8 +189,8 @@ class _GlassNotificationBannerWidgetState
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                         decoration: BoxDecoration(
                           color: isDark
-                              ? const Color(0xFF18181B).withValues(alpha: 0.92)
-                              : Colors.white.withValues(alpha: 0.94),
+                              ? const Color(0xFF0C0C0C).withValues(alpha: 0.55)
+                              : Colors.white.withValues(alpha: 0.76),
                           borderRadius: BorderRadius.circular(22),
                           border: Border.all(
                             color: catColor.withValues(alpha: isDark ? 0.35 : 0.28),

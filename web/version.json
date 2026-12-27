@@ -1,6 +1,6 @@
 {
-  "version": "1.0.307",
-  "build_number": 287,
-  "released_at": "2026-12-27T13:53:41Z",
-  "changelog": "Pembaikan menyeluruh Light Mode di seluruh aplikasi Ngam Business: penyeragaman token permukaan cerah Apple/Graphite Neutral (sepadan aplikasi pelanggan Ngam 1:1), kontras teks & ikon mudah dibaca di semua skrin, kad, modal, dialog, dan panel tetapan tanpa menjejaskan Dark Mode."
+  "version": "1.0.308",
+  "build_number": 288,
+  "released_at": "2026-12-27T14:59:22Z",
+  "changelog": "Mengembalikan semula gaya glassmorphism lutsinar 1:1 Ngam (blur halus + latar lutsinar + sempadan kaca) untuk semua menu 3-titik, dropdown Kod Negara / Negeri / Bandar (Onboarding, Log Masuk & Profil Perniagaan), toast, dan banner notifikasi dalam Dark & Light Mode."
 }

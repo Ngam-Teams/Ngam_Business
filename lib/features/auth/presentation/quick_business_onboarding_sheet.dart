@@ -1886,6 +1886,7 @@ class _QuickBusinessOnboardingSheetState
                               selectedValue: _countryCode,
                               menuWidth: 112,
                               maxHeight: 220,
+                              isDark: _isDark,
                             );
                             if (picked != null && mounted) {
                               setState(() => _countryCode = picked);
@@ -2138,6 +2139,7 @@ class _QuickBusinessOnboardingSheetState
                                       labelBuilder: (s) => s,
                                       selectedValue: _selectedState,
                                       maxHeight: 250,
+                                      isDark: _isDark,
                                     );
                                     if (picked != null && mounted) {
                                       setState(() {
@@ -2242,6 +2244,7 @@ class _QuickBusinessOnboardingSheetState
                                       labelBuilder: (c) => c,
                                       selectedValue: _selectedCity,
                                       maxHeight: 250,
+                                      isDark: _isDark,
                                     );
                                     if (picked != null && mounted) {
                                       setState(() {
