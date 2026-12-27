@@ -12,6 +12,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../core/theme/ngam_surface_tokens.dart';
+import '../../../widgets/glass_popover_menu.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../../widgets/map_picker_screen.dart';
 import '../data/business_service.dart';
@@ -1569,49 +1570,74 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
             ),
           ),
         ),
-        DropdownButtonFormField<String>(
-          isExpanded: true,
-          value: _selectedState != null && _malaysianStates.contains(_selectedState)
-              ? _selectedState
-              : null,
-          dropdownColor: NgamSurfaceTokens.cardBg(isDark),
-          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
-          decoration: InputDecoration(
-            isDense: true,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-            hintText: 'business_profile.state_select'.tr(),
-            hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13),
-            prefixIcon: Padding(
-              padding: const EdgeInsets.only(left: 10, right: 6),
-              child: HugeIcon(
-                icon: HugeIcons.strokeRoundedMapPin,
-                color: NgamSurfaceTokens.iconMuted(isDark),
-                size: 18,
+        Builder(
+          builder: (btnCtx) => Material(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(16),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: () async {
+                FocusScope.of(context).unfocus();
+                final picked = await showGlassDropdownMenu<String>(
+                  context: context,
+                  anchorContext: btnCtx,
+                  items: _malaysianStates,
+                  labelBuilder: (s) => s,
+                  selectedValue: _selectedState != null &&
+                          _malaysianStates.contains(_selectedState)
+                      ? _selectedState
+                      : null,
+                  maxHeight: 260,
+                  isDark: isDark,
+                );
+                if (picked != null && mounted) {
+                  setState(() => _selectedState = picked);
+                }
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                decoration: BoxDecoration(
+                  color: NgamSurfaceTokens.subCardBg(isDark),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+                ),
+                child: Row(
+                  children: [
+                    HugeIcon(
+                      icon: HugeIcons.strokeRoundedMapPin,
+                      color: NgamSurfaceTokens.iconMuted(isDark),
+                      size: 18,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        (_selectedState != null &&
+                                _malaysianStates.contains(_selectedState))
+                            ? _selectedState!
+                            : 'business_profile.state_select'.tr(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: (_selectedState != null &&
+                                  _malaysianStates.contains(_selectedState))
+                              ? NgamSurfaceTokens.textPrimary(isDark)
+                              : NgamSurfaceTokens.textMuted(isDark),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    HugeIcon(
+                      icon: HugeIcons.strokeRoundedArrowDown01,
+                      color: NgamSurfaceTokens.iconMuted(isDark),
+                      size: 16,
+                    ),
+                  ],
+                ),
               ),
             ),
-            prefixIconConstraints: const BoxConstraints(minWidth: 34),
-            filled: true,
-            fillColor: NgamSurfaceTokens.subCardBg(isDark),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: Color(0xFF42A5F5)),
-            ),
           ),
-          items: _malaysianStates.map((state) {
-            return DropdownMenuItem<String>(
-              value: state,
-              child: Text(state, overflow: TextOverflow.ellipsis),
-            );
-          }).toList(),
-          onChanged: (val) => setState(() => _selectedState = val),
         ),
       ],
     );

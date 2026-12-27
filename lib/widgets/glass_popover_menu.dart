@@ -17,13 +17,14 @@ class GlassPopoverMenuItem {
   });
 }
 
-/// Papar popover terapung satu lapisan glassmorphism (edgeless + highlight hover/tekan)
+/// Papar popover terapung satu lapisan glassmorphism (1:1 menu 3-titik Ngam)
 /// yang berpaut terus pada butang 3-titik ([anchorContext]) dan ditutup bila tekan luar / Back.
 Future<void> showGlassPopoverMenu({
   required BuildContext context,
   required BuildContext anchorContext,
   required List<GlassPopoverMenuItem> items,
   double menuWidth = 196.0,
+  bool? isDark,
 }) {
   final renderBox = anchorContext.findRenderObject() as RenderBox?;
   final screenSize = MediaQuery.of(context).size;
@@ -35,12 +36,14 @@ Future<void> showGlassPopoverMenu({
   if (renderBox != null) {
     final offset = renderBox.localToGlobal(Offset.zero);
     final size = renderBox.size;
-    left = (offset.dx + size.width - menuWidth).clamp(12.0, screenSize.width - menuWidth - 12.0);
+    left = (offset.dx + size.width - menuWidth)
+        .clamp(12.0, screenSize.width - menuWidth - 12.0);
     final belowTop = offset.dy + size.height + 6.0;
     if (belowTop + estimatedHeight <= screenSize.height - 20.0) {
       top = belowTop;
     } else {
-      top = (offset.dy - estimatedHeight - 6.0).clamp(24.0, screenSize.height - estimatedHeight - 20.0);
+      top = (offset.dy - estimatedHeight - 6.0)
+          .clamp(24.0, screenSize.height - estimatedHeight - 20.0);
     }
   }
 
@@ -51,15 +54,9 @@ Future<void> showGlassPopoverMenu({
     barrierColor: Colors.transparent,
     transitionDuration: const Duration(milliseconds: 140),
     pageBuilder: (ctx, _, __) {
-      final isDark = Theme.of(ctx).brightness == Brightness.dark;
-      final defaultFg = NgamSurfaceTokens.textPrimary(isDark);
-      final menuBg = isDark
-          ? const Color(0xFF141416).withValues(alpha: 0.90)
-          : Colors.white.withValues(alpha: 0.94);
-      final menuBorder = isDark
-          ? Colors.white.withValues(alpha: 0.16)
-          : Colors.black.withValues(alpha: 0.08);
-      final hoverFg = isDark ? Colors.white : Colors.black;
+      final resolvedDark =
+          isDark ?? (Theme.of(ctx).brightness == Brightness.dark);
+      final defaultFg = resolvedDark ? Colors.white : const Color(0xFF0F172A);
 
       return Stack(
         children: [
@@ -73,16 +70,24 @@ Future<void> showGlassPopoverMenu({
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(20.0),
                   child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+                    filter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
                     child: Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: menuBg,
+                        color: resolvedDark
+                            ? const Color(0xFF0C0C0C).withValues(alpha: 0.40)
+                            : Colors.white.withValues(alpha: 0.72),
                         borderRadius: BorderRadius.circular(20.0),
-                        border: Border.all(color: menuBorder, width: 1.0),
+                        border: Border.all(
+                          color: resolvedDark
+                              ? Colors.white.withValues(alpha: 0.20)
+                              : Colors.black.withValues(alpha: 0.10),
+                          width: 1.0,
+                        ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
+                            color: Colors.black
+                                .withValues(alpha: resolvedDark ? 0.30 : 0.10),
                             blurRadius: 24,
                             offset: const Offset(0, 10),
                           ),
@@ -93,10 +98,13 @@ Future<void> showGlassPopoverMenu({
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: items.map((item) {
                           final rawColor = item.color;
-                          final effectiveColor =
-                              (rawColor == null || (!isDark && rawColor == Colors.white))
-                                  ? defaultFg
-                                  : NgamSurfaceTokens.readableAccent(rawColor, isDark);
+                          final effectiveColor = (rawColor == null ||
+                                  (!resolvedDark && rawColor == Colors.white))
+                              ? defaultFg
+                              : NgamSurfaceTokens.readableAccent(
+                                  rawColor,
+                                  resolvedDark,
+                                );
                           return Material(
                             color: Colors.transparent,
                             child: InkWell(
@@ -105,14 +113,27 @@ Future<void> showGlassPopoverMenu({
                                 item.onTap();
                               },
                               borderRadius: BorderRadius.circular(13),
-                              hoverColor: hoverFg.withValues(alpha: 0.08),
-                              highlightColor: hoverFg.withValues(alpha: 0.10),
-                              splashColor: hoverFg.withValues(alpha: 0.06),
+                              hoverColor: resolvedDark
+                                  ? Colors.white.withValues(alpha: 0.14)
+                                  : Colors.black.withValues(alpha: 0.06),
+                              highlightColor: resolvedDark
+                                  ? Colors.white.withValues(alpha: 0.16)
+                                  : Colors.black.withValues(alpha: 0.08),
+                              splashColor: resolvedDark
+                                  ? Colors.white.withValues(alpha: 0.12)
+                                  : Colors.black.withValues(alpha: 0.06),
                               child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 10,
+                                ),
                                 child: Row(
                                   children: [
-                                    HugeIcon(icon: item.icon, color: effectiveColor, size: 17),
+                                    HugeIcon(
+                                      icon: item.icon,
+                                      color: effectiveColor,
+                                      size: 17,
+                                    ),
                                     const SizedBox(width: 11),
                                     Expanded(
                                       child: Text(
@@ -166,6 +187,7 @@ Future<T?> showGlassDropdownMenu<T>({
   T? selectedValue,
   double? menuWidth,
   double maxHeight = 250.0,
+  bool? isDark,
 }) {
   final renderBox = anchorContext.findRenderObject() as RenderBox?;
   final screenSize = MediaQuery.of(context).size;
@@ -198,15 +220,9 @@ Future<T?> showGlassDropdownMenu<T>({
     barrierColor: Colors.transparent,
     transitionDuration: const Duration(milliseconds: 140),
     pageBuilder: (ctx, _, __) {
-      final isDark = Theme.of(ctx).brightness == Brightness.dark;
-      final primaryText = NgamSurfaceTokens.textPrimary(isDark);
-      final menuBg = isDark
-          ? const Color(0xFF141416).withValues(alpha: 0.92)
-          : Colors.white.withValues(alpha: 0.95);
-      final menuBorder = isDark
-          ? Colors.white.withValues(alpha: 0.16)
-          : Colors.black.withValues(alpha: 0.08);
-      final hoverFg = isDark ? Colors.white : Colors.black;
+      final resolvedDark =
+          isDark ?? (Theme.of(ctx).brightness == Brightness.dark);
+      final primaryText = resolvedDark ? Colors.white : const Color(0xFF0F172A);
 
       return Stack(
         children: [
@@ -224,16 +240,24 @@ Future<T?> showGlassDropdownMenu<T>({
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(20.0),
                   child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+                    filter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
                     child: Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: menuBg,
+                        color: resolvedDark
+                            ? const Color(0xFF0C0C0C).withValues(alpha: 0.40)
+                            : Colors.white.withValues(alpha: 0.72),
                         borderRadius: BorderRadius.circular(20.0),
-                        border: Border.all(color: menuBorder, width: 1.0),
+                        border: Border.all(
+                          color: resolvedDark
+                              ? Colors.white.withValues(alpha: 0.20)
+                              : Colors.black.withValues(alpha: 0.10),
+                          width: 1.0,
+                        ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
+                            color: Colors.black
+                                .withValues(alpha: resolvedDark ? 0.30 : 0.10),
                             blurRadius: 24,
                             offset: const Offset(0, 10),
                           ),
@@ -248,17 +272,23 @@ Future<T?> showGlassDropdownMenu<T>({
                           final isSelected = item == selectedValue;
                           return Material(
                             color: isSelected
-                                ? (isDark
+                                ? (resolvedDark
                                     ? Colors.white.withValues(alpha: 0.14)
-                                    : NgamSurfaceTokens.primary.withValues(alpha: 0.10))
+                                    : Colors.black.withValues(alpha: 0.08))
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(13),
                             child: InkWell(
                               onTap: () => Navigator.of(ctx).pop(item),
                               borderRadius: BorderRadius.circular(13),
-                              hoverColor: hoverFg.withValues(alpha: 0.08),
-                              highlightColor: hoverFg.withValues(alpha: 0.10),
-                              splashColor: hoverFg.withValues(alpha: 0.06),
+                              hoverColor: resolvedDark
+                                  ? Colors.white.withValues(alpha: 0.14)
+                                  : Colors.black.withValues(alpha: 0.06),
+                              highlightColor: resolvedDark
+                                  ? Colors.white.withValues(alpha: 0.16)
+                                  : Colors.black.withValues(alpha: 0.08),
+                              splashColor: resolvedDark
+                                  ? Colors.white.withValues(alpha: 0.12)
+                                  : Colors.black.withValues(alpha: 0.06),
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 12,
@@ -272,9 +302,7 @@ Future<T?> showGlassDropdownMenu<T>({
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                          color: isSelected && !isDark
-                                              ? NgamSurfaceTokens.primary
-                                              : primaryText,
+                                          color: primaryText,
                                           fontSize: 13.5,
                                           fontWeight: isSelected
                                               ? FontWeight.w700
@@ -286,7 +314,7 @@ Future<T?> showGlassDropdownMenu<T>({
                                       const SizedBox(width: 8),
                                       HugeIcon(
                                         icon: HugeIcons.strokeRoundedTick02,
-                                        color: isDark ? Colors.white : NgamSurfaceTokens.primary,
+                                        color: primaryText,
                                         size: 15,
                                       ),
                                     ],

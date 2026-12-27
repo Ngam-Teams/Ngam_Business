@@ -1,6 +1,6 @@
 {
   "version": "1.0.308",
   "build_number": 288,
-  "released_at": "2026-12-27T14:42:32Z",
-  "changelog": "Pembaikan menyeluruh halaman Analisis dengan 100% data sebenar (gabungan Pesanan + Tempahan/Penginapan mengikut tempoh, perbandingan pertumbuhan, pecahan Tunai vs Online, COGS/untung kasar, kadar pelanggan berulang, stok rendah, ulasan & wawasan pintar sebenar) serta 4 halaman butiran khusus (/analytics/revenue, /analytics/transactions, /analytics/products, /analytics/channels) apabila setiap kad ditekan."
+  "released_at": "2026-12-27T14:59:22Z",
+  "changelog": "Mengembalikan semula gaya glassmorphism lutsinar 1:1 Ngam (blur halus + latar lutsinar + sempadan kaca) untuk semua menu 3-titik, dropdown Kod Negara / Negeri / Bandar (Onboarding, Log Masuk & Profil Perniagaan), toast, dan banner notifikasi dalam Dark & Light Mode."
 }

@@ -1088,6 +1088,7 @@ class _LoginPageState extends State<LoginPage>
                           selectedValue: _forgotCountryCode,
                           menuWidth: 112,
                           maxHeight: 220,
+                          isDark: _isDark,
                         );
                         if (picked != null && mounted) {
                           setState(() => _forgotCountryCode = picked);
