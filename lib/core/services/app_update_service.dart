@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../theme/ngam_surface_tokens.dart';
 import '../utils/pwa_reloader.dart';
 import '../../widgets/glass_toast.dart';
 import '../../widgets/liquid_glass_compat.dart';
@@ -32,7 +33,7 @@ class AppReleaseInfo {
 }
 
 class AppUpdateService {
-  static const String fallbackVersion = '1.0.306';
+  static const String fallbackVersion = '1.0.307';
   static const String _compiledVersion = String.fromEnvironment('APP_VERSION');
   static String get _bundledVersion =>
       _compiledVersion.isNotEmpty ? _compiledVersion : fallbackVersion;
@@ -258,19 +259,25 @@ class AppUpdateService {
         ? update.changelog.trim()
         : 'app_update.fallback_changelog'.tr();
 
-    final frostedGlow = [
-      Shadow(color: Colors.white.withValues(alpha: 0.45), blurRadius: 8),
-      Shadow(
-        color: Colors.black.withValues(alpha: 0.25),
-        offset: const Offset(0.5, 0.5),
-        blurRadius: 0,
-      ),
-    ];
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryText = NgamSurfaceTokens.textPrimary(isDark);
+    final secondaryText = NgamSurfaceTokens.textSecondary(isDark);
+    final accentSky = isDark ? const Color(0xFF38BDF8) : const Color(0xFF0284C7);
+    final frostedGlow = isDark
+        ? [
+            Shadow(color: Colors.white.withValues(alpha: 0.45), blurRadius: 8),
+            Shadow(
+              color: Colors.black.withValues(alpha: 0.25),
+              offset: const Offset(0.5, 0.5),
+              blurRadius: 0,
+            ),
+          ]
+        : null;
 
     return showDialog<void>(
       context: context,
       barrierDismissible: true,
-      barrierColor: Colors.black.withValues(alpha: 0.55),
+      barrierColor: Colors.black.withValues(alpha: isDark ? 0.55 : 0.40),
       builder: (ctx) {
         bool isReloading = false;
         return StatefulBuilder(
@@ -291,12 +298,14 @@ class AppUpdateService {
                       useOwnLayer: true,
                       quality: GlassQuality.standard,
                       shape: const LiquidRoundedSuperellipse(borderRadius: 24.0),
-                      settings: const LiquidGlassSettings(
+                      settings: LiquidGlassSettings(
                         thickness: 0.1,
                         blur: 16.0,
-                        glassColor: Colors.transparent,
+                        glassColor: isDark
+                            ? Colors.transparent
+                            : Colors.white.withValues(alpha: 0.72),
                         lightAngle: 45.0,
-                        lightIntensity: 0.1,
+                        lightIntensity: isDark ? 0.1 : 0.6,
                         ambientStrength: 1.0,
                         saturation: 1.0,
                         chromaticAberration: 0.0,
@@ -304,15 +313,19 @@ class AppUpdateService {
                       child: Container(
                         padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.22),
+                          color: isDark
+                              ? Colors.black.withValues(alpha: 0.22)
+                              : Colors.white.withValues(alpha: 0.94),
                           borderRadius: BorderRadius.circular(24),
                           border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.16),
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.16)
+                                : Colors.black.withValues(alpha: 0.08),
                             width: 1.0,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.28),
+                              color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.14),
                               blurRadius: 20,
                               offset: const Offset(0, 8),
                             ),
@@ -326,8 +339,9 @@ class AppUpdateService {
                               // Top header with glowing rocket icon & title
                               Row(
                                 children: [
-                                  const HugeIcon(icon: HugeIcons.strokeRoundedRocket01,
-                                    color: Color(0xFF38BDF8),
+                                  HugeIcon(
+                                    icon: HugeIcons.strokeRoundedRocket01,
+                                    color: accentSky,
                                     size: 22,
                                   ),
                                   const SizedBox(width: 12),
@@ -340,7 +354,7 @@ class AppUpdateService {
                                           style: TextStyle(
                                             fontSize: 16.5,
                                             fontWeight: FontWeight.w900,
-                                            color: Colors.white,
+                                            color: primaryText,
                                             shadows: frostedGlow,
                                             letterSpacing: -0.2,
                                           ),
@@ -352,7 +366,7 @@ class AppUpdateService {
                                               : 'app_update.ready_subtitle'.tr(),
                                           style: TextStyle(
                                             fontSize: 12,
-                                            color: Colors.white.withValues(alpha: 0.65),
+                                            color: secondaryText,
                                           ),
                                         ),
                                       ],
@@ -371,10 +385,12 @@ class AppUpdateService {
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                                     decoration: BoxDecoration(
-                                      color: Colors.white.withValues(alpha: 0.06),
+                                      color: isDark
+                                          ? Colors.white.withValues(alpha: 0.06)
+                                          : NgamSurfaceTokens.subCardBg(false),
                                       borderRadius: BorderRadius.circular(100),
                                       border: Border.all(
-                                        color: Colors.white.withValues(alpha: 0.14),
+                                        color: NgamSurfaceTokens.borderStrong(isDark),
                                       ),
                                     ),
                                     child: Row(
@@ -387,12 +403,13 @@ class AppUpdateService {
                                             style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.w500,
-                                              color: Colors.white.withValues(alpha: 0.7),
+                                              color: secondaryText,
                                             ),
                                           ),
                                         ),
                                         const SizedBox(width: 8),
-                                        const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01,
+                                        const HugeIcon(
+                                          icon: HugeIcons.strokeRoundedArrowRight01,
                                           size: 14,
                                           color: Color(0xFF0284C7),
                                         ),
@@ -400,15 +417,15 @@ class AppUpdateService {
                                         Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                           decoration: BoxDecoration(
-                                            color: const Color(0xFF0284C7).withValues(alpha: 0.2),
+                                            color: const Color(0xFF0284C7).withValues(alpha: isDark ? 0.2 : 0.12),
                                             borderRadius: BorderRadius.circular(100),
                                           ),
                                           child: Text(
                                             'v${update.version}',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.bold,
-                                              color: Color(0xFF38BDF8),
+                                              color: accentSky,
                                             ),
                                           ),
                                         ),
@@ -422,21 +439,23 @@ class AppUpdateService {
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                                         decoration: BoxDecoration(
-                                          color: Colors.white.withValues(alpha: 0.06),
+                                          color: isDark
+                                              ? Colors.white.withValues(alpha: 0.06)
+                                              : NgamSurfaceTokens.subCardBg(false),
                                           borderRadius: BorderRadius.circular(100),
-                                          border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+                                          border: Border.all(color: NgamSurfaceTokens.borderStrong(isDark)),
                                         ),
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            const HugeIcon(icon: HugeIcons.strokeRoundedLinkSquare02, size: 13, color: Color(0xFF38BDF8)),
+                                            HugeIcon(icon: HugeIcons.strokeRoundedLinkSquare02, size: 13, color: accentSky),
                                             const SizedBox(width: 5),
                                             Text(
                                               'app_update.view_release'.tr(),
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 11.5,
                                                 fontWeight: FontWeight.w600,
-                                                color: Color(0xFF38BDF8),
+                                                color: accentSky,
                                               ),
                                             ),
                                           ],
@@ -454,7 +473,9 @@ class AppUpdateService {
                                     : 'app_update.update_desc'.tr(args: ['v${update.version}']),
                                 style: TextStyle(
                                   fontSize: 13.5,
-                                  color: Colors.white.withValues(alpha: 0.78),
+                                  color: isDark
+                                      ? Colors.white.withValues(alpha: 0.78)
+                                      : const Color(0xFF374151),
                                   height: 1.45,
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -468,10 +489,12 @@ class AppUpdateService {
                                   width: double.infinity,
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
-                                    color: Colors.black.withValues(alpha: 0.25),
+                                    color: isDark
+                                        ? Colors.black.withValues(alpha: 0.25)
+                                        : NgamSurfaceTokens.subCardBg(false),
                                     borderRadius: BorderRadius.circular(14),
                                     border: Border.all(
-                                      color: Colors.white.withValues(alpha: 0.10),
+                                      color: NgamSurfaceTokens.border(isDark),
                                     ),
                                   ),
                                   child: SingleChildScrollView(
@@ -479,7 +502,7 @@ class AppUpdateService {
                                       changelogText,
                                       style: TextStyle(
                                         fontSize: 11,
-                                        color: Colors.white.withValues(alpha: 0.65),
+                                        color: secondaryText,
                                         fontFamily: 'monospace',
                                         height: 1.35,
                                       ),
@@ -504,9 +527,11 @@ class AppUpdateService {
                                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                                             decoration: BoxDecoration(
                                               borderRadius: BorderRadius.circular(100),
-                                              color: Colors.white.withValues(alpha: 0.08),
+                                              color: isDark
+                                                  ? Colors.white.withValues(alpha: 0.08)
+                                                  : NgamSurfaceTokens.subCardBg(false),
                                               border: Border.all(
-                                                color: Colors.white.withValues(alpha: 0.15),
+                                                color: NgamSurfaceTokens.borderStrong(isDark),
                                                 width: 1.0,
                                               ),
                                             ),
@@ -515,8 +540,8 @@ class AppUpdateService {
                                               child: Text(
                                                 'app_update.remind_later'.tr(),
                                                 maxLines: 1,
-                                                style: const TextStyle(
-                                                  color: Colors.white70,
+                                                style: TextStyle(
+                                                  color: primaryText,
                                                   fontSize: 13,
                                                   fontWeight: FontWeight.w600,
                                                 ),

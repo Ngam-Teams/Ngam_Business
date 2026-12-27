@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../settings/data/business_service.dart';
@@ -154,37 +155,40 @@ class _PromotionsPageState extends State<PromotionsPage> {
   Future<void> _confirmDelete(VoucherModel voucher) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF141722),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-        ),
-        title: const Text(
-          'Padam Baucar Promosi?',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-        ),
-        content: Text(
-          'Adakah anda pasti ingin memadam baucar "${voucher.code}"? '
-          'Tindakan ini kekal dan tidak boleh diundur.',
-          style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Batal', style: TextStyle(color: Colors.white54)),
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: NgamSurfaceTokens.border(isDark)),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF5350),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          title: Text(
+            'Padam Baucar Promosi?',
+            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontWeight: FontWeight.bold),
+          ),
+          content: Text(
+            'Adakah anda pasti ingin memadam baucar "${voucher.code}"? '
+            'Tindakan ini kekal dan tidak boleh diundur.',
+            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13, height: 1.4),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text('Batal', style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark))),
             ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Padam Baucar', style: TextStyle(fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFEF5350),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Padam Baucar', style: TextStyle(fontWeight: FontWeight.bold)),
+            ),
+          ],
+        );
+      },
     );
 
     if (confirmed == true && mounted) {
@@ -215,10 +219,11 @@ class _PromotionsPageState extends State<PromotionsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GlassScaffold(
       title: 'Baucar & Promosi',
       subtitle: 'Pengurusan kod diskaun',
-      backgroundColor: const Color(0xFF0C0C0C),
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       actionItems: [
         GlassNavPillItem(
           icon: HugeIcons.strokeRoundedAdd01,
@@ -229,7 +234,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
       body: RefreshIndicator(
           onRefresh: _loadData,
           color: const Color(0xFF42A5F5),
-          backgroundColor: const Color(0xFF141722),
+          backgroundColor: NgamSurfaceTokens.cardBg(isDark),
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
             slivers: [
@@ -240,7 +245,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                  child: _buildMetricsBar(),
+                  child: _buildMetricsBar(isDark),
                 ),
               ),
 
@@ -252,21 +257,34 @@ class _PromotionsPageState extends State<PromotionsPage> {
                     height: 48,
                     padding: const EdgeInsets.only(left: 16, right: 6),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: NgamSurfaceTokens.cardBg(isDark),
                       borderRadius: BorderRadius.circular(26),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+                      border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+                      boxShadow: isDark
+                          ? null
+                          : [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.04),
+                                blurRadius: 10,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
                     ),
                     child: Row(
                       children: [
-                        const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.white54, size: 19),
+                        HugeIcon(
+                          icon: HugeIcons.strokeRoundedSearch01,
+                          color: NgamSurfaceTokens.iconMuted(isDark),
+                          size: 19,
+                        ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: TextField(
                             controller: _searchCtrl,
-                            style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13.5),
                             decoration: InputDecoration(
                               hintText: 'Cari mengikut kod atau tajuk baucar...',
-                              hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.35), fontSize: 13.5),
+                              hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13.5),
                               filled: false,
                               fillColor: Colors.transparent,
                               isDense: true,
@@ -282,7 +300,11 @@ class _PromotionsPageState extends State<PromotionsPage> {
                         ),
                         if (_searchQuery.isNotEmpty)
                           IconButton(
-                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 18),
+                            icon: HugeIcon(
+                              icon: HugeIcons.strokeRoundedCancel01,
+                              color: NgamSurfaceTokens.iconMuted(isDark),
+                              size: 18,
+                            ),
                             onPressed: () => _searchCtrl.clear(),
                           ),
                       ],
@@ -310,19 +332,19 @@ class _PromotionsPageState extends State<PromotionsPage> {
                           decoration: BoxDecoration(
                             color: isSelected
                                 ? const Color(0xFF42A5F5)
-                                : Colors.white.withValues(alpha: 0.04),
+                                : NgamSurfaceTokens.cardBg(isDark),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
                               color: isSelected
                                   ? const Color(0xFF42A5F5)
-                                  : Colors.white.withValues(alpha: 0.08),
+                                  : NgamSurfaceTokens.border(isDark),
                             ),
                           ),
                           child: Center(
                             child: Text(
                               _filters[idx],
                               style: TextStyle(
-                                color: isSelected ? Colors.white : Colors.white70,
+                                color: isSelected ? Colors.white : NgamSurfaceTokens.textSecondary(isDark),
                                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                                 fontSize: 12,
                               ),
@@ -359,11 +381,14 @@ class _PromotionsPageState extends State<PromotionsPage> {
                           Text(
                             'Ralat memuatkan baucar:\n$_errorMessage',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(color: Colors.white70, fontSize: 13),
+                            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
                           ),
                           const SizedBox(height: 16),
                           ElevatedButton.icon(
-                            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF42A5F5)),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF42A5F5),
+                              foregroundColor: Colors.white,
+                            ),
                             onPressed: _loadData,
                             icon: const HugeIcon(icon: HugeIcons.strokeRoundedRefresh, size: 16),
                             label: const Text('Cuba Semula'),
@@ -383,12 +408,13 @@ class _PromotionsPageState extends State<PromotionsPage> {
                         Container(
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.03),
+                            color: NgamSurfaceTokens.subtleFill(isDark),
                             shape: BoxShape.circle,
                           ),
-                          child: HugeIcon(icon: HugeIcons.strokeRoundedTicket01,
+                          child: HugeIcon(
+                            icon: HugeIcons.strokeRoundedTicket01,
                             size: 48,
-                            color: Colors.white.withValues(alpha: 0.25),
+                            color: NgamSurfaceTokens.iconMuted(isDark),
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -396,12 +422,16 @@ class _PromotionsPageState extends State<PromotionsPage> {
                           _searchQuery.isNotEmpty
                               ? 'Tiada baucar sepadan dengan "$_searchQuery"'
                               : 'Tiada baucar dalam kategori ini',
-                          style: const TextStyle(color: Colors.white70, fontSize: 15, fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textSecondary(isDark),
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                         const SizedBox(height: 6),
-                        const Text(
+                        Text(
                           'Cipta kod promosi untuk menarik lebih ramai pelanggan',
-                          style: TextStyle(color: Colors.white38, fontSize: 12),
+                          style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                         ),
                         const SizedBox(height: 18),
                         OutlinedButton.icon(
@@ -425,7 +455,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
                         final voucher = _filteredVouchers[index];
-                        return _buildVoucherTicketCard(voucher);
+                        return _buildVoucherTicketCard(voucher, isDark);
                       },
                       childCount: _filteredVouchers.length,
                     ),
@@ -437,7 +467,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
     );
   }
 
-  Widget _buildMetricsBar() {
+  Widget _buildMetricsBar(bool isDark) {
     return Row(
       children: [
         Expanded(
@@ -446,6 +476,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
             value: '${_stats.activeCount}',
             color: const Color(0xFF44CF6C),
             icon: HugeIcons.strokeRoundedCheckmarkCircle02,
+            isDark: isDark,
           ),
         ),
         const SizedBox(width: 8),
@@ -455,6 +486,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
             value: '${_stats.totalRedemptions}',
             color: const Color(0xFF42A5F5),
             icon: HugeIcons.strokeRoundedFlash,
+            isDark: isDark,
           ),
         ),
         const SizedBox(width: 8),
@@ -465,6 +497,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
             color: const Color(0xFF8B5CF6),
             icon: HugeIcons.strokeRoundedPiggyBank,
             isCurrency: true,
+            isDark: isDark,
           ),
         ),
       ],
@@ -476,28 +509,30 @@ class _PromotionsPageState extends State<PromotionsPage> {
     required String value,
     required Color color,
     required List<List<dynamic>> icon,
+    required bool isDark,
     bool isCurrency = false,
   }) {
+    final displayColor = NgamSurfaceTokens.readableAccent(color, isDark);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
-      ),
+      decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              HugeIcon(icon: icon, size: 13, color: color),
+              HugeIcon(icon: icon, size: 13, color: displayColor),
               const SizedBox(width: 5),
               Expanded(
                 child: Text(
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white54, fontSize: 10, fontWeight: FontWeight.w500),
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textMuted(isDark),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ],
@@ -508,7 +543,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: Colors.white,
+              color: NgamSurfaceTokens.textPrimary(isDark),
               fontSize: isCurrency ? 13 : 16,
               fontWeight: FontWeight.bold,
               letterSpacing: -0.3,
@@ -519,24 +554,29 @@ class _PromotionsPageState extends State<PromotionsPage> {
     );
   }
 
-  Widget _buildVoucherTicketCard(VoucherModel voucher) {
+  Widget _buildVoucherTicketCard(VoucherModel voucher, bool isDark) {
     final statusColor = voucher.isCurrentlyValid
-        ? const Color(0xFF44CF6C)
+        ? NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark)
         : voucher.isScheduled
-            ? const Color(0xFFFFA726)
+            ? const Color(0xFFD97706)
             : voucher.isExpired || voucher.isFullyRedeemed
                 ? const Color(0xFFEF5350)
-                : Colors.white38;
+                : NgamSurfaceTokens.textMuted(isDark);
 
-    final accentColor = voucher.isPercentage
-        ? const Color(0xFF42A5F5)
-        : (voucher.isFreeItem
-            ? const Color(0xFFFF9800)
-            : (voucher.isBuyXGetY
-                ? const Color(0xFFAB47BC)
-                : (voucher.isPointsMultiplier
-                    ? Colors.amber
-                    : const Color(0xFF44CF6C))));
+    final accentColor = NgamSurfaceTokens.readableAccent(
+      voucher.isPercentage
+          ? const Color(0xFF42A5F5)
+          : (voucher.isFreeItem
+              ? const Color(0xFFFF9800)
+              : (voucher.isBuyXGetY
+                  ? const Color(0xFFAB47BC)
+                  : (voucher.isPointsMultiplier
+                      ? const Color(0xFFFBBF24)
+                      : const Color(0xFF44CF6C)))),
+      isDark,
+    );
+
+    final greenAccent = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
 
     final stubIcon = voucher.isPercentage
         ? HugeIcons.strokeRoundedPercent
@@ -560,13 +600,22 @@ class _PromotionsPageState extends State<PromotionsPage> {
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         decoration: BoxDecoration(
-          color: const Color(0xFF141722),
+          color: NgamSurfaceTokens.cardBg(isDark),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: voucher.isCurrentlyValid
-                ? const Color(0xFF42A5F5).withValues(alpha: 0.22)
-                : Colors.white.withValues(alpha: 0.06),
+                ? const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.22 : 0.30)
+                : NgamSurfaceTokens.border(isDark),
           ),
+          boxShadow: isDark
+              ? null
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.045),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(16),
@@ -578,10 +627,10 @@ class _PromotionsPageState extends State<PromotionsPage> {
                 Container(
                   width: 68,
                   decoration: BoxDecoration(
-                    color: accentColor.withValues(alpha: 0.13),
+                    color: accentColor.withValues(alpha: isDark ? 0.13 : 0.10),
                     border: Border(
                       right: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.08),
+                        color: NgamSurfaceTokens.divider(isDark),
                         width: 1.0,
                       ),
                     ),
@@ -610,7 +659,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
                         Text(
                           subLabel,
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.42),
+                            color: NgamSurfaceTokens.textMuted(isDark),
                             fontSize: 8.5,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.4,
@@ -709,11 +758,15 @@ class _PromotionsPageState extends State<PromotionsPage> {
                                 child: InkWell(
                                   borderRadius: BorderRadius.circular(10),
                                   onTap: () => _showVoucherActionsPopup(btnCtx, voucher),
-                                  child: const SizedBox(
+                                  child: SizedBox(
                                     width: 28,
                                     height: 28,
                                     child: Center(
-                                      child: HugeIcon(icon: HugeIcons.strokeRoundedMoreVertical, color: Colors.white60, size: 18),
+                                      child: HugeIcon(
+                                        icon: HugeIcons.strokeRoundedMoreVertical,
+                                        color: NgamSurfaceTokens.iconMuted(isDark),
+                                        size: 18,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -734,8 +787,8 @@ class _PromotionsPageState extends State<PromotionsPage> {
                                 voucher.title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textPrimary(isDark),
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -745,8 +798,8 @@ class _PromotionsPageState extends State<PromotionsPage> {
                                 '${voucher.formattedDiscount} · ${voucher.formattedMinSpend}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Color(0xFF44CF6C),
+                                style: TextStyle(
+                                  color: greenAccent,
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -757,7 +810,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.48),
+                                  color: NgamSurfaceTokens.textMuted(isDark),
                                   fontSize: 10,
                                 ),
                               ),
@@ -769,12 +822,16 @@ class _PromotionsPageState extends State<PromotionsPage> {
                                     voucher.totalUsageLimit != null
                                         ? 'Ditebus: ${voucher.timesUsed}/${voucher.totalUsageLimit}'
                                         : 'Ditebus: ${voucher.timesUsed}x (Tanpa had)',
-                                    style: TextStyle(color: Colors.white.withValues(alpha: 0.48), fontSize: 10),
+                                    style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 10),
                                   ),
                                   if (voucher.totalUsageLimit != null)
                                     Text(
                                       '${((voucher.quotaProgress) * 100).toInt()}%',
-                                      style: const TextStyle(color: Colors.white60, fontSize: 10, fontWeight: FontWeight.bold),
+                                      style: TextStyle(
+                                        color: NgamSurfaceTokens.textSecondary(isDark),
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                 ],
                               ),
@@ -785,7 +842,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
                                   child: LinearProgressIndicator(
                                     value: voucher.quotaProgress,
                                     minHeight: 3.5,
-                                    backgroundColor: Colors.white.withValues(alpha: 0.08),
+                                    backgroundColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.08, lightAlpha: 0.08),
                                     valueColor: AlwaysStoppedAnimation<Color>(
                                       voucher.isFullyRedeemed ? const Color(0xFFEF5350) : const Color(0xFF42A5F5),
                                     ),
@@ -849,6 +906,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
       barrierColor: Colors.transparent,
       transitionDuration: const Duration(milliseconds: 140),
       pageBuilder: (ctx, _, __) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
         return Stack(
           children: [
             Positioned(
@@ -865,15 +923,17 @@ class _PromotionsPageState extends State<PromotionsPage> {
                       child: Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0C0C0C).withValues(alpha: 0.40),
+                          color: isDark
+                              ? const Color(0xFF1C1C1E).withValues(alpha: 0.92)
+                              : Colors.white.withValues(alpha: 0.96),
                           borderRadius: BorderRadius.circular(20.0),
                           border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.20),
+                            color: NgamSurfaceTokens.border(isDark),
                             width: 1.0,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.30),
+                              color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
                               blurRadius: 24,
                               offset: const Offset(0, 10),
                             ),
@@ -886,7 +946,8 @@ class _PromotionsPageState extends State<PromotionsPage> {
                             _buildGlassActionTile(
                               icon: HugeIcons.strokeRoundedQrCode,
                               label: 'Butiran & QR',
-                              color: Colors.white,
+                              color: NgamSurfaceTokens.textPrimary(isDark),
+                              isDark: isDark,
                               onTap: () {
                                 Navigator.of(ctx).pop();
                                 _openVoucherDetail(voucher);
@@ -895,7 +956,8 @@ class _PromotionsPageState extends State<PromotionsPage> {
                             _buildGlassActionTile(
                               icon: HugeIcons.strokeRoundedCopy01,
                               label: 'Salin Kod',
-                              color: Colors.white,
+                              color: NgamSurfaceTokens.textPrimary(isDark),
+                              isDark: isDark,
                               onTap: () {
                                 Navigator.of(ctx).pop();
                                 Clipboard.setData(ClipboardData(text: voucher.code));
@@ -905,7 +967,8 @@ class _PromotionsPageState extends State<PromotionsPage> {
                             _buildGlassActionTile(
                               icon: HugeIcons.strokeRoundedEdit02,
                               label: 'Sunting',
-                              color: Colors.white,
+                              color: NgamSurfaceTokens.textPrimary(isDark),
+                              isDark: isDark,
                               onTap: () {
                                 Navigator.of(ctx).pop();
                                 _openVoucherDetail(voucher, startInEditMode: true);
@@ -915,6 +978,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
                               icon: HugeIcons.strokeRoundedDelete02,
                               label: 'Padam',
                               color: const Color(0xFFEF5350),
+                              isDark: isDark,
                               onTap: () {
                                 Navigator.of(ctx).pop();
                                 _confirmDelete(voucher);
@@ -949,6 +1013,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
     required List<List<dynamic>> icon,
     required String label,
     required Color color,
+    required bool isDark,
     required VoidCallback onTap,
   }) {
     return Material(
@@ -956,9 +1021,9 @@ class _PromotionsPageState extends State<PromotionsPage> {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(13),
-        hoverColor: Colors.white.withValues(alpha: 0.14),
-        highlightColor: Colors.white.withValues(alpha: 0.16),
-        splashColor: Colors.white.withValues(alpha: 0.12),
+        hoverColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.14, lightAlpha: 0.06),
+        highlightColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.16, lightAlpha: 0.08),
+        splashColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.12, lightAlpha: 0.06),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Row(
@@ -1116,13 +1181,21 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
       firstDate: DateTime(2025),
       lastDate: DateTime(2035),
       builder: (ctx, child) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
         return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: Color(0xFF42A5F5),
-              surface: Color(0xFF141722),
-            ),
-          ),
+          data: isDark
+              ? ThemeData.dark().copyWith(
+                  colorScheme: const ColorScheme.dark(
+                    primary: Color(0xFF42A5F5),
+                    surface: Color(0xFF1C1C1E),
+                  ),
+                )
+              : ThemeData.light().copyWith(
+                  colorScheme: const ColorScheme.light(
+                    primary: Color(0xFF42A5F5),
+                    surface: Colors.white,
+                  ),
+                ),
           child: child!,
         );
       },
@@ -1230,15 +1303,18 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final isEdit = widget.initialVoucher != null;
+    final greenAccent = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
+    final amberChipText = NgamSurfaceTokens.readableAccent(const Color(0xFFFFB74D), isDark);
 
     return Container(
       constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.92),
       padding: EdgeInsets.only(bottom: bottomInset),
-      decoration: const BoxDecoration(
-        color: Color(0xFF10131E),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      decoration: BoxDecoration(
+        color: NgamSurfaceTokens.dialogBg(isDark),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: Column(
         children: [
@@ -1249,7 +1325,7 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
               width: 42,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white24,
+                color: NgamSurfaceTokens.handleColor(isDark),
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
@@ -1267,29 +1343,32 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                     children: [
                       Text(
                         isEdit ? 'Sunting Baucar Promosi' : 'Cipta Baucar Promosi',
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textPrimary(isDark),
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 2),
-                      const Text(
+                      Text(
                         'Konfigurasi jenis diskaun, had siling, kuota & kelayakan',
-                        style: TextStyle(color: Colors.white54, fontSize: 11),
+                        style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                       ),
                     ],
                   ),
                 ),
                 IconButton(
-                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54),
+                  icon: HugeIcon(
+                    icon: HugeIcons.strokeRoundedCancel01,
+                    color: NgamSurfaceTokens.iconMuted(isDark),
+                  ),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
             ),
           ),
 
-          const Divider(color: Colors.white12, height: 16),
+          Divider(color: NgamSurfaceTokens.divider(isDark), height: 16),
 
           // Scrollable Content
           Expanded(
@@ -1301,12 +1380,12 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // LIVE PREVIEW CARD
-                    _buildLivePreviewCard(),
+                    _buildLivePreviewCard(isDark),
 
                     const SizedBox(height: 22),
 
                     // SECTION 1: KOD & TAJUK
-                    _buildSectionHeader('1. Maklumat Baucar', HugeIcons.strokeRoundedTag01),
+                    _buildSectionHeader('1. Maklumat Baucar', HugeIcons.strokeRoundedTag01, isDark),
                     const SizedBox(height: 12),
 
                     // Code with auto generator
@@ -1317,17 +1396,17 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                           child: TextFormField(
                             controller: _codeCtrl,
                             textCapitalization: TextCapitalization.characters,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textPrimary(isDark),
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
                               letterSpacing: 1.0,
                             ),
                             decoration: InputDecoration(
                               labelText: 'Kod Baucar (cth: RAYA20)',
-                              labelStyle: const TextStyle(color: Colors.white54, fontSize: 12),
+                              labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                               filled: true,
-                              fillColor: Colors.white.withValues(alpha: 0.05),
+                              fillColor: NgamSurfaceTokens.subCardBg(isDark),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                               prefixIcon: const Padding(
                                 padding: EdgeInsets.all(14),
@@ -1344,10 +1423,14 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                         const SizedBox(width: 10),
                         ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white.withValues(alpha: 0.08),
+                            backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
                             foregroundColor: const Color(0xFF42A5F5),
+                            elevation: 0,
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              side: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                            ),
                           ),
                           onPressed: () {
                             setState(() {
@@ -1364,12 +1447,12 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
 
                     TextFormField(
                       controller: _titleCtrl,
-                      style: const TextStyle(color: Colors.white, fontSize: 14),
+                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
                       decoration: InputDecoration(
                         labelText: 'Nama / Tajuk Promosi (cth: Diskaun Khas Hujung Minggu)',
-                        labelStyle: const TextStyle(color: Colors.white54, fontSize: 12),
+                        labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.05),
+                        fillColor: NgamSurfaceTokens.subCardBg(isDark),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                       ),
                       validator: (val) {
@@ -1381,7 +1464,7 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                     const SizedBox(height: 22),
 
                     // SECTION 2: PERATURAN & JENIS PROMOSI
-                    _buildSectionHeader('2. Jenis Promosi & Ganjaran', HugeIcons.strokeRoundedGift),
+                    _buildSectionHeader('2. Jenis Promosi & Ganjaran', HugeIcons.strokeRoundedGift, isDark),
                     const SizedBox(height: 12),
 
                     // Multi-Type Selector Wrap
@@ -1389,11 +1472,11 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        _buildTypeChip('percentage', 'Diskaun %', HugeIcons.strokeRoundedPercent, const Color(0xFF42A5F5)),
-                        _buildTypeChip('fixed_amount', 'Potongan Tunai (RM)', HugeIcons.strokeRoundedMoney03, const Color(0xFF44CF6C)),
-                        _buildTypeChip('free_item', 'Item / Servis Percuma', HugeIcons.strokeRoundedGift, const Color(0xFFFF9800)),
-                        _buildTypeChip('buy_x_get_y', 'Beli 1 Percuma 1 (B1F1)', HugeIcons.strokeRoundedShoppingCart01, const Color(0xFFAB47BC)),
-                        _buildTypeChip('points_multiplier', 'Poin Ahli (2x / 3x)', HugeIcons.strokeRoundedStar, Colors.amber),
+                        _buildTypeChip('percentage', 'Diskaun %', HugeIcons.strokeRoundedPercent, const Color(0xFF42A5F5), isDark),
+                        _buildTypeChip('fixed_amount', 'Potongan Tunai (RM)', HugeIcons.strokeRoundedMoney03, const Color(0xFF44CF6C), isDark),
+                        _buildTypeChip('free_item', 'Item / Servis Percuma', HugeIcons.strokeRoundedGift, const Color(0xFFFF9800), isDark),
+                        _buildTypeChip('buy_x_get_y', 'Beli 1 Percuma 1 (B1F1)', HugeIcons.strokeRoundedShoppingCart01, const Color(0xFFAB47BC), isDark),
+                        _buildTypeChip('points_multiplier', 'Poin Ahli (2x / 3x)', HugeIcons.strokeRoundedStar, const Color(0xFFFBBF24), isDark),
                       ],
                     ),
 
@@ -1403,12 +1486,16 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                     if (_discountType == 'free_item') ...[
                       TextFormField(
                         controller: _rewardItemCtrl,
-                        style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textPrimary(isDark),
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.bold,
+                        ),
                         decoration: InputDecoration(
                           labelText: 'Nama Item / Servis Ganjaran *',
-                          labelStyle: const TextStyle(color: Color(0xFFFF9800), fontSize: 12),
+                          labelStyle: const TextStyle(color: Color(0xFFD97706), fontSize: 12),
                           hintText: 'Pilih dari produk kedai atau taip ganjaran tersuai',
-                          hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3)),
+                          hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark)),
                           prefixIcon: const Padding(
                             padding: EdgeInsets.all(12),
                             child: HugeIcon(icon: HugeIcons.strokeRoundedGift, color: Color(0xFFFF9800), size: 18),
@@ -1434,17 +1521,17 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.05),
+                                color: NgamSurfaceTokens.subCardBg(isDark),
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
                                   color: _rewardItemCtrl.text.trim() == prodName
                                       ? const Color(0xFFFF9800)
-                                      : Colors.transparent,
+                                      : NgamSurfaceTokens.border(isDark),
                                 ),
                               ),
                               child: Text(
                                 '+ $prodName',
-                                style: const TextStyle(color: Color(0xFFFFB74D), fontSize: 10.5, fontWeight: FontWeight.w500),
+                                style: TextStyle(color: amberChipText, fontSize: 10.5, fontWeight: FontWeight.w500),
                               ),
                             ),
                           )).toList(),
@@ -1462,20 +1549,24 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                             child: TextFormField(
                               controller: _discountValCtrl,
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                              style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                              style: TextStyle(
+                                color: NgamSurfaceTokens.textPrimary(isDark),
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                              ),
                               decoration: InputDecoration(
                                 labelText: _discountType == 'percentage'
                                     ? 'Nilai Diskaun (%)'
                                     : (_discountType == 'points_multiplier' ? 'Gandaan Poin (cth: 2x)' : 'Potongan (RM)'),
-                                labelStyle: const TextStyle(color: Colors.white54, fontSize: 12),
+                                labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                                 prefixText: _discountType == 'fixed_amount' ? 'RM ' : null,
                                 suffixText: _discountType == 'percentage'
                                     ? '%'
                                     : (_discountType == 'points_multiplier' ? 'x' : null),
-                                prefixStyle: const TextStyle(color: Color(0xFF44CF6C), fontWeight: FontWeight.bold),
+                                prefixStyle: TextStyle(color: greenAccent, fontWeight: FontWeight.bold),
                                 suffixStyle: const TextStyle(color: Color(0xFF42A5F5), fontWeight: FontWeight.bold),
                                 filled: true,
-                                fillColor: Colors.white.withValues(alpha: 0.05),
+                                fillColor: NgamSurfaceTokens.subCardBg(isDark),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                               ),
                               validator: (val) {
@@ -1492,14 +1583,14 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                           child: TextFormField(
                             controller: _minSpendCtrl,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            style: const TextStyle(color: Colors.white, fontSize: 14),
+                            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
                             decoration: InputDecoration(
                               labelText: 'Belanja Min. (RM)',
-                              labelStyle: const TextStyle(color: Colors.white54, fontSize: 12),
+                              labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                               prefixText: 'RM ',
-                              prefixStyle: const TextStyle(color: Colors.white54),
+                              prefixStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
                               filled: true,
-                              fillColor: Colors.white.withValues(alpha: 0.05),
+                              fillColor: NgamSurfaceTokens.subCardBg(isDark),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                             ),
                             validator: (val) {
@@ -1518,26 +1609,30 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.03),
+                          color: NgamSurfaceTokens.subCardBg(isDark),
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                          border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                         ),
                         child: Column(
                           children: [
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Expanded(
+                                Expanded(
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         'Had Siling Diskaun (Max Cap)',
-                                        style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                                        style: TextStyle(
+                                          color: NgamSurfaceTokens.textPrimary(isDark),
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                       ),
                                       Text(
                                         'Cth: 10% diskaun tetapi dihadkan maks RM 15.00',
-                                        style: TextStyle(color: Colors.white54, fontSize: 11),
+                                        style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                                       ),
                                     ],
                                   ),
@@ -1554,14 +1649,14 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                               TextFormField(
                                 controller: _maxCapCtrl,
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                style: const TextStyle(color: Colors.white, fontSize: 13),
+                                style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                                 decoration: InputDecoration(
                                   labelText: 'Had Diskaun Maksimum (RM)',
-                                  labelStyle: const TextStyle(color: Colors.white54, fontSize: 11),
+                                  labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
                                   prefixText: 'RM ',
                                   prefixStyle: const TextStyle(color: Color(0xFF42A5F5)),
                                   filled: true,
-                                  fillColor: Colors.white.withValues(alpha: 0.04),
+                                  fillColor: NgamSurfaceTokens.cardBg(isDark),
                                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
                                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                                 ),
@@ -1575,33 +1670,37 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                     const SizedBox(height: 22),
 
                     // SECTION 3: HAD PENGGUNAAN & KUOTA
-                    _buildSectionHeader('3. Had Penebusan & Kuota', HugeIcons.strokeRoundedFilterHorizontal),
+                    _buildSectionHeader('3. Had Penebusan & Kuota', HugeIcons.strokeRoundedFilterHorizontal, isDark),
                     const SizedBox(height: 12),
 
                     // Total Quota limit
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.03),
+                        color: NgamSurfaceTokens.subCardBg(isDark),
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                       ),
                       child: Column(
                         children: [
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Expanded(
+                              Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
                                       'Hadkan Jumlah Kuota Keseluruhan',
-                                      style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                                      style: TextStyle(
+                                        color: NgamSurfaceTokens.textPrimary(isDark),
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                     Text(
                                       'Bila kuota habis, baucar ditutup secara automatik',
-                                      style: TextStyle(color: Colors.white54, fontSize: 11),
+                                      style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                                     ),
                                   ],
                                 ),
@@ -1618,13 +1717,13 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                             TextFormField(
                               controller: _totalQuotaCtrl,
                               keyboardType: TextInputType.number,
-                              style: const TextStyle(color: Colors.white, fontSize: 13),
+                              style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                               decoration: InputDecoration(
                                 labelText: 'Jumlah Kuota Penebusan (cth: 100 unit)',
-                                labelStyle: const TextStyle(color: Colors.white54, fontSize: 11),
+                                labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
                                 suffixText: 'unit',
                                 filled: true,
-                                fillColor: Colors.white.withValues(alpha: 0.04),
+                                fillColor: NgamSurfaceTokens.cardBg(isDark),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                               ),
@@ -1640,13 +1739,13 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                     TextFormField(
                       controller: _limitPerUserCtrl,
                       keyboardType: TextInputType.number,
-                      style: const TextStyle(color: Colors.white, fontSize: 14),
+                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
                       decoration: InputDecoration(
                         labelText: 'Had Penebusan Setiap Pelanggan (cth: 1 kali guna)',
-                        labelStyle: const TextStyle(color: Colors.white54, fontSize: 12),
+                        labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                         suffixText: 'kali / pelanggan',
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.05),
+                        fillColor: NgamSurfaceTokens.subCardBg(isDark),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                       ),
                       validator: (val) {
@@ -1659,7 +1758,7 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                     const SizedBox(height: 22),
 
                     // SECTION 4: TEMPOH SAH
-                    _buildSectionHeader('4. Tempoh Sah Kempen', HugeIcons.strokeRoundedCalendar03),
+                    _buildSectionHeader('4. Tempoh Sah Kempen', HugeIcons.strokeRoundedCalendar03, isDark),
                     const SizedBox(height: 12),
 
                     Row(
@@ -1670,18 +1769,22 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.05),
+                                color: NgamSurfaceTokens.subCardBg(isDark),
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                                border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text('Tarikh Mula', style: TextStyle(color: Colors.white54, fontSize: 11)),
+                                  Text('Tarikh Mula', style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11)),
                                   const SizedBox(height: 4),
                                   Text(
                                     DateFormat('d MMM yyyy').format(_startDate),
-                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                                    style: TextStyle(
+                                      color: NgamSurfaceTokens.textPrimary(isDark),
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -1695,21 +1798,25 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                               decoration: BoxDecoration(
-                                color: _hasExpiry ? Colors.white.withValues(alpha: 0.05) : Colors.white.withValues(alpha: 0.02),
+                                color: _hasExpiry
+                                    ? NgamSurfaceTokens.subCardBg(isDark)
+                                    : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.03, lightAlpha: 0.03),
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                                border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text('Tarikh Luput', style: TextStyle(color: Colors.white54, fontSize: 11)),
+                                  Text('Tarikh Luput', style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11)),
                                   const SizedBox(height: 4),
                                   Text(
                                     _hasExpiry && _endDate != null
                                         ? DateFormat('d MMM yyyy').format(_endDate!)
                                         : 'Tiada Luput',
                                     style: TextStyle(
-                                      color: _hasExpiry ? Colors.white : Colors.white38,
+                                      color: _hasExpiry
+                                          ? NgamSurfaceTokens.textPrimary(isDark)
+                                          : NgamSurfaceTokens.textMuted(isDark),
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13,
                                     ),
@@ -1727,9 +1834,9 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
+                        Text(
                           'Tetapkan Tarikh Luput Kempen',
-                          style: TextStyle(color: Colors.white70, fontSize: 12),
+                          style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                         ),
                         Switch(
                           value: _hasExpiry,
@@ -1749,15 +1856,15 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                     const SizedBox(height: 22),
 
                     // SECTION 5: KELAYAKAN SASARAN
-                    _buildSectionHeader('5. Kelayakan Sasaran Pelanggan', HugeIcons.strokeRoundedUserGroup),
+                    _buildSectionHeader('5. Kelayakan Sasaran Pelanggan', HugeIcons.strokeRoundedUserGroup, isDark),
                     const SizedBox(height: 10),
 
                     Wrap(
                       spacing: 8,
                       children: [
-                        _buildChoiceChip('Semua Pelanggan', 'all'),
-                        _buildChoiceChip('Pelanggan Baru', 'new_customers'),
-                        _buildChoiceChip('Ahli Sahaja', 'members_only'),
+                        _buildChoiceChip('Semua Pelanggan', 'all', isDark),
+                        _buildChoiceChip('Pelanggan Baru', 'new_customers', isDark),
+                        _buildChoiceChip('Ahli Sahaja', 'members_only', isDark),
                       ],
                     ),
 
@@ -1767,9 +1874,13 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
+                        Text(
                           'Aktifkan Baucar Serta-Merta',
-                          style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         Switch(
                           value: _isActive,
@@ -1815,15 +1926,15 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
     );
   }
 
-  Widget _buildSectionHeader(String title, List<List<dynamic>> icon) {
+  Widget _buildSectionHeader(String title, List<List<dynamic>> icon, bool isDark) {
     return Row(
       children: [
         HugeIcon(icon: icon, size: 16, color: const Color(0xFF42A5F5)),
         const SizedBox(width: 8),
         Text(
           title,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: NgamSurfaceTokens.textPrimary(isDark),
             fontSize: 14,
             fontWeight: FontWeight.bold,
             letterSpacing: 0.2,
@@ -1833,18 +1944,20 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
     );
   }
 
-  Widget _buildChoiceChip(String label, String value) {
+  Widget _buildChoiceChip(String label, String value, bool isDark) {
     final isSelected = _customerEligibility == value;
     return ChoiceChip(
       label: Text(label),
       selected: isSelected,
-      selectedColor: const Color(0xFF42A5F5).withValues(alpha: 0.25),
-      backgroundColor: Colors.white.withValues(alpha: 0.04),
+      selectedColor: const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.25 : 0.14),
+      backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
       side: BorderSide(
-        color: isSelected ? const Color(0xFF42A5F5) : Colors.white.withValues(alpha: 0.08),
+        color: isSelected ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark),
       ),
       labelStyle: TextStyle(
-        color: isSelected ? Colors.white : Colors.white70,
+        color: isSelected
+            ? (isDark ? Colors.white : const Color(0xFF1D4ED8))
+            : NgamSurfaceTokens.textSecondary(isDark),
         fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
         fontSize: 12,
       ),
@@ -1854,8 +1967,9 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
     );
   }
 
-  Widget _buildTypeChip(String type, String label, dynamic icon, Color color) {
+  Widget _buildTypeChip(String type, String label, dynamic icon, Color color, bool isDark) {
     final isSel = _discountType == type;
+    final displayColor = NgamSurfaceTokens.readableAccent(color, isDark);
     return GestureDetector(
       onTap: () {
         setState(() {
@@ -1870,22 +1984,26 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         decoration: BoxDecoration(
-          color: isSel ? color.withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.04),
+          color: isSel
+              ? displayColor.withValues(alpha: isDark ? 0.2 : 0.12)
+              : NgamSurfaceTokens.subCardBg(isDark),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSel ? color : Colors.white.withValues(alpha: 0.08),
+            color: isSel ? displayColor : NgamSurfaceTokens.border(isDark),
             width: isSel ? 1.5 : 1,
           ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            HugeIcon(icon: icon, size: 15, color: isSel ? color : Colors.white60),
+            HugeIcon(icon: icon, size: 15, color: isSel ? displayColor : NgamSurfaceTokens.iconMuted(isDark)),
             const SizedBox(width: 6),
             Text(
               label,
               style: TextStyle(
-                color: isSel ? Colors.white : Colors.white70,
+                color: isSel
+                    ? (isDark ? Colors.white : displayColor)
+                    : NgamSurfaceTokens.textSecondary(isDark),
                 fontWeight: isSel ? FontWeight.bold : FontWeight.w500,
                 fontSize: 12,
               ),
@@ -1896,12 +2014,13 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
     );
   }
 
-  Widget _buildLivePreviewCard() {
+  Widget _buildLivePreviewCard(bool isDark) {
     final code = _codeCtrl.text.trim().isEmpty ? 'CONTOH20' : _codeCtrl.text.trim().toUpperCase();
     final title = _titleCtrl.text.trim().isEmpty ? 'Baucar Diskaun Hebat' : _titleCtrl.text.trim();
     final discountVal = double.tryParse(_discountValCtrl.text.trim()) ?? 10.0;
     final minSpend = double.tryParse(_minSpendCtrl.text.trim()) ?? 0.0;
     final maxCap = double.tryParse(_maxCapCtrl.text.trim());
+    final greenAccent = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
 
     String discountText;
     String badgeText;
@@ -1930,28 +2049,38 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
     } else if (_discountType == 'points_multiplier') {
       discountText = '${discountVal.toInt()}x Poin Ganjaran Ahli';
       badgeText = '${discountVal.toInt()}X POIN';
-      badgeColor = Colors.amber;
+      badgeColor = const Color(0xFFFBBF24);
     } else {
       discountText = 'RM ${discountVal.toStringAsFixed(2)} OFF';
       badgeText = 'PROMO';
       badgeColor = const Color(0xFF42A5F5);
     }
 
+    final displayBadgeColor = NgamSurfaceTokens.readableAccent(badgeColor, isDark);
     final minSpendText = minSpend > 0 ? 'Min. Belanja RM ${minSpend.toStringAsFixed(2)}' : 'Tanpa Belanja Min.';
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF141722),
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: badgeColor.withValues(alpha: 0.35)),
+        border: Border.all(color: displayBadgeColor.withValues(alpha: 0.35)),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              HugeIcon(icon: HugeIcons.strokeRoundedView, size: 14, color: badgeColor),
+              HugeIcon(icon: HugeIcons.strokeRoundedView, size: 14, color: displayBadgeColor),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -1959,7 +2088,7 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: badgeColor,
+                    color: displayBadgeColor,
                     fontSize: 10,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 0.8,
@@ -1972,22 +2101,22 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.04),
+              color: NgamSurfaceTokens.subCardBg(isDark),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              border: Border.all(color: NgamSurfaceTokens.border(isDark)),
             ),
             child: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   decoration: BoxDecoration(
-                    color: badgeColor.withValues(alpha: 0.15),
+                    color: displayBadgeColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     badgeText,
                     style: TextStyle(
-                      color: badgeColor,
+                      color: displayBadgeColor,
                       fontWeight: FontWeight.w900,
                       fontSize: badgeText.length > 4 ? 12 : 16,
                     ),
@@ -2000,8 +2129,8 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                     children: [
                       Text(
                         code,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textPrimary(isDark),
                           fontWeight: FontWeight.w900,
                           fontSize: 13,
                           letterSpacing: 1.0,
@@ -2011,12 +2140,12 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white70, fontSize: 12),
+                        style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         '$discountText · $minSpendText',
-                        style: const TextStyle(color: Color(0xFF44CF6C), fontSize: 11, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: greenAccent, fontSize: 11, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),

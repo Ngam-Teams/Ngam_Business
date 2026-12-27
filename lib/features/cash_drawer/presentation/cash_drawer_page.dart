@@ -15,6 +15,7 @@ import '../../settings/data/business_service.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
 import '../../../widgets/glass_pill_tab_bar.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 
 // ============================================================
 // CashDrawerPage — Shift Management, Petty Cash & Z-Report
@@ -434,6 +435,8 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
       context: context,
       isScrollControlled: true,
       builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        final greenAccent = isDark ? const Color(0xFF10B981) : const Color(0xFF059669);
         return StatefulBuilder(
           builder: (modalCtx, setModalState) {
             return Container(
@@ -443,10 +446,10 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                 top: 20,
                 bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
               ),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: Colors.transparent,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-                border: Border(top: BorderSide(color: Color(0x22FFFFFF))),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                border: Border(top: BorderSide(color: NgamSurfaceTokens.border(isDark))),
               ),
               child: SingleChildScrollView(
                 child: Column(
@@ -457,7 +460,10 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                       child: Container(
                         width: 44,
                         height: 4,
-                        decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)),
+                        decoration: BoxDecoration(
+                          color: NgamSurfaceTokens.handleColor(isDark),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 18),
@@ -469,9 +475,9 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                             color: const Color(0xFF10B981).withValues(alpha: 0.16),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const HugeIcon(
+                          child: HugeIcon(
                             icon: HugeIcons.strokeRoundedStore01,
-                            color: Color(0xFF10B981),
+                            color: greenAccent,
                             size: 22,
                           ),
                         ),
@@ -482,11 +488,18 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                             children: [
                               Text(
                                 'cash_drawer.open_shift_modal_title'.tr(),
-                                style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textPrimary(isDark),
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                               Text(
                                 '$todayLabel • $previewRef',
-                                style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12),
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textSecondary(isDark),
+                                  fontSize: 12,
+                                ),
                               ),
                             ],
                           ),
@@ -507,19 +520,19 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                             decoration: BoxDecoration(
                               color: selected
-                                  ? const Color(0xFF10B981).withValues(alpha: 0.22)
-                                  : const Color(0xFF0C0C0C),
+                                  ? const Color(0xFF10B981).withValues(alpha: isDark ? 0.22 : 0.14)
+                                  : NgamSurfaceTokens.subCardBg(isDark),
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
                                 color: selected
-                                    ? const Color(0xFF10B981)
-                                    : Colors.white12,
+                                    ? greenAccent
+                                    : NgamSurfaceTokens.border(isDark),
                               ),
                             ),
                             child: Text(
                               preset,
                               style: TextStyle(
-                                color: selected ? const Color(0xFF10B981) : Colors.white70,
+                                color: selected ? greenAccent : NgamSurfaceTokens.textSecondary(isDark),
                                 fontSize: 12,
                                 fontWeight: selected ? FontWeight.bold : FontWeight.w500,
                               ),
@@ -533,25 +546,29 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                     TextField(
                       controller: nameCtrl,
                       onChanged: (_) => setModalState(() {}),
-                      style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                       decoration: InputDecoration(
                         labelText: 'cash_drawer.shift_name_label'.tr(),
                         hintText: 'cash_drawer.shift_name_hint'.tr(),
-                        hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.35), fontSize: 13),
-                        labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13),
+                        hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13),
+                        labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
                         filled: true,
-                        fillColor: const Color(0xFF0C0C0C),
+                        fillColor: NgamSurfaceTokens.subCardBg(isDark),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: Colors.white12),
+                          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: Colors.white12),
+                          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: Color(0xFF10B981)),
+                          borderSide: BorderSide(color: greenAccent),
                         ),
                       ),
                     ),
@@ -560,25 +577,29 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                     TextField(
                       controller: floatCtrl,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
                       decoration: InputDecoration(
                         prefixText: 'RM ',
-                        prefixStyle: const TextStyle(color: Color(0xFF10B981), fontWeight: FontWeight.bold, fontSize: 18),
+                        prefixStyle: TextStyle(color: greenAccent, fontWeight: FontWeight.bold, fontSize: 18),
                         labelText: 'cash_drawer.opening_float_label'.tr(),
-                        labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13),
+                        labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
                         filled: true,
-                        fillColor: const Color(0xFF0C0C0C),
+                        fillColor: NgamSurfaceTokens.subCardBg(isDark),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: Colors.white12),
+                          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: Colors.white12),
+                          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: Color(0xFF10B981)),
+                          borderSide: BorderSide(color: greenAccent),
                         ),
                       ),
                     ),
@@ -676,6 +697,8 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
       context: context,
       isScrollControlled: true,
       builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        final greenAccent = isDark ? const Color(0xFF10B981) : const Color(0xFF059669);
         return StatefulBuilder(
           builder: (ctx, setModalState) {
             return Container(
@@ -685,10 +708,10 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                 top: 20,
                 bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
               ),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: Colors.transparent,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-                border: Border(top: BorderSide(color: Color(0x22FFFFFF))),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                border: Border(top: BorderSide(color: NgamSurfaceTokens.border(isDark))),
               ),
               child: SingleChildScrollView(
                 child: Column(
@@ -699,18 +722,25 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                       child: Container(
                         width: 44,
                         height: 4,
-                        decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)),
+                        decoration: BoxDecoration(
+                          color: NgamSurfaceTokens.handleColor(isDark),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 18),
-                    const Text(
+                    Text(
                       'Rekod Aliran Tunai Laci',
-                      style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       'Catat perbelanjaan wang runcit atau tambah float manual.',
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12.5),
+                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12.5),
                     ),
                     const SizedBox(height: 18),
 
@@ -722,16 +752,26 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                               decoration: BoxDecoration(
-                                color: type == 'out' ? Colors.redAccent.withValues(alpha: 0.2) : const Color(0xFF1B1B2C),
+                                color: type == 'out'
+                                    ? Colors.redAccent.withValues(alpha: isDark ? 0.2 : 0.14)
+                                    : NgamSurfaceTokens.subCardBg(isDark),
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: type == 'out' ? Colors.redAccent : Colors.white10),
+                                border: Border.all(
+                                  color: type == 'out' ? Colors.redAccent : NgamSurfaceTokens.border(isDark),
+                                ),
                               ),
-                              child: const Center(
+                              child: Center(
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
                                     'Tunai Keluar',
-                                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                                    style: TextStyle(
+                                      color: type == 'out'
+                                          ? (isDark ? Colors.white : Colors.red.shade700)
+                                          : NgamSurfaceTokens.textSecondary(isDark),
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -745,16 +785,26 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                               decoration: BoxDecoration(
-                                color: type == 'in' ? const Color(0xFF10B981).withValues(alpha: 0.2) : const Color(0xFF1B1B2C),
+                                color: type == 'in'
+                                    ? const Color(0xFF10B981).withValues(alpha: isDark ? 0.2 : 0.14)
+                                    : NgamSurfaceTokens.subCardBg(isDark),
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: type == 'in' ? const Color(0xFF10B981) : Colors.white10),
+                                border: Border.all(
+                                  color: type == 'in' ? greenAccent : NgamSurfaceTokens.border(isDark),
+                                ),
                               ),
-                              child: const Center(
+                              child: Center(
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
                                     'Tunai Masuk (Float)',
-                                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                                    style: TextStyle(
+                                      color: type == 'in'
+                                          ? (isDark ? Colors.white : greenAccent)
+                                          : NgamSurfaceTokens.textSecondary(isDark),
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -767,14 +817,20 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
 
                     TextField(
                       controller: reasonCtrl,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
                       decoration: InputDecoration(
                         labelText: 'Sebab / Butiran Item',
-                        labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
+                        labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
                         filled: true,
-                        fillColor: const Color(0xFF0C0C0C),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.white12)),
-                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.white12)),
+                        fillColor: NgamSurfaceTokens.subCardBg(isDark),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -782,16 +838,26 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                     TextField(
                       controller: amtCtrl,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                       decoration: InputDecoration(
                         prefixText: 'RM ',
                         prefixStyle: const TextStyle(color: Color(0xFF42A5F5), fontWeight: FontWeight.bold),
                         labelText: 'Jumlah (RM)',
-                        labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
+                        labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
                         filled: true,
-                        fillColor: const Color(0xFF0C0C0C),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.white12)),
-                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.white12)),
+                        fillColor: NgamSurfaceTokens.subCardBg(isDark),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 22),
@@ -877,6 +943,9 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
       context: context,
       isScrollControlled: true,
       builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        final greenAccent = isDark ? const Color(0xFF10B981) : const Color(0xFF059669);
+        final blueAccent = isDark ? const Color(0xFF42A5F5) : const Color(0xFF1565C0);
         return StatefulBuilder(
           builder: (modalCtx, setModalState) {
             final coins = double.tryParse(coinsCtrl.text.trim()) ?? 0.0;
@@ -897,13 +966,14 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                       width: 64,
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1E1E34),
+                        color: NgamSurfaceTokens.subCardBg(isDark),
                         borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                       ),
                       child: Text(
                         label,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: Color(0xFF42A5F5), fontWeight: FontWeight.bold, fontSize: 12.5),
+                        style: TextStyle(color: blueAccent, fontWeight: FontWeight.bold, fontSize: 12.5),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -915,13 +985,23 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                         height: 30,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: count > 0 ? 0.08 : 0.03),
-                          border: Border.all(color: Colors.white.withValues(alpha: count > 0 ? 0.2 : 0.08)),
+                          color: NgamSurfaceTokens.subtleFill(
+                            isDark,
+                            darkAlpha: count > 0 ? 0.08 : 0.03,
+                            lightAlpha: count > 0 ? 0.07 : 0.03,
+                          ),
+                          border: Border.all(
+                            color: count > 0
+                                ? NgamSurfaceTokens.borderStrong(isDark)
+                                : NgamSurfaceTokens.border(isDark),
+                          ),
                         ),
                         child: Text(
                           '−',
                           style: TextStyle(
-                            color: count > 0 ? Colors.white : Colors.white24,
+                            color: count > 0
+                                ? NgamSurfaceTokens.textPrimary(isDark)
+                                : NgamSurfaceTokens.textMuted(isDark),
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                             height: 1.0,
@@ -934,7 +1014,11 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                       child: Text(
                         '$count',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textPrimary(isDark),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                        ),
                       ),
                     ),
                     InkWell(
@@ -948,9 +1032,9 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                           color: const Color(0xFF42A5F5).withValues(alpha: 0.16),
                           border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.45)),
                         ),
-                        child: const HugeIcon(
+                        child: HugeIcon(
                           icon: HugeIcons.strokeRoundedAdd01,
-                          color: Color(0xFF42A5F5),
+                          color: blueAccent,
                           size: 16,
                         ),
                       ),
@@ -961,7 +1045,11 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                         'RM ${(count * value).toStringAsFixed(2)}',
                         textAlign: TextAlign.end,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w600, fontSize: 13),
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textSecondary(isDark),
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
                   ],
@@ -982,26 +1070,37 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Center(
-                      child: Container(width: 44, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+                      child: Container(
+                        width: 44,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: NgamSurfaceTokens.handleColor(isDark),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 16),
                     Row(
                       children: [
-                        const HugeIcon(icon: HugeIcons.strokeRoundedCoinsSwap, color: Color(0xFF10B981), size: 22),
+                        HugeIcon(icon: HugeIcons.strokeRoundedCoinsSwap, color: greenAccent, size: 22),
                         const SizedBox(width: 10),
-                        const Expanded(
+                        Expanded(
                           child: Text(
                             'Kiraan Wang Kertas & Syiling',
-                            style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textPrimary(isDark),
+                              fontSize: 17,
+                              fontWeight: FontWeight.bold,
+                            ),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 4),
-                    const Text(
+                    Text(
                       'Kira kepingan wang tunai fizikal dalam laci untuk mengelakkan ralat manual.',
-                      style: TextStyle(color: Colors.white54, fontSize: 12),
+                      style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                     ),
                     const SizedBox(height: 14),
                     buildDenomRow('RM 100', 100, c100, (v) => c100 = v),
@@ -1013,10 +1112,14 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
                             'Jumlah Syiling (RM)',
-                            style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600),
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textSecondary(isDark),
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                         SizedBox(
@@ -1025,32 +1128,50 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                             controller: coinsCtrl,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
                             textAlign: TextAlign.end,
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textPrimary(isDark),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
                             onChanged: (_) => setModalState(() {}),
                             decoration: InputDecoration(
                               prefixText: 'RM ',
-                              prefixStyle: const TextStyle(color: Color(0xFF42A5F5), fontSize: 12, fontWeight: FontWeight.bold),
+                              prefixStyle: TextStyle(color: blueAccent, fontSize: 12, fontWeight: FontWeight.bold),
                               filled: true,
-                              fillColor: const Color(0xFF0C0C0C),
+                              fillColor: NgamSurfaceTokens.subCardBg(isDark),
                               isDense: true,
                               contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Colors.white12)),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                              ),
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const Divider(color: Colors.white12, height: 22),
+                    Divider(color: NgamSurfaceTokens.divider(isDark), height: 22),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Flexible(
-                          child: Text('Jumlah Nilai Tunai:', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+                        Flexible(
+                          child: Text(
+                            'Jumlah Nilai Tunai:',
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textPrimary(isDark),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                            ),
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Text(
                           'RM ${total.toStringAsFixed(2)}',
-                          style: const TextStyle(color: Color(0xFF10B981), fontWeight: FontWeight.w900, fontSize: 20),
+                          style: TextStyle(color: greenAccent, fontWeight: FontWeight.w900, fontSize: 20),
                         ),
                       ],
                     ),
@@ -1297,32 +1418,48 @@ Status: Syif Ditutup & Disahkan ke Cloud
       context: context,
       isScrollControlled: true,
       builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        final greenReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
+        final emeraldReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF10B981), isDark);
+        final waReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF25D366), isDark);
+
         return Container(
           padding: EdgeInsets.fromLTRB(22, 20, 22, MediaQuery.of(ctx).viewPadding.bottom + 24),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: Colors.transparent,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-            border: Border(top: BorderSide(color: Color(0x22FFFFFF))),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            border: Border(top: BorderSide(color: NgamSurfaceTokens.border(isDark))),
           ),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Center(
-                  child: Container(width: 44, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+                  child: Container(
+                    width: 44,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: NgamSurfaceTokens.handleColor(isDark),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 18),
-                const HugeIcon(icon: HugeIcons.strokeRoundedInvoice02, color: Color(0xFF44CF6C), size: 34),
+                HugeIcon(icon: HugeIcons.strokeRoundedInvoice02, color: greenReadable, size: 34),
                 const SizedBox(height: 10),
-                const Text(
+                Text(
                   'Tutup Syif & Audit Z-Report',
-                  style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
+                    fontSize: 19,
+                    fontWeight: FontWeight.bold,
+                  ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '$activeName ($activeRef) • $_cashierName',
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12.5),
+                  style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12.5),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 18),
@@ -1330,34 +1467,35 @@ Status: Syif Ditutup & Disahkan ke Cloud
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0C0C0C),
+                    color: NgamSurfaceTokens.subCardBg(isDark),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.white12),
+                    border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                   ),
                   child: Column(
                     children: [
-                      _buildZRow('Baki Awal Float', 'RM ${_openingFloat.toStringAsFixed(2)}'),
-                      _buildZRow('Jualan Tunai', 'RM ${_cashSales.toStringAsFixed(2)}'),
+                      _buildZRow('Baki Awal Float', 'RM ${_openingFloat.toStringAsFixed(2)}', isDark: isDark),
+                      _buildZRow('Jualan Tunai', 'RM ${_cashSales.toStringAsFixed(2)}', isDark: isDark),
                       if (_totalPettyCashIn > 0)
-                        _buildZRow('Wang Runcit Masuk', '+ RM ${_totalPettyCashIn.toStringAsFixed(2)}', color: const Color(0xFF10B981)),
+                        _buildZRow('Wang Runcit Masuk', '+ RM ${_totalPettyCashIn.toStringAsFixed(2)}', color: emeraldReadable, isDark: isDark),
                       if (_totalPettyCashOut > 0)
-                        _buildZRow('Wang Runcit Keluar', '- RM ${_totalPettyCashOut.toStringAsFixed(2)}', color: Colors.redAccent),
-                      const Divider(color: Colors.white12),
-                      _buildZRow('Jangkaan Tunai Laci', 'RM ${_expectedCashInDrawer.toStringAsFixed(2)}', isBold: true),
-                      _buildZRow('Kiraan Tunai Sebenar', 'RM ${(double.tryParse(_countedCashCtrl.text.trim()) ?? 0).toStringAsFixed(2)}', isBold: true),
+                        _buildZRow('Wang Runcit Keluar', '- RM ${_totalPettyCashOut.toStringAsFixed(2)}', color: Colors.redAccent, isDark: isDark),
+                      Divider(color: NgamSurfaceTokens.divider(isDark)),
+                      _buildZRow('Jangkaan Tunai Laci', 'RM ${_expectedCashInDrawer.toStringAsFixed(2)}', isBold: true, isDark: isDark),
+                      _buildZRow('Kiraan Tunai Sebenar', 'RM ${(double.tryParse(_countedCashCtrl.text.trim()) ?? 0).toStringAsFixed(2)}', isBold: true, isDark: isDark),
                       _buildZRow(
                         'Selisih Tunai',
                         isBalanced
                             ? 'cash_drawer.status_exact'.tr()
                             : '${_cashDiscrepancy > 0 ? "+" : "-"}RM ${_cashDiscrepancy.abs().toStringAsFixed(2)} (${_cashDiscrepancy > 0 ? 'cash_drawer.status_surplus'.tr() : 'cash_drawer.status_shortage'.tr()})',
-                        color: isBalanced ? const Color(0xFF10B981) : (_cashDiscrepancy > 0 ? const Color(0xFF42A5F5) : Colors.redAccent),
+                        color: isBalanced ? emeraldReadable : (_cashDiscrepancy > 0 ? const Color(0xFF42A5F5) : Colors.redAccent),
                         isBold: true,
+                        isDark: isDark,
                       ),
-                      const Divider(color: Colors.white12),
-                      _buildZRow('DuitNow / E-Wallet', 'RM ${_qrSales.toStringAsFixed(2)}'),
-                      _buildZRow('Kad Kredit / Debit', 'RM ${_cardSales.toStringAsFixed(2)}'),
-                      const Divider(color: Colors.white12),
-                      _buildZRow('JUMLAH HASIL SYIF', 'RM ${_totalShiftRevenue.toStringAsFixed(2)}', color: const Color(0xFF44CF6C), isBold: true, fontSize: 14.5),
+                      Divider(color: NgamSurfaceTokens.divider(isDark)),
+                      _buildZRow('DuitNow / E-Wallet', 'RM ${_qrSales.toStringAsFixed(2)}', isDark: isDark),
+                      _buildZRow('Kad Kredit / Debit', 'RM ${_cardSales.toStringAsFixed(2)}', isDark: isDark),
+                      Divider(color: NgamSurfaceTokens.divider(isDark)),
+                      _buildZRow('JUMLAH HASIL SYIF', 'RM ${_totalShiftRevenue.toStringAsFixed(2)}', color: greenReadable, isBold: true, fontSize: 14.5, isDark: isDark),
                     ],
                   ),
                 ),
@@ -1368,12 +1506,12 @@ Status: Syif Ditutup & Disahkan ke Cloud
                     Expanded(
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: const BorderSide(color: Colors.white24),
+                          foregroundColor: NgamSurfaceTokens.textPrimary(isDark),
+                          side: BorderSide(color: NgamSurfaceTokens.borderStrong(isDark)),
                           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                         ),
                         onPressed: () => _downloadZReportReceipt(),
-                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedPrinter, color: Colors.white, size: 16),
+                        icon: HugeIcon(icon: HugeIcons.strokeRoundedPrinter, color: NgamSurfaceTokens.textPrimary(isDark), size: 16),
                         label: FittedBox(fit: BoxFit.scaleDown, child: Text('cash_drawer.download_report'.tr(), style: const TextStyle(fontSize: 12))),
                       ),
                     ),
@@ -1381,12 +1519,12 @@ Status: Syif Ditutup & Disahkan ke Cloud
                     Expanded(
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF25D366),
-                          side: const BorderSide(color: Color(0xFF25D366)),
+                          foregroundColor: waReadable,
+                          side: BorderSide(color: waReadable),
                           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                         ),
                         onPressed: () => _shareZReportWhatsApp(),
-                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedMessage01, color: Color(0xFF25D366), size: 16),
+                        icon: HugeIcon(icon: HugeIcons.strokeRoundedMessage01, color: waReadable, size: 16),
                         label: FittedBox(fit: BoxFit.scaleDown, child: Text('cash_drawer.share_whatsapp'.tr(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold))),
                       ),
                     ),
@@ -1490,7 +1628,14 @@ Status: Syif Ditutup & Disahkan ke Cloud
     );
   }
 
-  Widget _buildZRow(String label, String value, {bool isBold = false, Color? color, double fontSize = 13}) {
+  Widget _buildZRow(
+    String label,
+    String value, {
+    bool isBold = false,
+    Color? color,
+    double fontSize = 13,
+    bool isDark = true,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -1499,7 +1644,11 @@ Status: Syif Ditutup & Disahkan ke Cloud
           Expanded(
             child: Text(
               label,
-              style: TextStyle(color: Colors.white70, fontSize: fontSize, fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+              style: TextStyle(
+                color: NgamSurfaceTokens.textSecondary(isDark),
+                fontSize: fontSize,
+                fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+              ),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -1508,7 +1657,11 @@ Status: Syif Ditutup & Disahkan ke Cloud
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: TextStyle(color: color ?? Colors.white, fontSize: fontSize, fontWeight: isBold ? FontWeight.bold : FontWeight.w600),
+              style: TextStyle(
+                color: color ?? NgamSurfaceTokens.textPrimary(isDark),
+                fontSize: fontSize,
+                fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -1525,6 +1678,9 @@ Status: Syif Ditutup & Disahkan ke Cloud
       context: context,
       isScrollControlled: true,
       builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        final amberReadable = NgamSurfaceTokens.readableAccent(const Color(0xFFF9C80E), isDark);
+        final greenReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
         return FutureBuilder<List<OrderModel>>(
           future: OrdersService().fetchOrders(),
           builder: (context, snapshot) {
@@ -1555,9 +1711,9 @@ Status: Syif Ditutup & Disahkan ke Cloud
                           color: const Color(0xFFF9C80E).withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const HugeIcon(
+                        child: HugeIcon(
                           icon: HugeIcons.strokeRoundedDownload04,
-                          color: Color(0xFFF9C80E),
+                          color: amberReadable,
                           size: 22,
                         ),
                       ),
@@ -1566,13 +1722,17 @@ Status: Syif Ditutup & Disahkan ke Cloud
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Ringkasan Jualan Harian (Z-Reading)',
-                              style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                              style: TextStyle(
+                                color: NgamSurfaceTokens.textPrimary(isDark),
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                             Text(
                               '$storeName • $dateStr',
-                              style: const TextStyle(color: Colors.white54, fontSize: 12),
+                              style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                             ),
                           ],
                         ),
@@ -1583,33 +1743,33 @@ Status: Syif Ditutup & Disahkan ke Cloud
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0C0C0C).withValues(alpha: 0.40),
+                      color: NgamSurfaceTokens.subCardBg(isDark),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
+                      border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                     ),
                     child: Column(
                       children: [
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('Jumlah Jualan Hari Ini', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                            Text(fmt.format(totalRev), style: const TextStyle(color: Color(0xFF44CF6C), fontSize: 18, fontWeight: FontWeight.bold)),
+                            Text('Jumlah Jualan Hari Ini', style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13)),
+                            Text(fmt.format(totalRev), style: TextStyle(color: greenReadable, fontSize: 18, fontWeight: FontWeight.bold)),
                           ],
                         ),
-                        const Divider(height: 20, color: Colors.white12),
+                        Divider(height: 20, color: NgamSurfaceTokens.divider(isDark)),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('Jumlah Pesanan', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                            Text('${todayOrders.length} Pesanan', style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
+                            Text('Jumlah Pesanan', style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13)),
+                            Text('${todayOrders.length} Pesanan', style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14, fontWeight: FontWeight.w600)),
                           ],
                         ),
                         const SizedBox(height: 8),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('Selesai / Menunggu', style: TextStyle(color: Colors.white54, fontSize: 12)),
-                            Text('$completedCount Selesai • $pendingCount Menunggu', style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                            Text('Selesai / Menunggu', style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12)),
+                            Text('$completedCount Selesai • $pendingCount Menunggu', style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12)),
                           ],
                         ),
                       ],
@@ -1621,8 +1781,8 @@ Status: Syif Ditutup & Disahkan ke Cloud
                       Expanded(
                         child: OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            side: BorderSide(color: Colors.white.withValues(alpha: 0.20)),
+                            foregroundColor: NgamSurfaceTokens.textPrimary(isDark),
+                            side: BorderSide(color: NgamSurfaceTokens.borderStrong(isDark)),
                             padding: const EdgeInsets.symmetric(vertical: 12),
                           ),
                           icon: const HugeIcon(icon: HugeIcons.strokeRoundedShare08, size: 18),
@@ -1696,10 +1856,15 @@ Menunggu: $pendingCount
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isBalanced = _cashDiscrepancy.abs() < 0.005;
+    final primaryText = NgamSurfaceTokens.textPrimary(isDark);
+    final secondaryText = NgamSurfaceTokens.textSecondary(isDark);
+    final mutedText = NgamSurfaceTokens.textMuted(isDark);
+    final emeraldReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF10B981), isDark);
 
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0C0C0C),
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       title: 'cash_drawer.title'.tr(),
       subtitle: 'cash_drawer.subtitle'.tr(),
       actionItems: [
@@ -1723,8 +1888,8 @@ Menunggu: $pendingCount
             await _loadShiftHistory();
           }
         },
-        color: const Color(0xFF10B981),
-        backgroundColor: const Color(0xFF1E1E1E),
+        color: emeraldReadable,
+        backgroundColor: NgamSurfaceTokens.cardBg(isDark),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(18, 68, 18, 32),
@@ -1751,20 +1916,21 @@ Menunggu: $pendingCount
               const SizedBox(height: 14),
 
               if (_selectedTab == 1) ...[
-                _buildHistoryTab(),
+                _buildHistoryTab(isDark),
               ] else ...[
                 // Shift Status Card (Open vs Closed)
-                _buildShiftStatusCard(),
+                _buildShiftStatusCard(isDark),
                 const SizedBox(height: 12),
 
                 if (!_isShiftOpen) ...[
-                  _buildClosedShiftPlaceholder(),
+                  _buildClosedShiftPlaceholder(isDark),
                 ] else ...[
                 // Revenue Metrics 2x2 Grid (Compact)
                 Row(
                   children: [
                     Expanded(
                       child: _buildMetricTile(
+                        isDark: isDark,
                         label: 'Tunai Dalam Laci',
                         value: 'RM ${_expectedCashInDrawer.toStringAsFixed(2)}',
                         color: const Color(0xFF44CF6C),
@@ -1774,6 +1940,7 @@ Menunggu: $pendingCount
                     const SizedBox(width: 8),
                     Expanded(
                       child: _buildMetricTile(
+                        isDark: isDark,
                         label: 'DuitNow / E-Wallet',
                         value: 'RM ${_qrSales.toStringAsFixed(2)}',
                         color: const Color(0xFF42A5F5),
@@ -1787,6 +1954,7 @@ Menunggu: $pendingCount
                   children: [
                     Expanded(
                       child: _buildMetricTile(
+                        isDark: isDark,
                         label: 'Terminal Kad',
                         value: 'RM ${_cardSales.toStringAsFixed(2)}',
                         color: const Color(0xFFAB47BC),
@@ -1796,6 +1964,7 @@ Menunggu: $pendingCount
                     const SizedBox(width: 8),
                     Expanded(
                       child: _buildMetricTile(
+                        isDark: isDark,
                         label: 'Jumlah Jualan Syif',
                         value: 'RM ${_totalShiftRevenue.toStringAsFixed(2)}',
                         color: const Color(0xFFF9C80E),
@@ -1807,30 +1976,26 @@ Menunggu: $pendingCount
                 const SizedBox(height: 18),
 
                 // Drawer Reconciliation Section (overflow-safe layout)
-                const Text(
+                Text(
                   'Kiraan Tunai & Penyesuaian Laci',
-                  style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: primaryText, fontSize: 15.5, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 10),
                 Container(
                   padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF1E1E1E),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-                  ),
+                  decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 18),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildSummaryLine('Baki Awal Float', 'RM ${_openingFloat.toStringAsFixed(2)}', muted: true),
+                      _buildSummaryLine('Baki Awal Float', 'RM ${_openingFloat.toStringAsFixed(2)}', muted: true, isDark: isDark),
                       const SizedBox(height: 6),
-                      _buildSummaryLine('Jualan Tunai Syif', 'RM ${_cashSales.toStringAsFixed(2)}', muted: true),
+                      _buildSummaryLine('Jualan Tunai Syif', 'RM ${_cashSales.toStringAsFixed(2)}', muted: true, isDark: isDark),
                       const SizedBox(height: 6),
-                      _buildSummaryLine('Jangkaan Tunai Laci', 'RM ${_expectedCashInDrawer.toStringAsFixed(2)}', isBold: true),
+                      _buildSummaryLine('Jangkaan Tunai Laci', 'RM ${_expectedCashInDrawer.toStringAsFixed(2)}', isBold: true, isDark: isDark),
                       const SizedBox(height: 14),
-                      const Text(
+                      Text(
                         'Kiraan Tunai Fizikal Sebenar:',
-                        style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600, fontSize: 12.5),
+                        style: TextStyle(color: secondaryText, fontWeight: FontWeight.w600, fontSize: 12.5),
                       ),
                       const SizedBox(height: 8),
                       Row(
@@ -1839,17 +2004,17 @@ Menunggu: $pendingCount
                             child: TextField(
                               controller: _countedCashCtrl,
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                              style: TextStyle(color: primaryText, fontWeight: FontWeight.bold, fontSize: 16),
                               onChanged: (_) => setState(() => _hasUserEditedCounted = true),
                               decoration: InputDecoration(
                                 prefixText: 'RM ',
                                 prefixStyle: const TextStyle(color: Color(0xFF42A5F5), fontWeight: FontWeight.bold, fontSize: 15),
                                 filled: true,
-                                fillColor: const Color(0xFF0C0C0C),
+                                fillColor: NgamSurfaceTokens.subCardBg(isDark),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                                 enabledBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
-                                  borderSide: const BorderSide(color: Colors.white12),
+                                  borderSide: BorderSide(color: NgamSurfaceTokens.borderStrong(isDark)),
                                 ),
                                 focusedBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
@@ -1866,18 +2031,18 @@ Menunggu: $pendingCount
                               height: 48,
                               padding: const EdgeInsets.symmetric(horizontal: 14),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF10B981).withValues(alpha: 0.16),
+                                color: emeraldReadable.withValues(alpha: isDark ? 0.16 : 0.12),
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
+                                border: Border.all(color: emeraldReadable.withValues(alpha: 0.4)),
                               ),
-                              child: const Row(
+                              child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  HugeIcon(icon: HugeIcons.strokeRoundedCoinsSwap, color: Color(0xFF10B981), size: 18),
-                                  SizedBox(width: 6),
+                                  HugeIcon(icon: HugeIcons.strokeRoundedCoinsSwap, color: emeraldReadable, size: 18),
+                                  const SizedBox(width: 6),
                                   Text(
                                     'Kira',
-                                    style: TextStyle(color: Color(0xFF10B981), fontWeight: FontWeight.bold, fontSize: 13),
+                                    style: TextStyle(color: emeraldReadable, fontWeight: FontWeight.bold, fontSize: 13),
                                   ),
                                 ],
                               ),
@@ -1885,12 +2050,12 @@ Menunggu: $pendingCount
                           ),
                         ],
                       ),
-                      const Divider(height: 24, color: Colors.white12),
+                      Divider(height: 24, color: NgamSurfaceTokens.divider(isDark)),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Flexible(
-                            child: Text('Selisih Audit', style: TextStyle(color: Colors.white70, fontSize: 13.5), overflow: TextOverflow.ellipsis),
+                          Flexible(
+                            child: Text('Selisih Audit', style: TextStyle(color: secondaryText, fontSize: 13.5), overflow: TextOverflow.ellipsis),
                           ),
                           const SizedBox(width: 8),
                           Flexible(
@@ -1898,8 +2063,8 @@ Menunggu: $pendingCount
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                               decoration: BoxDecoration(
                                 color: isBalanced
-                                    ? const Color(0xFF10B981).withValues(alpha: 0.18)
-                                    : (_cashDiscrepancy > 0 ? const Color(0xFF42A5F5).withValues(alpha: 0.18) : Colors.redAccent.withValues(alpha: 0.18)),
+                                    ? emeraldReadable.withValues(alpha: isDark ? 0.18 : 0.12)
+                                    : (_cashDiscrepancy > 0 ? const Color(0xFF42A5F5).withValues(alpha: 0.15) : Colors.redAccent.withValues(alpha: 0.15)),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: FittedBox(
@@ -1910,8 +2075,8 @@ Menunggu: $pendingCount
                                       : '${_cashDiscrepancy > 0 ? "+" : "-"}RM ${_cashDiscrepancy.abs().toStringAsFixed(2)} (${_cashDiscrepancy > 0 ? "Lebihan" : "Kurangan"})',
                                   style: TextStyle(
                                     color: isBalanced
-                                        ? const Color(0xFF10B981)
-                                        : (_cashDiscrepancy > 0 ? const Color(0xFF42A5F5) : Colors.redAccent),
+                                        ? emeraldReadable
+                                        : (_cashDiscrepancy > 0 ? const Color(0xFF2563EB) : Colors.redAccent),
                                     fontWeight: FontWeight.bold,
                                     fontSize: 12,
                                   ),
@@ -1930,10 +2095,10 @@ Menunggu: $pendingCount
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Log Wang Runcit (Petty Cash)',
-                        style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: primaryText, fontSize: 15.5, fontWeight: FontWeight.bold),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -1953,18 +2118,14 @@ Menunggu: $pendingCount
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1E1E1E),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-                    ),
+                    decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 16),
                     child: Column(
                       children: [
-                        HugeIcon(icon: HugeIcons.strokeRoundedMoneyBag02, color: Colors.white.withValues(alpha: 0.25), size: 28),
+                        HugeIcon(icon: HugeIcons.strokeRoundedMoneyBag02, color: mutedText, size: 28),
                         const SizedBox(height: 8),
                         Text(
                           'Tiada rekod wang runcit untuk syif ini.',
-                          style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 12.5),
+                          style: TextStyle(color: secondaryText, fontSize: 12.5),
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -1977,22 +2138,18 @@ Menunggu: $pendingCount
                     return Container(
                       margin: const EdgeInsets.only(bottom: 10),
                       padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF1E1E1E),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-                      ),
+                      decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 14),
                       child: Row(
                         children: [
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: isOut ? Colors.redAccent.withValues(alpha: 0.15) : const Color(0xFF10B981).withValues(alpha: 0.15),
+                              color: isOut ? Colors.redAccent.withValues(alpha: 0.14) : emeraldReadable.withValues(alpha: 0.14),
                               shape: BoxShape.circle,
                             ),
                             child: HugeIcon(
                               icon: isOut ? HugeIcons.strokeRoundedMoneySend02 : HugeIcons.strokeRoundedMoneyAdd02,
-                              color: isOut ? Colors.redAccent : const Color(0xFF10B981),
+                              color: isOut ? Colors.redAccent : emeraldReadable,
                               size: 16,
                             ),
                           ),
@@ -2003,14 +2160,14 @@ Menunggu: $pendingCount
                               children: [
                                 Text(
                                   (e['reason'] ?? '').toString(),
-                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                                  style: TextStyle(color: primaryText, fontWeight: FontWeight.bold, fontSize: 13),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   '${e['time'] ?? ''} • ${e['author'] ?? _cashierName}',
-                                  style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 11),
+                                  style: TextStyle(color: secondaryText, fontSize: 11),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -2024,7 +2181,7 @@ Menunggu: $pendingCount
                               Text(
                                 '${isOut ? "-" : "+"}RM ${amount.toStringAsFixed(2)}',
                                 style: TextStyle(
-                                  color: isOut ? Colors.redAccent : const Color(0xFF10B981),
+                                  color: isOut ? Colors.redAccent : emeraldReadable,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13.5,
                                 ),
@@ -2034,7 +2191,7 @@ Menunggu: $pendingCount
                                 onTap: () => _deletePettyCashEntry((e['id'] ?? '').toString()),
                                 child: Text(
                                   'Padam',
-                                  style: TextStyle(color: Colors.white.withValues(alpha: 0.35), fontSize: 10.5),
+                                  style: TextStyle(color: mutedText, fontSize: 10.5),
                                 ),
                               ),
                             ],
@@ -2093,7 +2250,7 @@ Menunggu: $pendingCount
     }).toList();
   }
 
-  Widget _buildHistoryTab() {
+  Widget _buildHistoryTab(bool isDark) {
     final items = _filteredHistory;
     final totalRevenue = items.fold<double>(
       0.0,
@@ -2103,6 +2260,11 @@ Menunggu: $pendingCount
       final diff = (e['discrepancy'] as num?)?.toDouble() ?? 0.0;
       return diff.abs() < 0.005;
     }).length;
+
+    final primaryText = NgamSurfaceTokens.textPrimary(isDark);
+    final secondaryText = NgamSurfaceTokens.textSecondary(isDark);
+    final emeraldReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF10B981), isDark);
+    final greenReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
 
     final filters = [
       ('all', 'cash_drawer.filter_all'.tr()),
@@ -2129,17 +2291,17 @@ Menunggu: $pendingCount
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                     decoration: BoxDecoration(
                       color: active
-                          ? const Color(0xFF10B981).withValues(alpha: 0.2)
-                          : const Color(0xFF1E1E1E),
+                          ? emeraldReadable.withValues(alpha: isDark ? 0.2 : 0.12)
+                          : NgamSurfaceTokens.cardBg(isDark),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: active ? const Color(0xFF10B981) : Colors.white12,
+                        color: active ? emeraldReadable : NgamSurfaceTokens.borderStrong(isDark),
                       ),
                     ),
                     child: Text(
                       f.$2,
                       style: TextStyle(
-                        color: active ? const Color(0xFF10B981) : Colors.white70,
+                        color: active ? emeraldReadable : secondaryText,
                         fontSize: 12,
                         fontWeight: active ? FontWeight.bold : FontWeight.w500,
                       ),
@@ -2155,11 +2317,7 @@ Menunggu: $pendingCount
         // Compact 3-Metric Summary Bar
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            color: const Color(0xFF1E1E1E),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-          ),
+          decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 16),
           child: Row(
             children: [
               Expanded(
@@ -2168,17 +2326,17 @@ Menunggu: $pendingCount
                   children: [
                     Text(
                       'cash_drawer.summary_shifts'.tr(),
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 11),
+                      style: TextStyle(color: secondaryText, fontSize: 11),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       '${items.length}',
-                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: primaryText, fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
               ),
-              Container(width: 1, height: 28, color: Colors.white10),
+              Container(width: 1, height: 28, color: NgamSurfaceTokens.divider(isDark)),
               Expanded(
                 flex: 2,
                 child: Padding(
@@ -2188,7 +2346,7 @@ Menunggu: $pendingCount
                     children: [
                       Text(
                         'cash_drawer.summary_total_sales'.tr(),
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 11),
+                        style: TextStyle(color: secondaryText, fontSize: 11),
                       ),
                       const SizedBox(height: 3),
                       FittedBox(
@@ -2196,14 +2354,14 @@ Menunggu: $pendingCount
                         alignment: Alignment.centerLeft,
                         child: Text(
                           'RM ${totalRevenue.toStringAsFixed(2)}',
-                          style: const TextStyle(color: Color(0xFF44CF6C), fontSize: 16, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: greenReadable, fontSize: 16, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-              Container(width: 1, height: 28, color: Colors.white10),
+              Container(width: 1, height: 28, color: NgamSurfaceTokens.divider(isDark)),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(left: 12),
@@ -2212,12 +2370,12 @@ Menunggu: $pendingCount
                     children: [
                       Text(
                         'cash_drawer.summary_balanced'.tr(),
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 11),
+                        style: TextStyle(color: secondaryText, fontSize: 11),
                       ),
                       const SizedBox(height: 3),
                       Text(
                         items.isEmpty ? '0' : '$balancedCount/${items.length}',
-                        style: const TextStyle(color: Color(0xFF10B981), fontSize: 16, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: emeraldReadable, fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
@@ -2229,57 +2387,53 @@ Menunggu: $pendingCount
         const SizedBox(height: 14),
 
         if (_isLoadingHistory && items.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 48),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 48),
             child: Center(
-              child: CircularProgressIndicator(color: Color(0xFF10B981)),
+              child: CircularProgressIndicator(color: emeraldReadable),
             ),
           )
         else if (items.isEmpty)
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 38, horizontal: 22),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1E1E1E),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-            ),
+            decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 20),
             child: Column(
               children: [
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.06),
+                    color: NgamSurfaceTokens.subCardBg(isDark),
                     shape: BoxShape.circle,
                   ),
                   child: HugeIcon(
                     icon: HugeIcons.strokeRoundedClock01,
-                    color: Colors.white.withValues(alpha: 0.35),
+                    color: NgamSurfaceTokens.textMuted(isDark),
                     size: 28,
                   ),
                 ),
                 const SizedBox(height: 14),
                 Text(
                   'cash_drawer.history_empty_title'.tr(),
-                  style: const TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: primaryText, fontSize: 15.5, fontWeight: FontWeight.bold),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 6),
                 Text(
                   'cash_drawer.history_empty_desc'.tr(),
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 12.5, height: 1.4),
+                  style: TextStyle(color: secondaryText, fontSize: 12.5, height: 1.4),
                   textAlign: TextAlign.center,
                 ),
               ],
             ),
           )
         else
-          ...items.map(_buildShiftHistoryCard),
+          ...items.map((shift) => _buildShiftHistoryCard(shift, isDark)),
       ],
     );
   }
 
-  Widget _buildShiftHistoryCard(Map<String, dynamic> shift) {
+  Widget _buildShiftHistoryCard(Map<String, dynamic> shift, bool isDark) {
     final sName = (shift['shift_name'] ?? 'Syif Harian').toString();
     final sRef = (shift['shift_ref'] ?? '').toString();
     final cashier = (shift['cashier_name'] ?? _cashierName).toString();
@@ -2313,10 +2467,17 @@ Menunggu: $pendingCount
       dateTimeRange = DateFormat('dd MMM yyyy • hh:mm a').format(openDt);
     }
 
+    final primaryText = NgamSurfaceTokens.textPrimary(isDark);
+    final secondaryText = NgamSurfaceTokens.textSecondary(isDark);
+    final mutedText = NgamSurfaceTokens.textMuted(isDark);
+    final greenReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
     final isBalanced = discrepancy.abs() < 0.005;
-    final statusColor = isBalanced
-        ? const Color(0xFF10B981)
-        : (discrepancy > 0 ? const Color(0xFF42A5F5) : Colors.redAccent);
+    final statusColor = NgamSurfaceTokens.readableAccent(
+      isBalanced
+          ? const Color(0xFF10B981)
+          : (discrepancy > 0 ? const Color(0xFF42A5F5) : Colors.redAccent),
+      isDark,
+    );
     final statusLabel = isBalanced
         ? 'cash_drawer.status_exact'.tr()
         : '${discrepancy > 0 ? "+" : "-"}RM ${discrepancy.abs().toStringAsFixed(2)}';
@@ -2326,11 +2487,7 @@ Menunggu: $pendingCount
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(15),
-        decoration: BoxDecoration(
-          color: const Color(0xFF1E1E1E),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-        ),
+        decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -2343,7 +2500,7 @@ Menunggu: $pendingCount
                       Flexible(
                         child: Text(
                           sName,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                          style: TextStyle(color: primaryText, fontWeight: FontWeight.bold, fontSize: 15),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -2353,13 +2510,13 @@ Menunggu: $pendingCount
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.08),
+                            color: NgamSurfaceTokens.subCardBg(isDark),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             sRef,
-                            style: const TextStyle(
-                              color: Colors.white70,
+                            style: TextStyle(
+                              color: secondaryText,
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
                               letterSpacing: 0.2,
@@ -2374,7 +2531,7 @@ Menunggu: $pendingCount
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
                   decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.16),
+                    color: statusColor.withValues(alpha: isDark ? 0.16 : 0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
@@ -2389,12 +2546,12 @@ Menunggu: $pendingCount
             // Row 2: Fixed Date/Time & Cashier
             Row(
               children: [
-                HugeIcon(icon: HugeIcons.strokeRoundedCalendar03, color: Colors.white.withValues(alpha: 0.45), size: 13),
+                HugeIcon(icon: HugeIcons.strokeRoundedCalendar03, color: mutedText, size: 13),
                 const SizedBox(width: 5),
                 Expanded(
                   child: Text(
                     '$dateTimeRange • $cashier',
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.58), fontSize: 11.5),
+                    style: TextStyle(color: secondaryText, fontSize: 11.5),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -2407,9 +2564,9 @@ Menunggu: $pendingCount
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xFF0C0C0C),
+                color: NgamSurfaceTokens.subCardBg(isDark),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+                border: Border.all(color: NgamSurfaceTokens.border(isDark)),
               ),
               child: Row(
                 children: [
@@ -2419,7 +2576,7 @@ Menunggu: $pendingCount
                       children: [
                         Text(
                           'cash_drawer.label_total_sales'.tr(),
-                          style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 10.5),
+                          style: TextStyle(color: secondaryText, fontSize: 10.5),
                         ),
                         const SizedBox(height: 3),
                         FittedBox(
@@ -2427,13 +2584,13 @@ Menunggu: $pendingCount
                           alignment: Alignment.centerLeft,
                           child: Text(
                             'RM ${totalRev.toStringAsFixed(2)}',
-                            style: const TextStyle(color: Color(0xFF44CF6C), fontWeight: FontWeight.bold, fontSize: 14),
+                            style: TextStyle(color: greenReadable, fontWeight: FontWeight.bold, fontSize: 14),
                           ),
                         ),
                       ],
                     ),
                   ),
-                  Container(width: 1, height: 30, color: Colors.white10),
+                  Container(width: 1, height: 30, color: NgamSurfaceTokens.divider(isDark)),
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -2442,7 +2599,7 @@ Menunggu: $pendingCount
                         children: [
                           Text(
                             'cash_drawer.label_cash_flow'.tr(),
-                            style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 10.5),
+                            style: TextStyle(color: secondaryText, fontSize: 10.5),
                           ),
                           const SizedBox(height: 3),
                           FittedBox(
@@ -2450,14 +2607,14 @@ Menunggu: $pendingCount
                             alignment: Alignment.centerLeft,
                             child: Text(
                               '+${(openingFloat + pettyIn).toStringAsFixed(0)} / -${pettyOut.toStringAsFixed(0)}',
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12.5),
+                              style: TextStyle(color: primaryText, fontWeight: FontWeight.w600, fontSize: 12.5),
                             ),
                           ),
                         ],
                       ),
                     ),
                   ),
-                  Container(width: 1, height: 30, color: Colors.white10),
+                  Container(width: 1, height: 30, color: NgamSurfaceTokens.divider(isDark)),
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.only(left: 10),
@@ -2466,7 +2623,7 @@ Menunggu: $pendingCount
                         children: [
                           Text(
                             'cash_drawer.label_counted_cash'.tr(),
-                            style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 10.5),
+                            style: TextStyle(color: secondaryText, fontSize: 10.5),
                           ),
                           const SizedBox(height: 3),
                           FittedBox(
@@ -2474,7 +2631,7 @@ Menunggu: $pendingCount
                             alignment: Alignment.centerLeft,
                             child: Text(
                               'RM ${countedCash.toStringAsFixed(2)}',
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13.5),
+                              style: TextStyle(color: primaryText, fontWeight: FontWeight.bold, fontSize: 13.5),
                             ),
                           ),
                         ],
@@ -2494,18 +2651,18 @@ Menunggu: $pendingCount
                     spacing: 6,
                     runSpacing: 4,
                     children: [
-                      _miniChannelChip('${'cash_drawer.label_cash'.tr()} RM ${cashSales.toStringAsFixed(0)}', const Color(0xFF44CF6C)),
-                      _miniChannelChip('${'cash_drawer.label_qr'.tr()} RM ${qrSales.toStringAsFixed(0)}', const Color(0xFF42A5F5)),
+                      _miniChannelChip('${'cash_drawer.label_cash'.tr()} RM ${cashSales.toStringAsFixed(0)}', greenReadable),
+                      _miniChannelChip('${'cash_drawer.label_qr'.tr()} RM ${qrSales.toStringAsFixed(0)}', NgamSurfaceTokens.readableAccent(const Color(0xFF42A5F5), isDark)),
                       if (cardSales > 0)
-                        _miniChannelChip('${'cash_drawer.label_card'.tr()} RM ${cardSales.toStringAsFixed(0)}', const Color(0xFFAB47BC)),
-                      _miniChannelChip('${'cash_drawer.label_expected_cash'.tr()} RM ${expectedCash.toStringAsFixed(0)}', Colors.white60),
+                        _miniChannelChip('${'cash_drawer.label_card'.tr()} RM ${cardSales.toStringAsFixed(0)}', NgamSurfaceTokens.readableAccent(const Color(0xFFAB47BC), isDark)),
+                      _miniChannelChip('${'cash_drawer.label_expected_cash'.tr()} RM ${expectedCash.toStringAsFixed(0)}', secondaryText),
                     ],
                   ),
                 ),
                 const SizedBox(width: 6),
                 HugeIcon(
                   icon: HugeIcons.strokeRoundedArrowRight01,
-                  color: Colors.white.withValues(alpha: 0.4),
+                  color: mutedText,
                   size: 16,
                 ),
               ],
@@ -2561,12 +2718,19 @@ Menunggu: $pendingCount
       context: context,
       isScrollControlled: true,
       builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        final primaryText = NgamSurfaceTokens.textPrimary(isDark);
+        final secondaryText = NgamSurfaceTokens.textSecondary(isDark);
+        final greenReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
+        final emeraldReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF10B981), isDark);
+        final waReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF25D366), isDark);
+
         return Container(
           padding: EdgeInsets.fromLTRB(22, 20, 22, MediaQuery.of(ctx).viewPadding.bottom + 24),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: Colors.transparent,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-            border: Border(top: BorderSide(color: Color(0x22FFFFFF))),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            border: Border(top: BorderSide(color: NgamSurfaceTokens.border(isDark))),
           ),
           child: SingleChildScrollView(
             child: Column(
@@ -2574,23 +2738,30 @@ Menunggu: $pendingCount
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Center(
-                  child: Container(width: 44, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+                  child: Container(
+                    width: 44,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: NgamSurfaceTokens.handleColor(isDark),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 16),
                 Center(
                   child: Column(
                     children: [
-                      const HugeIcon(icon: HugeIcons.strokeRoundedInvoice02, color: Color(0xFF44CF6C), size: 32),
+                      HugeIcon(icon: HugeIcons.strokeRoundedInvoice02, color: greenReadable, size: 32),
                       const SizedBox(height: 8),
                       Text(
                         '$sName • $sRef',
-                        style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: primaryText, fontSize: 18, fontWeight: FontWeight.bold),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 3),
                       Text(
                         '$dateStr ($timeRange) • $cashier',
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12),
+                        style: TextStyle(color: secondaryText, fontSize: 12),
                         textAlign: TextAlign.center,
                       ),
                     ],
@@ -2601,34 +2772,35 @@ Menunggu: $pendingCount
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0C0C0C),
+                    color: NgamSurfaceTokens.subCardBg(isDark),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.white12),
+                    border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                   ),
                   child: Column(
                     children: [
-                      _buildZRow('Baki Awal Float', 'RM ${openingFloat.toStringAsFixed(2)}'),
-                      _buildZRow('Jualan Tunai', 'RM ${cashSales.toStringAsFixed(2)}'),
+                      _buildZRow('Baki Awal Float', 'RM ${openingFloat.toStringAsFixed(2)}', isDark: isDark),
+                      _buildZRow('Jualan Tunai', 'RM ${cashSales.toStringAsFixed(2)}', isDark: isDark),
                       if (pettyIn > 0)
-                        _buildZRow('Wang Runcit Masuk', '+ RM ${pettyIn.toStringAsFixed(2)}', color: const Color(0xFF10B981)),
+                        _buildZRow('Wang Runcit Masuk', '+ RM ${pettyIn.toStringAsFixed(2)}', color: emeraldReadable, isDark: isDark),
                       if (pettyOut > 0)
-                        _buildZRow('Wang Runcit Keluar', '- RM ${pettyOut.toStringAsFixed(2)}', color: Colors.redAccent),
-                      const Divider(color: Colors.white12),
-                      _buildZRow('Jangkaan Tunai Laci', 'RM ${expectedCash.toStringAsFixed(2)}', isBold: true),
-                      _buildZRow('Kiraan Tunai Sebenar', 'RM ${countedCash.toStringAsFixed(2)}', isBold: true),
+                        _buildZRow('Wang Runcit Keluar', '- RM ${pettyOut.toStringAsFixed(2)}', color: Colors.redAccent, isDark: isDark),
+                      Divider(color: NgamSurfaceTokens.divider(isDark)),
+                      _buildZRow('Jangkaan Tunai Laci', 'RM ${expectedCash.toStringAsFixed(2)}', isBold: true, isDark: isDark),
+                      _buildZRow('Kiraan Tunai Sebenar', 'RM ${countedCash.toStringAsFixed(2)}', isBold: true, isDark: isDark),
                       _buildZRow(
                         'Selisih Tunai',
                         isBalanced
                             ? 'cash_drawer.status_exact'.tr()
                             : '${discrepancy > 0 ? "+" : "-"}RM ${discrepancy.abs().toStringAsFixed(2)} (${discrepancy > 0 ? 'cash_drawer.status_surplus'.tr() : 'cash_drawer.status_shortage'.tr()})',
-                        color: isBalanced ? const Color(0xFF10B981) : (discrepancy > 0 ? const Color(0xFF42A5F5) : Colors.redAccent),
+                        color: isBalanced ? emeraldReadable : (discrepancy > 0 ? const Color(0xFF42A5F5) : Colors.redAccent),
                         isBold: true,
+                        isDark: isDark,
                       ),
-                      const Divider(color: Colors.white12),
-                      _buildZRow('DuitNow / E-Wallet', 'RM ${qrSales.toStringAsFixed(2)}'),
-                      _buildZRow('Kad Kredit / Debit', 'RM ${cardSales.toStringAsFixed(2)}'),
-                      const Divider(color: Colors.white12),
-                      _buildZRow('JUMLAH HASIL SYIF', 'RM ${totalRev.toStringAsFixed(2)}', color: const Color(0xFF44CF6C), isBold: true, fontSize: 14.5),
+                      Divider(color: NgamSurfaceTokens.divider(isDark)),
+                      _buildZRow('DuitNow / E-Wallet', 'RM ${qrSales.toStringAsFixed(2)}', isDark: isDark),
+                      _buildZRow('Kad Kredit / Debit', 'RM ${cardSales.toStringAsFixed(2)}', isDark: isDark),
+                      Divider(color: NgamSurfaceTokens.divider(isDark)),
+                      _buildZRow('JUMLAH HASIL SYIF', 'RM ${totalRev.toStringAsFixed(2)}', color: greenReadable, isBold: true, fontSize: 14.5, isDark: isDark),
                     ],
                   ),
                 ),
@@ -2637,7 +2809,7 @@ Menunggu: $pendingCount
                   const SizedBox(height: 14),
                   Text(
                     '${'cash_drawer.label_petty_cash'.tr()} (${pettyList.length})',
-                    style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: primaryText, fontSize: 13.5, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   ...pettyList.map((e) {
@@ -2647,16 +2819,16 @@ Menunggu: $pendingCount
                       margin: const EdgeInsets.only(bottom: 6),
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0C0C0C),
+                        color: NgamSurfaceTokens.subCardBg(isDark),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Colors.white10),
+                        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                       ),
                       child: Row(
                         children: [
                           Expanded(
                             child: Text(
                               '${e['reason'] ?? '-'} (${e['time'] ?? ''})',
-                              style: const TextStyle(color: Colors.white70, fontSize: 12),
+                              style: TextStyle(color: secondaryText, fontSize: 12),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -2664,7 +2836,7 @@ Menunggu: $pendingCount
                           Text(
                             '${isOut ? "-" : "+"}RM ${amt.toStringAsFixed(2)}',
                             style: TextStyle(
-                              color: isOut ? Colors.redAccent : const Color(0xFF10B981),
+                              color: isOut ? Colors.redAccent : emeraldReadable,
                               fontWeight: FontWeight.bold,
                               fontSize: 12.5,
                             ),
@@ -2681,12 +2853,12 @@ Menunggu: $pendingCount
                     Expanded(
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: const BorderSide(color: Colors.white24),
+                          foregroundColor: primaryText,
+                          side: BorderSide(color: NgamSurfaceTokens.borderStrong(isDark)),
                           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                         ),
                         onPressed: () => _downloadZReportReceipt(shift: shift),
-                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedPrinter, color: Colors.white, size: 16),
+                        icon: HugeIcon(icon: HugeIcons.strokeRoundedPrinter, color: primaryText, size: 16),
                         label: FittedBox(fit: BoxFit.scaleDown, child: Text('cash_drawer.download_report'.tr(), style: const TextStyle(fontSize: 12))),
                       ),
                     ),
@@ -2694,12 +2866,12 @@ Menunggu: $pendingCount
                     Expanded(
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF25D366),
-                          side: const BorderSide(color: Color(0xFF25D366)),
+                          foregroundColor: waReadable,
+                          side: BorderSide(color: waReadable),
                           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                         ),
                         onPressed: () => _shareZReportWhatsApp(shift: shift),
-                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedMessage01, color: Color(0xFF25D366), size: 16),
+                        icon: HugeIcon(icon: HugeIcons.strokeRoundedMessage01, color: waReadable, size: 16),
                         label: FittedBox(fit: BoxFit.scaleDown, child: Text('cash_drawer.share_whatsapp'.tr(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold))),
                       ),
                     ),
@@ -2713,16 +2885,17 @@ Menunggu: $pendingCount
     );
   }
 
-  Widget _buildShiftStatusCard() {
-    final accent = _isShiftOpen ? const Color(0xFF10B981) : const Color(0xFFF59E0B);
+  Widget _buildShiftStatusCard(bool isDark) {
+    final rawAccent = _isShiftOpen ? const Color(0xFF10B981) : const Color(0xFFF59E0B);
+    final accent = NgamSurfaceTokens.readableAccent(rawAccent, isDark);
     final activeTitle = _shiftName.isNotEmpty ? _shiftName : _suggestedShiftName();
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            accent.withValues(alpha: 0.16),
-            const Color(0xFF1E1E1E),
+            rawAccent.withValues(alpha: isDark ? 0.16 : 0.12),
+            NgamSurfaceTokens.cardBg(isDark),
           ],
         ),
         borderRadius: BorderRadius.circular(16),
@@ -2733,7 +2906,7 @@ Menunggu: $pendingCount
           Container(
             padding: const EdgeInsets.all(9),
             decoration: BoxDecoration(
-              color: accent.withValues(alpha: 0.2),
+              color: accent.withValues(alpha: isDark ? 0.2 : 0.14),
               shape: BoxShape.circle,
             ),
             child: HugeIcon(
@@ -2752,7 +2925,11 @@ Menunggu: $pendingCount
                     Flexible(
                       child: Text(
                         _isShiftOpen ? '$activeTitle • $_shiftRef' : 'cash_drawer.no_active_shift'.tr(),
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14.5),
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textPrimary(isDark),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14.5,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -2761,7 +2938,7 @@ Menunggu: $pendingCount
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                       decoration: BoxDecoration(
-                        color: accent,
+                        color: rawAccent,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -2776,7 +2953,7 @@ Menunggu: $pendingCount
                   _isShiftOpen
                       ? '$_cashierName • ${'cash_drawer.started_at'.tr(args: [_formattedShiftStart])}'
                       : 'cash_drawer.open_shift_hint'.tr(),
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11.5),
+                  style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11.5),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -2784,30 +2961,27 @@ Menunggu: $pendingCount
             ),
           ),
           if (_isLoadingSales && _isShiftOpen)
-            const SizedBox(
+            SizedBox(
               width: 16,
               height: 16,
-              child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF10B981)),
+              child: CircularProgressIndicator(strokeWidth: 2, color: accent),
             ),
         ],
       ),
     );
   }
 
-  Widget _buildClosedShiftPlaceholder() {
+  Widget _buildClosedShiftPlaceholder(bool isDark) {
     final now = DateTime.now();
     final suggested = _suggestedShiftName();
     final todayLabel = DateFormat('EEE, dd MMM yyyy').format(now);
     final previewRef = _generateShiftRef(now, _computeNextDailySequence());
+    final emeraldReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF10B981), isDark);
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
+      decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 20),
       child: Column(
         children: [
           Container(
@@ -2816,30 +2990,34 @@ Menunggu: $pendingCount
               color: const Color(0xFF10B981).withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: const HugeIcon(icon: HugeIcons.strokeRoundedMoney03, color: Color(0xFF10B981), size: 32),
+            child: HugeIcon(icon: HugeIcons.strokeRoundedMoney03, color: emeraldReadable, size: 32),
           ),
           const SizedBox(height: 14),
           Text(
             'cash_drawer.ready_for_shift'.tr(args: [suggested]),
-            style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: NgamSurfaceTokens.textPrimary(isDark),
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 6),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.06),
+              color: NgamSurfaceTokens.subCardBg(isDark),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
               '$todayLabel • $previewRef',
-              style: const TextStyle(color: Color(0xFF10B981), fontSize: 11.5, fontWeight: FontWeight.w600),
+              style: TextStyle(color: emeraldReadable, fontSize: 11.5, fontWeight: FontWeight.w600),
             ),
           ),
           const SizedBox(height: 10),
           Text(
             'cash_drawer.ready_desc'.tr(args: [todayLabel]),
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13, height: 1.4),
+            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13, height: 1.4),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 20),
@@ -2865,7 +3043,7 @@ Menunggu: $pendingCount
     );
   }
 
-  Widget _buildSummaryLine(String label, String value, {bool isBold = false, bool muted = false}) {
+  Widget _buildSummaryLine(String label, String value, {bool isBold = false, bool muted = false, bool isDark = true}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -2873,7 +3051,7 @@ Menunggu: $pendingCount
           child: Text(
             label,
             style: TextStyle(
-              color: muted ? Colors.white54 : Colors.white70,
+              color: muted ? NgamSurfaceTokens.textMuted(isDark) : NgamSurfaceTokens.textSecondary(isDark),
               fontSize: 13.5,
               fontWeight: isBold ? FontWeight.w600 : FontWeight.normal,
             ),
@@ -2884,7 +3062,7 @@ Menunggu: $pendingCount
         Text(
           value,
           style: TextStyle(
-            color: muted ? Colors.white70 : Colors.white,
+            color: muted ? NgamSurfaceTokens.textSecondary(isDark) : NgamSurfaceTokens.textPrimary(isDark),
             fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
             fontSize: isBold ? 15 : 13.5,
           ),
@@ -2893,25 +3071,28 @@ Menunggu: $pendingCount
     );
   }
 
-  Widget _buildMetricTile({required String label, required String value, required Color color, required List<List<dynamic>> icon}) {
+  Widget _buildMetricTile({
+    required bool isDark,
+    required String label,
+    required String value,
+    required Color color,
+    required List<List<dynamic>> icon,
+  }) {
+    final readableColor = NgamSurfaceTokens.readableAccent(color, isDark);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
+      decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              HugeIcon(icon: icon, color: color, size: 15),
+              HugeIcon(icon: icon, color: readableColor, size: 15),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   label,
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11),
+                  style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -2922,7 +3103,14 @@ Menunggu: $pendingCount
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15.5)),
+            child: Text(
+              value,
+              style: TextStyle(
+                color: NgamSurfaceTokens.textPrimary(isDark),
+                fontWeight: FontWeight.bold,
+                fontSize: 15.5,
+              ),
+            ),
           ),
         ],
       ),

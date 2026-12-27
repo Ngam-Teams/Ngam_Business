@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../core/utils/file_saver/file_saver.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
 import '../../../widgets/glass_nav_button.dart';
@@ -132,35 +133,44 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
     if (_isSubmitting || _payrollItems.isEmpty) return;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(
-          'payroll.approve_dialog_title'.tr(),
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-        ),
-        content: Text(
-          'payroll.approve_dialog_desc'.tr(args: [fmt.format(_totalNetPayout)]),
-          style: const TextStyle(color: Colors.white70, fontSize: 13),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(
-              'common.cancel'.tr(),
-              style: const TextStyle(color: Colors.white54),
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+          ),
+          title: Text(
+            'payroll.approve_dialog_title'.tr(),
+            style: TextStyle(
+              color: NgamSurfaceTokens.textPrimary(isDark),
+              fontWeight: FontWeight.bold,
             ),
           ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF10B981),
-              foregroundColor: Colors.white,
-            ),
-            child: Text('payroll.approve_confirm_btn'.tr()),
+          content: Text(
+            'payroll.approve_dialog_desc'.tr(args: [fmt.format(_totalNetPayout)]),
+            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
           ),
-        ],
-      ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(
+                'common.cancel'.tr(),
+                style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark)),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF10B981),
+                foregroundColor: Colors.white,
+              ),
+              child: Text('payroll.approve_confirm_btn'.tr()),
+            ),
+          ],
+        );
+      },
     );
 
     if (confirmed != true) return;
@@ -188,48 +198,58 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
     final refCtrl = TextEditingController();
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(
-          'payroll.mark_paid_dialog_title'.tr(),
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'payroll.mark_paid_dialog_desc'.tr(args: [fmt.format(_totalNetPayout)]),
-              style: const TextStyle(color: Colors.white70, fontSize: 13),
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+          ),
+          title: Text(
+            'payroll.mark_paid_dialog_title'.tr(),
+            style: TextStyle(
+              color: NgamSurfaceTokens.textPrimary(isDark),
+              fontWeight: FontWeight.bold,
             ),
-            const SizedBox(height: 14),
-            _buildField(
-              'payroll.payment_ref_label'.tr(),
-              refCtrl,
-              hint: 'payroll.payment_ref_hint'.tr(),
-              isNumber: false,
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'payroll.mark_paid_dialog_desc'.tr(args: [fmt.format(_totalNetPayout)]),
+                style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
+              ),
+              const SizedBox(height: 14),
+              _buildField(
+                'payroll.payment_ref_label'.tr(),
+                refCtrl,
+                isDark,
+                hint: 'payroll.payment_ref_hint'.tr(),
+                isNumber: false,
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(
+                'common.cancel'.tr(),
+                style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark)),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF3B82F6),
+                foregroundColor: Colors.white,
+              ),
+              child: Text('payroll.mark_paid_confirm_btn'.tr()),
             ),
           ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(
-              'common.cancel'.tr(),
-              style: const TextStyle(color: Colors.white54),
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF3B82F6),
-              foregroundColor: Colors.white,
-            ),
-            child: Text('payroll.mark_paid_confirm_btn'.tr()),
-          ),
-        ],
-      ),
+        );
+      },
     );
     final refText = refCtrl.text.trim();
     refCtrl.dispose();
@@ -319,6 +339,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
       context: context,
       isScrollControlled: true,
       builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
         return Container(
           padding: EdgeInsets.only(
             left: 20,
@@ -326,10 +347,10 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
             top: 20,
             bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
           ),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: Colors.transparent,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            border: Border(top: BorderSide(color: Colors.white24)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            border: Border(top: BorderSide(color: NgamSurfaceTokens.border(isDark))),
           ),
           child: SingleChildScrollView(
             child: Column(
@@ -341,7 +362,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                     width: 44,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white24,
+                      color: NgamSurfaceTokens.handleColor(isDark),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -349,15 +370,15 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                 const SizedBox(height: 16),
                 Text(
                   'payroll.adjust_title'.tr(args: [item.staffName]),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 Text(
                   '${item.designation} (${item.staffCode})',
-                  style: const TextStyle(color: Colors.white54, fontSize: 12),
+                  style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                 ),
                 const SizedBox(height: 16),
                 Row(
@@ -367,6 +388,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                         'payroll.adjust_ot_hours'
                             .tr(args: [autoOtRate.toStringAsFixed(2)]),
                         otHoursCtrl,
+                        isDark,
                         onChanged: (v) {
                           final hrs = double.tryParse(v) ?? 0.0;
                           if (autoOtRate > 0) {
@@ -377,14 +399,14 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: _buildField('payroll.adjust_ot_pay'.tr(), otPayCtrl),
+                      child: _buildField('payroll.adjust_ot_pay'.tr(), otPayCtrl, isDark),
                     ),
                   ],
                 ),
                 const SizedBox(height: 10),
-                _buildField('payroll.adjust_claims'.tr(), claimsCtrl),
+                _buildField('payroll.adjust_claims'.tr(), claimsCtrl, isDark),
                 const SizedBox(height: 10),
-                _buildField('payroll.adjust_bonus'.tr(), bonusCtrl),
+                _buildField('payroll.adjust_bonus'.tr(), bonusCtrl, isDark),
                 const SizedBox(height: 10),
                 Row(
                   children: [
@@ -392,11 +414,12 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                       child: _buildField(
                         'payroll.adjust_unpaid_days'.tr(),
                         unpaidDaysCtrl,
+                        isDark,
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: _buildField('payroll.adjust_penalty'.tr(), deductCtrl),
+                      child: _buildField('payroll.adjust_penalty'.tr(), deductCtrl, isDark),
                     ),
                   ],
                 ),
@@ -503,6 +526,9 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setMState) {
+            final isDark = Theme.of(ctx).brightness == Brightness.dark;
+            final emeraldAccent = NgamSurfaceTokens.readableAccent(const Color(0xFF34D399), isDark);
+            final blueAccent = isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB);
             return Container(
               constraints: BoxConstraints(
                 maxHeight: MediaQuery.of(ctx).size.height * 0.90,
@@ -513,10 +539,10 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                 top: 20,
                 bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
               ),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: Colors.transparent,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-                border: Border(top: BorderSide(color: Colors.white24)),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                border: Border(top: BorderSide(color: NgamSurfaceTokens.border(isDark))),
               ),
               child: SingleChildScrollView(
                 child: Column(
@@ -528,7 +554,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                         width: 44,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.white24,
+                          color: NgamSurfaceTokens.handleColor(isDark),
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -536,15 +562,15 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                     const SizedBox(height: 16),
                     Text(
                       'payroll.settings_title'.tr(args: [setting.staffName]),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     Text(
                       '${setting.staffCode} • ${setting.designation}',
-                      style: const TextStyle(color: Colors.white54, fontSize: 12),
+                      style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                     ),
                     const SizedBox(height: 16),
 
@@ -552,28 +578,28 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                       children: [
                         Expanded(
                           child: _buildField(
-                              'payroll.field_base_salary'.tr(), baseCtrl),
+                              'payroll.field_base_salary'.tr(), baseCtrl, isDark),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: _buildField(
-                              'payroll.field_fixed_allowance'.tr(), allowCtrl),
+                              'payroll.field_fixed_allowance'.tr(), allowCtrl, isDark),
                         ),
                       ],
                     ),
                     const SizedBox(height: 10),
-                    _buildField('payroll.field_hourly_ot_rate'.tr(), otRateCtrl),
+                    _buildField('payroll.field_hourly_ot_rate'.tr(), otRateCtrl, isDark),
                     const SizedBox(height: 10),
                     Row(
                       children: [
                         Expanded(
                           child: _buildField(
-                              'payroll.field_service_comm'.tr(), srvCommCtrl),
+                              'payroll.field_service_comm'.tr(), srvCommCtrl, isDark),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: _buildField(
-                              'payroll.field_product_comm'.tr(), prodCommCtrl),
+                              'payroll.field_product_comm'.tr(), prodCommCtrl, isDark),
                         ),
                       ],
                     ),
@@ -581,8 +607,8 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
 
                     Text(
                       'payroll.section_statutory'.tr(),
-                      style: const TextStyle(
-                        color: Color(0xFF34D399),
+                      style: TextStyle(
+                        color: emeraldAccent,
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
                       ),
@@ -592,7 +618,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                     // Citizenship chips
                     Text(
                       'payroll.field_citizenship'.tr(),
-                      style: const TextStyle(color: Colors.white60, fontSize: 11.5),
+                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11.5),
                     ),
                     const SizedBox(height: 6),
                     Wrap(
@@ -602,16 +628,19 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                           'payroll.cit_malaysian'.tr(),
                           citizenship == 'malaysian',
                           () => setMState(() => citizenship = 'malaysian'),
+                          isDark,
                         ),
                         _choicePill(
                           'payroll.cit_pr'.tr(),
                           citizenship == 'pr',
                           () => setMState(() => citizenship = 'pr'),
+                          isDark,
                         ),
                         _choicePill(
                           'payroll.cit_foreign'.tr(),
                           citizenship == 'foreign',
                           () => setMState(() => citizenship = 'foreign'),
+                          isDark,
                         ),
                       ],
                     ),
@@ -620,7 +649,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                     // Age group chips
                     Text(
                       'payroll.field_age_group'.tr(),
-                      style: const TextStyle(color: Colors.white60, fontSize: 11.5),
+                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11.5),
                     ),
                     const SizedBox(height: 6),
                     Wrap(
@@ -630,11 +659,13 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                           'payroll.age_under_60'.tr(),
                           ageGroup == 'under_60',
                           () => setMState(() => ageGroup = 'under_60'),
+                          isDark,
                         ),
                         _choicePill(
                           'payroll.age_60_plus'.tr(),
                           ageGroup == '60_and_above',
                           () => setMState(() => ageGroup = '60_and_above'),
+                          isDark,
                         ),
                       ],
                     ),
@@ -644,12 +675,11 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                       contentPadding: EdgeInsets.zero,
                       title: Text(
                         'payroll.toggle_epf'.tr(),
-                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                        style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                       ),
                       subtitle: Text(
                         'payroll.toggle_epf_sub'.tr(args: [epfRateCtrl.text]),
-                        style:
-                            const TextStyle(color: Colors.white54, fontSize: 11),
+                        style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                       ),
                       value: epf,
                       activeThumbColor: const Color(0xFF10B981),
@@ -659,13 +689,13 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: _buildField(
-                            'payroll.field_epf_rate'.tr(), epfRateCtrl),
+                            'payroll.field_epf_rate'.tr(), epfRateCtrl, isDark),
                       ),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text(
                         'payroll.toggle_socso'.tr(),
-                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                        style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                       ),
                       value: socso,
                       activeThumbColor: const Color(0xFF10B981),
@@ -675,7 +705,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                       contentPadding: EdgeInsets.zero,
                       title: Text(
                         'payroll.toggle_eis'.tr(),
-                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                        style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                       ),
                       value: eis,
                       activeThumbColor: const Color(0xFF10B981),
@@ -685,7 +715,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                       contentPadding: EdgeInsets.zero,
                       title: Text(
                         'payroll.toggle_pcb'.tr(),
-                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                        style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                       ),
                       value: pcb,
                       activeThumbColor: const Color(0xFF10B981),
@@ -693,12 +723,11 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                     ),
                     if (pcb) ...[
                       _buildField(
-                          'payroll.field_pcb_override'.tr(), pcbOverrideCtrl),
+                          'payroll.field_pcb_override'.tr(), pcbOverrideCtrl, isDark),
                       const SizedBox(height: 8),
                       Text(
                         'payroll.field_marital'.tr(),
-                        style:
-                            const TextStyle(color: Colors.white60, fontSize: 11.5),
+                        style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11.5),
                       ),
                       const SizedBox(height: 6),
                       Wrap(
@@ -709,18 +738,21 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                             'payroll.marital_single'.tr(),
                             marital == 'single',
                             () => setMState(() => marital = 'single'),
+                            isDark,
                           ),
                           _choicePill(
                             'payroll.marital_married_working'.tr(),
                             marital == 'married_spouse_working',
                             () => setMState(
                                 () => marital = 'married_spouse_working'),
+                            isDark,
                           ),
                           _choicePill(
                             'payroll.marital_married_not_working'.tr(),
                             marital == 'married_spouse_not_working',
                             () => setMState(
                                 () => marital = 'married_spouse_not_working'),
+                            isDark,
                           ),
                         ],
                       ),
@@ -730,8 +762,8 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                         children: [
                           Text(
                             'payroll.field_children'.tr(),
-                            style: const TextStyle(
-                                color: Colors.white70, fontSize: 12.5),
+                            style: TextStyle(
+                                color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12.5),
                           ),
                           Row(
                             children: [
@@ -739,16 +771,16 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                                 onPressed: children > 0
                                     ? () => setMState(() => children--)
                                     : null,
-                                icon: const HugeIcon(
+                                icon: HugeIcon(
                                   icon: HugeIcons.strokeRoundedRemoveCircle,
-                                  color: Colors.white70,
+                                  color: NgamSurfaceTokens.iconMuted(isDark),
                                   size: 20,
                                 ),
                               ),
                               Text(
                                 '$children',
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textPrimary(isDark),
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -771,7 +803,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                       contentPadding: EdgeInsets.zero,
                       title: Text(
                         'payroll.toggle_hrdf'.tr(),
-                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                        style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                       ),
                       value: hrdf,
                       activeThumbColor: const Color(0xFF10B981),
@@ -781,8 +813,8 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
 
                     Text(
                       'payroll.section_bank_ids'.tr(),
-                      style: const TextStyle(
-                        color: Color(0xFF60A5FA),
+                      style: TextStyle(
+                        color: blueAccent,
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
                       ),
@@ -791,18 +823,21 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                     _buildField(
                       'payroll.field_bank_name'.tr(),
                       bankNameCtrl,
+                      isDark,
                       isNumber: false,
                     ),
                     const SizedBox(height: 10),
                     _buildField(
                       'payroll.field_bank_account'.tr(),
                       bankAccCtrl,
+                      isDark,
                       isNumber: false,
                     ),
                     const SizedBox(height: 10),
                     _buildField(
                       'payroll.field_bank_holder'.tr(),
                       bankHolderCtrl,
+                      isDark,
                       isNumber: false,
                     ),
                     const SizedBox(height: 10),
@@ -812,6 +847,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                           child: _buildField(
                             'payroll.field_epf_no'.tr(),
                             epfNoCtrl,
+                            isDark,
                             isNumber: false,
                           ),
                         ),
@@ -820,6 +856,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                           child: _buildField(
                             'payroll.field_socso_no'.tr(),
                             socsoNoCtrl,
+                            isDark,
                             isNumber: false,
                           ),
                         ),
@@ -829,6 +866,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                     _buildField(
                       'payroll.field_tax_no'.tr(),
                       taxNoCtrl,
+                      isDark,
                       isNumber: false,
                     ),
                     const SizedBox(height: 18),
@@ -906,26 +944,27 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
     );
   }
 
-  Widget _choicePill(String label, bool active, VoidCallback onTap) {
+  Widget _choicePill(String label, bool active, VoidCallback onTap, bool isDark) {
+    final activeText = isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857);
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
         decoration: BoxDecoration(
           color: active
-              ? const Color(0xFF10B981).withValues(alpha: 0.22)
-              : Colors.white.withValues(alpha: 0.05),
+              ? const Color(0xFF10B981).withValues(alpha: isDark ? 0.22 : 0.14)
+              : NgamSurfaceTokens.subCardBg(isDark),
           borderRadius: BorderRadius.circular(100),
           border: Border.all(
             color: active
                 ? const Color(0xFF10B981)
-                : Colors.white.withValues(alpha: 0.12),
+                : NgamSurfaceTokens.border(isDark),
           ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: active ? const Color(0xFF6EE7B7) : Colors.white70,
+            color: active ? activeText : NgamSurfaceTokens.textSecondary(isDark),
             fontSize: 11.5,
             fontWeight: FontWeight.w700,
           ),
@@ -936,7 +975,8 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
 
   Widget _buildField(
     String label,
-    TextEditingController ctrl, {
+    TextEditingController ctrl,
+    bool isDark, {
     String? hint,
     bool isNumber = true,
     ValueChanged<String>? onChanged,
@@ -946,8 +986,8 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: Colors.white70,
+          style: TextStyle(
+            color: NgamSurfaceTokens.textSecondary(isDark),
             fontSize: 11.5,
             fontWeight: FontWeight.w600,
           ),
@@ -959,16 +999,16 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
           keyboardType: isNumber
               ? const TextInputType.numberWithOptions(decimal: true)
               : TextInputType.text,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: NgamSurfaceTokens.textPrimary(isDark),
             fontSize: 13.5,
             fontWeight: FontWeight.bold,
           ),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(color: Colors.white30, fontSize: 12.5),
+            hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12.5),
             filled: true,
-            fillColor: const Color(0xFF1E1E1E),
+            fillColor: NgamSurfaceTokens.subCardBg(isDark),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide.none,
@@ -1057,8 +1097,9 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0C0C0C),
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       title: 'payroll.page_title'.tr(),
       subtitle: 'payroll.page_subtitle'.tr(),
       actionItems: [
@@ -1088,19 +1129,27 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
           : TabBarView(
               controller: _tabController,
               children: [
-                _buildPayrollRunTab(),
-                _buildSettingsTab(),
-                _buildCalculatorTab(),
+                _buildPayrollRunTab(isDark),
+                _buildSettingsTab(isDark),
+                _buildCalculatorTab(isDark),
               ],
             ),
     );
   }
 
-  Widget _buildPayrollRunTab() {
+  Color _readablePayrollAccent(Color color, bool isDark) {
+    if (isDark) return color;
+    final val = color.toARGB32();
+    if (val == 0xFF60A5FA) return const Color(0xFF2563EB);
+    if (val == 0xFFFB7185) return const Color(0xFFE11D48);
+    return NgamSurfaceTokens.readableAccent(color, isDark);
+  }
+
+  Widget _buildPayrollRunTab(bool isDark) {
     final status = _runStatus;
     return RefreshIndicator(
       color: const Color(0xFF10B981),
-      backgroundColor: const Color(0xFF1E1E1E),
+      backgroundColor: NgamSurfaceTokens.cardBg(isDark),
       onRefresh: () => _loadData(forceRefresh: true),
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(
@@ -1113,19 +1162,15 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
             // Period Navigator
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: const Color(0xFF1E1E1E),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-              ),
+              decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 14),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   IconButton(
                     onPressed: () => _shiftMonth(-1),
-                    icon: const HugeIcon(
+                    icon: HugeIcon(
                       icon: HugeIcons.strokeRoundedArrowLeft01,
-                      color: Colors.white70,
+                      color: NgamSurfaceTokens.iconMuted(isDark),
                       size: 18,
                     ),
                   ),
@@ -1133,8 +1178,8 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                     children: [
                       Text(
                         _periodLabel.toUpperCase(),
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textPrimary(isDark),
                           fontSize: 13.5,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.4,
@@ -1142,8 +1187,8 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                       ),
                       Text(
                         'payroll.sync_teams_hint'.tr(),
-                        style: const TextStyle(
-                          color: Colors.white38,
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textMuted(isDark),
                           fontSize: 10,
                         ),
                       ),
@@ -1153,7 +1198,9 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                     onPressed: _canGoNextMonth ? () => _shiftMonth(1) : null,
                     icon: HugeIcon(
                       icon: HugeIcons.strokeRoundedArrowRight01,
-                      color: _canGoNextMonth ? Colors.white70 : Colors.white24,
+                      color: _canGoNextMonth
+                          ? NgamSurfaceTokens.iconMuted(isDark)
+                          : NgamSurfaceTokens.textMuted(isDark).withValues(alpha: 0.4),
                       size: 18,
                     ),
                   ),
@@ -1162,7 +1209,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
             ),
             const SizedBox(height: 14),
 
-            _buildHeroSummaryCard(status),
+            _buildHeroSummaryCard(status, isDark),
             const SizedBox(height: 16),
 
             // Action Bar
@@ -1172,8 +1219,8 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                   child: Text(
                     'payroll.staff_list_title'
                         .tr(args: ['${_payrollItems.length}']),
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textPrimary(isDark),
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
                     ),
@@ -1234,11 +1281,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                 width: double.infinity,
                 padding:
                     const EdgeInsets.symmetric(horizontal: 24, vertical: 38),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF1E1E1E),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.white10),
-                ),
+                decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 20),
                 child: Column(
                   children: [
                     Container(
@@ -1256,8 +1299,8 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                     const SizedBox(height: 12),
                     Text(
                       'payroll.empty_staff_title'.tr(),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                       ),
@@ -1266,8 +1309,8 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                     Text(
                       'payroll.empty_staff_desc'.tr(),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white54,
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textMuted(isDark),
                         fontSize: 12.5,
                       ),
                     ),
@@ -1275,40 +1318,55 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                 ),
               )
             else
-              ..._payrollItems.map(_buildPayrollItemCard),
+              ..._payrollItems.map((i) => _buildPayrollItemCard(i, isDark)),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildHeroSummaryCard(String status) {
+  Widget _buildHeroSummaryCard(String status, bool isDark) {
     final Color statusColor = status == 'paid'
         ? const Color(0xFF3B82F6)
         : (status == 'approved'
             ? const Color(0xFF10B981)
-            : const Color(0xFFF59E0B));
+            : const Color(0xFFD97706));
     final String statusText = status == 'paid'
         ? 'payroll.status_paid'.tr()
         : (status == 'approved'
             ? 'payroll.status_approved'.tr()
             : 'payroll.status_draft'.tr());
+    final emeraldAccent = _readablePayrollAccent(const Color(0xFF34D399), isDark);
 
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            const Color(0xFF10B981).withValues(alpha: 0.22),
-            const Color(0xFF1E1E1E),
-          ],
+          colors: isDark
+              ? [
+                  const Color(0xFF10B981).withValues(alpha: 0.22),
+                  const Color(0xFF1E1E1E),
+                ]
+              : [
+                  const Color(0xFF10B981).withValues(alpha: 0.12),
+                  Colors.white,
+                ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: const Color(0xFF10B981).withValues(alpha: 0.38),
+          color: const Color(0xFF10B981).withValues(alpha: isDark ? 0.38 : 0.28),
         ),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.045),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1318,8 +1376,8 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
             children: [
               Text(
                 'payroll.net_payout_label'.tr().toUpperCase(),
-                style: const TextStyle(
-                  color: Color(0xFF34D399),
+                style: TextStyle(
+                  color: emeraldAccent,
                   fontSize: 11,
                   fontWeight: FontWeight.w900,
                 ),
@@ -1328,7 +1386,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                 padding:
                     const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
                 decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.20),
+                  color: statusColor.withValues(alpha: isDark ? 0.20 : 0.14),
                   borderRadius: BorderRadius.circular(100),
                   border: Border.all(color: statusColor.withValues(alpha: 0.5)),
                 ),
@@ -1346,8 +1404,8 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
           const SizedBox(height: 8),
           Text(
             fmt.format(_totalNetPayout),
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: NgamSurfaceTokens.textPrimary(isDark),
               fontSize: 28,
               fontWeight: FontWeight.w900,
               letterSpacing: -0.5,
@@ -1361,6 +1419,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                   'payroll.employer_cost_label'.tr(),
                   fmt.format(_totalEmployerCost),
                   const Color(0xFF60A5FA),
+                  isDark,
                 ),
               ),
               const SizedBox(width: 8),
@@ -1369,6 +1428,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                   'payroll.employer_statutory_label'.tr(),
                   fmt.format(_totalEmployerStatutory),
                   const Color(0xFFFBBF24),
+                  isDark,
                 ),
               ),
               const SizedBox(width: 8),
@@ -1377,6 +1437,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                   'payroll.commissions_label'.tr(),
                   fmt.format(_totalCommissions),
                   const Color(0xFFA78BFA),
+                  isDark,
                 ),
               ),
             ],
@@ -1386,13 +1447,16 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
     );
   }
 
-  Widget _miniHeroMetric(String label, String value, Color accent) {
+  Widget _miniHeroMetric(String label, String value, Color accent, bool isDark) {
+    final displayAccent = _readablePayrollAccent(accent, isDark);
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.25),
+        color: isDark
+            ? Colors.black.withValues(alpha: 0.25)
+            : NgamSurfaceTokens.subCardBg(isDark),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: accent.withValues(alpha: 0.22)),
+        border: Border.all(color: displayAccent.withValues(alpha: 0.22)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1401,7 +1465,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white54, fontSize: 10),
+            style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 10),
           ),
           const SizedBox(height: 3),
           Text(
@@ -1409,7 +1473,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: accent,
+              color: displayAccent,
               fontSize: 12,
               fontWeight: FontWeight.w800,
             ),
@@ -1419,16 +1483,14 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
     );
   }
 
-  Widget _buildPayrollItemCard(MonthlyPayrollItem item) {
+  Widget _buildPayrollItemCard(MonthlyPayrollItem item, bool isDark) {
     final totalComm = item.serviceCommission + item.productCommission;
+    final emeraldAccent = _readablePayrollAccent(const Color(0xFF34D399), isDark);
+    final blueAccent = _readablePayrollAccent(const Color(0xFF60A5FA), isDark);
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
+      decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1441,8 +1503,8 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                   item.staffName.isNotEmpty
                       ? item.staffName[0].toUpperCase()
                       : 'S',
-                  style: const TextStyle(
-                    color: Color(0xFF34D399),
+                  style: TextStyle(
+                    color: emeraldAccent,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
@@ -1456,8 +1518,8 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                       item.staffName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                       ),
@@ -1466,7 +1528,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                       '${item.designation} • ${item.staffCode}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white54, fontSize: 11.5),
+                      style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11.5),
                     ),
                   ],
                 ),
@@ -1476,15 +1538,15 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                 children: [
                   Text(
                     fmt.format(item.netPay),
-                    style: const TextStyle(
-                      color: Color(0xFF34D399),
+                    style: TextStyle(
+                      color: emeraldAccent,
                       fontSize: 16,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
                   Text(
                     'payroll.net_pay_label'.tr(),
-                    style: const TextStyle(color: Colors.white38, fontSize: 10),
+                    style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 10),
                   ),
                 ],
               ),
@@ -1502,80 +1564,90 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                   'payroll.attendance_badge'
                       .tr(args: ['${item.workingDaysPresent}']),
                   const Color(0xFF38BDF8),
+                  isDark,
                 ),
               if (item.overtimeHours > 0)
                 _smallPill(
                   'payroll.ot_badge'
                       .tr(args: [item.overtimeHours.toStringAsFixed(1)]),
                   const Color(0xFFFBBF24),
+                  isDark,
                 ),
               if (item.unpaidLeaveDays > 0)
                 _smallPill(
                   'payroll.unpaid_leave_badge'
                       .tr(args: [item.unpaidLeaveDays.toStringAsFixed(1)]),
                   const Color(0xFFFB7185),
+                  isDark,
                 ),
               if (item.acknowledgedAt != null)
                 _smallPill(
                   'payroll.acknowledged_badge'.tr(),
                   const Color(0xFF10B981),
+                  isDark,
                 ),
             ],
           ),
 
-          const Divider(height: 20, color: Color(0x18FFFFFF)),
+          Divider(height: 20, color: NgamSurfaceTokens.divider(isDark)),
 
           // Itemized Breakdown
-          _lineItem('payroll.base_salary'.tr(), fmt.format(item.baseSalary)),
+          _lineItem('payroll.base_salary'.tr(), fmt.format(item.baseSalary), isDark),
           if (item.fixedAllowance > 0)
             _lineItem('payroll.fixed_allowance'.tr(),
-                '+ ${fmt.format(item.fixedAllowance)}'),
+                '+ ${fmt.format(item.fixedAllowance)}', isDark),
           if (totalComm > 0)
             _lineItem(
-                'payroll.commissions_label'.tr(), '+ ${fmt.format(totalComm)}'),
+                'payroll.commissions_label'.tr(), '+ ${fmt.format(totalComm)}', isDark),
           if (item.overtimePay > 0)
             _lineItem('payroll.overtime_pay'.tr(),
-                '+ ${fmt.format(item.overtimePay)}'),
+                '+ ${fmt.format(item.overtimePay)}', isDark),
           if (item.claimsReimbursement > 0)
             _lineItem('payroll.claims_reimb'.tr(),
-                '+ ${fmt.format(item.claimsReimbursement)}'),
+                '+ ${fmt.format(item.claimsReimbursement)}', isDark),
           if (item.bonusOrAllowance > 0)
             _lineItem('payroll.bonus_label'.tr(),
-                '+ ${fmt.format(item.bonusOrAllowance)}'),
+                '+ ${fmt.format(item.bonusOrAllowance)}', isDark),
           if (item.epfEmployee > 0)
             _lineItem(
               '${'payroll.epf_label'.tr()} (${item.epfEmployeeRate.toStringAsFixed(0)}%)',
               '- ${fmt.format(item.epfEmployee)}',
+              isDark,
               isDeduction: true,
             ),
           if (item.socsoEmployee > 0)
             _lineItem(
               'payroll.socso_label'.tr(),
               '- ${fmt.format(item.socsoEmployee)}',
+              isDark,
               isDeduction: true,
             ),
           if (item.eisEmployee > 0)
             _lineItem(
               'payroll.eis_label'.tr(),
               '- ${fmt.format(item.eisEmployee)}',
+              isDark,
               isDeduction: true,
             ),
           if (item.pcbTax > 0)
             _lineItem(
               'payroll.pcb_label'.tr(),
               '- ${fmt.format(item.pcbTax)}',
+              isDark,
               isDeduction: true,
             ),
           if (item.unpaidLeaveDeduction > 0)
             _lineItem(
               'payroll.unpaid_leave'.tr(),
               '- ${fmt.format(item.unpaidLeaveDeduction)}',
+              isDark,
               isDeduction: true,
             ),
           if (item.penaltyOrDeduction > 0)
             _lineItem(
               'payroll.other_deduction'.tr(),
               '- ${fmt.format(item.penaltyOrDeduction)}',
+              isDark,
               isDeduction: true,
             ),
 
@@ -1586,15 +1658,15 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
               if (!item.isLocked)
                 TextButton.icon(
                   onPressed: () => _openAdjustmentDialog(item),
-                  icon: const HugeIcon(
+                  icon: HugeIcon(
                     icon: HugeIcons.strokeRoundedPencilEdit02,
-                    color: Color(0xFF60A5FA),
+                    color: blueAccent,
                     size: 15,
                   ),
                   label: Text(
                     'payroll.adjust_btn'.tr(),
-                    style: const TextStyle(
-                      color: Color(0xFF60A5FA),
+                    style: TextStyle(
+                      color: blueAccent,
                       fontWeight: FontWeight.w700,
                       fontSize: 12,
                     ),
@@ -1603,15 +1675,15 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
               const SizedBox(width: 4),
               TextButton.icon(
                 onPressed: () => _downloadPayslipPdf(item),
-                icon: const HugeIcon(
+                icon: HugeIcon(
                   icon: HugeIcons.strokeRoundedPdf01,
-                  color: Color(0xFF34D399),
+                  color: emeraldAccent,
                   size: 15,
                 ),
                 label: Text(
                   'payroll.payslip_pdf_btn'.tr(),
-                  style: const TextStyle(
-                    color: Color(0xFF34D399),
+                  style: TextStyle(
+                    color: emeraldAccent,
                     fontWeight: FontWeight.w700,
                     fontSize: 12,
                   ),
@@ -1624,18 +1696,19 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
     );
   }
 
-  Widget _lineItem(String label, String val, {bool isDeduction = false}) {
+  Widget _lineItem(String label, String val, bool isDark, {bool isDeduction = false}) {
+    final deductColor = _readablePayrollAccent(const Color(0xFFFB7185), isDark);
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label,
-              style: const TextStyle(color: Colors.white60, fontSize: 12)),
+              style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12)),
           Text(
             val,
             style: TextStyle(
-              color: isDeduction ? const Color(0xFFFB7185) : Colors.white,
+              color: isDeduction ? deductColor : NgamSurfaceTokens.textPrimary(isDark),
               fontSize: 12,
               fontWeight: FontWeight.w700,
             ),
@@ -1645,18 +1718,21 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
     );
   }
 
-  Widget _smallPill(String label, Color color) {
+  Widget _smallPill(String label, Color color, bool isDark, {bool isNeutral = false}) {
+    final displayColor = isNeutral
+        ? NgamSurfaceTokens.textSecondary(isDark)
+        : _readablePayrollAccent(color, isDark);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
+        color: displayColor.withValues(alpha: isDark ? 0.14 : 0.10),
         borderRadius: BorderRadius.circular(100),
-        border: Border.all(color: color.withValues(alpha: 0.35), width: 0.8),
+        border: Border.all(color: displayColor.withValues(alpha: 0.35), width: 0.8),
       ),
       child: Text(
         label,
         style: TextStyle(
-          color: color,
+          color: displayColor,
           fontSize: 10.5,
           fontWeight: FontWeight.w700,
         ),
@@ -1664,7 +1740,8 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
     );
   }
 
-  Widget _buildSettingsTab() {
+  Widget _buildSettingsTab(bool isDark) {
+    final blueAccent = _readablePayrollAccent(const Color(0xFF60A5FA), isDark);
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(16, 120, 16, 40),
       itemCount: _settings.length,
@@ -1673,11 +1750,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
         return Container(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(15),
-          decoration: BoxDecoration(
-            color: const Color(0xFF1E1E1E),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-          ),
+          decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1689,16 +1762,16 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                       children: [
                         Text(
                           s.staffName,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
                         Text(
                           '${s.designation} • ${s.staffCode}',
-                          style: const TextStyle(
-                            color: Colors.white54,
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textMuted(isDark),
                             fontSize: 12,
                           ),
                         ),
@@ -1707,9 +1780,9 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                   ),
                   IconButton(
                     onPressed: () => _openEditSettingDialog(s),
-                    icon: const HugeIcon(
+                    icon: HugeIcon(
                       icon: HugeIcons.strokeRoundedSettings01,
-                      color: Color(0xFF60A5FA),
+                      color: blueAccent,
                       size: 20,
                     ),
                   ),
@@ -1723,29 +1796,34 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                   _smallPill(
                     '${'payroll.base_salary'.tr()}: ${fmt.format(s.baseSalary)}',
                     const Color(0xFF10B981),
+                    isDark,
                   ),
                   if (s.fixedAllowance > 0)
                     _smallPill(
                       '+${fmt.format(s.fixedAllowance)}',
                       const Color(0xFF38BDF8),
+                      isDark,
                     ),
                   if (s.epfEnabled)
                     _smallPill(
                       '${'payroll.epf_label'.tr()} ${s.epfEmployeeRate.toStringAsFixed(0)}%',
                       const Color(0xFFA78BFA),
+                      isDark,
                     ),
                   if (s.socsoEnabled)
-                    _smallPill('payroll.socso_label'.tr(), const Color(0xFFFBBF24)),
+                    _smallPill('payroll.socso_label'.tr(), const Color(0xFFFBBF24), isDark),
                   if (s.eisEnabled)
-                    _smallPill('payroll.eis_label'.tr(), const Color(0xFF60A5FA)),
+                    _smallPill('payroll.eis_label'.tr(), const Color(0xFF60A5FA), isDark),
                   if (s.pcbEnabled)
-                    _smallPill('payroll.pcb_label'.tr(), const Color(0xFFFB7185)),
+                    _smallPill('payroll.pcb_label'.tr(), const Color(0xFFFB7185), isDark),
                   if (s.hrdfEnabled)
-                    _smallPill('payroll.hrdf_label'.tr(), const Color(0xFF34D399)),
+                    _smallPill('payroll.hrdf_label'.tr(), const Color(0xFF34D399), isDark),
                   if (s.bankName != null && s.bankName!.isNotEmpty)
                     _smallPill(
                       '${s.bankName} ${s.bankAccountMasked}',
-                      Colors.white70,
+                      NgamSurfaceTokens.textSecondary(isDark),
+                      isDark,
+                      isNeutral: true,
                     ),
                 ],
               ),
@@ -1756,7 +1834,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
     );
   }
 
-  Widget _buildCalculatorTab() {
+  Widget _buildCalculatorTab(bool isDark) {
     final base = double.tryParse(_calcBaseCtrl.text) ?? 0.0;
     final allow = double.tryParse(_calcAllowCtrl.text) ?? 0.0;
     final ot = double.tryParse(_calcOtCtrl.text) ?? 0.0;
@@ -1778,6 +1856,9 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
       childrenCount: _calcChildren,
     );
 
+    final blueAccent = _readablePayrollAccent(const Color(0xFF60A5FA), isDark);
+    final deductAccent = _readablePayrollAccent(const Color(0xFFFB7185), isDark);
+
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 120, 16, 40),
       child: Column(
@@ -1788,25 +1869,39 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [
-                  const Color(0xFF2563EB).withValues(alpha: 0.25),
-                  const Color(0xFF1E1E1E),
-                ],
+                colors: isDark
+                    ? [
+                        const Color(0xFF2563EB).withValues(alpha: 0.25),
+                        const Color(0xFF1E1E1E),
+                      ]
+                    : [
+                        const Color(0xFF2563EB).withValues(alpha: 0.12),
+                        Colors.white,
+                      ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(22),
               border: Border.all(
-                color: const Color(0xFF3B82F6).withValues(alpha: 0.40),
+                color: const Color(0xFF3B82F6).withValues(alpha: isDark ? 0.40 : 0.28),
               ),
+              boxShadow: isDark
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.045),
+                        blurRadius: 14,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'payroll.calc_title'.tr(),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
                     fontSize: 16,
                     fontWeight: FontWeight.w900,
                   ),
@@ -1814,7 +1909,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                 const SizedBox(height: 2),
                 Text(
                   'payroll.calc_subtitle'.tr(),
-                  style: const TextStyle(color: Colors.white60, fontSize: 11.5),
+                  style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11.5),
                 ),
                 const SizedBox(height: 14),
                 Row(
@@ -1824,6 +1919,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                         'payroll.calc_employee_takehome'.tr(),
                         fmt.format(res.netPay),
                         const Color(0xFF34D399),
+                        isDark,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -1832,6 +1928,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                         'payroll.calc_employer_total'.tr(),
                         fmt.format(res.employerTotalCost),
                         const Color(0xFF60A5FA),
+                        isDark,
                       ),
                     ),
                   ],
@@ -1844,11 +1941,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
           // Inputs Card
           Container(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1E1E1E),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-            ),
+            decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1858,6 +1951,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                       child: _buildField(
                         'payroll.field_base_salary'.tr(),
                         _calcBaseCtrl,
+                        isDark,
                         onChanged: (_) => setState(() {}),
                       ),
                     ),
@@ -1866,6 +1960,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                       child: _buildField(
                         'payroll.field_fixed_allowance'.tr(),
                         _calcAllowCtrl,
+                        isDark,
                         onChanged: (_) => setState(() {}),
                       ),
                     ),
@@ -1878,6 +1973,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                       child: _buildField(
                         'payroll.adjust_ot_pay'.tr(),
                         _calcOtCtrl,
+                        isDark,
                         onChanged: (_) => setState(() {}),
                       ),
                     ),
@@ -1886,6 +1982,7 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                       child: _buildField(
                         'payroll.field_epf_rate'.tr(),
                         _calcEpfRateCtrl,
+                        isDark,
                         onChanged: (_) => setState(() {}),
                       ),
                     ),
@@ -1900,21 +1997,25 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                       'payroll.cit_malaysian'.tr(),
                       _calcCitizenship == 'malaysian',
                       () => setState(() => _calcCitizenship = 'malaysian'),
+                      isDark,
                     ),
                     _choicePill(
                       'payroll.cit_foreign'.tr(),
                       _calcCitizenship == 'foreign',
                       () => setState(() => _calcCitizenship = 'foreign'),
+                      isDark,
                     ),
                     _choicePill(
                       'payroll.age_under_60'.tr(),
                       _calcAgeGroup == 'under_60',
                       () => setState(() => _calcAgeGroup = 'under_60'),
+                      isDark,
                     ),
                     _choicePill(
                       'payroll.age_60_plus'.tr(),
                       _calcAgeGroup == '60_and_above',
                       () => setState(() => _calcAgeGroup = '60_and_above'),
+                      isDark,
                     ),
                   ],
                 ),
@@ -1924,15 +2025,15 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                   runSpacing: 6,
                   children: [
                     _choicePill('payroll.epf_label'.tr(), _calcEpf,
-                        () => setState(() => _calcEpf = !_calcEpf)),
+                        () => setState(() => _calcEpf = !_calcEpf), isDark),
                     _choicePill('payroll.socso_label'.tr(), _calcSocso,
-                        () => setState(() => _calcSocso = !_calcSocso)),
+                        () => setState(() => _calcSocso = !_calcSocso), isDark),
                     _choicePill('payroll.eis_label'.tr(), _calcEis,
-                        () => setState(() => _calcEis = !_calcEis)),
+                        () => setState(() => _calcEis = !_calcEis), isDark),
                     _choicePill('payroll.pcb_label'.tr(), _calcPcb,
-                        () => setState(() => _calcPcb = !_calcPcb)),
+                        () => setState(() => _calcPcb = !_calcPcb), isDark),
                     _choicePill('payroll.hrdf_label'.tr(), _calcHrdf,
-                        () => setState(() => _calcHrdf = !_calcHrdf)),
+                        () => setState(() => _calcHrdf = !_calcHrdf), isDark),
                   ],
                 ),
               ],
@@ -1943,46 +2044,42 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
           // Breakdown Details Card
           Container(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1E1E1E),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-            ),
+            decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'payroll.calc_employee_deductions'.tr(),
-                  style: const TextStyle(
-                    color: Color(0xFFFB7185),
+                  style: TextStyle(
+                    color: deductAccent,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 8),
-                _lineItem('payroll.gross_label'.tr(), fmt.format(res.grossPay)),
+                _lineItem('payroll.gross_label'.tr(), fmt.format(res.grossPay), isDark),
                 _lineItem('payroll.epf_label'.tr(), '- ${fmt.format(res.epfEmployee)}',
-                    isDeduction: true),
+                    isDark, isDeduction: true),
                 _lineItem('payroll.socso_label'.tr(), '- ${fmt.format(res.socsoEmployee)}',
-                    isDeduction: true),
+                    isDark, isDeduction: true),
                 _lineItem('payroll.eis_label'.tr(), '- ${fmt.format(res.eisEmployee)}',
-                    isDeduction: true),
+                    isDark, isDeduction: true),
                 _lineItem('payroll.pcb_label'.tr(), '- ${fmt.format(res.pcbTax)}',
-                    isDeduction: true),
-                const Divider(height: 20, color: Color(0x18FFFFFF)),
+                    isDark, isDeduction: true),
+                Divider(height: 20, color: NgamSurfaceTokens.divider(isDark)),
                 Text(
                   'payroll.calc_employer_contributions'.tr(),
-                  style: const TextStyle(
-                    color: Color(0xFF60A5FA),
+                  style: TextStyle(
+                    color: blueAccent,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 8),
-                _lineItem('payroll.epf_label'.tr(), fmt.format(res.epfEmployer)),
-                _lineItem('payroll.socso_label'.tr(), fmt.format(res.socsoEmployer)),
-                _lineItem('payroll.eis_label'.tr(), fmt.format(res.eisEmployer)),
-                _lineItem('payroll.hrdf_label'.tr(), fmt.format(res.hrdfEmployer)),
+                _lineItem('payroll.epf_label'.tr(), fmt.format(res.epfEmployer), isDark),
+                _lineItem('payroll.socso_label'.tr(), fmt.format(res.socsoEmployer), isDark),
+                _lineItem('payroll.eis_label'.tr(), fmt.format(res.eisEmployer), isDark),
+                _lineItem('payroll.hrdf_label'.tr(), fmt.format(res.hrdfEmployer), isDark),
                 const SizedBox(height: 14),
                 SizedBox(
                   width: double.infinity,
@@ -2001,15 +2098,15 @@ Total Employer Cost: ${fmt.format(res.employerTotalCost)}''';
                       Clipboard.setData(ClipboardData(text: text));
                       showGlassToast(context, 'payroll.calc_copied'.tr());
                     },
-                    icon: const HugeIcon(
+                    icon: HugeIcon(
                       icon: HugeIcons.strokeRoundedCopy01,
-                      color: Color(0xFF60A5FA),
+                      color: blueAccent,
                       size: 16,
                     ),
                     label: Text(
                       'payroll.calc_copy_btn'.tr(),
-                      style: const TextStyle(
-                        color: Color(0xFF60A5FA),
+                      style: TextStyle(
+                        color: blueAccent,
                         fontWeight: FontWeight.bold,
                       ),
                     ),

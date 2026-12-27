@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../integrations/data/easyparcel_service.dart';
@@ -232,8 +233,9 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0C0C0C),
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       title: 'shipping_settings.title'.tr(),
       subtitle: 'shipping_settings.subtitle'.tr(),
       actionItems: [
@@ -288,16 +290,26 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
     Gradient? gradient,
     EdgeInsets padding = const EdgeInsets.all(18),
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: padding,
       decoration: BoxDecoration(
         gradient: gradient,
-        color: gradient == null ? Colors.white.withValues(alpha: 0.045) : null,
+        color: gradient == null ? NgamSurfaceTokens.cardBg(isDark) : null,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: borderColor ?? Colors.white.withValues(alpha: 0.10),
+          color: borderColor ?? NgamSurfaceTokens.border(isDark),
           width: 1.1,
         ),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.045),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: child,
     );
@@ -310,6 +322,8 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
     String? subtitle,
     Widget? trailing,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final readableAccent = NgamSurfaceTokens.readableAccent(accent, isDark);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -317,11 +331,11 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
           width: 36,
           height: 36,
           decoration: BoxDecoration(
-            color: accent.withValues(alpha: 0.15),
+            color: readableAccent.withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(11),
-            border: Border.all(color: accent.withValues(alpha: 0.35)),
+            border: Border.all(color: readableAccent.withValues(alpha: 0.35)),
           ),
-          child: HugeIcon(icon: icon, color: accent, size: 18),
+          child: HugeIcon(icon: icon, color: readableAccent, size: 18),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -330,8 +344,8 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
             children: [
               Text(
                 title,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textPrimary(isDark),
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                 ),
@@ -341,7 +355,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                 Text(
                   subtitle,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.58),
+                    color: NgamSurfaceTokens.textSecondary(isDark),
                     fontSize: 12,
                     height: 1.35,
                   ),
@@ -359,6 +373,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
   }
 
   Widget _buildHeroToggleCard() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return _buildGlassCard(
       borderColor: _isEnabled
           ? _emerald.withValues(alpha: 0.45)
@@ -368,12 +383,12 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
         end: Alignment.bottomRight,
         colors: _isEnabled
             ? [
-                _emerald.withValues(alpha: 0.16),
-                _epPink.withValues(alpha: 0.08),
+                _emerald.withValues(alpha: isDark ? 0.16 : 0.12),
+                isDark ? _epPink.withValues(alpha: 0.08) : NgamSurfaceTokens.cardBg(isDark),
               ]
             : [
-                _epPink.withValues(alpha: 0.12),
-                Colors.white.withValues(alpha: 0.03),
+                _epPink.withValues(alpha: isDark ? 0.12 : 0.09),
+                isDark ? Colors.white.withValues(alpha: 0.03) : NgamSurfaceTokens.cardBg(isDark),
               ],
       ),
       child: Column(
@@ -410,8 +425,8 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                       'shipping_settings.hero_title'.tr(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
                         fontSize: 16.5,
                         fontWeight: FontWeight.w800,
                       ),
@@ -422,7 +437,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.68),
+                        color: NgamSurfaceTokens.textSecondary(isDark),
                         fontSize: 12,
                         height: 1.3,
                       ),
@@ -448,14 +463,16 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                 label: _isEnabled
                     ? 'shipping_settings.status_active'.tr()
                     : 'shipping_settings.status_off'.tr(),
-                color: _isEnabled ? _emerald : Colors.white54,
+                color: _isEnabled
+                    ? NgamSurfaceTokens.readableAccent(_emerald, isDark)
+                    : NgamSurfaceTokens.textMuted(isDark),
                 icon: _isEnabled ? HugeIcons.strokeRoundedCheckmarkCircle02 : HugeIcons.strokeRoundedPauseCircle,
               ),
               _statusPill(
                 label: _useCustomKey
                     ? 'shipping_settings.mode_custom_badge'.tr()
                     : 'shipping_settings.mode_platform_badge'.tr(),
-                color: _sky,
+                color: NgamSurfaceTokens.readableAccent(_sky, isDark),
                 icon: HugeIcons.strokeRoundedFlash,
               ),
               if (_isEnabled)
@@ -508,6 +525,10 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
   }
 
   Widget _buildCheckoutModeCard() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final readableEmerald = NgamSurfaceTokens.readableAccent(_emerald, isDark);
+    final readablePink = NgamSurfaceTokens.readableAccent(const Color(0xFFF472B6), isDark);
+
     Widget optionTile({
       required String id,
       required String title,
@@ -524,19 +545,20 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: selected
-                ? _epPink.withValues(alpha: 0.14)
-                : Colors.white.withValues(alpha: 0.03),
+                ? _epPink.withValues(alpha: isDark ? 0.14 : 0.08)
+                : NgamSurfaceTokens.subCardBg(isDark),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: selected ? _epPink : Colors.white.withValues(alpha: 0.10),
+              color: selected ? _epPink : NgamSurfaceTokens.border(isDark),
               width: selected ? 1.5 : 1.0,
             ),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              HugeIcon(icon: selected ? HugeIcons.strokeRoundedCheckmarkCircle02 : HugeIcons.strokeRoundedCircle,
-                color: selected ? _epPink : Colors.white38,
+              HugeIcon(
+                icon: selected ? HugeIcons.strokeRoundedCheckmarkCircle02 : HugeIcons.strokeRoundedCircle,
+                color: selected ? _epPink : NgamSurfaceTokens.iconMuted(isDark),
                 size: 20,
               ),
               const SizedBox(width: 10),
@@ -549,11 +571,15 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                       runSpacing: 4,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        HugeIcon(icon: icon, size: 15, color: selected ? const Color(0xFFF472B6) : Colors.white70),
+                        HugeIcon(
+                          icon: icon,
+                          size: 15,
+                          color: selected ? readablePink : NgamSurfaceTokens.iconMuted(isDark),
+                        ),
                         Text(
                           title,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                           ),
@@ -562,13 +588,13 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                             decoration: BoxDecoration(
-                              color: _emerald.withValues(alpha: 0.18),
+                              color: readableEmerald.withValues(alpha: 0.16),
                               borderRadius: BorderRadius.circular(100),
                             ),
                             child: Text(
                               badge,
-                              style: const TextStyle(
-                                color: _emerald,
+                              style: TextStyle(
+                                color: readableEmerald,
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -580,7 +606,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                     Text(
                       desc,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.60),
+                        color: NgamSurfaceTokens.textSecondary(isDark),
                         fontSize: 11.5,
                         height: 1.35,
                       ),
@@ -645,6 +671,9 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
   }
 
   Widget _buildServiceModeCard() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final readableSky = NgamSurfaceTokens.readableAccent(_sky, isDark);
+
     Widget modeChip(String id, String label, List<List<dynamic>> icon) {
       final active = _serviceMode == id;
       return InkWell(
@@ -655,22 +684,22 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
           decoration: BoxDecoration(
             color: active
-                ? _sky.withValues(alpha: 0.20)
-                : Colors.white.withValues(alpha: 0.04),
+                ? readableSky.withValues(alpha: isDark ? 0.20 : 0.14)
+                : NgamSurfaceTokens.subCardBg(isDark),
             borderRadius: BorderRadius.circular(100),
             border: Border.all(
-              color: active ? _sky : Colors.white.withValues(alpha: 0.12),
+              color: active ? readableSky : NgamSurfaceTokens.border(isDark),
             ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              HugeIcon(icon: icon, size: 14, color: active ? _sky : Colors.white60),
+              HugeIcon(icon: icon, size: 14, color: active ? readableSky : NgamSurfaceTokens.iconMuted(isDark)),
               const SizedBox(width: 6),
               Text(
                 label,
                 style: TextStyle(
-                  color: active ? Colors.white : Colors.white70,
+                  color: active ? (isDark ? Colors.white : readableSky) : NgamSurfaceTokens.textSecondary(isDark),
                   fontSize: 12,
                   fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                 ),
@@ -707,6 +736,9 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
   }
 
   Widget _buildCourierControlsCard() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final readableAmber = NgamSurfaceTokens.readableAccent(const Color(0xFFFBBF24), isDark);
+
     return _buildGlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -747,13 +779,13 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
             ),
             child: Row(
               children: [
-                const HugeIcon(icon: HugeIcons.strokeRoundedStar, color: _amber, size: 16),
+                HugeIcon(icon: HugeIcons.strokeRoundedStar, color: readableAmber, size: 16),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'shipping_settings.preferred_tip'.tr(),
                     style: TextStyle(
-                      color: Colors.amber.shade200,
+                      color: isDark ? Colors.amber.shade200 : readableAmber,
                       fontSize: 11.5,
                       height: 1.3,
                     ),
@@ -784,13 +816,13 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                 color: isOn
                     ? (isPreferred
                         ? _amber.withValues(alpha: 0.10)
-                        : Colors.white.withValues(alpha: 0.04))
-                    : Colors.white.withValues(alpha: 0.015),
+                        : NgamSurfaceTokens.subCardBg(isDark))
+                    : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.015, lightAlpha: 0.025),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: isPreferred
                       ? _amber.withValues(alpha: 0.55)
-                      : (isOn ? Colors.white.withValues(alpha: 0.10) : Colors.white.withValues(alpha: 0.05)),
+                      : (isOn ? NgamSurfaceTokens.border(isDark) : NgamSurfaceTokens.divider(isDark)),
                 ),
               ),
               child: Row(
@@ -809,7 +841,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                       child: Text(
                         initials,
                         style: TextStyle(
-                          color: isOn ? Colors.white : Colors.white38,
+                          color: isOn ? NgamSurfaceTokens.textPrimary(isDark) : NgamSurfaceTokens.textMuted(isDark),
                           fontSize: 11.5,
                           fontWeight: FontWeight.w800,
                         ),
@@ -827,7 +859,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: isOn ? Colors.white : Colors.white38,
+                            color: isOn ? NgamSurfaceTokens.textPrimary(isDark) : NgamSurfaceTokens.textMuted(isDark),
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             decoration: isOn ? null : TextDecoration.lineThrough,
@@ -838,8 +870,8 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                             'shipping_settings.preferred_label'.tr(),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: _amber,
+                            style: TextStyle(
+                              color: readableAmber,
                               fontSize: 10.5,
                               fontWeight: FontWeight.w700,
                             ),
@@ -850,7 +882,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              color: Colors.redAccent.withValues(alpha: 0.8),
+                              color: Colors.redAccent.withValues(alpha: 0.85),
                               fontSize: 10.5,
                               fontWeight: FontWeight.w600,
                             ),
@@ -862,8 +894,9 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                     IconButton(
                       visualDensity: VisualDensity.compact,
                       tooltip: 'shipping_settings.set_preferred_tooltip'.tr(),
-                      icon: HugeIcon(icon: isPreferred ? HugeIcons.strokeRoundedStar : HugeIcons.strokeRoundedStar,
-                        color: isPreferred ? _amber : Colors.white38,
+                      icon: HugeIcon(
+                        icon: HugeIcons.strokeRoundedStar,
+                        color: isPreferred ? readableAmber : NgamSurfaceTokens.iconMuted(isDark),
                         size: 20,
                       ),
                       onPressed: () {
@@ -907,25 +940,27 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
     required Color color,
     required VoidCallback onTap,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final readableColor = NgamSurfaceTokens.readableAccent(color, isDark);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(100),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.14),
+          color: readableColor.withValues(alpha: 0.14),
           borderRadius: BorderRadius.circular(100),
-          border: Border.all(color: color.withValues(alpha: 0.40)),
+          border: Border.all(color: readableColor.withValues(alpha: 0.40)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            HugeIcon(icon: icon, size: 13, color: color),
+            HugeIcon(icon: icon, size: 13, color: readableColor),
             const SizedBox(width: 5),
             Text(
               label,
               style: TextStyle(
-                color: color,
+                color: readableColor,
                 fontSize: 11.5,
                 fontWeight: FontWeight.w700,
               ),
@@ -937,6 +972,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
   }
 
   Widget _buildPickupAddressCard() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return _buildGlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1014,8 +1050,8 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                         ? _stateCode
                         : 'sgr',
                     isExpanded: true,
-                    dropdownColor: const Color(0xFF1E1E1E),
-                    style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                    dropdownColor: NgamSurfaceTokens.cardBg(isDark),
+                    style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13.5),
                     decoration: _inputDecoration('easyparcel.state'.tr()),
                     items: kMalaysiaStates
                         .map(
@@ -1043,6 +1079,9 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
   }
 
   Widget _buildAdvancedCustomCard() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final readableSky = NgamSurfaceTokens.readableAccent(_sky, isDark);
+
     return _buildGlassCard(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Column(
@@ -1055,7 +1094,11 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Row(
                 children: [
-                  HugeIcon(icon: HugeIcons.strokeRoundedKey01, size: 17, color: Colors.white.withValues(alpha: 0.65)),
+                  HugeIcon(
+                    icon: HugeIcons.strokeRoundedKey01,
+                    size: 17,
+                    color: NgamSurfaceTokens.iconMuted(isDark),
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -1063,14 +1106,15 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.80),
+                        color: NgamSurfaceTokens.textPrimary(isDark),
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-                  HugeIcon(icon: _showAdvancedCustom ? HugeIcons.strokeRoundedArrowUp01 : HugeIcons.strokeRoundedArrowDown01,
-                    color: Colors.white54,
+                  HugeIcon(
+                    icon: _showAdvancedCustom ? HugeIcons.strokeRoundedArrowUp01 : HugeIcons.strokeRoundedArrowDown01,
+                    color: NgamSurfaceTokens.iconMuted(isDark),
                   ),
                 ],
               ),
@@ -1083,7 +1127,7 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                 Expanded(
                   child: Text(
                     'shipping_settings.use_own_ep_switch'.tr(),
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.72), fontSize: 12.5),
+                    style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12.5),
                   ),
                 ),
                 Switch.adaptive(
@@ -1104,17 +1148,35 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                     label: Text('easyparcel.env_demo'.tr()),
                     selected: _environment == 'demo',
                     onSelected: (_) => setState(() => _environment = 'demo'),
-                    selectedColor: _epPink.withValues(alpha: 0.28),
-                    backgroundColor: Colors.white.withValues(alpha: 0.05),
-                    labelStyle: const TextStyle(color: Colors.white, fontSize: 12),
+                    selectedColor: _epPink.withValues(alpha: isDark ? 0.28 : 0.16),
+                    backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
+                    side: BorderSide(
+                      color: _environment == 'demo' ? _epPink : NgamSurfaceTokens.border(isDark),
+                    ),
+                    labelStyle: TextStyle(
+                      color: _environment == 'demo'
+                          ? (isDark ? Colors.white : _epPink)
+                          : NgamSurfaceTokens.textPrimary(isDark),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   ChoiceChip(
                     label: Text('easyparcel.env_live'.tr()),
                     selected: _environment == 'live',
                     onSelected: (_) => setState(() => _environment = 'live'),
-                    selectedColor: _emerald.withValues(alpha: 0.28),
-                    backgroundColor: Colors.white.withValues(alpha: 0.05),
-                    labelStyle: const TextStyle(color: Colors.white, fontSize: 12),
+                    selectedColor: _emerald.withValues(alpha: isDark ? 0.28 : 0.16),
+                    backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
+                    side: BorderSide(
+                      color: _environment == 'live' ? _emerald : NgamSurfaceTokens.border(isDark),
+                    ),
+                    labelStyle: TextStyle(
+                      color: _environment == 'live'
+                          ? (isDark ? Colors.white : NgamSurfaceTokens.readableAccent(_emerald, isDark))
+                          : NgamSurfaceTokens.textPrimary(isDark),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ),
@@ -1126,15 +1188,15 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                 child: OutlinedButton.icon(
                   onPressed: _testingKey ? null : _testCustomKey,
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: _sky,
-                    side: BorderSide(color: _sky.withValues(alpha: 0.45)),
+                    foregroundColor: readableSky,
+                    side: BorderSide(color: readableSky.withValues(alpha: 0.45)),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   icon: _testingKey
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 14,
                           height: 14,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: _sky),
+                          child: CircularProgressIndicator(strokeWidth: 2, color: readableSky),
                         )
                       : const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkBadge01, size: 16),
                   label: Text('easyparcel.test_connection_btn'.tr()),
@@ -1175,16 +1237,17 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
   }
 
   InputDecoration _inputDecoration(String label) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return InputDecoration(
       labelText: label,
-      labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.60), fontSize: 12.5),
+      labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12.5),
       counterText: '',
       filled: true,
-      fillColor: Colors.white.withValues(alpha: 0.045),
+      fillColor: NgamSurfaceTokens.subCardBg(isDark),
       contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
-        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+        borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
@@ -1199,11 +1262,12 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
     TextInputType? keyboardType,
     int? maxLength,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return TextField(
       controller: controller,
       keyboardType: keyboardType,
       maxLength: maxLength,
-      style: const TextStyle(color: Colors.white, fontSize: 13.5),
+      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13.5),
       decoration: _inputDecoration(label),
     );
   }

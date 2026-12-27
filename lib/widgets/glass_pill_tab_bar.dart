@@ -186,9 +186,9 @@ class GlassPillTabBar extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
             decoration: BoxDecoration(
-              color: active
-                  ? Colors.white.withValues(alpha: 0.22)
-                  : Colors.white.withValues(alpha: 0.12),
+              color: isDark
+                  ? Colors.white.withValues(alpha: active ? 0.22 : 0.12)
+                  : Colors.black.withValues(alpha: active ? 0.08 : 0.06),
               borderRadius: BorderRadius.circular(99),
             ),
             child: Text(

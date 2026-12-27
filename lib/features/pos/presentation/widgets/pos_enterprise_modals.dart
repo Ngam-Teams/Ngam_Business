@@ -15,6 +15,7 @@ import '../../models/product_model.dart';
 import '../../../../core/services/receipt_pdf_service.dart';
 import '../../../settings/data/business_service.dart';
 import '../../../../widgets/glass_toast.dart';
+import '../../../../core/theme/ngam_surface_tokens.dart';
 
 List<Map<String, dynamic>> _parseEnterprisePosReceiptItems(
   List<String> rawLines,
@@ -255,6 +256,11 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final greenAccent = isDark ? const Color(0xFF00C853) : const Color(0xFF059669);
+    final blueAccent = isDark ? const Color(0xFF42A5F5) : const Color(0xFF1565C0);
+    final amberAccent = isDark ? Colors.amber : const Color(0xFFB45309);
+
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
@@ -263,13 +269,13 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
         constraints: const BoxConstraints(maxHeight: 680),
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: const Color(0xFF1E1E1E),
+          color: NgamSurfaceTokens.cardBg(isDark),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+          border: Border.all(color: NgamSurfaceTokens.border(isDark)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.5),
-              blurRadius: 30,
+              color: Colors.black.withValues(alpha: isDark ? 0.5 : 0.12),
+              blurRadius: isDark ? 30 : 24,
               offset: const Offset(0, 12),
             ),
           ],
@@ -296,8 +302,8 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
                     children: [
                       Text(
                         widget.product.name,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textPrimary(isDark),
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),
@@ -306,7 +312,7 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
                       ),
                       Text(
                         '${widget.product.formattedPriceRange} • Pilih Varian & Tambahan',
-                        style: const TextStyle(color: Colors.white54, fontSize: 11.5),
+                        style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11.5),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -315,11 +321,15 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
                 ),
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 20),
+                  icon: HugeIcon(
+                    icon: HugeIcons.strokeRoundedCancel01,
+                    color: NgamSurfaceTokens.iconMuted(isDark),
+                    size: 20,
+                  ),
                 ),
               ],
             ),
-            const Divider(color: Color(0x22FFFFFF), height: 20),
+            Divider(color: NgamSurfaceTokens.divider(isDark), height: 20),
 
             // Scrollable Options
             Flexible(
@@ -328,10 +338,10 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // 1. Variants / Size
-                    const Text(
+                    Text(
                       '1. PILIH VARIAN / SAIZ',
                       style: TextStyle(
-                        color: Color(0xFF42A5F5),
+                        color: blueAccent,
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.5,
@@ -364,11 +374,14 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
                           ),
                           selected: isSel,
                           selectedColor: const Color(0xFF42A5F5),
-                          backgroundColor: Colors.white.withValues(alpha: 0.06),
+                          backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
+                          side: BorderSide(
+                            color: isSel ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark),
+                          ),
                           labelStyle: TextStyle(
                             color: outOfSharedStock
-                                ? Colors.white24
-                                : (isSel ? Colors.white : Colors.white70),
+                                ? NgamSurfaceTokens.textMuted(isDark)
+                                : (isSel ? Colors.white : NgamSurfaceTokens.textSecondary(isDark)),
                             fontSize: 12,
                             fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
                           ),
@@ -393,10 +406,10 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
                     const SizedBox(height: 18),
 
                     // 2. Add-ons / Modifiers
-                    const Text(
+                    Text(
                       '2. PILIHAN TAMBAHAN (ADD-ONS / MODIFIERS)',
                       style: TextStyle(
-                        color: Color(0xFF00C853),
+                        color: greenAccent,
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.5,
@@ -418,16 +431,16 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
                                 : mName,
                           ),
                           selected: isSel,
-                          selectedColor: const Color(0xFF00C853).withValues(alpha: 0.25),
-                          checkmarkColor: const Color(0xFF00C853),
-                          backgroundColor: Colors.white.withValues(alpha: 0.06),
+                          selectedColor: const Color(0xFF00C853).withValues(alpha: isDark ? 0.25 : 0.14),
+                          checkmarkColor: greenAccent,
+                          backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
                           side: BorderSide(
                             color: isSel
-                                ? const Color(0xFF00C853)
-                                : Colors.white.withValues(alpha: 0.1),
+                                ? greenAccent
+                                : NgamSurfaceTokens.border(isDark),
                           ),
                           labelStyle: TextStyle(
-                            color: isSel ? const Color(0xFF00C853) : Colors.white70,
+                            color: isSel ? greenAccent : NgamSurfaceTokens.textSecondary(isDark),
                             fontSize: 11.5,
                             fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
                           ),
@@ -448,12 +461,12 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
                           final mName = m['name']?.toString() ?? '';
                           final mPrice = (m['price'] as num?)?.toDouble() ?? 0.0;
                           return Chip(
-                            backgroundColor: const Color(0xFF00C853).withValues(alpha: 0.2),
+                            backgroundColor: const Color(0xFF00C853).withValues(alpha: isDark ? 0.2 : 0.14),
                             label: Text(
                               '$mName (+RM ${mPrice.toStringAsFixed(2)})',
-                              style: const TextStyle(color: Color(0xFF00C853), fontSize: 11.5, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: greenAccent, fontSize: 11.5, fontWeight: FontWeight.bold),
                             ),
-                            deleteIcon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, size: 14, color: Color(0xFF00C853)),
+                            deleteIcon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, size: 14, color: greenAccent),
                             onDeleted: () => _toggleModifier(m),
                           );
                         }).toList(),
@@ -468,13 +481,13 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
                           flex: 5,
                           child: TextField(
                             controller: _customModNameCtrl,
-                            style: const TextStyle(color: Colors.white, fontSize: 12),
+                            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 12),
                             decoration: InputDecoration(
                               hintText: 'Tambah pilihan lain (cth: Sos Lebih)',
-                              hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3), fontSize: 11.5),
+                              hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11.5),
                               isDense: true,
                               filled: true,
-                              fillColor: Colors.white.withValues(alpha: 0.05),
+                              fillColor: NgamSurfaceTokens.subCardBg(isDark),
                               contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
                             ),
@@ -486,15 +499,15 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
                           child: TextField(
                             controller: _customModPriceCtrl,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            style: const TextStyle(color: Colors.white, fontSize: 12),
+                            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 12),
                             decoration: InputDecoration(
                               prefixText: '+RM ',
-                              prefixStyle: const TextStyle(color: Colors.white54, fontSize: 11.5),
+                              prefixStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11.5),
                               hintText: '0.00',
-                              hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3), fontSize: 11.5),
+                              hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11.5),
                               isDense: true,
                               filled: true,
-                              fillColor: Colors.white.withValues(alpha: 0.05),
+                              fillColor: NgamSurfaceTokens.subCardBg(isDark),
                               contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
                             ),
@@ -504,9 +517,9 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
                         IconButton(
                           onPressed: _addCustomModifier,
                           style: IconButton.styleFrom(
-                            backgroundColor: const Color(0xFF00C853).withValues(alpha: 0.2),
+                            backgroundColor: const Color(0xFF00C853).withValues(alpha: isDark ? 0.2 : 0.14),
                           ),
-                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Color(0xFF00C853), size: 18),
+                          icon: HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: greenAccent, size: 18),
                         ),
                       ],
                     ),
@@ -514,10 +527,10 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
                     const SizedBox(height: 18),
 
                     // 3. Special Item / Order Note
-                    const Text(
+                    Text(
                       '3. NOTA KHAS ITEM / PESANAN',
                       style: TextStyle(
-                        color: Colors.amber,
+                        color: amberAccent,
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.5,
@@ -526,18 +539,22 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
                     const SizedBox(height: 8),
                     TextField(
                       controller: _noteCtrl,
-                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                       maxLines: 2,
                       decoration: InputDecoration(
                         hintText: BusinessIndustryHelper.isFnbFromProfile()
                             ? 'Cth: Meja luar, jangan letak kacang, potong 2...'
                             : 'Cth: Gaya potongan, saiz, pembungkusan khas...',
-                        hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3), fontSize: 12),
+                        hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.05),
+                        fillColor: NgamSurfaceTokens.subCardBg(isDark),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+                          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
                         ),
                       ),
                     ),
@@ -546,7 +563,7 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
               ),
             ),
 
-            const Divider(color: Color(0x22FFFFFF), height: 22),
+            Divider(color: NgamSurfaceTokens.divider(isDark), height: 22),
 
             // Footer: Quantity Stepper + Confirm Button
             Row(
@@ -554,15 +571,21 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
                 if (widget.existingItem == null) ...[
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: NgamSurfaceTokens.subCardBg(isDark),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.white12),
+                      border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                     ),
                     child: Row(
                       children: [
                         IconButton(
                           onPressed: _quantity > 1 ? () => setState(() => _quantity--) : null,
-                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedRemove01, color: Colors.white, size: 16),
+                          icon: HugeIcon(
+                            icon: HugeIcons.strokeRoundedRemove01,
+                            color: _quantity > 1
+                                ? NgamSurfaceTokens.textPrimary(isDark)
+                                : NgamSurfaceTokens.textMuted(isDark),
+                            size: 16,
+                          ),
                           constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
                           padding: EdgeInsets.zero,
                         ),
@@ -570,12 +593,20 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
                           padding: const EdgeInsets.symmetric(horizontal: 8),
                           child: Text(
                             '$_quantity',
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textPrimary(isDark),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
                           ),
                         ),
                         IconButton(
                           onPressed: () => setState(() => _quantity++),
-                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Colors.white, size: 16),
+                          icon: HugeIcon(
+                            icon: HugeIcons.strokeRoundedAdd01,
+                            color: NgamSurfaceTokens.textPrimary(isDark),
+                            size: 16,
+                          ),
                           constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
                           padding: EdgeInsets.zero,
                         ),
@@ -640,6 +671,9 @@ class PosHeldOrdersModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final amberAccent = isDark ? Colors.amber : const Color(0xFFB45309);
+    final greenAccent = isDark ? const Color(0xFF00C853) : const Color(0xFF059669);
     final fmt = NumberFormat.currency(locale: 'ms_MY', symbol: 'RM ');
 
     return Dialog(
@@ -650,9 +684,18 @@ class PosHeldOrdersModal extends StatelessWidget {
         constraints: const BoxConstraints(maxHeight: 640),
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: const Color(0xFF1E1E1E),
+          color: NgamSurfaceTokens.cardBg(isDark),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+          border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+          boxShadow: isDark
+              ? null
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.12),
+                    blurRadius: 24,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -666,7 +709,7 @@ class PosHeldOrdersModal extends StatelessWidget {
                     color: Colors.amber.withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
-                  child: const HugeIcon(icon: HugeIcons.strokeRoundedPauseCircle, color: Colors.amber, size: 22),
+                  child: HugeIcon(icon: HugeIcons.strokeRoundedPauseCircle, color: amberAccent, size: 22),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -675,39 +718,54 @@ class PosHeldOrdersModal extends StatelessWidget {
                     children: [
                       Text(
                         'Senarai Pesanan Ditahan / Open Tabs (${heldOrders.length})',
-                        style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textPrimary(isDark),
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                      const Text(
+                      Text(
                         'Simpan bil meja yang sedang makan atau pelanggan yang belum selesai bayar',
-                        style: TextStyle(color: Colors.white54, fontSize: 11.5),
+                        style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11.5),
                       ),
                     ],
                   ),
                 ),
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54),
+                  icon: HugeIcon(
+                    icon: HugeIcons.strokeRoundedCancel01,
+                    color: NgamSurfaceTokens.iconMuted(isDark),
+                  ),
                 ),
               ],
             ),
-            const Divider(color: Color(0x22FFFFFF), height: 22),
+            Divider(color: NgamSurfaceTokens.divider(isDark), height: 22),
 
             if (heldOrders.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 48),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 48),
                 child: Center(
                   child: Column(
                     children: [
-                      HugeIcon(icon: HugeIcons.strokeRoundedInvoice01, color: Colors.white24, size: 48),
-                      SizedBox(height: 12),
+                      HugeIcon(
+                        icon: HugeIcons.strokeRoundedInvoice01,
+                        color: NgamSurfaceTokens.iconMuted(isDark),
+                        size: 48,
+                      ),
+                      const SizedBox(height: 12),
                       Text(
                         'Tiada Pesanan Ditahan',
-                        style: TextStyle(color: Colors.white70, fontWeight: FontWeight.bold, fontSize: 14),
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textSecondary(isDark),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Text(
                         'Tekan butang "Tahan Bil" pada troli untuk menyimpan pesanan meja.',
-                        style: TextStyle(color: Colors.white38, fontSize: 12),
+                        style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                       ),
                     ],
                   ),
@@ -729,9 +787,9 @@ class PosHeldOrdersModal extends StatelessWidget {
                     return Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.04),
+                        color: NgamSurfaceTokens.subCardBg(isDark),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
+                        border: Border.all(color: amberAccent.withValues(alpha: 0.35)),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -741,7 +799,7 @@ class PosHeldOrdersModal extends StatelessWidget {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                 decoration: BoxDecoration(
-                                  color: Colors.amber.withValues(alpha: 0.2),
+                                  color: Colors.amber.withValues(alpha: isDark ? 0.2 : 0.16),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Builder(
@@ -774,8 +832,8 @@ class PosHeldOrdersModal extends StatelessWidget {
                                     }
                                     return Text(
                                       label,
-                                      style: const TextStyle(
-                                        color: Colors.amber,
+                                      style: TextStyle(
+                                        color: amberAccent,
                                         fontWeight: FontWeight.bold,
                                         fontSize: 11.5,
                                       ),
@@ -786,14 +844,23 @@ class PosHeldOrdersModal extends StatelessWidget {
                               const SizedBox(width: 8),
                               Text(
                                 h.ticketNumber,
-                                style: const TextStyle(color: Colors.white70, fontFamily: 'monospace', fontWeight: FontWeight.bold, fontSize: 12),
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textSecondary(isDark),
+                                  fontFamily: 'monospace',
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
                               ),
                               if (h.customerName != null && h.customerName!.isNotEmpty) ...[
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
                                     '• ${h.customerName}',
-                                    style: const TextStyle(color: Color(0xFF42A5F5), fontSize: 12, fontWeight: FontWeight.w600),
+                                    style: TextStyle(
+                                      color: isDark ? const Color(0xFF42A5F5) : const Color(0xFF1565C0),
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
@@ -801,14 +868,14 @@ class PosHeldOrdersModal extends StatelessWidget {
                                 const Spacer(),
                               Text(
                                 timeStr,
-                                style: const TextStyle(color: Colors.white38, fontSize: 11),
+                                style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                               ),
                             ],
                           ),
                           const SizedBox(height: 8),
                           Text(
                             h.items.map((item) => '${item.quantity}x ${item.formattedOrderItemName}').join(', '),
-                            style: const TextStyle(color: Colors.white70, fontSize: 12),
+                            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -818,8 +885,8 @@ class PosHeldOrdersModal extends StatelessWidget {
                             children: [
                               Text(
                                 '${h.itemCount} item • ${fmt.format(h.subtotal)}',
-                                style: const TextStyle(
-                                  color: Color(0xFF00C853),
+                                style: TextStyle(
+                                  color: greenAccent,
                                   fontWeight: FontWeight.w900,
                                   fontSize: 14,
                                   fontFamily: 'monospace',
@@ -942,17 +1009,28 @@ class _PosManualDiscountModalState extends State<PosManualDiscountModal> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final greenAccent = isDark ? const Color(0xFF00C853) : const Color(0xFF059669);
+    final amberAccent = isDark ? Colors.amber : const Color(0xFFB45309);
+
     return AlertDialog(
-      backgroundColor: const Color(0xFF1E1E1E),
+      backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),
-        side: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+        side: BorderSide(color: NgamSurfaceTokens.border(isDark)),
       ),
-      title: const Row(
+      title: Row(
         children: [
-          HugeIcon(icon: HugeIcons.strokeRoundedDiscount, color: Color(0xFF00C853), size: 22),
-          SizedBox(width: 10),
-          Text('Diskaun Manual / Staf', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+          HugeIcon(icon: HugeIcons.strokeRoundedDiscount, color: greenAccent, size: 22),
+          const SizedBox(width: 10),
+          Text(
+            'Diskaun Manual / Staf',
+            style: TextStyle(
+              color: NgamSurfaceTokens.textPrimary(isDark),
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ],
       ),
       content: SizedBox(
@@ -969,6 +1047,14 @@ class _PosManualDiscountModalState extends State<PosManualDiscountModal> {
                     label: const Center(child: Text('Peratus (%)')),
                     selected: _isPercent,
                     selectedColor: const Color(0xFF42A5F5),
+                    backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
+                    side: BorderSide(
+                      color: _isPercent ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark),
+                    ),
+                    labelStyle: TextStyle(
+                      color: _isPercent ? Colors.white : NgamSurfaceTokens.textPrimary(isDark),
+                      fontWeight: FontWeight.w600,
+                    ),
                     onSelected: (_) => setState(() => _isPercent = true),
                   ),
                 ),
@@ -978,6 +1064,14 @@ class _PosManualDiscountModalState extends State<PosManualDiscountModal> {
                     label: const Center(child: Text('Nilai Tetap (RM)')),
                     selected: !_isPercent,
                     selectedColor: const Color(0xFF42A5F5),
+                    backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
+                    side: BorderSide(
+                      color: !_isPercent ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark),
+                    ),
+                    labelStyle: TextStyle(
+                      color: !_isPercent ? Colors.white : NgamSurfaceTokens.textPrimary(isDark),
+                      fontWeight: FontWeight.w600,
+                    ),
                     onSelected: (_) => setState(() => _isPercent = false),
                   ),
                 ),
@@ -991,10 +1085,15 @@ class _PosManualDiscountModalState extends State<PosManualDiscountModal> {
               runSpacing: 8,
               children: (_isPercent ? ['5', '10', '15', '20', '50'] : ['2', '5', '10', '15', '20']).map((preset) {
                 return ActionChip(
-                  backgroundColor: Colors.white.withValues(alpha: 0.08),
+                  backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
+                  side: BorderSide(color: NgamSurfaceTokens.border(isDark)),
                   label: Text(
                     _isPercent ? '$preset%' : 'RM $preset',
-                    style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textPrimary(isDark),
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   onPressed: () => setState(() {
                     _valCtrl.text = preset;
@@ -1009,28 +1108,40 @@ class _PosManualDiscountModalState extends State<PosManualDiscountModal> {
               controller: _valCtrl,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               onChanged: (_) => setState(() => _errorText = null),
-              style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: NgamSurfaceTokens.textPrimary(isDark),
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
               decoration: InputDecoration(
                 labelText: _isPercent ? 'Peratus Diskaun (%)' : 'Jumlah Diskaun (RM)',
-                labelStyle: const TextStyle(color: Colors.white60, fontSize: 12),
+                labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                 suffixText: 'Tolak: -RM ${_calculatedDiscount.toStringAsFixed(2)}',
-                suffixStyle: const TextStyle(color: Color(0xFF00C853), fontWeight: FontWeight.bold),
+                suffixStyle: TextStyle(color: greenAccent, fontWeight: FontWeight.bold),
                 filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.05),
+                fillColor: NgamSurfaceTokens.subCardBg(isDark),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                ),
               ),
             ),
             const SizedBox(height: 12),
 
             TextField(
               controller: _reasonCtrl,
-              style: const TextStyle(color: Colors.white, fontSize: 13),
+              style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
               decoration: InputDecoration(
                 labelText: 'Sebab / Label Diskaun',
-                labelStyle: const TextStyle(color: Colors.white60, fontSize: 12),
+                labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                 filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.05),
+                fillColor: NgamSurfaceTokens.subCardBg(isDark),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                ),
               ),
             ),
 
@@ -1040,14 +1151,18 @@ class _PosManualDiscountModalState extends State<PosManualDiscountModal> {
                 controller: _pinCtrl,
                 obscureText: true,
                 keyboardType: TextInputType.number,
-                style: const TextStyle(color: Colors.white, fontSize: 14),
+                style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
                 decoration: InputDecoration(
                   labelText: 'PIN Pengurus Diperlukan (>20% Diskaun) [Lalai: 1234]',
-                  labelStyle: const TextStyle(color: Colors.amber, fontSize: 11.5),
-                  prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedLockPassword, color: Colors.amber, size: 18),
+                  labelStyle: TextStyle(color: amberAccent, fontSize: 11.5),
+                  prefixIcon: HugeIcon(icon: HugeIcons.strokeRoundedLockPassword, color: amberAccent, size: 18),
                   filled: true,
-                  fillColor: Colors.amber.withValues(alpha: 0.08),
+                  fillColor: Colors.amber.withValues(alpha: isDark ? 0.08 : 0.10),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: amberAccent.withValues(alpha: 0.4)),
+                  ),
                 ),
               ),
             ],
@@ -1062,7 +1177,7 @@ class _PosManualDiscountModalState extends State<PosManualDiscountModal> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Batal', style: TextStyle(color: Colors.white60)),
+          child: Text('Batal', style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark))),
         ),
         ElevatedButton(
           onPressed: _apply,
@@ -1135,100 +1250,125 @@ class _PosRecentOrdersVoidModalState extends State<PosRecentOrdersVoidModal> {
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF181828),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: BorderSide(color: Colors.redAccent.withValues(alpha: 0.4)),
-          ),
-          title: const Row(
-            children: [
-              HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: Colors.redAccent, size: 22),
-              SizedBox(width: 10),
-              Text('Sahkan Batal / Refund (Void)', style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.bold)),
-            ],
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Pembatalan ini akan menukar status pesanan kepada DIBATALKAN dan memulangkan semula kuantiti stok ke inventori.',
-                style: TextStyle(color: Colors.white60, fontSize: 12),
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  'Tersilap Kunci Pesanan',
-                  'Pelanggan Tukar Fikiran',
-                  'Item Habis / Rosak',
-                  'Ujian Sistem POS',
-                ].map((r) => ActionChip(
-                      backgroundColor: Colors.white.withValues(alpha: 0.08),
-                      label: Text(r, style: const TextStyle(color: Colors.white70, fontSize: 11)),
-                      onPressed: () => setDialogState(() => reasonCtrl.text = r),
-                    )).toList(),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: reasonCtrl,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
-                decoration: InputDecoration(
-                  labelText: 'Sebab Pembatalan / Refund',
-                  labelStyle: const TextStyle(color: Colors.white60, fontSize: 12),
-                  filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.05),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        final amberAccent = isDark ? Colors.amber : const Color(0xFFB45309);
+        return StatefulBuilder(
+          builder: (ctx, setDialogState) => AlertDialog(
+            backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+              side: BorderSide(color: Colors.redAccent.withValues(alpha: 0.4)),
+            ),
+            title: Row(
+              children: [
+                const HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: Colors.redAccent, size: 22),
+                const SizedBox(width: 10),
+                Text(
+                  'Sahkan Batal / Refund (Void)',
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: pinCtrl,
-                obscureText: true,
-                keyboardType: TextInputType.number,
-                autofocus: true,
-                style: const TextStyle(color: Colors.white, fontSize: 14),
-                decoration: InputDecoration(
-                  labelText: 'PIN Pengurus (Lalai: 1234)',
-                  labelStyle: const TextStyle(color: Colors.amber, fontSize: 12),
-                  prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedLockPassword, color: Colors.amber, size: 18),
-                  filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.05),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-              ),
-              if (err != null) ...[
-                const SizedBox(height: 8),
-                Text(err!, style: const TextStyle(color: Colors.redAccent, fontSize: 12)),
               ],
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Pembatalan ini akan menukar status pesanan kepada DIBATALKAN dan memulangkan semula kuantiti stok ke inventori.',
+                  style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    'Tersilap Kunci Pesanan',
+                    'Pelanggan Tukar Fikiran',
+                    'Item Habis / Rosak',
+                    'Ujian Sistem POS',
+                  ]
+                      .map((r) => ActionChip(
+                            backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
+                            side: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                            label: Text(
+                              r,
+                              style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
+                            ),
+                            onPressed: () => setDialogState(() => reasonCtrl.text = r),
+                          ))
+                      .toList(),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: reasonCtrl,
+                  style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
+                  decoration: InputDecoration(
+                    labelText: 'Sebab Pembatalan / Refund',
+                    labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
+                    filled: true,
+                    fillColor: NgamSurfaceTokens.subCardBg(isDark),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: pinCtrl,
+                  obscureText: true,
+                  keyboardType: TextInputType.number,
+                  autofocus: true,
+                  style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
+                  decoration: InputDecoration(
+                    labelText: 'PIN Pengurus (Lalai: 1234)',
+                    labelStyle: TextStyle(color: amberAccent, fontSize: 12),
+                    prefixIcon: HugeIcon(icon: HugeIcons.strokeRoundedLockPassword, color: amberAccent, size: 18),
+                    filled: true,
+                    fillColor: NgamSurfaceTokens.subCardBg(isDark),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                    ),
+                  ),
+                ),
+                if (err != null) ...[
+                  const SizedBox(height: 8),
+                  Text(err!, style: const TextStyle(color: Colors.redAccent, fontSize: 12)),
+                ],
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text('Kembali', style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark))),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  if (pinCtrl.text.trim() != '1234') {
+                    setDialogState(() => err = 'PIN Pengurus salah! Gunakan 1234.');
+                    return;
+                  }
+                  Navigator.pop(ctx, true);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.redAccent,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                child: const Text('Sahkan Void & Pulang Stok', style: TextStyle(fontWeight: FontWeight.bold)),
+              ),
             ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Kembali', style: TextStyle(color: Colors.white60)),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                if (pinCtrl.text.trim() != '1234') {
-                  setDialogState(() => err = 'PIN Pengurus salah! Gunakan 1234.');
-                  return;
-                }
-                Navigator.pop(ctx, true);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.redAccent,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              ),
-              child: const Text('Sahkan Void & Pulang Stok', style: TextStyle(fontWeight: FontWeight.bold)),
-            ),
-          ],
-        ),
-      ),
+        );
+      },
     );
 
     if (confirmed != true || !mounted) return;
@@ -1254,6 +1394,9 @@ class _PosRecentOrdersVoidModalState extends State<PosRecentOrdersVoidModal> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final greenAccent = isDark ? const Color(0xFF00C853) : const Color(0xFF059669);
+    final blueAccent = isDark ? const Color(0xFF42A5F5) : const Color(0xFF1565C0);
     final fmt = NumberFormat.currency(locale: 'ms_MY', symbol: 'RM ');
 
     return Dialog(
@@ -1264,9 +1407,18 @@ class _PosRecentOrdersVoidModalState extends State<PosRecentOrdersVoidModal> {
         constraints: const BoxConstraints(maxHeight: 650),
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: const Color(0xFF1E1E1E),
+          color: NgamSurfaceTokens.cardBg(isDark),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+          border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+          boxShadow: isDark
+              ? null
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.12),
+                    blurRadius: 24,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1282,35 +1434,46 @@ class _PosRecentOrdersVoidModalState extends State<PosRecentOrdersVoidModal> {
                   child: const HugeIcon(icon: HugeIcons.strokeRoundedClock01, color: Color(0xFF42A5F5), size: 22),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Sejarah Pesanan POS, Cetak Semula & Void/Refund',
-                        style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textPrimary(isDark),
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       Text(
                         'Semak transaksi terkini, cetak semula resit, atau batalkan pesanan (PIN Pengurus)',
-                        style: TextStyle(color: Colors.white54, fontSize: 11.5),
+                        style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11.5),
                       ),
                     ],
                   ),
                 ),
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 20),
+                  icon: HugeIcon(
+                    icon: HugeIcons.strokeRoundedCancel01,
+                    color: NgamSurfaceTokens.iconMuted(isDark),
+                    size: 20,
+                  ),
                 ),
               ],
             ),
-            const Divider(color: Color(0x22FFFFFF), height: 20),
+            Divider(color: NgamSurfaceTokens.divider(isDark), height: 20),
 
             Expanded(
               child: _loading
                   ? const Center(child: CircularProgressIndicator(color: Color(0xFF42A5F5)))
                   : _orders.isEmpty
-                      ? const Center(
-                          child: Text('Tiada rekod pesanan ditemui.', style: TextStyle(color: Colors.white54)),
+                      ? Center(
+                          child: Text(
+                            'Tiada rekod pesanan ditemui.',
+                            style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark)),
+                          ),
                         )
                       : ListView.separated(
                           itemCount: _orders.length,
@@ -1330,13 +1493,13 @@ class _PosRecentOrdersVoidModalState extends State<PosRecentOrdersVoidModal> {
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
                                 color: isVoided
-                                    ? Colors.redAccent.withValues(alpha: 0.05)
-                                    : Colors.white.withValues(alpha: 0.04),
+                                    ? Colors.redAccent.withValues(alpha: 0.06)
+                                    : NgamSurfaceTokens.subCardBg(isDark),
                                 borderRadius: BorderRadius.circular(14),
                                 border: Border.all(
                                   color: isVoided
                                       ? Colors.redAccent.withValues(alpha: 0.3)
-                                      : Colors.white.withValues(alpha: 0.08),
+                                      : NgamSurfaceTokens.border(isDark),
                                 ),
                               ),
                               child: Column(
@@ -1349,13 +1512,13 @@ class _PosRecentOrdersVoidModalState extends State<PosRecentOrdersVoidModal> {
                                         decoration: BoxDecoration(
                                           color: isVoided
                                               ? Colors.redAccent.withValues(alpha: 0.2)
-                                              : const Color(0xFF00C853).withValues(alpha: 0.18),
+                                              : const Color(0xFF00C853).withValues(alpha: 0.16),
                                           borderRadius: BorderRadius.circular(6),
                                         ),
                                         child: Text(
                                           isVoided ? 'DIBATALKAN (VOID)' : status.toUpperCase(),
                                           style: TextStyle(
-                                            color: isVoided ? Colors.redAccent : const Color(0xFF00C853),
+                                            color: isVoided ? Colors.redAccent : greenAccent,
                                             fontSize: 10,
                                             fontWeight: FontWeight.w900,
                                           ),
@@ -1364,19 +1527,28 @@ class _PosRecentOrdersVoidModalState extends State<PosRecentOrdersVoidModal> {
                                       const SizedBox(width: 8),
                                       Text(
                                         NgamRef.pos(o['id']?.toString(), DateTime.tryParse((o['created_at'] ?? '').toString())),
-                                        style: const TextStyle(color: Colors.white70, fontFamily: 'monospace', fontWeight: FontWeight.bold, fontSize: 12),
+                                        style: TextStyle(
+                                          color: NgamSurfaceTokens.textSecondary(isDark),
+                                          fontFamily: 'monospace',
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 12,
+                                        ),
                                       ),
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
                                           o['customer_name']?.toString() ?? 'Pelanggan Kaunter',
-                                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                                          style: TextStyle(
+                                            color: NgamSurfaceTokens.textPrimary(isDark),
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
                                       Text(
                                         timeStr,
-                                        style: const TextStyle(color: Colors.white38, fontSize: 11),
+                                        style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                                       ),
                                     ],
                                   ),
@@ -1384,7 +1556,7 @@ class _PosRecentOrdersVoidModalState extends State<PosRecentOrdersVoidModal> {
                                     const SizedBox(height: 6),
                                     Text(
                                       rawItems.map((it) => '${it['quantity']}x ${it['product_name']}').join(', '),
-                                      style: const TextStyle(color: Colors.white70, fontSize: 11.5),
+                                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11.5),
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -1393,7 +1565,7 @@ class _PosRecentOrdersVoidModalState extends State<PosRecentOrdersVoidModal> {
                                     const SizedBox(height: 4),
                                     Text(
                                       o['notes'].toString(),
-                                      style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+                                      style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 10.5),
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -1405,7 +1577,7 @@ class _PosRecentOrdersVoidModalState extends State<PosRecentOrdersVoidModal> {
                                       Text(
                                         fmt.format(total),
                                         style: TextStyle(
-                                          color: isVoided ? Colors.white38 : const Color(0xFF00C853),
+                                          color: isVoided ? NgamSurfaceTokens.textMuted(isDark) : greenAccent,
                                           fontWeight: FontWeight.w900,
                                           fontSize: 14.5,
                                           fontFamily: 'monospace',
@@ -1420,8 +1592,8 @@ class _PosRecentOrdersVoidModalState extends State<PosRecentOrdersVoidModal> {
                                               widget.onReprintOrder(o);
                                             },
                                             style: OutlinedButton.styleFrom(
-                                              foregroundColor: const Color(0xFF42A5F5),
-                                              side: BorderSide(color: const Color(0xFF42A5F5).withValues(alpha: 0.4)),
+                                              foregroundColor: blueAccent,
+                                              side: BorderSide(color: const Color(0xFF42A5F5).withValues(alpha: 0.45)),
                                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                             ),
                                             icon: const HugeIcon(icon: HugeIcons.strokeRoundedPrinter, size: 15),
@@ -1432,7 +1604,7 @@ class _PosRecentOrdersVoidModalState extends State<PosRecentOrdersVoidModal> {
                                             ElevatedButton.icon(
                                               onPressed: () => _promptVoidOrder(o),
                                               style: ElevatedButton.styleFrom(
-                                                backgroundColor: Colors.redAccent.withValues(alpha: 0.2),
+                                                backgroundColor: Colors.redAccent.withValues(alpha: isDark ? 0.2 : 0.14),
                                                 foregroundColor: Colors.redAccent,
                                                 elevation: 0,
                                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -1515,6 +1687,7 @@ Terima kasih! Sila datang lagi.
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final fmt = NumberFormat.currency(locale: 'ms_MY', symbol: 'RM ');
     final lines = (receipt['items'] as List?)?.cast<String>() ?? [];
     final total = (receipt['total'] as num?)?.toDouble() ?? 0.0;
@@ -1532,9 +1705,18 @@ Terima kasih! Sila datang lagi.
         width: 360,
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: const Color(0xFF181828),
+          color: NgamSurfaceTokens.dialogBg(isDark),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: Colors.white12),
+          border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+          boxShadow: isDark
+              ? null
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.12),
+                    blurRadius: 24,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1542,16 +1724,27 @@ Terima kasih! Sila datang lagi.
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Row(
+                Row(
                   children: [
-                    HugeIcon(icon: HugeIcons.strokeRoundedPrinter, color: Color(0xFF42A5F5), size: 20),
-                    SizedBox(width: 8),
-                    Text('Slip Resit Thermal (58mm/80mm)', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14.5)),
+                    const HugeIcon(icon: HugeIcons.strokeRoundedPrinter, color: Color(0xFF42A5F5), size: 20),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Slip Resit Thermal (58mm/80mm)',
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14.5,
+                      ),
+                    ),
                   ],
                 ),
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 18),
+                  icon: HugeIcon(
+                    icon: HugeIcons.strokeRoundedCancel01,
+                    color: NgamSurfaceTokens.iconMuted(isDark),
+                    size: 18,
+                  ),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                 ),
@@ -1559,13 +1752,14 @@ Terima kasih! Sila datang lagi.
             ),
             const SizedBox(height: 12),
 
-            // Receipt Paper
+            // Receipt Paper (always realistic white thermal paper)
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: const Color(0xFFFDFDFD),
                 borderRadius: BorderRadius.circular(12),
+                border: isDark ? null : Border.all(color: NgamSurfaceTokens.border(false)),
               ),
               child: Column(
                 children: [
@@ -1615,8 +1809,8 @@ Terima kasih! Sila datang lagi.
                       }
                     },
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF25D366),
-                      side: const BorderSide(color: Color(0xFF25D366)),
+                      foregroundColor: isDark ? const Color(0xFF25D366) : const Color(0xFF059669),
+                      side: BorderSide(color: isDark ? const Color(0xFF25D366) : const Color(0xFF059669)),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                     icon: const HugeIcon(icon: HugeIcons.strokeRoundedShare08, size: 16),

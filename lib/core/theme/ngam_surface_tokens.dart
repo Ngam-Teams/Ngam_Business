@@ -24,11 +24,13 @@ class NgamSurfaceTokens {
   // Light Mode (Graphite Neutral — soft neutral grey, easy on the eyes)
   static const Color lightScaffold = Color(0xFFF2F2F7);
   static const Color lightCard = Color(0xFFFFFFFF);
-  static const Color lightSubCard = Color(0xFFE5E5EA);
+  static const Color lightSubCard = Color(0xFFEFEFF4);
 
   static Color scaffoldBg(bool isDark) => isDark ? darkScaffold : lightScaffold;
   static Color cardBg(bool isDark) => isDark ? darkCard : lightCard;
   static Color subCardBg(bool isDark) => isDark ? darkSubCard : lightSubCard;
+  static Color dialogBg(bool isDark) => isDark ? const Color(0xFF1C1C1E) : Colors.white;
+  static Color elevatedBg(bool isDark) => isDark ? const Color(0xFF252528) : Colors.white;
 
   // Convenient short aliases
   static Color scaffold(bool isDark) => scaffoldBg(isDark);
@@ -39,15 +41,60 @@ class NgamSurfaceTokens {
   static Color textPrimary(bool isDark) =>
       isDark ? Colors.white : const Color(0xFF1C1C1E);
   static Color textSecondary(bool isDark) =>
-      isDark ? Colors.white.withValues(alpha: 0.65) : const Color(0xFF636366);
+      isDark ? Colors.white.withValues(alpha: 0.68) : const Color(0xFF636366);
   static Color textMuted(bool isDark) =>
-      isDark ? Colors.white.withValues(alpha: 0.42) : const Color(0xFF8E8E93);
+      isDark ? Colors.white.withValues(alpha: 0.45) : const Color(0xFF8E8E93);
   static Color iconMuted(bool isDark) =>
-      isDark ? Colors.white.withValues(alpha: 0.55) : const Color(0xFF636366);
+      isDark ? Colors.white.withValues(alpha: 0.58) : const Color(0xFF636366);
 
   static Color divider(bool isDark) => isDark
-      ? Colors.white.withValues(alpha: 0.07)
+      ? Colors.white.withValues(alpha: 0.08)
       : Colors.black.withValues(alpha: 0.07);
+
+  static Color border(bool isDark) => isDark
+      ? Colors.white.withValues(alpha: 0.10)
+      : Colors.black.withValues(alpha: 0.08);
+
+  static Color borderStrong(bool isDark) => isDark
+      ? Colors.white.withValues(alpha: 0.16)
+      : Colors.black.withValues(alpha: 0.14);
+
+  static Color subtleFill(bool isDark, {double darkAlpha = 0.06, double lightAlpha = 0.045}) =>
+      isDark
+          ? Colors.white.withValues(alpha: darkAlpha)
+          : Colors.black.withValues(alpha: lightAlpha);
+
+  static Color handleColor(bool isDark) =>
+      isDark ? Colors.white24 : Colors.black.withValues(alpha: 0.16);
+
+  /// Returns a WCAG-readable shade of bright dark-mode accents when rendered
+  /// as text/icons on white/light surfaces in Light Mode.
+  static Color readableAccent(Color color, bool isDark) {
+    if (isDark) return color;
+    final val = color.toARGB32();
+    switch (val) {
+      case 0xFFF9C80E:
+      case 0xFFFBBF24:
+      case 0xFFFFB74D:
+        return const Color(0xFFB45309); // Deep Amber
+      case 0xFF00E5FF:
+      case 0xFF00F2FE:
+      case 0xFF38BDF8:
+        return const Color(0xFF0284C7); // Deep Sky
+      case 0xFF44CF6C:
+      case 0xFF00E676:
+      case 0xFF34D399:
+      case 0xFF2DD4BF:
+        return const Color(0xFF059669); // Deep Emerald
+      case 0xFFE5B9FF:
+      case 0xFFA78BFA:
+        return const Color(0xFF7C3AED); // Deep Violet
+      case 0xFFF472B6:
+        return const Color(0xFFDB2777); // Deep Pink
+      default:
+        return color;
+    }
+  }
 
   /// Standard borderless layered card decoration (0% outer border, no blur).
   static BoxDecoration cardDecoration({
@@ -61,8 +108,8 @@ class NgamSurfaceTokens {
           ? null
           : [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 12,
+                color: Colors.black.withValues(alpha: 0.045),
+                blurRadius: 14,
                 offset: const Offset(0, 4),
               ),
             ],
@@ -79,4 +126,18 @@ class NgamSurfaceTokens {
       borderRadius: BorderRadius.circular(radius),
     );
   }
+}
+
+extension NgamThemeContext on BuildContext {
+  bool get isDarkMode => Theme.of(this).brightness == Brightness.dark;
+  Color get ngamScaffold => NgamSurfaceTokens.scaffoldBg(isDarkMode);
+  Color get ngamCard => NgamSurfaceTokens.cardBg(isDarkMode);
+  Color get ngamSubCard => NgamSurfaceTokens.subCardBg(isDarkMode);
+  Color get ngamDialog => NgamSurfaceTokens.dialogBg(isDarkMode);
+  Color get ngamTextPrimary => NgamSurfaceTokens.textPrimary(isDarkMode);
+  Color get ngamTextSecondary => NgamSurfaceTokens.textSecondary(isDarkMode);
+  Color get ngamTextMuted => NgamSurfaceTokens.textMuted(isDarkMode);
+  Color get ngamIconMuted => NgamSurfaceTokens.iconMuted(isDarkMode);
+  Color get ngamBorder => NgamSurfaceTokens.border(isDarkMode);
+  Color get ngamDivider => NgamSurfaceTokens.divider(isDarkMode);
 }

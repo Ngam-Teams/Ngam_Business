@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/services/app_update_service.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_pill_tab_bar.dart';
 import '../../../widgets/glass_toast.dart';
@@ -209,8 +210,9 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0C0C0C),
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       title: 'merchant_help.title'.tr(),
       subtitle: 'merchant_help.subtitle'.tr(),
       body: Center(
@@ -226,9 +228,9 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
               const SizedBox(height: 14),
               Expanded(
                 child: switch (_activeTab) {
-                  0 => _buildFaqTab(),
-                  1 => _buildReportTab(),
-                  _ => _buildTicketsTab(),
+                  0 => _buildFaqTab(isDark),
+                  1 => _buildReportTab(isDark),
+                  _ => _buildTicketsTab(isDark),
                 },
               ),
             ],
@@ -262,7 +264,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
   // ===========================================================================
   // TAB 0: FAQ / PANDUAN PENIAGA
   // ===========================================================================
-  Widget _buildFaqTab() {
+  Widget _buildFaqTab(bool isDark) {
     final filtered = _faqs.where((f) {
       if (_selectedFaqCat != 'all' && f.cat != _selectedFaqCat) return false;
       if (_searchQuery.isEmpty) return true;
@@ -279,9 +281,18 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
           height: 48,
           padding: const EdgeInsets.only(left: 16, right: 6),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.06),
+            color: NgamSurfaceTokens.cardBg(isDark),
             borderRadius: BorderRadius.circular(26),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+            border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+            boxShadow: isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
           ),
           child: Row(
             children: [
@@ -294,10 +305,10 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                     _searchQuery = v.trim().toLowerCase();
                     _expandedFaqIdx = null;
                   }),
-                  style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                  style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13.5),
                   decoration: InputDecoration(
                     hintText: 'merchant_help.search_hint'.tr(),
-                    hintStyle: const TextStyle(color: Colors.white38, fontSize: 13.5),
+                    hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13.5),
                     filled: false,
                     fillColor: Colors.transparent,
                     isDense: true,
@@ -313,7 +324,11 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
               ),
               if (_searchQuery.isNotEmpty)
                 IconButton(
-                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 18),
+                  icon: HugeIcon(
+                    icon: HugeIcons.strokeRoundedCancel01,
+                    color: NgamSurfaceTokens.iconMuted(isDark),
+                    size: 18,
+                  ),
                   onPressed: () {
                     _searchCtrl.clear();
                     setState(() {
@@ -347,10 +362,10 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                     decoration: BoxDecoration(
                       color: selected
                           ? const Color(0xFF42A5F5)
-                          : Colors.white.withValues(alpha: 0.05),
+                          : NgamSurfaceTokens.cardBg(isDark),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: selected ? const Color(0xFF42A5F5) : Colors.white12,
+                        color: selected ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark),
                       ),
                     ),
                     child: Text(
@@ -358,7 +373,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                        color: selected ? Colors.white : Colors.white70,
+                        color: selected ? Colors.white : NgamSurfaceTokens.textSecondary(isDark),
                       ),
                     ),
                   ),
@@ -372,11 +387,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
         if (filtered.isEmpty)
           Container(
             padding: const EdgeInsets.symmetric(vertical: 34, horizontal: 18),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.04),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.white10),
-            ),
+            decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 18),
             child: Column(
               children: [
                 const HugeIcon(
@@ -387,13 +398,17 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                 const SizedBox(height: 10),
                 Text(
                   'merchant_help.empty_faq_title'.tr(),
-                  style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'merchant_help.empty_faq_desc'.tr(),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white54, fontSize: 12.5),
+                  style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12.5),
                 ),
                 const SizedBox(height: 14),
                 ElevatedButton.icon(
@@ -417,14 +432,23 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
               margin: const EdgeInsets.only(bottom: 10),
               decoration: BoxDecoration(
                 color: expanded
-                    ? const Color(0xFF42A5F5).withValues(alpha: 0.10)
-                    : Colors.white.withValues(alpha: 0.04),
+                    ? const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.10 : 0.08)
+                    : NgamSurfaceTokens.cardBg(isDark),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                   color: expanded
                       ? const Color(0xFF42A5F5).withValues(alpha: 0.45)
-                      : Colors.white10,
+                      : NgamSurfaceTokens.border(isDark),
                 ),
+                boxShadow: isDark
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.035),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
               ),
               child: InkWell(
                 borderRadius: BorderRadius.circular(16),
@@ -442,14 +466,16 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                             decoration: BoxDecoration(
                               color: expanded
                                   ? const Color(0xFF42A5F5).withValues(alpha: 0.18)
-                                  : Colors.white.withValues(alpha: 0.06),
+                                  : NgamSurfaceTokens.subtleFill(isDark),
                               shape: BoxShape.circle,
                             ),
                             child: Center(
                               child: HugeIcon(
                                 icon: item.icon,
                                 size: 16,
-                                color: expanded ? const Color(0xFF42A5F5) : Colors.white70,
+                                color: expanded
+                                    ? const Color(0xFF42A5F5)
+                                    : NgamSurfaceTokens.iconMuted(isDark),
                               ),
                             ),
                           ),
@@ -457,16 +483,21 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                           Expanded(
                             child: Text(
                               item.q,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: NgamSurfaceTokens.textPrimary(isDark),
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
                           const SizedBox(width: 8),
-                          HugeIcon(icon: expanded ? HugeIcons.strokeRoundedArrowUp01 : HugeIcons.strokeRoundedArrowDown01,
-                            color: expanded ? const Color(0xFF42A5F5) : Colors.white38,
+                          HugeIcon(
+                            icon: expanded
+                                ? HugeIcons.strokeRoundedArrowUp01
+                                : HugeIcons.strokeRoundedArrowDown01,
+                            color: expanded
+                                ? const Color(0xFF42A5F5)
+                                : NgamSurfaceTokens.iconMuted(isDark),
                           ),
                         ],
                       ),
@@ -476,8 +507,8 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                           padding: const EdgeInsets.only(left: 44),
                           child: Text(
                             item.a,
-                            style: const TextStyle(
-                              color: Colors.white70,
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textSecondary(isDark),
                               fontSize: 12.8,
                               height: 1.5,
                             ),
@@ -496,11 +527,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
         // Merchant Support CTA Card
         Container(
           padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: Colors.white12),
-          ),
+          decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -528,15 +555,18 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                       children: [
                         Text(
                           'merchant_help.need_more_help'.tr(),
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
                         Text(
                           'merchant_help.need_more_help_desc'.tr(),
-                          style: const TextStyle(color: Colors.white60, fontSize: 12),
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textSecondary(isDark),
+                            fontSize: 12,
+                          ),
                         ),
                       ],
                     ),
@@ -592,7 +622,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
   // ===========================================================================
   // TAB 1: LAPOR MASALAH & MAKLUM BALAS PENIAGA
   // ===========================================================================
-  Widget _buildReportTab() {
+  Widget _buildReportTab(bool isDark) {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 2, 16, 36),
       physics: const BouncingScrollPhysics(),
@@ -605,7 +635,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.14),
+                  color: const Color(0xFF10B981).withValues(alpha: isDark ? 0.14 : 0.10),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.45)),
                 ),
@@ -623,12 +653,19 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                         children: [
                           Text(
                             'merchant_help.ticket_created_title'.tr(args: [_submittedCode!]),
-                            style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w800),
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textPrimary(isDark),
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             'merchant_help.ticket_created_desc'.tr(),
-                            style: const TextStyle(color: Colors.white70, fontSize: 12),
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textSecondary(isDark),
+                              fontSize: 12,
+                            ),
                           ),
                         ],
                       ),
@@ -648,7 +685,12 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
 
             Text(
               'merchant_help.category_label'.tr(),
-              style: const TextStyle(color: Colors.white60, fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: 0.8),
+              style: TextStyle(
+                color: NgamSurfaceTokens.textSecondary(isDark),
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.8,
+              ),
             ),
             const SizedBox(height: 10),
             Wrap(
@@ -663,25 +705,31 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
                       color: selected
-                          ? cat.color.withValues(alpha: 0.2)
-                          : Colors.white.withValues(alpha: 0.05),
+                          ? cat.color.withValues(alpha: isDark ? 0.20 : 0.12)
+                          : NgamSurfaceTokens.cardBg(isDark),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: selected ? cat.color : Colors.white12,
+                        color: selected ? cat.color : NgamSurfaceTokens.border(isDark),
                         width: selected ? 1.4 : 1.0,
                       ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        HugeIcon(icon: cat.icon, size: 16, color: selected ? cat.color : Colors.white60),
+                        HugeIcon(
+                          icon: cat.icon,
+                          size: 16,
+                          color: selected ? cat.color : NgamSurfaceTokens.iconMuted(isDark),
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           cat.key.tr(),
                           style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                            color: selected ? Colors.white : Colors.white70,
+                            color: selected
+                                ? (isDark ? Colors.white : cat.color)
+                                : NgamSurfaceTokens.textSecondary(isDark),
                           ),
                         ),
                       ],
@@ -694,7 +742,12 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
 
             Text(
               'merchant_help.priority_label'.tr(),
-              style: const TextStyle(color: Colors.white60, fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: 0.8),
+              style: TextStyle(
+                color: NgamSurfaceTokens.textSecondary(isDark),
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.8,
+              ),
             ),
             const SizedBox(height: 8),
             Row(
@@ -710,10 +763,12 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                         padding: const EdgeInsets.symmetric(vertical: 9),
                         decoration: BoxDecoration(
                           color: selected
-                              ? p.color.withValues(alpha: 0.22)
-                              : Colors.white.withValues(alpha: 0.05),
+                              ? p.color.withValues(alpha: isDark ? 0.22 : 0.12)
+                              : NgamSurfaceTokens.cardBg(isDark),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: selected ? p.color : Colors.white12),
+                          border: Border.all(
+                            color: selected ? p.color : NgamSurfaceTokens.border(isDark),
+                          ),
                         ),
                         child: Center(
                           child: Text(
@@ -721,7 +776,9 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                              color: selected ? Colors.white : Colors.white70,
+                              color: selected
+                                  ? (isDark ? Colors.white : p.color)
+                                  : NgamSurfaceTokens.textSecondary(isDark),
                             ),
                           ),
                         ),
@@ -735,11 +792,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
 
             Container(
               padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Colors.white12),
-              ),
+              decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -747,6 +800,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                     controller: _subjectCtrl,
                     label: 'merchant_help.subject_label'.tr(),
                     hint: 'merchant_help.subject_hint'.tr(),
+                    isDark: isDark,
                     validator: (v) => (v == null || v.trim().length < 4)
                         ? 'merchant_help.subject_required'.tr()
                         : null,
@@ -757,6 +811,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                     label: 'merchant_help.desc_label'.tr(),
                     hint: 'merchant_help.desc_hint'.tr(),
                     maxLines: 5,
+                    isDark: isDark,
                     validator: (v) => (v == null || v.trim().length < 10)
                         ? 'merchant_help.desc_required'.tr()
                         : null,
@@ -769,6 +824,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                           controller: _nameCtrl,
                           label: 'merchant_help.name_label'.tr(),
                           hint: 'merchant_help.name_hint'.tr(),
+                          isDark: isDark,
                           validator: (v) => (v == null || v.trim().isEmpty)
                               ? 'merchant_help.name_required'.tr()
                               : null,
@@ -781,6 +837,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                           label: 'merchant_help.phone_label'.tr(),
                           hint: '01x-xxxxxxx',
                           keyboardType: TextInputType.phone,
+                          isDark: isDark,
                         ),
                       ),
                     ],
@@ -791,6 +848,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                     label: 'merchant_help.email_label'.tr(),
                     hint: 'merchant@kedai.my',
                     keyboardType: TextInputType.emailAddress,
+                    isDark: isDark,
                   ),
                   const SizedBox(height: 16),
 
@@ -799,11 +857,15 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                     children: [
                       Text(
                         'merchant_help.attachments_label'.tr(),
-                        style: const TextStyle(color: Colors.white60, fontSize: 11.5, fontWeight: FontWeight.w800),
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textSecondary(isDark),
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                       Text(
                         '${_pickedFiles.length}/3',
-                        style: const TextStyle(color: Colors.white54, fontSize: 11.5),
+                        style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11.5),
                       ),
                     ],
                   ),
@@ -824,13 +886,16 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                               height: 74,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: Colors.white24),
+                                border: Border.all(color: NgamSurfaceTokens.borderStrong(isDark)),
                               ),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(11),
                                 child: bytes != null
                                     ? Image.memory(bytes, fit: BoxFit.cover)
-                                    : const HugeIcon(icon: HugeIcons.strokeRoundedImage01, color: Colors.white54),
+                                    : HugeIcon(
+                                        icon: HugeIcons.strokeRoundedImage01,
+                                        color: NgamSurfaceTokens.iconMuted(isDark),
+                                      ),
                               ),
                             ),
                             Positioned(
@@ -864,7 +929,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                             width: 74,
                             height: 74,
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.05),
+                              color: NgamSurfaceTokens.subCardBg(isDark),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.45)),
                             ),
@@ -915,7 +980,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                               'v${AppUpdateService.currentVersion}',
                               MerchantSupportService.detectedPlatform.toUpperCase(),
                             ]),
-                            style: const TextStyle(color: Colors.white70, fontSize: 11.5),
+                            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11.5),
                           ),
                         ),
                       ],
@@ -961,7 +1026,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
   // ===========================================================================
   // TAB 2: TIKET SAYA (REALTIME)
   // ===========================================================================
-  Widget _buildTicketsTab() {
+  Widget _buildTicketsTab(bool isDark) {
     return StreamBuilder<List<MerchantSupportTicket>>(
       stream: _supportService.watchMyTickets(),
       builder: (context, snapshot) {
@@ -995,13 +1060,17 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                   const SizedBox(height: 14),
                   Text(
                     'merchant_help.no_tickets_title'.tr(),
-                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textPrimary(isDark),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     'merchant_help.no_tickets_desc'.tr(),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white60, fontSize: 13),
+                    style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton.icon(
@@ -1040,13 +1109,22 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
             return Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
+                color: NgamSurfaceTokens.cardBg(isDark),
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
                   color: t.adminReply != null && t.adminReply!.trim().isNotEmpty
                       ? const Color(0xFF10B981).withValues(alpha: 0.4)
-                      : Colors.white12,
+                      : NgamSurfaceTokens.border(isDark),
                 ),
+                boxShadow: isDark
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.045),
+                          blurRadius: 14,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1072,12 +1150,16 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.07),
+                          color: NgamSurfaceTokens.subtleFill(isDark),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           catLabel,
-                          style: const TextStyle(color: Colors.white70, fontSize: 10.5, fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textSecondary(isDark),
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                       const Spacer(),
@@ -1097,12 +1179,20 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                   const SizedBox(height: 10),
                   Text(
                     t.subject,
-                    style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700),
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textPrimary(isDark),
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     t.description,
-                    style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.45),
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textSecondary(isDark),
+                      fontSize: 13,
+                      height: 1.45,
+                    ),
                   ),
                   if (t.attachmentUrls.isNotEmpty) ...[
                     const SizedBox(height: 10),
@@ -1159,7 +1249,11 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                           const SizedBox(height: 5),
                           Text(
                             t.adminReply!.trim(),
-                            style: const TextStyle(color: Colors.white, fontSize: 12.5, height: 1.45),
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textPrimary(isDark),
+                              fontSize: 12.5,
+                              height: 1.45,
+                            ),
                           ),
                         ],
                       ),
@@ -1168,7 +1262,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                   const SizedBox(height: 10),
                   Text(
                     dateStr,
-                    style: const TextStyle(color: Colors.white38, fontSize: 11),
+                    style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                   ),
                 ],
               ),
@@ -1183,6 +1277,7 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
     required TextEditingController controller,
     required String label,
     required String hint,
+    required bool isDark,
     int maxLines = 1,
     TextInputType? keyboardType,
     String? Function(String?)? validator,
@@ -1192,21 +1287,21 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
       maxLines: maxLines,
       keyboardType: keyboardType,
       validator: validator,
-      style: const TextStyle(color: Colors.white, fontSize: 13.5),
+      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13.5),
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
-        labelStyle: const TextStyle(color: Colors.white60, fontSize: 12.5),
-        hintStyle: const TextStyle(color: Colors.white30, fontSize: 12.5),
+        labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12.5),
+        hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12.5),
         filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.05),
+        fillColor: NgamSurfaceTokens.subCardBg(isDark),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Colors.white12),
+          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Colors.white12),
+          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),

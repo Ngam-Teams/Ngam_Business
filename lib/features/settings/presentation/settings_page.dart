@@ -81,127 +81,132 @@ class _SettingsPageState extends State<SettingsPage> {
       context: context,
       barrierDismissible: true,
       barrierColor: Colors.black.withValues(alpha: 0.25),
-      builder: (ctx) => Dialog(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 380),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(28.0),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF0C0C0C).withValues(alpha: 0.40),
-                    borderRadius: BorderRadius.circular(28.0),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.20),
-                      width: 1.0,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.30),
-                        blurRadius: 28,
-                        offset: const Offset(0, 12),
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 380),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(28.0),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF1C1C1E).withValues(alpha: 0.94)
+                          : Colors.white.withValues(alpha: 0.96),
+                      borderRadius: BorderRadius.circular(28.0),
+                      border: Border.all(
+                        color: NgamSurfaceTokens.borderStrong(isDark),
+                        width: 1.0,
                       ),
-                    ],
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.14),
+                          blurRadius: 28,
+                          offset: const Offset(0, 12),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(9),
+                              decoration: BoxDecoration(
+                                color: Colors.redAccent.withValues(alpha: isDark ? 0.16 : 0.12),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: Colors.redAccent.withValues(alpha: 0.32),
+                                ),
+                              ),
+                              child: const HugeIcon(
+                                icon: HugeIcons.strokeRoundedLogout02,
+                                color: Colors.redAccent,
+                                size: 20,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                'settings.sign_out'.tr(),
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textPrimary(isDark),
+                                  fontSize: 17.5,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: -0.2,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        Text(
+                          'settings.sign_out_confirm'.tr(),
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textSecondary(isDark),
+                            fontSize: 13.5,
+                            height: 1.45,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: () => Navigator.of(ctx).pop(false),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: NgamSurfaceTokens.textSecondary(isDark),
+                                  side: BorderSide(color: NgamSurfaceTokens.borderStrong(isDark)),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(vertical: 12),
+                                ),
+                                child: Text(
+                                  'common.cancel'.tr(),
+                                  style: const TextStyle(fontWeight: FontWeight.w600),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.redAccent.withValues(alpha: 0.9),
+                                  foregroundColor: Colors.white,
+                                  elevation: 0,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(vertical: 12),
+                                ),
+                                onPressed: () => Navigator.of(ctx).pop(true),
+                                child: Text(
+                                  'settings.sign_out'.tr(),
+                                  style: const TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                  child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(9),
-                          decoration: BoxDecoration(
-                            color: Colors.redAccent.withValues(alpha: 0.16),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: Colors.redAccent.withValues(alpha: 0.35),
-                            ),
-                          ),
-                          child: const HugeIcon(
-                            icon: HugeIcons.strokeRoundedLogout02,
-                            color: Colors.redAccent,
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            'settings.sign_out'.tr(),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 17.5,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: -0.2,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      'settings.sign_out_confirm'.tr(),
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 13.5,
-                        height: 1.45,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: () => Navigator.of(ctx).pop(false),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: Colors.white70,
-                              side: BorderSide(color: Colors.white.withValues(alpha: 0.16)),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                            ),
-                            child: Text(
-                              'common.cancel'.tr(),
-                              style: const TextStyle(fontWeight: FontWeight.w600),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.redAccent.withValues(alpha: 0.9),
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                            ),
-                            onPressed: () => Navigator.of(ctx).pop(true),
-                            child: Text(
-                              'settings.sign_out'.tr(),
-                              style: const TextStyle(fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
                 ),
               ),
             ),
-            ),
           ),
-        ),
-      ),
+        );
+      },
     );
 
     if (confirm != true) return;
@@ -367,9 +372,13 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget _buildStoreVisibilityPanel() {
     final profile = _businessProfile;
     if (profile == null) return const SizedBox.shrink();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final bizId = profile['id']?.toString() ?? '';
     final isLive = profile['is_published'] == true;
-    final statusColor = isLive ? const Color(0xFF10B981) : const Color(0xFFF59E0B);
+    final statusColor = NgamSurfaceTokens.readableAccent(
+      isLive ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
+      isDark,
+    );
 
     return _buildPanel(
       title: 'store_readiness.visibility_title'.tr(),
@@ -405,8 +414,8 @@ class _SettingsPageState extends State<SettingsPage> {
                   isLive
                       ? 'store_readiness.visibility_live_desc'.tr()
                       : 'store_readiness.visibility_draft_desc'.tr(),
-                  style: const TextStyle(
-                    color: Colors.white54,
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textSecondary(isDark),
                     fontSize: 12,
                   ),
                 ),
@@ -1515,7 +1524,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             icon: HugeIcons.strokeRoundedLocation01,
                             color: hasLocation || locationText.isNotEmpty
                                 ? secondaryText
-                                : const Color(0xFFF9C80E),
+                                : NgamSurfaceTokens.readableAccent(const Color(0xFFF9C80E), isDark),
                             size: 14,
                           ),
                           const SizedBox(width: 5),
@@ -1526,8 +1535,8 @@ class _SettingsPageState extends State<SettingsPage> {
                                   : (hasLocation ? 'settings.location_pinned'.tr() : 'settings.location_not_set'.tr()),
                               style: TextStyle(
                                 color: hasLocation || locationText.isNotEmpty
-                                    ? Colors.white70
-                                    : const Color(0xFFF9C80E),
+                                    ? secondaryText
+                                    : NgamSurfaceTokens.readableAccent(const Color(0xFFF9C80E), isDark),
                                 fontSize: 12.5,
                               ),
                               maxLines: 1,
@@ -1548,6 +1557,11 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _buildSubscriptionCard() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryText = NgamSurfaceTokens.textPrimary(isDark);
+    final secondaryText = NgamSurfaceTokens.textSecondary(isDark);
+    final statusGreen = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
+
     final tierRaw = (_businessProfile?['business_subscription_tier'] as String?)?.toLowerCase() ?? 'free';
     final isPro = tierRaw == 'pro';
     final isEnterprise = tierRaw == 'enterprise';
@@ -1568,24 +1582,32 @@ class _SettingsPageState extends State<SettingsPage> {
         onTap: () => context.push('/subscription-plans'),
         borderRadius: BorderRadius.circular(24),
         splashColor: Colors.transparent,
-        highlightColor: Colors.white.withValues(alpha: 0.04),
+        highlightColor: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.04),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(24),
           child: Container(
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [
-                  Color(0xFF1A1A32),
-                  Color(0xFF101020),
-                ],
+              gradient: LinearGradient(
+                colors: isDark
+                    ? const [Color(0xFF1A1A32), Color(0xFF101020)]
+                    : const [Color(0xFFFFFFFF), Color(0xFFF4F6FF)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                color: const Color(0xFF6C5CE7).withValues(alpha: 0.35),
+                color: const Color(0xFF6C5CE7).withValues(alpha: isDark ? 0.35 : 0.22),
                 width: 1.2,
               ),
+              boxShadow: isDark
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: const Color(0xFF6C5CE7).withValues(alpha: 0.08),
+                        blurRadius: 16,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1607,7 +1629,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF6C5CE7).withValues(alpha: 0.4),
+                                  color: const Color(0xFF6C5CE7).withValues(alpha: 0.35),
                                   blurRadius: 10,
                                   offset: const Offset(0, 2),
                                 ),
@@ -1626,8 +1648,8 @@ class _SettingsPageState extends State<SettingsPage> {
                               children: [
                                 Text(
                                   planTitle,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: primaryText,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 15.5,
                                   ),
@@ -1642,24 +1664,24 @@ class _SettingsPageState extends State<SettingsPage> {
                                   children: [
                                     Text(
                                       planPrice,
-                                      style: const TextStyle(
-                                        color: Colors.white60,
+                                      style: TextStyle(
+                                        color: secondaryText,
                                         fontSize: 12,
                                       ),
                                     ),
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF44CF6C).withValues(alpha: 0.18),
+                                        color: statusGreen.withValues(alpha: isDark ? 0.18 : 0.12),
                                         borderRadius: BorderRadius.circular(6),
                                         border: Border.all(
-                                          color: const Color(0xFF44CF6C).withValues(alpha: 0.4),
+                                          color: statusGreen.withValues(alpha: 0.38),
                                         ),
                                       ),
                                       child: Text(
                                         planStatus,
-                                        style: const TextStyle(
-                                          color: Color(0xFF44CF6C),
+                                        style: TextStyle(
+                                          color: statusGreen,
                                           fontSize: 9,
                                           fontWeight: FontWeight.w900,
                                           letterSpacing: 0.4,
@@ -1710,10 +1732,10 @@ class _SettingsPageState extends State<SettingsPage> {
                         spacing: 8,
                         runSpacing: 8,
                         children: [
-                          _buildFeaturePill('subscription.feat_pos'.tr()),
-                          _buildFeaturePill('subscription.feat_menu'.tr()),
-                          _buildFeaturePill('subscription.feat_staff'.tr()),
-                          _buildFeaturePill('subscription.feat_duitnow'.tr()),
+                          _buildFeaturePill('subscription.feat_pos'.tr(), isDark: isDark),
+                          _buildFeaturePill('subscription.feat_menu'.tr(), isDark: isDark),
+                          _buildFeaturePill('subscription.feat_staff'.tr(), isDark: isDark),
+                          _buildFeaturePill('subscription.feat_duitnow'.tr(), isDark: isDark),
                         ],
                       ),
                     ],
@@ -1723,9 +1745,15 @@ class _SettingsPageState extends State<SettingsPage> {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.03),
-                    border: const Border(
-                      top: BorderSide(color: Color(0x18FFFFFF)),
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.03)
+                        : const Color(0xFF6C5CE7).withValues(alpha: 0.05),
+                    border: Border(
+                      top: BorderSide(
+                        color: isDark
+                            ? const Color(0x18FFFFFF)
+                            : const Color(0xFF6C5CE7).withValues(alpha: 0.12),
+                      ),
                     ),
                   ),
                   child: Row(
@@ -1736,7 +1764,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.6),
+                            color: secondaryText,
                             fontSize: 12,
                           ),
                         ),
@@ -1744,7 +1772,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       const SizedBox(width: 8),
                       HugeIcon(
                         icon: HugeIcons.strokeRoundedArrowRight01,
-                        color: Colors.white.withValues(alpha: 0.5),
+                        color: secondaryText,
                         size: 16,
                       ),
                     ],
@@ -1758,25 +1786,30 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  Widget _buildFeaturePill(String label) {
+  Widget _buildFeaturePill(String label, {required bool isDark}) {
+    final tickColor = isDark ? const Color(0xFF42A5F5) : const Color(0xFF2563EB);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.06),
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.06)
+            : const Color(0xFFEEF2FF),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.1),
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.1)
+              : const Color(0xFF6C5CE7).withValues(alpha: 0.16),
         ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const HugeIcon(icon: HugeIcons.strokeRoundedTick01, color: Color(0xFF42A5F5), size: 13),
+          HugeIcon(icon: HugeIcons.strokeRoundedTick01, color: tickColor, size: 13),
           const SizedBox(width: 4),
           Text(
             label,
-            style: const TextStyle(
-              color: Colors.white70,
+            style: TextStyle(
+              color: isDark ? Colors.white70 : const Color(0xFF374151),
               fontSize: 11,
               fontWeight: FontWeight.w500,
             ),

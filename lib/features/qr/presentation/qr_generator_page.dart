@@ -7,6 +7,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../core/utils/business_industry_helper.dart';
 import '../../../core/utils/file_saver/file_saver.dart';
 import '../../../widgets/glass_toast.dart';
@@ -385,6 +386,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
       context: context,
       isScrollControlled: true,
       builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
         return Container(
           padding: EdgeInsets.only(
             left: 20,
@@ -392,10 +394,10 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
             top: 20,
             bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
           ),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: Colors.transparent,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-            border: Border(top: BorderSide(color: Colors.white24)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            border: Border(top: BorderSide(color: NgamSurfaceTokens.border(isDark))),
           ),
           child: SingleChildScrollView(
             child: Column(
@@ -405,7 +407,10 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                   child: Container(
                     width: 44,
                     height: 4,
-                    decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)),
+                    decoration: BoxDecoration(
+                      color: NgamSurfaceTokens.handleColor(isDark),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 18),
@@ -415,13 +420,18 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   child: const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, color: Color(0xFF10B981), size: 36),
                 ),
                 const SizedBox(height: 12),
                 Text(
                   title,
-                  style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                  style: GoogleFonts.outfit(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 4),
@@ -429,7 +439,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                   kIsWeb
                       ? 'Fail imej resolusi tinggi (HD) telah dimuat turun ke komputer / peranti anda!'
                       : 'Fail imej resolusi tinggi sedia untuk dicetak atau dikongsi!',
-                  style: GoogleFonts.inter(color: Colors.white54, fontSize: 12),
+                  style: GoogleFonts.inter(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 18),
@@ -439,9 +449,9 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                   constraints: const BoxConstraints(maxHeight: 240),
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Colors.black,
+                    color: isDark ? Colors.black : NgamSurfaceTokens.subCardBg(isDark),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.white12),
+                    border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(12),
@@ -457,9 +467,9 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.04),
+                    color: NgamSurfaceTokens.subCardBg(isDark),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white10),
+                    border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -467,15 +477,22 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Saiz Fail:', style: GoogleFonts.inter(color: Colors.white54, fontSize: 12)),
-                          Text(sizeStr, style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+                          Text('Saiz Fail:', style: GoogleFonts.inter(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12)),
+                          Text(
+                            sizeStr,
+                            style: GoogleFonts.inter(
+                              color: NgamSurfaceTokens.textPrimary(isDark),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 6),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Lokasi: ', style: GoogleFonts.inter(color: Colors.white54, fontSize: 11)),
+                          Text('Lokasi: ', style: GoogleFonts.inter(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11)),
                           Expanded(
                             child: Text(
                               locationDisplay,
@@ -500,6 +517,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                         flex: 3,
                         child: ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF42A5F5),
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                           ),
@@ -517,6 +535,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                         flex: 3,
                         child: ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF42A5F5),
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                           ),
@@ -538,8 +557,8 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                       flex: 2,
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: const BorderSide(color: Colors.white24),
+                          foregroundColor: NgamSurfaceTokens.textPrimary(isDark),
+                          side: BorderSide(color: NgamSurfaceTokens.borderStrong(isDark)),
                           padding: const EdgeInsets.symmetric(vertical: 14),
                         ),
                         onPressed: () {
@@ -596,6 +615,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
+            final isDark = Theme.of(ctx).brightness == Brightness.dark;
             return Container(
               padding: EdgeInsets.only(
                 left: 24,
@@ -603,10 +623,10 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                 top: 20,
                 bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
               ),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: Colors.transparent,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-                border: Border(top: BorderSide(color: Color(0x22FFFFFF))),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                border: Border(top: BorderSide(color: NgamSurfaceTokens.border(isDark))),
               ),
               child: SingleChildScrollView(
                 child: Column(
@@ -617,7 +637,10 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                       child: Container(
                         width: 44,
                         height: 4,
-                        decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)),
+                        decoration: BoxDecoration(
+                          color: NgamSurfaceTokens.handleColor(isDark),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 18),
@@ -626,14 +649,21 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                       children: [
                         Text(
                           title,
-                          style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                          style: GoogleFonts.outfit(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         Container(
                           width: 32,
                           height: 32,
                           decoration: BoxDecoration(
                             color: tempColor,
-                            border: Border.all(color: Colors.white, width: 2),
+                            border: Border.all(
+                              color: isDark ? Colors.white : const Color(0xFF1C1C1E),
+                              width: 2,
+                            ),
                             boxShadow: [
                               BoxShadow(color: tempColor.withValues(alpha: 0.5), blurRadius: 10, spreadRadius: 1),
                             ],
@@ -644,7 +674,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                     const SizedBox(height: 6),
                     Text(
                       subtitle,
-                      style: GoogleFonts.inter(color: Colors.white.withValues(alpha: 0.6), fontSize: 13),
+                      style: GoogleFonts.inter(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
                     ),
                     const SizedBox(height: 20),
 
@@ -667,8 +697,11 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                             decoration: BoxDecoration(
                               color: c,
                               border: isSelected
-                                  ? Border.all(color: Colors.white, width: 3)
-                                  : Border.all(color: Colors.white24, width: 1),
+                                  ? Border.all(
+                                      color: isDark ? Colors.white : const Color(0xFF1C1C1E),
+                                      width: 3,
+                                    )
+                                  : Border.all(color: NgamSurfaceTokens.borderStrong(isDark), width: 1),
                               boxShadow: isSelected
                                   ? [BoxShadow(color: c.withValues(alpha: 0.6), blurRadius: 10, spreadRadius: 2)]
                                   : null,
@@ -686,16 +719,33 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                         Expanded(
                           child: TextField(
                             controller: hexCtrl,
-                            style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.bold, letterSpacing: 1.5),
+                            style: GoogleFonts.inter(
+                              color: NgamSurfaceTokens.textPrimary(isDark),
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.5,
+                            ),
                             decoration: InputDecoration(
                               labelText: 'Kod Warna HEX',
-                              labelStyle: GoogleFonts.inter(color: Colors.white54, fontSize: 13),
+                              labelStyle: GoogleFonts.inter(
+                                color: NgamSurfaceTokens.textSecondary(isDark),
+                                fontSize: 13,
+                              ),
                               prefixText: '# ',
                               prefixStyle: const TextStyle(color: Color(0xFF42A5F5), fontWeight: FontWeight.bold),
                               filled: true,
-                              fillColor: const Color(0xFF0C0C0C),
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.white12)),
-                              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF42A5F5))),
+                              fillColor: NgamSurfaceTokens.subCardBg(isDark),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: const BorderSide(color: Color(0xFF42A5F5)),
+                              ),
                             ),
                             onChanged: (val) {
                               final clean = val.replaceAll('#', '').trim();
@@ -717,7 +767,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                           decoration: BoxDecoration(
                             color: tempColor,
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: Colors.white24),
+                            border: Border.all(color: NgamSurfaceTokens.borderStrong(isDark)),
                           ),
                         ),
                       ],
@@ -729,7 +779,9 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                       height: 50,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF42A5F5),
                           foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
                         onPressed: () {
                           onSelected(tempColor);
@@ -784,8 +836,9 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0C0C0C),
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       title: 'QR & Standee Generator',
       subtitle: 'Menu, Meja, WiFi & Baucar',
       actionItems: [
@@ -828,23 +881,23 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildModeSelector(),
+                        _buildModeSelector(isDark),
                         const SizedBox(height: 20),
                         if (_selectedMode == QrMode.table) ...[
-                          _buildTableCustomizerCard(),
+                          _buildTableCustomizerCard(isDark),
                           const SizedBox(height: 16),
                         ],
                         if (_selectedMode == QrMode.wifi) ...[
-                          _buildWifiCustomizerCard(),
+                          _buildWifiCustomizerCard(isDark),
                           const SizedBox(height: 16),
                         ],
                         if (_selectedMode == QrMode.promo) ...[
-                          _buildPromoCustomizerCard(),
+                          _buildPromoCustomizerCard(isDark),
                           const SizedBox(height: 16),
                         ],
-                        _buildModularTogglesCard(),
+                        _buildModularTogglesCard(isDark),
                         const SizedBox(height: 16),
-                        _buildBrandingAndColorsCard(),
+                        _buildBrandingAndColorsCard(isDark),
                       ],
                     ),
                   ),
@@ -853,7 +906,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                 // Subtle Vertical Divider
                 Container(
                   width: 1,
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: NgamSurfaceTokens.divider(isDark),
                 ),
 
                 // Right Column: Standee Live Preview & Action Buttons
@@ -865,13 +918,13 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        _buildPreviewHeader(),
+                        _buildPreviewHeader(isDark),
                         const SizedBox(height: 14),
                         _buildStandeePreview(),
                         const SizedBox(height: 24),
                         ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 340),
-                          child: _buildActionButtons(),
+                          child: _buildActionButtons(isDark),
                         ),
                       ],
                     ),
@@ -886,27 +939,27 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildModeSelector(),
+                  _buildModeSelector(isDark),
                   const SizedBox(height: 16),
                   Center(child: _buildStandeePreview()),
                   const SizedBox(height: 16),
-                  _buildActionButtons(),
+                  _buildActionButtons(isDark),
                   const SizedBox(height: 24),
                   if (_selectedMode == QrMode.table) ...[
-                    _buildTableCustomizerCard(),
+                    _buildTableCustomizerCard(isDark),
                     const SizedBox(height: 16),
                   ],
                   if (_selectedMode == QrMode.wifi) ...[
-                    _buildWifiCustomizerCard(),
+                    _buildWifiCustomizerCard(isDark),
                     const SizedBox(height: 16),
                   ],
                   if (_selectedMode == QrMode.promo) ...[
-                    _buildPromoCustomizerCard(),
+                    _buildPromoCustomizerCard(isDark),
                     const SizedBox(height: 16),
                   ],
-                  _buildModularTogglesCard(),
+                  _buildModularTogglesCard(isDark),
                   const SizedBox(height: 16),
-                  _buildBrandingAndColorsCard(),
+                  _buildBrandingAndColorsCard(isDark),
                   const SizedBox(height: 32),
                 ],
               ),
@@ -917,16 +970,16 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
     );
   }
 
-  Widget _buildPreviewHeader() {
+  Widget _buildPreviewHeader(bool isDark) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
+            color: NgamSurfaceTokens.cardBg(isDark),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: NgamSurfaceTokens.border(isDark)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -943,7 +996,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
               Text(
                 'Pratonton Langsung Standee Meja',
                 style: GoogleFonts.outfit(
-                  color: Colors.white70,
+                  color: NgamSurfaceTokens.textSecondary(isDark),
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -968,7 +1021,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                 Text(
                   'ngam.dev/@$_businessHandle',
                   style: GoogleFonts.inter(
-                    color: const Color(0xFF90CAF9),
+                    color: isDark ? const Color(0xFF90CAF9) : const Color(0xFF1D4ED8),
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
@@ -981,7 +1034,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
     );
   }
 
-  Widget _buildActionButtons() {
+  Widget _buildActionButtons(bool isDark) {
     return Row(
       children: [
         Expanded(
@@ -1006,8 +1059,8 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
         const SizedBox(width: 12),
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
-            foregroundColor: Colors.white,
-            side: const BorderSide(color: Colors.white24),
+            foregroundColor: NgamSurfaceTokens.textPrimary(isDark),
+            side: BorderSide(color: NgamSurfaceTokens.borderStrong(isDark)),
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           ),
@@ -1302,7 +1355,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
               );
   }
 
-  Widget _buildModeSelector() {
+  Widget _buildModeSelector(bool isDark) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1319,7 +1372,11 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
             const SizedBox(width: 8),
             Text(
               'Pilih Mod Kod QR Standee',
-              style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+              style: GoogleFonts.outfit(
+                color: NgamSurfaceTokens.textPrimary(isDark),
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ],
         ),
@@ -1328,7 +1385,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              _buildModeChip(QrMode.storefront, 'Storefront', HugeIcons.strokeRoundedStore01),
+              _buildModeChip(QrMode.storefront, 'Storefront', HugeIcons.strokeRoundedStore01, isDark),
               const SizedBox(width: 8),
               _buildModeChip(
                 QrMode.table,
@@ -1336,15 +1393,16 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                     ? 'Meja Dine In'
                     : (_vertical == BusinessVertical.beauty ? 'Kerusi / Bilik' : 'Kaunter / Stesen'),
                 _isFnb ? HugeIcons.strokeRoundedRestaurant01 : HugeIcons.strokeRoundedQrCode,
+                isDark,
               ),
               const SizedBox(width: 8),
-              _buildModeChip(QrMode.promo, 'Kod Promo', HugeIcons.strokeRoundedCoupon02),
+              _buildModeChip(QrMode.promo, 'Kod Promo', HugeIcons.strokeRoundedCoupon02, isDark),
               const SizedBox(width: 8),
-              _buildModeChip(QrMode.wifi, 'Auto WiFi', HugeIcons.strokeRoundedWifi01),
+              _buildModeChip(QrMode.wifi, 'Auto WiFi', HugeIcons.strokeRoundedWifi01, isDark),
               const SizedBox(width: 8),
-              _buildModeChip(QrMode.queue, 'Giliran Walk-in', HugeIcons.strokeRoundedTicket01),
+              _buildModeChip(QrMode.queue, 'Giliran Walk-in', HugeIcons.strokeRoundedTicket01, isDark),
               const SizedBox(width: 8),
-              _buildModeChip(QrMode.booking, 'Tempahan', HugeIcons.strokeRoundedCalendar03),
+              _buildModeChip(QrMode.booking, 'Tempahan', HugeIcons.strokeRoundedCalendar03, isDark),
             ],
           ),
         ),
@@ -1363,6 +1421,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
     Color? focusColor,
     ValueChanged<String>? onChanged,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1371,7 +1430,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
           child: Text(
             label,
             style: GoogleFonts.inter(
-              color: Colors.white70,
+              color: NgamSurfaceTokens.textSecondary(isDark),
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
@@ -1385,29 +1444,29 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
             setState(() {});
             if (onChanged != null) onChanged(val);
           },
-          style: GoogleFonts.inter(color: Colors.white, fontSize: 14),
+          style: GoogleFonts.inter(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
           decoration: InputDecoration(
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
             hintText: hint,
-            hintStyle: GoogleFonts.inter(color: Colors.white30, fontSize: 13),
+            hintStyle: GoogleFonts.inter(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13),
             prefixIcon: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: icon is IconData
-                  ? Icon(icon, color: Colors.white54, size: 20)
-                  : HugeIcon(icon: icon, color: Colors.white54, size: 20),
+                  ? Icon(icon, color: NgamSurfaceTokens.textSecondary(isDark), size: 20)
+                  : HugeIcon(icon: icon, color: NgamSurfaceTokens.textSecondary(isDark), size: 20),
             ),
             prefixIconConstraints: const BoxConstraints(minWidth: 44),
             suffixIcon: suffixIcon,
             filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.04),
+            fillColor: NgamSurfaceTokens.subCardBg(isDark),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+              borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+              borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
@@ -1427,19 +1486,21 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
     required ValueChanged<bool> onChanged,
     Color? activeColor,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final effectiveColor = activeColor ?? _accentColor;
+    final readableEffective = NgamSurfaceTokens.readableAccent(effectiveColor, isDark);
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: value
-            ? effectiveColor.withValues(alpha: 0.08)
-            : Colors.white.withValues(alpha: 0.02),
+            ? effectiveColor.withValues(alpha: isDark ? 0.08 : 0.07)
+            : NgamSurfaceTokens.subCardBg(isDark),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: value
               ? effectiveColor.withValues(alpha: 0.35)
-              : Colors.white.withValues(alpha: 0.06),
+              : NgamSurfaceTokens.border(isDark),
         ),
       ),
       child: Row(
@@ -1448,13 +1509,13 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
             padding: const EdgeInsets.all(9),
             decoration: BoxDecoration(
               color: value
-                  ? effectiveColor.withValues(alpha: 0.18)
-                  : Colors.white.withValues(alpha: 0.05),
+                  ? effectiveColor.withValues(alpha: 0.16)
+                  : NgamSurfaceTokens.subtleFill(isDark),
               borderRadius: BorderRadius.circular(10),
             ),
             child: icon is IconData
-                ? Icon(icon, color: value ? effectiveColor : Colors.white54, size: 18)
-                : HugeIcon(icon: icon, color: value ? effectiveColor : Colors.white54, size: 18),
+                ? Icon(icon, color: value ? readableEffective : NgamSurfaceTokens.textSecondary(isDark), size: 18)
+                : HugeIcon(icon: icon, color: value ? readableEffective : NgamSurfaceTokens.textSecondary(isDark), size: 18),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1464,7 +1525,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                 Text(
                   title,
                   style: GoogleFonts.inter(
-                    color: Colors.white,
+                    color: NgamSurfaceTokens.textPrimary(isDark),
                     fontSize: 13.5,
                     fontWeight: FontWeight.w600,
                   ),
@@ -1473,7 +1534,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                 Text(
                   subtitle,
                   style: GoogleFonts.inter(
-                    color: Colors.white54,
+                    color: NgamSurfaceTokens.textSecondary(isDark),
                     fontSize: 11.5,
                   ),
                 ),
@@ -1485,8 +1546,8 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
             value: value,
             activeColor: effectiveColor,
             activeTrackColor: effectiveColor.withValues(alpha: 0.4),
-            inactiveThumbColor: Colors.white60,
-            inactiveTrackColor: Colors.white12,
+            inactiveThumbColor: isDark ? Colors.white60 : Colors.grey.shade500,
+            inactiveTrackColor: isDark ? Colors.white12 : Colors.black12,
             onChanged: onChanged,
           ),
         ],
@@ -1494,7 +1555,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
     );
   }
 
-  Widget _buildModeChip(QrMode mode, String label, dynamic icon) {
+  Widget _buildModeChip(QrMode mode, String label, dynamic icon, bool isDark) {
     final isSel = _selectedMode == mode;
     return GestureDetector(
       onTap: () => setState(() => _selectedMode = mode),
@@ -1502,22 +1563,22 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: isSel ? _accentColor : const Color(0xFF1E1E1E),
+          color: isSel ? _accentColor : NgamSurfaceTokens.cardBg(isDark),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: isSel ? _accentColor : Colors.white12),
+          border: Border.all(color: isSel ? _accentColor : NgamSurfaceTokens.borderStrong(isDark)),
         ),
         child: Row(
           children: [
             HugeIcon(
               icon: icon,
-              color: isSel ? Colors.white : Colors.white60,
+              color: isSel ? Colors.white : NgamSurfaceTokens.textSecondary(isDark),
               size: 16,
             ),
             const SizedBox(width: 8),
             Text(
               label,
               style: GoogleFonts.inter(
-                color: isSel ? Colors.white : Colors.white70,
+                color: isSel ? Colors.white : NgamSurfaceTokens.textPrimary(isDark),
                 fontWeight: isSel ? FontWeight.bold : FontWeight.w500,
                 fontSize: 13,
               ),
@@ -1528,14 +1589,10 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
     );
   }
 
-  Widget _buildTableCustomizerCard() {
+  Widget _buildTableCustomizerCard(bool isDark) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
+      decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1547,7 +1604,8 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                   color: const Color(0xFF42A5F5).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: HugeIcon(icon: _isFnb ? HugeIcons.strokeRoundedTable : HugeIcons.strokeRoundedLocation01,
+                child: HugeIcon(
+                  icon: _isFnb ? HugeIcons.strokeRoundedTable : HugeIcons.strokeRoundedLocation01,
                   color: const Color(0xFF42A5F5),
                   size: 20,
                 ),
@@ -1563,14 +1621,18 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                           : (_vertical == BusinessVertical.beauty
                               ? 'Nombor & Nama Kerusi / Bilik'
                               : 'Nombor & Nama Kaunter / Stesen'),
-                      style: GoogleFonts.outfit(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                      style: GoogleFonts.outfit(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       _isFnb
                           ? 'Taip sebarang nombor atau nama meja (cth: 1, 12, A-04, VIP 1).'
                           : 'Taip nombor kerusi, bilik atau stesen (cth: 1, Kerusi 2, VIP, Bilik A).',
-                      style: GoogleFonts.inter(color: Colors.white54, fontSize: 12),
+                      style: GoogleFonts.inter(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                     ),
                   ],
                 ),
@@ -1583,7 +1645,11 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
             padding: const EdgeInsets.only(left: 4, bottom: 8),
             child: Text(
               'Jenis Label:',
-              style: GoogleFonts.inter(color: Colors.white54, fontSize: 11.5, fontWeight: FontWeight.w600),
+              style: GoogleFonts.inter(
+                color: NgamSurfaceTokens.textSecondary(isDark),
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           SizedBox(
@@ -1607,17 +1673,17 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                     margin: const EdgeInsets.only(right: 8),
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: BoxDecoration(
-                      color: isSelected ? _accentColor : Colors.white.withValues(alpha: 0.05),
+                      color: isSelected ? _accentColor : NgamSurfaceTokens.subCardBg(isDark),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: isSelected ? _accentColor : Colors.white12,
+                        color: isSelected ? _accentColor : NgamSurfaceTokens.borderStrong(isDark),
                       ),
                     ),
                     child: Center(
                       child: Text(
                         labelText,
                         style: GoogleFonts.outfit(
-                          color: isSelected ? Colors.white : Colors.white70,
+                          color: isSelected ? Colors.white : NgamSurfaceTokens.textPrimary(isDark),
                           fontWeight: FontWeight.bold,
                           fontSize: 12.5,
                         ),
@@ -1646,7 +1712,11 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
             padding: const EdgeInsets.only(left: 4, bottom: 8),
             child: Text(
               'Pilihan Pantas:',
-              style: GoogleFonts.inter(color: Colors.white54, fontSize: 11.5, fontWeight: FontWeight.w600),
+              style: GoogleFonts.inter(
+                color: NgamSurfaceTokens.textSecondary(isDark),
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           SizedBox(
@@ -1667,17 +1737,17 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                     margin: const EdgeInsets.only(right: 8),
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     decoration: BoxDecoration(
-                      color: isSelected ? _accentColor : Colors.white.withValues(alpha: 0.05),
+                      color: isSelected ? _accentColor : NgamSurfaceTokens.subCardBg(isDark),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: isSelected ? _accentColor : Colors.white12,
+                        color: isSelected ? _accentColor : NgamSurfaceTokens.borderStrong(isDark),
                       ),
                     ),
                     child: Center(
                       child: Text(
                         preset,
                         style: GoogleFonts.outfit(
-                          color: isSelected ? Colors.white : Colors.white70,
+                          color: isSelected ? Colors.white : NgamSurfaceTokens.textPrimary(isDark),
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
                         ),
@@ -1867,19 +1937,23 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
     return '$prefix: $code ($discount) · $expiry';
   }
 
-  Widget _buildPromoVoucherSelector() {
+  Widget _buildPromoVoucherSelector(bool isDark) {
+    final amberReadable = NgamSurfaceTokens.readableAccent(const Color(0xFFF59E0B), isDark);
     if (_loadingVouchers) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 8),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           children: [
             SizedBox(
               width: 14,
               height: 14,
-              child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFF59E0B)),
+              child: CircularProgressIndicator(strokeWidth: 2, color: amberReadable),
             ),
-            SizedBox(width: 8),
-            Text('Memuatkan baucar aktif dari Promosi...', style: TextStyle(color: Colors.white54, fontSize: 12)),
+            const SizedBox(width: 8),
+            Text(
+              'Memuatkan baucar aktif dari Promosi...',
+              style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
+            ),
           ],
         ),
       );
@@ -1894,9 +1968,9 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: Colors.amber.withValues(alpha: 0.28)),
         ),
-        child: const Text(
+        child: Text(
           'Tiada baucar aktif dalam modul Promosi. Sila cipta baucar di bahagian Promosi terlebih dahulu untuk dipaparkan pada standee.',
-          style: TextStyle(color: Colors.amberAccent, fontSize: 11.5, height: 1.35),
+          style: TextStyle(color: amberReadable, fontSize: 11.5, height: 1.35),
         ),
       );
     }
@@ -1907,22 +1981,22 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
       children: [
         DropdownButtonFormField<String>(
           initialValue: selected.code.trim().toUpperCase(),
-          dropdownColor: const Color(0xFF141829),
+          dropdownColor: NgamSurfaceTokens.dialogBg(isDark),
           isExpanded: true,
-          style: const TextStyle(color: Colors.white, fontSize: 12.5),
+          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 12.5),
           decoration: InputDecoration(
             labelText: 'Pilih Baucar Aktif (Promosi)',
-            labelStyle: const TextStyle(color: Colors.white60, fontSize: 12),
+            labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
             filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.05),
+            fillColor: NgamSurfaceTokens.subCardBg(isDark),
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Colors.white12),
+              borderSide: BorderSide(color: NgamSurfaceTokens.borderStrong(isDark)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFFF59E0B)),
+              borderSide: BorderSide(color: amberReadable),
             ),
           ),
           items: _activeVouchers.map((v) {
@@ -1933,7 +2007,11 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
               child: Text(
                 '$code · $disc',
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textPrimary(isDark),
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             );
           }).toList(),
@@ -1952,7 +2030,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
         const SizedBox(height: 6),
         Text(
           '${_formatVoucherDiscount(selected)} • ${_formatVoucherExpiry(selected)}${selected.minSpend > 0 ? ' • Min. RM ${selected.minSpend.toStringAsFixed(2)}' : ''}',
-          style: const TextStyle(color: Colors.white54, fontSize: 11),
+          style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
         ),
       ],
     );
@@ -1972,14 +2050,10 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
     return _standeeLanguage == 'en' ? 'Powered by Ngam' : 'Dikuasakan oleh Ngam';
   }
 
-  Widget _buildWifiCustomizerCard() {
+  Widget _buildWifiCustomizerCard(bool isDark) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
+      decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1999,7 +2073,11 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                   const SizedBox(width: 10),
                   Text(
                     'Tetapan WiFi Kedai',
-                    style: GoogleFonts.outfit(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                    style: GoogleFonts.outfit(
+                      color: NgamSurfaceTokens.textPrimary(isDark),
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
@@ -2027,7 +2105,11 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
             hint: 'Masukkan kata laluan WiFi',
             obscureText: _obscureWifiPassword,
             suffixIcon: IconButton(
-              icon: HugeIcon(icon: _obscureWifiPassword ? HugeIcons.strokeRoundedViewOff : HugeIcons.strokeRoundedView, color: Colors.white38, size: 20),
+              icon: HugeIcon(
+                icon: _obscureWifiPassword ? HugeIcons.strokeRoundedViewOff : HugeIcons.strokeRoundedView,
+                color: NgamSurfaceTokens.textMuted(isDark),
+                size: 20,
+              ),
               onPressed: () => setState(() => _obscureWifiPassword = !_obscureWifiPassword),
             ),
           ),
@@ -2036,13 +2118,14 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
     );
   }
 
-  Widget _buildPromoCustomizerCard() {
+  Widget _buildPromoCustomizerCard(bool isDark) {
+    final amberReadable = NgamSurfaceTokens.readableAccent(const Color(0xFFF59E0B), isDark);
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.3)),
+        border: Border.all(color: amberReadable.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2055,225 +2138,30 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                   color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const HugeIcon(icon: HugeIcons.strokeRoundedDiscount, color: Color(0xFFF59E0B), size: 20),
+                child: HugeIcon(icon: HugeIcons.strokeRoundedDiscount, color: amberReadable, size: 20),
               ),
               const SizedBox(width: 10),
               Text(
                 'Tetapan Kod Promo & Baucar',
-                style: GoogleFonts.outfit(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                style: GoogleFonts.outfit(
+                  color: NgamSurfaceTokens.textPrimary(isDark),
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          _buildPromoVoucherSelector(),
+          _buildPromoVoucherSelector(isDark),
         ],
       ),
     );
   }
 
-  Widget _buildStandeeLanguageToggle() {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _buildLanguagePillItem('ms', 'Bahasa Melayu'),
-          const SizedBox(width: 4),
-          _buildLanguagePillItem('en', 'English'),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLanguagePillItem(String code, String label) {
-    final bool isSelected = _standeeLanguage == code;
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _standeeLanguage = code;
-          if (_includeCustomTagline) {
-            if (code == 'en' &&
-                (_customTaglineCtrl.text.trim().isEmpty ||
-                    _customTaglineCtrl.text == 'Imbas Untuk Pesan & Bayar Terus')) {
-              _customTaglineCtrl.text = 'Scan to Order & Pay Directly';
-            } else if (code == 'ms' &&
-                (_customTaglineCtrl.text.trim().isEmpty ||
-                    _customTaglineCtrl.text == 'Scan to Order & Pay Directly')) {
-              _customTaglineCtrl.text = 'Imbas Untuk Pesan & Bayar Terus';
-            }
-          }
-        });
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-        decoration: BoxDecoration(
-          color: isSelected ? _accentColor : Colors.transparent,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(
-          label,
-          style: GoogleFonts.inter(
-            color: isSelected ? Colors.white : Colors.white60,
-            fontSize: 12,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLanguageCustomizerCard() {
+  Widget _buildModularTogglesCard(bool isDark) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: _accentColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: HugeIcon(icon: HugeIcons.strokeRoundedTranslate, color: _accentColor, size: 20),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                'Bahasa Standee',
-                style: GoogleFonts.outfit(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: _buildLanguageOptionCard(
-                  code: 'ms',
-                  badge: 'BM',
-                  title: 'Bahasa Melayu',
-                  subtitle: 'Gaya tempatan & mesra',
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _buildLanguageOptionCard(
-                  code: 'en',
-                  badge: 'EN',
-                  title: 'English',
-                  subtitle: 'Tourist / global standard',
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLanguageOptionCard({
-    required String code,
-    required String badge,
-    required String title,
-    required String subtitle,
-  }) {
-    final bool isSelected = _standeeLanguage == code;
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _standeeLanguage = code;
-          if (_includeCustomTagline) {
-            if (code == 'en' &&
-                (_customTaglineCtrl.text.trim().isEmpty ||
-                    _customTaglineCtrl.text == 'Imbas Untuk Pesan & Bayar Terus')) {
-              _customTaglineCtrl.text = 'Scan to Order & Pay Directly';
-            } else if (code == 'ms' &&
-                (_customTaglineCtrl.text.trim().isEmpty ||
-                    _customTaglineCtrl.text == 'Scan to Order & Pay Directly')) {
-              _customTaglineCtrl.text = 'Imbas Untuk Pesan & Bayar Terus';
-            }
-          }
-        });
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected ? _accentColor.withValues(alpha: 0.15) : Colors.white.withValues(alpha: 0.03),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: isSelected ? _accentColor : Colors.white.withValues(alpha: 0.1),
-            width: isSelected ? 1.5 : 1.0,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: isSelected ? _accentColor.withValues(alpha: 0.22) : Colors.white.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    badge,
-                    style: GoogleFonts.outfit(
-                      color: isSelected ? _accentColor : Colors.white70,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                if (isSelected)
-                  HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, color: _accentColor, size: 16),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              title,
-              style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 13,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              subtitle,
-              style: GoogleFonts.inter(
-                color: Colors.white54,
-                fontSize: 10.5,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildModularTogglesCard() {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
+      decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -2290,7 +2178,11 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
               const SizedBox(width: 10),
               Text(
                 'Modul & Kandungan Tambahan Standee',
-                style: GoogleFonts.outfit(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                style: GoogleFonts.outfit(
+                  color: NgamSurfaceTokens.textPrimary(isDark),
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
@@ -2320,7 +2212,11 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
               hint: 'Masukkan kata laluan WiFi',
               obscureText: _obscureWifiPassword,
               suffixIcon: IconButton(
-                icon: HugeIcon(icon: _obscureWifiPassword ? HugeIcons.strokeRoundedViewOff : HugeIcons.strokeRoundedView, color: Colors.white38, size: 20),
+                icon: HugeIcon(
+                  icon: _obscureWifiPassword ? HugeIcons.strokeRoundedViewOff : HugeIcons.strokeRoundedView,
+                  color: NgamSurfaceTokens.textMuted(isDark),
+                  size: 20,
+                ),
                 onPressed: () => setState(() => _obscureWifiPassword = !_obscureWifiPassword),
               ),
             ),
@@ -2339,7 +2235,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
 
           if (_includePromoBadge) ...[
             const SizedBox(height: 8),
-            _buildPromoVoucherSelector(),
+            _buildPromoVoucherSelector(isDark),
             const SizedBox(height: 12),
           ],
 
@@ -2365,14 +2261,15 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
     );
   }
 
-  Widget _buildBrandingAndColorsCard() {
+  Widget _buildBrandingAndColorsCard(bool isDark) {
+    final primaryText = NgamSurfaceTokens.textPrimary(isDark);
+    final secondaryText = NgamSurfaceTokens.textSecondary(isDark);
+    final mutedText = NgamSurfaceTokens.textMuted(isDark);
+    final selectedRing = isDark ? Colors.white : const Color(0xFF1C1C1E);
+
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
+      decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -2389,7 +2286,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
               const SizedBox(width: 10),
               Text(
                 'Penjenamaan & Warna',
-                style: GoogleFonts.outfit(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                style: GoogleFonts.outfit(color: primaryText, fontSize: 15, fontWeight: FontWeight.bold),
               ),
             ],
           ),
@@ -2400,7 +2297,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
             children: [
               Text(
                 'Warna Tema Standee',
-                style: GoogleFonts.inter(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w600),
+                style: GoogleFonts.inter(color: secondaryText, fontSize: 14, fontWeight: FontWeight.w600),
               ),
               GestureDetector(
                 onTap: _showCustomColorPicker,
@@ -2422,10 +2319,14 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                       const SizedBox(width: 6),
                       Text(
                         '#${_accentColor.toARGB32().toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}',
-                        style: GoogleFonts.inter(color: _accentColor, fontSize: 11, fontWeight: FontWeight.bold),
+                        style: GoogleFonts.inter(
+                          color: NgamSurfaceTokens.readableAccent(_accentColor, isDark),
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       const SizedBox(width: 4),
-                      const HugeIcon(icon: HugeIcons.strokeRoundedPencilEdit02, size: 12, color: Colors.white54),
+                      HugeIcon(icon: HugeIcons.strokeRoundedPencilEdit02, size: 12, color: secondaryText),
                     ],
                   ),
                 ),
@@ -2449,7 +2350,9 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                     decoration: BoxDecoration(
                       color: c,
                       shape: BoxShape.circle,
-                      border: isSelected ? Border.all(color: Colors.white, width: 2.5) : Border.all(color: Colors.white24),
+                      border: isSelected
+                          ? Border.all(color: selectedRing, width: 2.5)
+                          : Border.all(color: NgamSurfaceTokens.borderStrong(isDark)),
                     ),
                     child: isSelected ? const HugeIcon(icon: HugeIcons.strokeRoundedTick01, size: 18, color: Colors.white) : null,
                   ),
@@ -2461,7 +2364,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                   width: 34,
                   height: 34,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: NgamSurfaceTokens.subCardBg(isDark),
                     shape: BoxShape.circle,
                     border: Border.all(color: const Color(0xFF42A5F5), width: 1.5),
                   ),
@@ -2471,7 +2374,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
             ],
           ),
 
-          const Divider(height: 32, color: Colors.white10),
+          Divider(height: 32, color: NgamSurfaceTokens.divider(isDark)),
 
           // ─── 2. Warna Kod QR (Petak Standard) ───
           Row(
@@ -2479,16 +2382,16 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
             children: [
               Text(
                 'Warna Kod QR Standard',
-                style: GoogleFonts.inter(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w600),
+                style: GoogleFonts.inter(color: secondaryText, fontSize: 14, fontWeight: FontWeight.w600),
               ),
               GestureDetector(
                 onTap: _showCustomQrColorPicker,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: _qrColor.withValues(alpha: 0.15),
+                    color: NgamSurfaceTokens.subCardBg(isDark),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: _qrColor.withValues(alpha: 0.4)),
+                    border: Border.all(color: NgamSurfaceTokens.borderStrong(isDark)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -2501,10 +2404,10 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                       const SizedBox(width: 6),
                       Text(
                         '#${_qrColor.toARGB32().toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}',
-                        style: GoogleFonts.inter(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                        style: GoogleFonts.inter(color: primaryText, fontSize: 11, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(width: 4),
-                      const HugeIcon(icon: HugeIcons.strokeRoundedPencilEdit02, size: 12, color: Colors.white54),
+                      HugeIcon(icon: HugeIcons.strokeRoundedPencilEdit02, size: 12, color: secondaryText),
                     ],
                   ),
                 ),
@@ -2514,7 +2417,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
           const SizedBox(height: 6),
           Text(
             'Pilih warna untuk petak kod QR dengan warna gelap berkontras tinggi agar mudah diimbas.',
-            style: GoogleFonts.inter(color: Colors.white38, fontSize: 11.5),
+            style: GoogleFonts.inter(color: mutedText, fontSize: 11.5),
           ),
           const SizedBox(height: 14),
 
@@ -2534,8 +2437,8 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                       color: c,
                       shape: BoxShape.circle,
                       border: isSelected
-                          ? Border.all(color: Colors.white, width: 2.5)
-                          : Border.all(color: Colors.white24),
+                          ? Border.all(color: selectedRing, width: 2.5)
+                          : Border.all(color: NgamSurfaceTokens.borderStrong(isDark)),
                     ),
                     child: isSelected ? const HugeIcon(icon: HugeIcons.strokeRoundedTick01, size: 18, color: Colors.white) : null,
                   ),
@@ -2547,7 +2450,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                   width: 34,
                   height: 34,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: NgamSurfaceTokens.subCardBg(isDark),
                     shape: BoxShape.circle,
                     border: Border.all(color: const Color(0xFF42A5F5), width: 1.5),
                   ),

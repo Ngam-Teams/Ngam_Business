@@ -52,7 +52,12 @@ class _StatCardState extends State<StatCard> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final effectiveBadgeColor = widget.badgeColor ?? widget.accentColor;
+    final effectiveAccent =
+        NgamSurfaceTokens.readableAccent(widget.accentColor, isDark);
+    final effectiveBadgeColor = NgamSurfaceTokens.readableAccent(
+      widget.badgeColor ?? widget.accentColor,
+      isDark,
+    );
     final sparkline = _resolveSparkline();
     final primaryText = NgamSurfaceTokens.textPrimary(isDark);
     final secondaryText = NgamSurfaceTokens.textSecondary(isDark);
@@ -69,7 +74,7 @@ class _StatCardState extends State<StatCard> {
         child: InkWell(
           onTap: widget.onTap,
           borderRadius: BorderRadius.circular(18),
-          splashColor: widget.accentColor.withValues(alpha: 0.12),
+          splashColor: effectiveAccent.withValues(alpha: 0.12),
           highlightColor:
               (isDark ? Colors.white : Colors.black).withValues(alpha: 0.04),
           child: AnimatedContainer(
@@ -79,7 +84,7 @@ class _StatCardState extends State<StatCard> {
             decoration: BoxDecoration(
               color: _isHovered
                   ? Color.alphaBlend(
-                      widget.accentColor.withValues(alpha: isDark ? 0.08 : 0.05),
+                      effectiveAccent.withValues(alpha: isDark ? 0.08 : 0.05),
                       baseCardColor,
                     )
                   : baseCardColor,
@@ -88,7 +93,7 @@ class _StatCardState extends State<StatCard> {
                   ? (_isHovered
                       ? [
                           BoxShadow(
-                            color: widget.accentColor.withValues(alpha: 0.12),
+                            color: effectiveAccent.withValues(alpha: 0.12),
                             blurRadius: 14,
                             offset: const Offset(0, 4),
                           ),
@@ -122,19 +127,19 @@ class _StatCardState extends State<StatCard> {
                         Container(
                           padding: const EdgeInsets.all(6.5),
                           decoration: BoxDecoration(
-                            color: widget.accentColor
+                            color: effectiveAccent
                                 .withValues(alpha: isDark ? 0.15 : 0.12),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: widget.icon is IconData
                               ? Icon(
                                   widget.icon as IconData,
-                                  color: widget.accentColor,
+                                  color: effectiveAccent,
                                   size: 16,
                                 )
                               : HugeIcon(
                                   icon: widget.icon,
-                                  color: widget.accentColor,
+                                  color: effectiveAccent,
                                   size: 16,
                                   strokeWidth: 2.1,
                                 ),
@@ -218,7 +223,7 @@ class _StatCardState extends State<StatCard> {
                               size: Size(sparklineWidth, sparklineHeight),
                               painter: _StatCardSparklinePainter(
                                 data: sparkline,
-                                color: widget.accentColor,
+                                color: effectiveAccent,
                                 isHovered: _isHovered,
                               ),
                             ),

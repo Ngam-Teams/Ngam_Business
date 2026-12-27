@@ -22,6 +22,7 @@ import '../../../core/utils/business_industry_helper.dart';
 import '../../../core/utils/ngam_ref.dart';
 import '../../settings/data/business_service.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 
 class PosPage extends StatefulWidget {
   const PosPage({super.key});
@@ -782,100 +783,113 @@ class _PosPageState extends State<PosPage> {
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
-        ),
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: const Color(0xFF00C853).withValues(alpha: 0.15),
-                shape: BoxShape.circle,
-              ),
-              child: const HugeIcon(icon: HugeIcons.strokeRoundedMoney03, color: Color(0xFF00C853), size: 24),
-            ),
-            const SizedBox(width: 12),
-            const Text(
-              'Bayaran Tunai Pantas',
-              style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Jumlah Perlu Bayar:', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                Text(
-                  'RM ${grandTotal.toStringAsFixed(2)}',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15, fontFamily: 'monospace'),
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        final greenAccent = isDark ? const Color(0xFF00C853) : const Color(0xFF059669);
+        return AlertDialog(
+          backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+          ),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF00C853).withValues(alpha: 0.15),
+                  shape: BoxShape.circle,
                 ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Tunai Diterima:', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                Text(
-                  'RM ${cashTendered.toStringAsFixed(2)}',
-                  style: const TextStyle(color: Color(0xFF00C853), fontWeight: FontWeight.bold, fontSize: 16, fontFamily: 'monospace'),
-                ),
-              ],
-            ),
-            const Divider(color: Color(0x22FFFFFF), height: 24),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: BoxDecoration(
-                color: const Color(0xFF00C853).withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF00C853).withValues(alpha: 0.3)),
+                child: HugeIcon(icon: HugeIcons.strokeRoundedMoney03, color: greenAccent, size: 24),
               ),
-              child: Row(
+              const SizedBox(width: 12),
+              Text(
+                'Bayaran Tunai Pantas',
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textPrimary(isDark),
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('BAKI PULANGAN:', style: TextStyle(color: Color(0xFF00C853), fontWeight: FontWeight.w800, fontSize: 13)),
+                  Text('Jumlah Perlu Bayar:', style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13)),
                   Text(
-                    'RM ${change.toStringAsFixed(2)}',
-                    style: const TextStyle(
-                      color: Color(0xFF00C853),
-                      fontWeight: FontWeight.w900,
-                      fontSize: 20,
+                    'RM ${grandTotal.toStringAsFixed(2)}',
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textPrimary(isDark),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
                       fontFamily: 'monospace',
                     ),
                   ),
                 ],
               ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Tunai Diterima:', style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13)),
+                  Text(
+                    'RM ${cashTendered.toStringAsFixed(2)}',
+                    style: TextStyle(color: greenAccent, fontWeight: FontWeight.bold, fontSize: 16, fontFamily: 'monospace'),
+                  ),
+                ],
+              ),
+              Divider(color: NgamSurfaceTokens.divider(isDark), height: 24),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF00C853).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFF00C853).withValues(alpha: 0.3)),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('BAKI PULANGAN:', style: TextStyle(color: greenAccent, fontWeight: FontWeight.w800, fontSize: 13)),
+                    Text(
+                      'RM ${change.toStringAsFixed(2)}',
+                      style: TextStyle(
+                        color: greenAccent,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 20,
+                        fontFamily: 'monospace',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text('Batal', style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark))),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF00C853),
+                foregroundColor: Colors.black,
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              child: const Text(
+                'Selesai & Buka Laci',
+                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
+              ),
             ),
           ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Batal', style: TextStyle(color: Colors.white60)),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF00C853),
-              foregroundColor: Colors.black,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            child: const Text(
-            'Selesai & Buka Laci',
-              style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
 
     if (confirmed != true || !mounted) return;
@@ -946,83 +960,94 @@ class _PosPageState extends State<PosPage> {
     final nameCtrl = TextEditingController(text: _customerController.text);
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-        ),
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
-                shape: BoxShape.circle,
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+          ),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
+                  shape: BoxShape.circle,
+                ),
+                child: const HugeIcon(icon: HugeIcons.strokeRoundedUser, color: Color(0xFF42A5F5), size: 22),
               ),
-              child: const HugeIcon(icon: HugeIcons.strokeRoundedUser, color: Color(0xFF42A5F5), size: 22),
-            ),
-            const SizedBox(width: 12),
-            const Text(
-              'Maklumat Pelanggan',
-              style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Masukkan nama atau no. telefon pelanggan untuk rekod pesanan & poin:',
-              style: TextStyle(color: Colors.white60, fontSize: 12),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: nameCtrl,
-              autofocus: true,
-              style: const TextStyle(color: Colors.white, fontSize: 14),
-              decoration: InputDecoration(
-                labelText: 'Nama / No. Telefon Pelanggan',
-                labelStyle: const TextStyle(color: Colors.white60, fontSize: 12),
-                hintText: 'Cth: En. Khairul / 012-3456789',
-                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3)),
-                filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.05),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              const SizedBox(width: 12),
+              Text(
+                'Maklumat Pelanggan',
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textPrimary(isDark),
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-          ],
-        ),
-        actions: [
-          if (_customerController.text.isNotEmpty)
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Masukkan nama atau no. telefon pelanggan untuk rekod pesanan & poin:',
+                style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: nameCtrl,
+                autofocus: true,
+                style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
+                decoration: InputDecoration(
+                  labelText: 'Nama / No. Telefon Pelanggan',
+                  labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
+                  hintText: 'Cth: En. Khairul / 012-3456789',
+                  hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark)),
+                  filled: true,
+                  fillColor: NgamSurfaceTokens.subCardBg(isDark),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            if (_customerController.text.isNotEmpty)
+              TextButton(
+                onPressed: () {
+                  _updatePosState(() => _customerController.clear());
+                  Navigator.pop(ctx);
+                },
+                child: const Text('Padam', style: TextStyle(color: Colors.redAccent)),
+              ),
             TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text('Batal', style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark))),
+            ),
+            ElevatedButton(
               onPressed: () {
-                _updatePosState(() => _customerController.clear());
+                _updatePosState(() {
+                  _customerController.text = nameCtrl.text.trim();
+                });
                 Navigator.pop(ctx);
               },
-              child: const Text('Padam', style: TextStyle(color: Colors.redAccent)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF42A5F5),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              child: const Text('Simpan', style: TextStyle(fontWeight: FontWeight.bold)),
             ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal', style: TextStyle(color: Colors.white60)),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              _updatePosState(() {
-                _customerController.text = nameCtrl.text.trim();
-              });
-              Navigator.pop(ctx);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF42A5F5),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            child: const Text('Simpan', style: TextStyle(fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
+          ],
+        );
+      },
     );
   }
 
@@ -1062,101 +1087,115 @@ class _PosPageState extends State<PosPage> {
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-        ),
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
-                shape: BoxShape.circle,
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+          ),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
+                  shape: BoxShape.circle,
+                ),
+                child: HugeIcon(icon: _stationIcon, color: const Color(0xFF42A5F5), size: 22),
               ),
-              child: HugeIcon(icon: _stationIcon, color: const Color(0xFF42A5F5), size: 22),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                titleText,
-                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-            ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              hintSubtitle,
-              style: const TextStyle(color: Colors.white60, fontSize: 12),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: presets.map((t) {
-                final isSel = _tableNumber == t;
-                return ChoiceChip(
-                  label: Text(t),
-                  selected: isSel,
-                  selectedColor: const Color(0xFF42A5F5),
-                  backgroundColor: Colors.white.withValues(alpha: 0.06),
-                  labelStyle: TextStyle(
-                    color: isSel ? Colors.white : Colors.white70,
-                    fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
-                    fontSize: 12,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  titleText,
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
                   ),
-                  onSelected: (selected) {
-                    if (selected) {
-                      _updatePosState(() => _tableNumber = t);
-                      Navigator.pop(ctx);
-                    }
-                  },
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: tableCtrl,
-              style: const TextStyle(color: Colors.white, fontSize: 14),
-              decoration: InputDecoration(
-                labelText: _isFnb ? 'pos.custom_table_label'.tr() : 'pos.custom_station_label'.tr(),
-                labelStyle: const TextStyle(color: Colors.white60, fontSize: 12),
-                hintText: fieldHint,
-                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3)),
-                filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.05),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                ),
               ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                hintSubtitle,
+                style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: presets.map((t) {
+                  final isSel = _tableNumber == t;
+                  return ChoiceChip(
+                    label: Text(t),
+                    selected: isSel,
+                    selectedColor: const Color(0xFF42A5F5),
+                    backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
+                    side: BorderSide(
+                      color: isSel ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark),
+                    ),
+                    labelStyle: TextStyle(
+                      color: isSel ? Colors.white : NgamSurfaceTokens.textSecondary(isDark),
+                      fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
+                      fontSize: 12,
+                    ),
+                    onSelected: (selected) {
+                      if (selected) {
+                        _updatePosState(() => _tableNumber = t);
+                        Navigator.pop(ctx);
+                      }
+                    },
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: tableCtrl,
+                style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
+                decoration: InputDecoration(
+                  labelText: _isFnb ? 'pos.custom_table_label'.tr() : 'pos.custom_station_label'.tr(),
+                  labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
+                  hintText: fieldHint,
+                  hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark)),
+                  filled: true,
+                  fillColor: NgamSurfaceTokens.subCardBg(isDark),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text('common.cancel'.tr(), style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark))),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                if (tableCtrl.text.trim().isNotEmpty) {
+                  _updatePosState(() => _tableNumber = tableCtrl.text.trim());
+                }
+                Navigator.pop(ctx);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF42A5F5),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              child: const Text('Simpan', style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text('common.cancel'.tr(), style: const TextStyle(color: Colors.white60)),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (tableCtrl.text.trim().isNotEmpty) {
-                _updatePosState(() => _tableNumber = tableCtrl.text.trim());
-              }
-              Navigator.pop(ctx);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF42A5F5),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            child: const Text('Simpan', style: TextStyle(fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -1234,20 +1273,23 @@ class _PosPageState extends State<PosPage> {
         _cartSheetContext = ctx;
         return ValueListenableBuilder<int>(
           valueListenable: _cartUiRevision,
-          builder: (sheetCtx, _, __) => Column(
-            children: [
-              _buildOrderModeHeader(
-                isModalSheet: true,
-                onCloseSheet: () => Navigator.of(sheetCtx).pop(),
-              ),
-              _buildCustomerBar(),
-              const Divider(height: 1, color: Color(0x1AFFFFFF)),
-              Expanded(
-                child: _buildCartContent(scrollController: scrollController),
-              ),
-              _buildCartFooter(),
-            ],
-          ),
+          builder: (sheetCtx, _, __) {
+            final isDark = Theme.of(sheetCtx).brightness == Brightness.dark;
+            return Column(
+              children: [
+                _buildOrderModeHeader(
+                  isModalSheet: true,
+                  onCloseSheet: () => Navigator.of(sheetCtx).pop(),
+                ),
+                _buildCustomerBar(),
+                Divider(height: 1, color: NgamSurfaceTokens.divider(isDark)),
+                Expanded(
+                  child: _buildCartContent(scrollController: scrollController),
+                ),
+                _buildCartFooter(),
+              ],
+            );
+          },
         );
       },
     ).whenComplete(() {
@@ -1312,6 +1354,7 @@ class _PosPageState extends State<PosPage> {
   }
 
   Widget _buildProductGrid() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1320,25 +1363,38 @@ class _PosPageState extends State<PosPage> {
           height: 48,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.06),
+            color: NgamSurfaceTokens.cardBg(isDark),
             borderRadius: BorderRadius.circular(26),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.14),
+              color: NgamSurfaceTokens.border(isDark),
               width: 1.0,
             ),
+            boxShadow: isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
           ),
           child: Row(
             children: [
-              const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.white54, size: 19),
+              HugeIcon(
+                icon: HugeIcons.strokeRoundedSearch01,
+                color: NgamSurfaceTokens.iconMuted(isDark),
+                size: 19,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: TextField(
                   controller: _searchController,
-                  style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                  style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13.5),
                   decoration: InputDecoration(
                     hintText: 'pos.search_product'.tr(),
                     hintStyle: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.35),
+                      color: NgamSurfaceTokens.textMuted(isDark),
                       fontSize: 13.5,
                     ),
                     filled: false,
@@ -1398,7 +1454,7 @@ class _PosPageState extends State<PosPage> {
                             child: Text(
                               'No products found',
                               style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.4),
+                                color: NgamSurfaceTokens.textMuted(isDark),
                               ),
                             ),
                           ),
@@ -1425,6 +1481,11 @@ class _PosPageState extends State<PosPage> {
   }
 
   Widget _buildEnterpriseUtilityBar() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final amberAccent = isDark ? Colors.amber : const Color(0xFFB45309);
+    final greenAccent = isDark ? const Color(0xFF00C853) : const Color(0xFF059669);
+    final blueAccent = isDark ? const Color(0xFF42A5F5) : const Color(0xFF1565C0);
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: SingleChildScrollView(
@@ -1440,26 +1501,31 @@ class _PosPageState extends State<PosPage> {
                 decoration: BoxDecoration(
                   color: _heldOrders.isNotEmpty
                       ? Colors.amber.withValues(alpha: 0.16)
-                      : Colors.white.withValues(alpha: 0.06),
+                      : NgamSurfaceTokens.cardBg(isDark),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color: _heldOrders.isNotEmpty
-                        ? Colors.amber.withValues(alpha: 0.45)
-                        : Colors.white.withValues(alpha: 0.1),
+                        ? amberAccent.withValues(alpha: 0.45)
+                        : NgamSurfaceTokens.border(isDark),
                   ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    HugeIcon(icon: HugeIcons.strokeRoundedPauseCircle,
+                    HugeIcon(
+                      icon: HugeIcons.strokeRoundedPauseCircle,
                       size: 15,
-                      color: _heldOrders.isNotEmpty ? Colors.amber : Colors.white70,
+                      color: _heldOrders.isNotEmpty
+                          ? amberAccent
+                          : NgamSurfaceTokens.iconMuted(isDark),
                     ),
                     const SizedBox(width: 6),
                     Text(
                       'Tab Ditahan (${_heldOrders.length})',
                       style: TextStyle(
-                        color: _heldOrders.isNotEmpty ? Colors.amber : Colors.white70,
+                        color: _heldOrders.isNotEmpty
+                            ? amberAccent
+                            : NgamSurfaceTokens.textSecondary(isDark),
                         fontSize: 11.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -1477,19 +1543,19 @@ class _PosPageState extends State<PosPage> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.06),
+                  color: NgamSurfaceTokens.cardBg(isDark),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                  border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    HugeIcon(icon: HugeIcons.strokeRoundedClock01, size: 15, color: Color(0xFF42A5F5)),
-                    SizedBox(width: 6),
+                    const HugeIcon(icon: HugeIcons.strokeRoundedClock01, size: 15, color: Color(0xFF42A5F5)),
+                    const SizedBox(width: 6),
                     Text(
                       'Sejarah & Void/Refund',
                       style: TextStyle(
-                        color: Colors.white70,
+                        color: NgamSurfaceTokens.textSecondary(isDark),
                         fontSize: 11.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -1512,15 +1578,15 @@ class _PosPageState extends State<PosPage> {
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.35)),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      HugeIcon(icon: HugeIcons.strokeRoundedPrinter, size: 15, color: Color(0xFF42A5F5)),
-                      SizedBox(width: 6),
+                      HugeIcon(icon: HugeIcons.strokeRoundedPrinter, size: 15, color: blueAccent),
+                      const SizedBox(width: 6),
                       Text(
                         'Cetak Resit Terakhir',
                         style: TextStyle(
-                          color: Color(0xFF42A5F5),
+                          color: blueAccent,
                           fontSize: 11.5,
                           fontWeight: FontWeight.bold,
                         ),
@@ -1541,7 +1607,7 @@ class _PosPageState extends State<PosPage> {
                   _autoPrintReceipt
                       ? 'Auto-Cetak Resit Thermal DIAKTIFKAN setiap kali bayaran selesai.'
                       : 'Auto-Cetak Resit Thermal DIMATIKAN.',
-                  customColor: _autoPrintReceipt ? const Color(0xFF00C853) : Colors.white54,
+                  customColor: _autoPrintReceipt ? const Color(0xFF00C853) : NgamSurfaceTokens.textMuted(isDark),
                 );
               },
               borderRadius: BorderRadius.circular(10),
@@ -1550,26 +1616,33 @@ class _PosPageState extends State<PosPage> {
                 decoration: BoxDecoration(
                   color: _autoPrintReceipt
                       ? const Color(0xFF00C853).withValues(alpha: 0.15)
-                      : Colors.white.withValues(alpha: 0.06),
+                      : NgamSurfaceTokens.cardBg(isDark),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color: _autoPrintReceipt
-                        ? const Color(0xFF00C853).withValues(alpha: 0.4)
-                        : Colors.white.withValues(alpha: 0.1),
+                        ? greenAccent.withValues(alpha: 0.4)
+                        : NgamSurfaceTokens.border(isDark),
                   ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    HugeIcon(icon: _autoPrintReceipt ? HugeIcons.strokeRoundedCheckmarkCircle02 : HugeIcons.strokeRoundedPrinter,
+                    HugeIcon(
+                      icon: _autoPrintReceipt
+                          ? HugeIcons.strokeRoundedCheckmarkCircle02
+                          : HugeIcons.strokeRoundedPrinter,
                       size: 14,
-                      color: _autoPrintReceipt ? const Color(0xFF00C853) : Colors.white54,
+                      color: _autoPrintReceipt
+                          ? greenAccent
+                          : NgamSurfaceTokens.iconMuted(isDark),
                     ),
                     const SizedBox(width: 6),
                     Text(
                       'Auto-Cetak: ${_autoPrintReceipt ? "ON" : "OFF"}',
                       style: TextStyle(
-                        color: _autoPrintReceipt ? const Color(0xFF00C853) : Colors.white54,
+                        color: _autoPrintReceipt
+                            ? greenAccent
+                            : NgamSurfaceTokens.textMuted(isDark),
                         fontSize: 11.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -1586,6 +1659,9 @@ class _PosPageState extends State<PosPage> {
 
   Widget _buildOfflineQueueBanner() {
     if (_offlineQueueCount <= 0) return const SizedBox.shrink();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final blueAccent = isDark ? const Color(0xFF42A5F5) : const Color(0xFF1565C0);
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -1596,13 +1672,13 @@ class _PosPageState extends State<PosPage> {
       ),
       child: Row(
         children: [
-          const HugeIcon(icon: HugeIcons.strokeRoundedCloudUpload, color: Color(0xFF42A5F5), size: 18),
+          HugeIcon(icon: HugeIcons.strokeRoundedCloudUpload, color: blueAccent, size: 18),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               'Mod Luar Talian: $_offlineQueueCount pesanan disimpan di peranti menunggu penyelarasan.',
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: NgamSurfaceTokens.textPrimary(isDark),
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
@@ -1616,10 +1692,10 @@ class _PosPageState extends State<PosPage> {
                     height: 12,
                     child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF42A5F5)),
                   )
-                : const HugeIcon(icon: HugeIcons.strokeRoundedRefresh, size: 15, color: Color(0xFF42A5F5)),
+                : HugeIcon(icon: HugeIcons.strokeRoundedRefresh, size: 15, color: blueAccent),
             label: Text(
               _isSyncingOffline ? 'Menyelaras...' : 'Sync Sekarang',
-              style: const TextStyle(color: Color(0xFF42A5F5), fontSize: 11.5, fontWeight: FontWeight.bold),
+              style: TextStyle(color: blueAccent, fontSize: 11.5, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -1634,6 +1710,8 @@ class _PosPageState extends State<PosPage> {
 
     if (alertItems.isEmpty) return const SizedBox.shrink();
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final warningText = NgamSurfaceTokens.readableAccent(const Color(0xFFFFB74D), isDark);
     final outOfStockCount = alertItems.where((p) => p.isOutOfStock).length;
     final lowStockCount = alertItems.where((p) => p.isLowStock).length;
 
@@ -1647,13 +1725,13 @@ class _PosPageState extends State<PosPage> {
       ),
       child: Row(
         children: [
-          const HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: Color(0xFFFF9800), size: 18),
+          HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: warningText, size: 18),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               'Perhatian: ${outOfStockCount > 0 ? "$outOfStockCount habis stok, " : ""}$lowStockCount item stok rendah.',
-              style: const TextStyle(
-                color: Color(0xFFFFB74D),
+              style: TextStyle(
+                color: warningText,
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
               ),
@@ -1670,12 +1748,12 @@ class _PosPageState extends State<PosPage> {
                 color: const Color(0xFFFF9800).withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('Semak', style: TextStyle(color: Color(0xFFFFB74D), fontSize: 11, fontWeight: FontWeight.bold)),
-                  SizedBox(width: 2),
-                  HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, color: Color(0xFFFFB74D), size: 9),
+                  Text('Semak', style: TextStyle(color: warningText, fontSize: 11, fontWeight: FontWeight.bold)),
+                  const SizedBox(width: 2),
+                  HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, color: warningText, size: 9),
                 ],
               ),
             ),
@@ -1689,6 +1767,8 @@ class _PosPageState extends State<PosPage> {
     showGlassModalBottomSheet(
       context: context,
       builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        final warningText = NgamSurfaceTokens.readableAccent(const Color(0xFFFFB74D), isDark);
         return Container(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
           constraints: const BoxConstraints(maxHeight: 480),
@@ -1698,14 +1778,14 @@ class _PosPageState extends State<PosPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Row(
+                  Row(
                     children: [
-                      HugeIcon(icon: HugeIcons.strokeRoundedPackage, color: Color(0xFFFF9800), size: 20),
-                      SizedBox(width: 8),
+                      HugeIcon(icon: HugeIcons.strokeRoundedPackage, color: warningText, size: 20),
+                      const SizedBox(width: 8),
                       Text(
                         'Senarai Amaran Stok & Inventori',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: NgamSurfaceTokens.textPrimary(isDark),
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),
@@ -1713,7 +1793,11 @@ class _PosPageState extends State<PosPage> {
                     ],
                   ),
                   IconButton(
-                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 20),
+                    icon: HugeIcon(
+                      icon: HugeIcons.strokeRoundedCancel01,
+                      color: NgamSurfaceTokens.iconMuted(isDark),
+                      size: 20,
+                    ),
                     onPressed: () => Navigator.pop(ctx),
                   ),
                 ],
@@ -1721,7 +1805,7 @@ class _PosPageState extends State<PosPage> {
               const SizedBox(height: 6),
               Text(
                 'Item di bawah memerlukan penambahan stok segera untuk mengelakkan gangguan jualan.',
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 11.5),
+                style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11.5),
               ),
               const SizedBox(height: 14),
               Expanded(
@@ -1734,7 +1818,7 @@ class _PosPageState extends State<PosPage> {
                     return Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.04),
+                        color: NgamSurfaceTokens.subCardBg(isDark),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: isOut
@@ -1750,8 +1834,9 @@ class _PosPageState extends State<PosPage> {
                               color: (isOut ? Colors.redAccent : const Color(0xFFFF9800)).withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: HugeIcon(icon: isOut ? HugeIcons.strokeRoundedUnavailable : HugeIcons.strokeRoundedAlert02,
-                              color: isOut ? Colors.redAccent : const Color(0xFFFF9800),
+                            child: HugeIcon(
+                              icon: isOut ? HugeIcons.strokeRoundedUnavailable : HugeIcons.strokeRoundedAlert02,
+                              color: isOut ? Colors.redAccent : warningText,
                               size: 18,
                             ),
                           ),
@@ -1762,8 +1847,8 @@ class _PosPageState extends State<PosPage> {
                               children: [
                                 Text(
                                   item.name,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: NgamSurfaceTokens.textPrimary(isDark),
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -1773,7 +1858,7 @@ class _PosPageState extends State<PosPage> {
                                 const SizedBox(height: 2),
                                 Text(
                                   'RM ${item.price.toStringAsFixed(2)} · Had Minima: ${item.lowStockThreshold} ${item.unit}',
-                                  style: TextStyle(color: Colors.white.withValues(alpha: 0.45), fontSize: 11),
+                                  style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                                 ),
                               ],
                             ),
@@ -1787,7 +1872,7 @@ class _PosPageState extends State<PosPage> {
                             child: Text(
                               isOut ? '0 (HABIS)' : '${item.stock} ${item.unit}',
                               style: TextStyle(
-                                color: isOut ? Colors.redAccent : const Color(0xFFFFB74D),
+                                color: isOut ? Colors.redAccent : warningText,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 11.5,
                               ),
@@ -1807,6 +1892,7 @@ class _PosPageState extends State<PosPage> {
   }
 
   Widget _buildCategoryChip(String cat) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final selected = _selectedCategory == cat;
     return GestureDetector(
       onTap: () {
@@ -1820,18 +1906,18 @@ class _PosPageState extends State<PosPage> {
         decoration: BoxDecoration(
           color: selected
               ? const Color(0xFF42A5F5)
-              : Colors.white.withValues(alpha: 0.07),
+              : NgamSurfaceTokens.cardBg(isDark),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: selected
                 ? const Color(0xFF42A5F5)
-                : Colors.white.withValues(alpha: 0.12),
+                : NgamSurfaceTokens.border(isDark),
           ),
         ),
         child: Text(
           cat,
           style: TextStyle(
-            color: selected ? Colors.white : Colors.white60,
+            color: selected ? Colors.white : NgamSurfaceTokens.textSecondary(isDark),
             fontSize: 13,
             fontWeight: selected ? FontWeight.w700 : FontWeight.normal,
           ),
@@ -1841,6 +1927,9 @@ class _PosPageState extends State<PosPage> {
   }
 
   Widget _buildProductCard(ProductModel product) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final blueAccent = isDark ? const Color(0xFF42A5F5) : const Color(0xFF1565C0);
+    final lowStockAccent = isDark ? const Color(0xFFFF9800) : const Color(0xFFB45309);
     final inCart = _cart
         .where((i) => i.product.id == product.id)
         .map((i) => i.quantity)
@@ -1858,13 +1947,13 @@ class _PosPageState extends State<PosPage> {
           duration: const Duration(milliseconds: 150),
           decoration: BoxDecoration(
             color: inCart != null
-                ? const Color(0xFF42A5F5).withValues(alpha: 0.14)
-                : Colors.white.withValues(alpha: 0.05),
+                ? const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.14 : 0.10)
+                : NgamSurfaceTokens.cardBg(isDark),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: inCart != null
                   ? const Color(0xFF42A5F5)
-                  : Colors.white.withValues(alpha: 0.09),
+                  : NgamSurfaceTokens.border(isDark),
               width: inCart != null ? 1.5 : 1.0,
             ),
             boxShadow: inCart != null
@@ -1875,7 +1964,15 @@ class _PosPageState extends State<PosPage> {
                       offset: const Offset(0, 2),
                     ),
                   ]
-                : null,
+                : (isDark
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.045),
+                          blurRadius: 12,
+                          offset: const Offset(0, 3),
+                        ),
+                      ]),
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(15),
@@ -1899,7 +1996,7 @@ class _PosPageState extends State<PosPage> {
                             errorBuilder: (_) => Center(
                               child: HugeIcon(
                                 icon: HugeIcons.strokeRoundedPackage,
-                                color: Colors.white.withValues(alpha: 0.25),
+                                color: NgamSurfaceTokens.iconMuted(isDark),
                                 size: 28,
                               ),
                             ),
@@ -1917,8 +2014,8 @@ class _PosPageState extends State<PosPage> {
                             children: [
                               Text(
                                 product.name,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textPrimary(isDark),
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -1939,8 +2036,8 @@ class _PosPageState extends State<PosPage> {
                                           child: Text(
                                             product.formattedMinPrice,
                                             maxLines: 1,
-                                            style: const TextStyle(
-                                              color: Color(0xFF42A5F5),
+                                            style: TextStyle(
+                                              color: blueAccent,
                                               fontSize: 13,
                                               fontWeight: FontWeight.w800,
                                             ),
@@ -1954,7 +2051,9 @@ class _PosPageState extends State<PosPage> {
                                             style: TextStyle(
                                               color: product.isOutOfStock
                                                   ? Colors.redAccent
-                                                  : (product.isLowStock ? const Color(0xFFFF9800) : Colors.white38),
+                                                  : (product.isLowStock
+                                                      ? lowStockAccent
+                                                      : NgamSurfaceTokens.textMuted(isDark)),
                                               fontSize: 9.5,
                                               fontWeight: FontWeight.w600,
                                             ),
@@ -1971,7 +2070,8 @@ class _PosPageState extends State<PosPage> {
                                           : const Color(0xFF42A5F5).withValues(alpha: 0.15),
                                       shape: BoxShape.circle,
                                     ),
-                                    child: HugeIcon(icon: inCart != null ? HugeIcons.strokeRoundedTick01 : HugeIcons.strokeRoundedAdd01,
+                                    child: HugeIcon(
+                                      icon: inCart != null ? HugeIcons.strokeRoundedTick01 : HugeIcons.strokeRoundedAdd01,
                                       size: 13,
                                       color: inCart != null ? Colors.white : const Color(0xFF42A5F5),
                                     ),
@@ -2005,8 +2105,8 @@ class _PosPageState extends State<PosPage> {
                                   ),
                                   child: Text(
                                     product.category!,
-                                    style: const TextStyle(
-                                      color: Color(0xFF42A5F5),
+                                    style: TextStyle(
+                                      color: blueAccent,
                                       fontSize: 10.5,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -2019,12 +2119,13 @@ class _PosPageState extends State<PosPage> {
                               Container(
                                 padding: const EdgeInsets.all(4),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.06),
+                                  color: NgamSurfaceTokens.subCardBg(isDark),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
-                                child: const HugeIcon(icon: HugeIcons.strokeRoundedStore01,
+                                child: HugeIcon(
+                                  icon: HugeIcons.strokeRoundedStore01,
                                   size: 14,
-                                  color: Colors.white38,
+                                  color: NgamSurfaceTokens.iconMuted(isDark),
                                 ),
                               ),
                             const SizedBox(width: 24), // Leave space for cart badge if inCart
@@ -2036,8 +2137,8 @@ class _PosPageState extends State<PosPage> {
                             alignment: Alignment.centerLeft,
                             child: Text(
                               product.name,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: NgamSurfaceTokens.textPrimary(isDark),
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.bold,
                                 height: 1.25,
@@ -2063,8 +2164,8 @@ class _PosPageState extends State<PosPage> {
                                     child: Text(
                                       product.formattedMinPrice,
                                       maxLines: 1,
-                                      style: const TextStyle(
-                                        color: Color(0xFF42A5F5),
+                                      style: TextStyle(
+                                        color: blueAccent,
                                         fontSize: 14.5,
                                         fontWeight: FontWeight.w800,
                                       ),
@@ -2082,7 +2183,9 @@ class _PosPageState extends State<PosPage> {
                                       style: TextStyle(
                                         color: product.isOutOfStock
                                             ? Colors.redAccent
-                                            : (product.isLowStock ? const Color(0xFFFF9800) : Colors.white38),
+                                            : (product.isLowStock
+                                                ? lowStockAccent
+                                                : NgamSurfaceTokens.textMuted(isDark)),
                                         fontSize: 10,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -2096,12 +2199,13 @@ class _PosPageState extends State<PosPage> {
                               decoration: BoxDecoration(
                                 color: inCart != null
                                     ? const Color(0xFF42A5F5)
-                                    : Colors.white.withValues(alpha: 0.08),
+                                    : NgamSurfaceTokens.subCardBg(isDark),
                                 shape: BoxShape.circle,
                               ),
-                              child: HugeIcon(icon: inCart != null ? HugeIcons.strokeRoundedTick01 : HugeIcons.strokeRoundedAdd01,
+                              child: HugeIcon(
+                                icon: inCart != null ? HugeIcons.strokeRoundedTick01 : HugeIcons.strokeRoundedAdd01,
                                 size: 15,
-                                color: inCart != null ? Colors.white : Colors.white70,
+                                color: inCart != null ? Colors.white : NgamSurfaceTokens.iconMuted(isDark),
                               ),
                             ),
                           ],
@@ -2228,23 +2332,24 @@ class _PosPageState extends State<PosPage> {
   }
 
   Widget _buildCart() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
         child: Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF1E1E1E),
+            color: NgamSurfaceTokens.cardBg(isDark),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.12),
+              color: NgamSurfaceTokens.border(isDark),
               width: 1.2,
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.35),
-                blurRadius: 25,
-                offset: const Offset(0, 10),
+                color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
+                blurRadius: 24,
+                offset: const Offset(0, 8),
               ),
             ],
           ),
@@ -2256,9 +2361,9 @@ class _PosPageState extends State<PosPage> {
               // 2. Customer VIP / Walk-in Bar
               _buildCustomerBar(),
 
-              const Divider(
+              Divider(
                 height: 1,
-                color: Color(0x1AFFFFFF),
+                color: NgamSurfaceTokens.divider(isDark),
               ),
 
               // 3. Cart Items (Scrollable)
@@ -2277,6 +2382,10 @@ class _PosPageState extends State<PosPage> {
     bool isModalSheet = false,
     VoidCallback? onCloseSheet,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final blueAccent = isDark ? const Color(0xFF42A5F5) : const Color(0xFF1565C0);
+    final amberAccent = isDark ? Colors.amber : const Color(0xFFB45309);
+
     return Container(
       padding: EdgeInsets.fromLTRB(
         isModalSheet ? 4 : 14,
@@ -2287,7 +2396,7 @@ class _PosPageState extends State<PosPage> {
       decoration: BoxDecoration(
         color: isModalSheet
             ? Colors.transparent
-            : Colors.white.withValues(alpha: 0.03),
+            : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.03, lightAlpha: 0.025),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -2299,9 +2408,9 @@ class _PosPageState extends State<PosPage> {
                 child: Container(
                   padding: const EdgeInsets.all(3),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.06),
+                    color: NgamSurfaceTokens.subCardBg(isDark),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                    border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                   ),
                   child: Row(
                     children: [
@@ -2323,14 +2432,15 @@ class _PosPageState extends State<PosPage> {
                       width: 34,
                       height: 34,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.08),
+                        color: NgamSurfaceTokens.subCardBg(isDark),
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.14),
+                          color: NgamSurfaceTokens.border(isDark),
                         ),
                       ),
-                      child: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01,
-                        color: Colors.white70,
+                      child: HugeIcon(
+                        icon: HugeIcons.strokeRoundedCancel01,
+                        color: NgamSurfaceTokens.iconMuted(isDark),
                         size: 18,
                       ),
                     ),
@@ -2348,13 +2458,13 @@ class _PosPageState extends State<PosPage> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.06),
+                  color: NgamSurfaceTokens.subCardBg(isDark),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   _activeTicketRef,
-                  style: const TextStyle(
-                    color: Colors.white70,
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textSecondary(isDark),
                     fontSize: 10.5,
                     fontFamily: 'monospace',
                     fontWeight: FontWeight.bold,
@@ -2371,25 +2481,25 @@ class _PosPageState extends State<PosPage> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
+                      color: const Color(0xFF42A5F5).withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.3)),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        HugeIcon(icon: _stationIcon, color: const Color(0xFF42A5F5), size: 13),
+                        HugeIcon(icon: _stationIcon, color: blueAccent, size: 13),
                         const SizedBox(width: 4),
                         Text(
                           _stationChipLabel(_tableNumber),
-                          style: const TextStyle(
-                            color: Color(0xFF42A5F5),
+                          style: TextStyle(
+                            color: blueAccent,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         const SizedBox(width: 3),
-                        const HugeIcon(icon: HugeIcons.strokeRoundedPencilEdit02, color: Color(0xFF42A5F5), size: 10),
+                        HugeIcon(icon: HugeIcons.strokeRoundedPencilEdit02, color: blueAccent, size: 10),
                       ],
                     ),
                   ),
@@ -2400,14 +2510,14 @@ class _PosPageState extends State<PosPage> {
                   decoration: BoxDecoration(
                     color: Colors.amber.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
+                    border: Border.all(color: amberAccent.withValues(alpha: 0.35)),
                   ),
                   child: Text(
                     _orderType == 'takeaway'
                         ? (_isFnb ? 'pos.type_takeaway_badge'.tr() : 'pos.type_pickup_badge'.tr())
                         : (_isFnb ? 'pos.type_delivery_badge'.tr() : 'pos.type_delivery_general_badge'.tr()),
-                    style: const TextStyle(
-                      color: Colors.amber,
+                    style: TextStyle(
+                      color: amberAccent,
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                     ),
@@ -2426,17 +2536,17 @@ class _PosPageState extends State<PosPage> {
                     decoration: BoxDecoration(
                       color: Colors.amber.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.amber.withValues(alpha: 0.35)),
+                      border: Border.all(color: amberAccent.withValues(alpha: 0.35)),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const HugeIcon(icon: HugeIcons.strokeRoundedPause, size: 12, color: Colors.amber),
+                        HugeIcon(icon: HugeIcons.strokeRoundedPause, size: 12, color: amberAccent),
                         const SizedBox(width: 3),
                         Text(
                           'pos.hold_bill'.tr(),
-                          style: const TextStyle(
-                            color: Colors.amber,
+                          style: TextStyle(
+                            color: amberAccent,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                           ),
@@ -2455,12 +2565,12 @@ class _PosPageState extends State<PosPage> {
                     decoration: BoxDecoration(
                       color: Colors.amber.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.amber.withValues(alpha: 0.35)),
+                      border: Border.all(color: amberAccent.withValues(alpha: 0.35)),
                     ),
                     child: Text(
                       'pos.held_tab_short'.tr(args: [_heldOrders.length.toString()]),
-                      style: const TextStyle(
-                        color: Colors.amber,
+                      style: TextStyle(
+                        color: amberAccent,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),
@@ -2508,6 +2618,7 @@ class _PosPageState extends State<PosPage> {
   }
 
   Widget _orderTypeChip(String type, String label, List<List<dynamic>> icon) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isSel = _orderType == type;
     return Expanded(
       child: GestureDetector(
@@ -2523,9 +2634,10 @@ class _PosPageState extends State<PosPage> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              HugeIcon(icon: icon,
+              HugeIcon(
+                icon: icon,
                 size: 13,
-                color: isSel ? Colors.white : Colors.white60,
+                color: isSel ? Colors.white : NgamSurfaceTokens.textSecondary(isDark),
               ),
               const SizedBox(width: 4),
               Flexible(
@@ -2534,7 +2646,7 @@ class _PosPageState extends State<PosPage> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: isSel ? Colors.white : Colors.white60,
+                    color: isSel ? Colors.white : NgamSurfaceTokens.textSecondary(isDark),
                     fontSize: 11.5,
                     fontWeight: isSel ? FontWeight.bold : FontWeight.w500,
                   ),
@@ -2548,6 +2660,11 @@ class _PosPageState extends State<PosPage> {
   }
 
   Widget _buildCustomerBar() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final amberAccent = isDark ? Colors.amber : const Color(0xFFB45309);
+    final greenAccent = isDark ? const Color(0xFF00C853) : const Color(0xFF059669);
+    final blueAccent = isDark ? const Color(0xFF42A5F5) : const Color(0xFF1565C0);
+
     final hasCustomer = _customerController.text.trim().isNotEmpty || _selectedMember != null;
     final displayName = _selectedMember != null
         ? _selectedMember!.name
@@ -2576,12 +2693,12 @@ class _PosPageState extends State<PosPage> {
                 : const Color(0xFF00C853).withValues(alpha: 0.08))
             : (hasCustomer
                 ? const Color(0xFF42A5F5).withValues(alpha: 0.08)
-                : Colors.white.withValues(alpha: 0.04)),
+                : NgamSurfaceTokens.subCardBg(isDark)),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: _selectedMember != null
-              ? (_selectedMember!.isVip ? Colors.amber.withValues(alpha: 0.35) : const Color(0xFF00C853).withValues(alpha: 0.3))
-              : (hasCustomer ? const Color(0xFF42A5F5).withValues(alpha: 0.25) : Colors.white.withValues(alpha: 0.08)),
+              ? (_selectedMember!.isVip ? amberAccent.withValues(alpha: 0.35) : greenAccent.withValues(alpha: 0.3))
+              : (hasCustomer ? const Color(0xFF42A5F5).withValues(alpha: 0.25) : NgamSurfaceTokens.border(isDark)),
         ),
       ),
       child: Row(
@@ -2591,15 +2708,17 @@ class _PosPageState extends State<PosPage> {
             decoration: BoxDecoration(
               color: _selectedMember != null
                   ? (_selectedMember!.isVip ? Colors.amber.withValues(alpha: 0.2) : const Color(0xFF00C853).withValues(alpha: 0.2))
-                  : (hasCustomer ? const Color(0xFF42A5F5).withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.08)),
+                  : (hasCustomer
+                      ? const Color(0xFF42A5F5).withValues(alpha: 0.2)
+                      : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.08, lightAlpha: 0.06)),
               shape: BoxShape.circle,
             ),
             child: HugeIcon(
-              icon: _selectedMember != null ? HugeIcons.strokeRoundedSparkles : (hasCustomer ? HugeIcons.strokeRoundedUser : HugeIcons.strokeRoundedUser),
+              icon: _selectedMember != null ? HugeIcons.strokeRoundedSparkles : HugeIcons.strokeRoundedUser,
               size: 15,
               color: _selectedMember != null
-                  ? (_selectedMember!.isVip ? Colors.amber : const Color(0xFF00C853))
-                  : (hasCustomer ? const Color(0xFF42A5F5) : Colors.white60),
+                  ? (_selectedMember!.isVip ? amberAccent : greenAccent)
+                  : (hasCustomer ? blueAccent : NgamSurfaceTokens.iconMuted(isDark)),
             ),
           ),
           const SizedBox(width: 10),
@@ -2614,7 +2733,7 @@ class _PosPageState extends State<PosPage> {
                   Text(
                     displayName,
                     style: TextStyle(
-                      color: Colors.white,
+                      color: NgamSurfaceTokens.textPrimary(isDark),
                       fontSize: 12,
                       fontWeight: hasCustomer ? FontWeight.bold : FontWeight.normal,
                     ),
@@ -2626,8 +2745,8 @@ class _PosPageState extends State<PosPage> {
                     subtitle,
                     style: TextStyle(
                       color: _selectedMember != null
-                          ? (_selectedMember!.isVip ? Colors.amber : const Color(0xFF00C853))
-                          : (hasCustomer ? const Color(0xFF42A5F5) : Colors.white.withValues(alpha: 0.45)),
+                          ? (_selectedMember!.isVip ? amberAccent : greenAccent)
+                          : (hasCustomer ? blueAccent : NgamSurfaceTokens.textMuted(isDark)),
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
                     ),
@@ -2679,9 +2798,13 @@ class _PosPageState extends State<PosPage> {
                 _customerController.clear();
                 _selectedMember = null;
               }),
-              child: const Padding(
-                padding: EdgeInsets.all(6),
-                child: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, size: 16, color: Colors.white54),
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: HugeIcon(
+                  icon: HugeIcons.strokeRoundedCancel01,
+                  size: 16,
+                  color: NgamSurfaceTokens.iconMuted(isDark),
+                ),
               ),
             ),
           ],
@@ -2691,6 +2814,7 @@ class _PosPageState extends State<PosPage> {
   }
 
   Widget _buildCartContent({ScrollController? scrollController}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     if (_cart.isEmpty) {
       return ListView(
         controller: scrollController,
@@ -2702,12 +2826,12 @@ class _PosPageState extends State<PosPage> {
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.04),
+                color: NgamSurfaceTokens.subCardBg(isDark),
                 shape: BoxShape.circle,
               ),
-              child: const HugeIcon(
+              child: HugeIcon(
                 icon: HugeIcons.strokeRoundedShoppingCart02,
-                color: Colors.white30,
+                color: NgamSurfaceTokens.iconMuted(isDark),
                 size: 36,
               ),
             ),
@@ -2716,8 +2840,8 @@ class _PosPageState extends State<PosPage> {
           Text(
             _isFnb ? 'pos.cart_empty'.tr() : 'pos.cart_empty_general'.tr(),
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: NgamSurfaceTokens.textPrimary(isDark),
               fontSize: 14,
               fontWeight: FontWeight.bold,
             ),
@@ -2726,8 +2850,8 @@ class _PosPageState extends State<PosPage> {
           Text(
             'pos.cart_empty_sub'.tr(),
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white38,
+            style: TextStyle(
+              color: NgamSurfaceTokens.textMuted(isDark),
               fontSize: 11.5,
             ),
           ),
@@ -2741,12 +2865,16 @@ class _PosPageState extends State<PosPage> {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       itemCount: _cart.length,
       separatorBuilder: (_, __) =>
-          Divider(color: Colors.white.withValues(alpha: 0.07), height: 1),
+          Divider(color: NgamSurfaceTokens.divider(isDark), height: 1),
       itemBuilder: (_, i) => _buildCartRow(_cart[i]),
     );
   }
 
   Widget _buildCartRow(CartItem item) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final blueAccent = isDark ? const Color(0xFF42A5F5) : const Color(0xFF1565C0);
+    final rewardAccent = NgamSurfaceTokens.readableAccent(const Color(0xFFFFB74D), isDark);
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -2770,8 +2898,8 @@ class _PosPageState extends State<PosPage> {
                         ),
                         child: Text(
                           'pos.reward_badge'.tr(),
-                          style: const TextStyle(
-                            color: Color(0xFFFF9800),
+                          style: TextStyle(
+                            color: rewardAccent,
                             fontSize: 9,
                             fontWeight: FontWeight.bold,
                           ),
@@ -2782,7 +2910,7 @@ class _PosPageState extends State<PosPage> {
                       child: Text(
                         item.product.name,
                         style: TextStyle(
-                          color: item.isReward ? const Color(0xFFFFB74D) : Colors.white,
+                          color: item.isReward ? rewardAccent : NgamSurfaceTokens.textPrimary(isDark),
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
                         ),
@@ -2796,8 +2924,8 @@ class _PosPageState extends State<PosPage> {
                   const SizedBox(height: 2),
                   Text(
                     item.customizationSummary,
-                    style: const TextStyle(
-                      color: Color(0xFF42A5F5),
+                    style: TextStyle(
+                      color: blueAccent,
                       fontSize: 10.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -2812,7 +2940,7 @@ class _PosPageState extends State<PosPage> {
                             ? 'pos.reward_redemption_free'.tr()
                             : 'RM ${item.unitPriceWithAddons.toStringAsFixed(2)} / unit',
                         style: TextStyle(
-                          color: item.isReward ? const Color(0xFFFF9800) : Colors.white.withValues(alpha: 0.45),
+                          color: item.isReward ? rewardAccent : NgamSurfaceTokens.textMuted(isDark),
                           fontSize: 11,
                           fontFamily: item.isReward ? null : 'monospace',
                           fontWeight: item.isReward ? FontWeight.bold : FontWeight.normal,
@@ -2827,21 +2955,21 @@ class _PosPageState extends State<PosPage> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.07),
+                            color: NgamSurfaceTokens.subCardBg(isDark),
                             borderRadius: BorderRadius.circular(5),
-                            border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+                            border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const HugeIcon(icon: HugeIcons.strokeRoundedFilterHorizontal, size: 10, color: Color(0xFF42A5F5)),
+                              HugeIcon(icon: HugeIcons.strokeRoundedFilterHorizontal, size: 10, color: blueAccent),
                               const SizedBox(width: 3),
                               Text(
                                 item.hasCustomizations
                                     ? 'pos.edit_options'.tr()
                                     : 'pos.add_variant_note'.tr(),
-                                style: const TextStyle(
-                                  color: Color(0xFF42A5F5),
+                                style: TextStyle(
+                                  color: blueAccent,
                                   fontSize: 9.5,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -2870,8 +2998,8 @@ class _PosPageState extends State<PosPage> {
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Text(
                   '${item.quantity}',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
                   ),
@@ -2904,7 +3032,7 @@ class _PosPageState extends State<PosPage> {
           Text(
             item.isReward ? 'RM 0.00' : 'RM ${item.subtotal.toStringAsFixed(2)}',
             style: TextStyle(
-              color: item.isReward ? const Color(0xFFFF9800) : Colors.white,
+              color: item.isReward ? rewardAccent : NgamSurfaceTokens.textPrimary(isDark),
               fontWeight: FontWeight.bold,
               fontSize: 12.5,
               fontFamily: 'monospace',
@@ -2918,8 +3046,9 @@ class _PosPageState extends State<PosPage> {
             onTap: () => _deleteFromCart(item),
             child: Padding(
               padding: const EdgeInsets.all(6),
-              child: HugeIcon(icon: HugeIcons.strokeRoundedCancel01,
-                color: Colors.white.withValues(alpha: 0.45),
+              child: HugeIcon(
+                icon: HugeIcons.strokeRoundedCancel01,
+                color: NgamSurfaceTokens.iconMuted(isDark),
                 size: 16,
               ),
             ),
@@ -2930,6 +3059,7 @@ class _PosPageState extends State<PosPage> {
   }
 
   Widget _cartBtn(List<List<dynamic>> icon, VoidCallback onTap) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -2937,18 +3067,21 @@ class _PosPageState extends State<PosPage> {
         width: 30,
         height: 30,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.08),
+          color: NgamSurfaceTokens.subCardBg(isDark),
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: Colors.white.withValues(alpha: 0.14),
+            color: NgamSurfaceTokens.border(isDark),
           ),
         ),
-        child: HugeIcon(icon: icon, color: Colors.white, size: 15),
+        child: HugeIcon(icon: icon, color: NgamSurfaceTokens.textPrimary(isDark), size: 15),
       ),
     );
   }
 
   Widget _buildCartFooter() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final greenAccent = isDark ? const Color(0xFF00C853) : const Color(0xFF059669);
+    final blueAccent = isDark ? const Color(0xFF42A5F5) : const Color(0xFF1565C0);
     final fmt = NumberFormat.currency(locale: 'ms_MY', symbol: 'RM ');
     final itemCountLabel = _cartCount == 1
         ? 'pos.cart_badge_item_singular'.tr(args: [_cartCount.toString()])
@@ -2956,11 +3089,11 @@ class _PosPageState extends State<PosPage> {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.03),
+        color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.03, lightAlpha: 0.02),
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
         border: Border(
           top: BorderSide(
-            color: Colors.white.withValues(alpha: 0.08),
+            color: NgamSurfaceTokens.divider(isDark),
           ),
         ),
       ),
@@ -2971,9 +3104,9 @@ class _PosPageState extends State<PosPage> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.04),
+              color: NgamSurfaceTokens.subCardBg(isDark),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+              border: Border.all(color: NgamSurfaceTokens.border(isDark)),
             ),
             child: Column(
               children: [
@@ -2983,11 +3116,11 @@ class _PosPageState extends State<PosPage> {
                   children: [
                     Text(
                       '${'pos.subtotal'.tr()} ($itemCountLabel)',
-                      style: const TextStyle(color: Colors.white60, fontSize: 11.5),
+                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11.5),
                     ),
                     Text(
                       fmt.format(_cartTotal),
-                      style: const TextStyle(color: Colors.white70, fontSize: 12, fontFamily: 'monospace'),
+                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12, fontFamily: 'monospace'),
                     ),
                   ],
                 ),
@@ -2999,7 +3132,7 @@ class _PosPageState extends State<PosPage> {
                   children: [
                     Text(
                       'pos.voucher_promo_label'.tr(),
-                      style: const TextStyle(color: Colors.white60, fontSize: 11.5),
+                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11.5),
                     ),
                     if (_appliedVoucherCode != null && _voucherDiscount > 0)
                       Row(
@@ -3007,8 +3140,8 @@ class _PosPageState extends State<PosPage> {
                         children: [
                           Text(
                             '-RM ${_voucherDiscount.toStringAsFixed(2)}',
-                            style: const TextStyle(
-                              color: Color(0xFF00C853),
+                            style: TextStyle(
+                              color: greenAccent,
                               fontWeight: FontWeight.bold,
                               fontSize: 12,
                               fontFamily: 'monospace',
@@ -3039,8 +3172,8 @@ class _PosPageState extends State<PosPage> {
                           padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
                           child: Text(
                             'pos.redeem_code_btn'.tr(),
-                            style: const TextStyle(
-                              color: Color(0xFF42A5F5),
+                            style: TextStyle(
+                              color: blueAccent,
                               fontWeight: FontWeight.bold,
                               fontSize: 11,
                             ),
@@ -3061,7 +3194,7 @@ class _PosPageState extends State<PosPage> {
                         _manualDiscountLabel != null
                             ? 'pos.manual_discount_applied'.tr(args: [_manualDiscountLabel!])
                             : 'pos.manual_discount_label'.tr(),
-                        style: const TextStyle(color: Colors.white60, fontSize: 11.5),
+                        style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11.5),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -3072,8 +3205,8 @@ class _PosPageState extends State<PosPage> {
                         children: [
                           Text(
                             '-RM ${_manualDiscount.toStringAsFixed(2)}',
-                            style: const TextStyle(
-                              color: Color(0xFF00C853),
+                            style: TextStyle(
+                              color: greenAccent,
                               fontWeight: FontWeight.bold,
                               fontSize: 12,
                               fontFamily: 'monospace',
@@ -3103,8 +3236,8 @@ class _PosPageState extends State<PosPage> {
                           padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
                           child: Text(
                             'pos.add_discount_btn'.tr(),
-                            style: const TextStyle(
-                              color: Color(0xFF42A5F5),
+                            style: TextStyle(
+                              color: blueAccent,
                               fontWeight: FontWeight.bold,
                               fontSize: 11,
                             ),
@@ -3122,17 +3255,17 @@ class _PosPageState extends State<PosPage> {
                     children: [
                       Text(
                         'pos.rounding_5sen'.tr(),
-                        style: const TextStyle(color: Colors.white54, fontSize: 11),
+                        style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                       ),
                       Text(
                         '${_roundingAmount >= 0 ? '+' : ''}RM ${_roundingAmount.toStringAsFixed(2)}',
-                        style: const TextStyle(color: Colors.white54, fontSize: 11, fontFamily: 'monospace'),
+                        style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11, fontFamily: 'monospace'),
                       ),
                     ],
                   ),
                 ],
 
-                const Divider(color: Color(0x1AFFFFFF), height: 16),
+                Divider(color: NgamSurfaceTokens.divider(isDark), height: 16),
 
                 // Grand Total
                 Row(
@@ -3144,8 +3277,8 @@ class _PosPageState extends State<PosPage> {
                       children: [
                         Text(
                           'pos.grand_total_upper'.tr(),
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
                             fontSize: 11.5,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.5,
@@ -3153,8 +3286,8 @@ class _PosPageState extends State<PosPage> {
                         ),
                         Text(
                           'pos.including_sst'.tr(),
-                          style: const TextStyle(
-                            color: Colors.white38,
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textMuted(isDark),
                             fontSize: 9.5,
                           ),
                         ),
@@ -3162,8 +3295,8 @@ class _PosPageState extends State<PosPage> {
                     ),
                     Text(
                       fmt.format(_grandTotal),
-                      style: const TextStyle(
-                        color: Color(0xFF00C853),
+                      style: TextStyle(
+                        color: greenAccent,
                         fontSize: 19,
                         fontWeight: FontWeight.w900,
                         fontFamily: 'monospace',
@@ -3185,8 +3318,8 @@ class _PosPageState extends State<PosPage> {
                 children: [
                   Text(
                     'pos.fast_cash_header'.tr(),
-                    style: const TextStyle(
-                      color: Colors.white54,
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textMuted(isDark),
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.3,
@@ -3195,7 +3328,7 @@ class _PosPageState extends State<PosPage> {
                   Text(
                     'pos.one_click_settle'.tr(),
                     style: TextStyle(
-                      color: const Color(0xFF00C853).withValues(alpha: 0.8),
+                      color: greenAccent.withValues(alpha: 0.9),
                       fontSize: 9.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -3221,13 +3354,13 @@ class _PosPageState extends State<PosPage> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: isExact
-                            ? const Color(0xFF00C853).withValues(alpha: 0.18)
-                            : Colors.white.withValues(alpha: 0.06),
+                            ? const Color(0xFF00C853).withValues(alpha: isDark ? 0.18 : 0.14)
+                            : NgamSurfaceTokens.subCardBg(isDark),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
                           color: isExact
-                              ? const Color(0xFF00C853).withValues(alpha: 0.45)
-                              : Colors.white.withValues(alpha: 0.1),
+                              ? greenAccent.withValues(alpha: 0.45)
+                              : NgamSurfaceTokens.border(isDark),
                         ),
                       ),
                       child: Text(
@@ -3235,7 +3368,7 @@ class _PosPageState extends State<PosPage> {
                             ? 'pos.exact_cash_chip'.tr(args: [opt.toStringAsFixed(2)])
                             : 'RM ${opt.toStringAsFixed(0)}',
                         style: TextStyle(
-                          color: isExact ? const Color(0xFF00C853) : Colors.white,
+                          color: isExact ? greenAccent : NgamSurfaceTokens.textPrimary(isDark),
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                           fontFamily: 'monospace',
@@ -3359,6 +3492,7 @@ class _PosPageState extends State<PosPage> {
   }
 
   Widget _quickMethodBtn(String label, List<List<dynamic>> icon, VoidCallback? onTap) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Expanded(
       child: SizedBox(
         height: 36,
@@ -3366,10 +3500,10 @@ class _PosPageState extends State<PosPage> {
           onPressed: onTap,
           style: OutlinedButton.styleFrom(
             padding: const EdgeInsets.symmetric(horizontal: 4),
-            foregroundColor: Colors.white70,
-            side: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+            foregroundColor: NgamSurfaceTokens.textSecondary(isDark),
+            side: BorderSide(color: NgamSurfaceTokens.border(isDark)),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            backgroundColor: Colors.white.withValues(alpha: 0.03),
+            backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -3391,6 +3525,7 @@ class _PosPageState extends State<PosPage> {
   }
 
   Widget _buildCartBadge() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final fmt = NumberFormat.currency(locale: 'ms_MY', symbol: 'RM ');
     final itemCountText = _cartCount == 1
         ? 'pos.cart_badge_item_singular'.tr(args: [_cartCount.toString()])
@@ -3407,25 +3542,31 @@ class _PosPageState extends State<PosPage> {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                const Color(0xFF42A5F5).withValues(alpha: 0.42),
-                const Color(0xFF1E88E5).withValues(alpha: 0.34),
-                const Color(0xFF1565C0).withValues(alpha: 0.48),
-              ],
+              colors: isDark
+                  ? [
+                      const Color(0xFF42A5F5).withValues(alpha: 0.42),
+                      const Color(0xFF1E88E5).withValues(alpha: 0.34),
+                      const Color(0xFF1565C0).withValues(alpha: 0.48),
+                    ]
+                  : [
+                      const Color(0xFF2196F3).withValues(alpha: 0.92),
+                      const Color(0xFF1E88E5).withValues(alpha: 0.90),
+                      const Color(0xFF1565C0).withValues(alpha: 0.95),
+                    ],
             ),
             borderRadius: BorderRadius.circular(22),
             border: Border.all(
-              color: const Color(0xFF90CAF9).withValues(alpha: 0.55),
+              color: const Color(0xFF90CAF9).withValues(alpha: isDark ? 0.55 : 0.65),
               width: 1.25,
             ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF1E88E5).withValues(alpha: 0.32),
+                color: const Color(0xFF1E88E5).withValues(alpha: isDark ? 0.32 : 0.28),
                 blurRadius: 24,
                 offset: const Offset(0, 8),
               ),
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.25),
+                color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.10),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),

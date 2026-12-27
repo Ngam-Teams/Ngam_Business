@@ -17,6 +17,7 @@ import '../../settings/data/business_service.dart';
 import '../data/merchant_chat_service.dart';
 import '../data/merchant_dispute_service.dart';
 import 'merchant_dispute_room_page.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
 
 // ============================================================
@@ -597,109 +598,112 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
   void _showAttachmentSheet() {
     showGlassModalBottomSheet(
       context: context,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 14),
-                decoration: BoxDecoration(
-                  color: Colors.white24,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              ListTile(
-                leading: Container(
-                  padding: const EdgeInsets.all(10),
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
-                  ),
-                  child: const HugeIcon(
-                    icon: HugeIcons.strokeRoundedCamera01,
-                    color: Color(0xFF42A5F5),
-                    size: 22,
+                    color: NgamSurfaceTokens.handleColor(isDark),
+                    borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-                title: Text(
-                  'inbox.attach_camera'.tr(),
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-                ),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _pickAndSendImage(ImageSource.camera);
-                },
-              ),
-              ListTile(
-                leading: Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
+                    ),
+                    child: const HugeIcon(
+                      icon: HugeIcons.strokeRoundedCamera01,
+                      color: Color(0xFF42A5F5),
+                      size: 22,
+                    ),
                   ),
-                  child: const HugeIcon(
-                    icon: HugeIcons.strokeRoundedImage01,
-                    color: Color(0xFF10B981),
-                    size: 22,
+                  title: Text(
+                    'inbox.attach_camera'.tr(),
+                    style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontWeight: FontWeight.w600),
                   ),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _pickAndSendImage(ImageSource.camera);
+                  },
                 ),
-                title: Text(
-                  'inbox.attach_gallery'.tr(),
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-                ),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _pickAndSendMultiImages();
-                },
-              ),
-              ListTile(
-                leading: Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                    ),
+                    child: const HugeIcon(
+                      icon: HugeIcons.strokeRoundedImage01,
+                      color: Color(0xFF10B981),
+                      size: 22,
+                    ),
                   ),
-                  child: const HugeIcon(
-                    icon: HugeIcons.strokeRoundedVideo01,
-                    color: Color(0xFFF59E0B),
-                    size: 22,
+                  title: Text(
+                    'inbox.attach_gallery'.tr(),
+                    style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontWeight: FontWeight.w600),
                   ),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _pickAndSendMultiImages();
+                  },
                 ),
-                title: Text(
-                  'inbox.attach_video'.tr(),
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-                ),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _pickAndSendVideo(ImageSource.gallery);
-                },
-              ),
-              ListTile(
-                leading: Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF8B5CF6).withValues(alpha: 0.15),
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                    ),
+                    child: const HugeIcon(
+                      icon: HugeIcons.strokeRoundedVideo01,
+                      color: Color(0xFFF59E0B),
+                      size: 22,
+                    ),
                   ),
-                  child: const HugeIcon(
-                    icon: HugeIcons.strokeRoundedVideoReplay,
-                    color: Color(0xFF8B5CF6),
-                    size: 22,
+                  title: Text(
+                    'inbox.attach_video'.tr(),
+                    style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontWeight: FontWeight.w600),
                   ),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _pickAndSendVideo(ImageSource.gallery);
+                  },
                 ),
-                title: Text(
-                  'inbox.attach_record_video'.tr(),
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF8B5CF6).withValues(alpha: 0.15),
+                    ),
+                    child: const HugeIcon(
+                      icon: HugeIcons.strokeRoundedVideoReplay,
+                      color: Color(0xFF8B5CF6),
+                      size: 22,
+                    ),
+                  ),
+                  title: Text(
+                    'inbox.attach_record_video'.tr(),
+                    style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontWeight: FontWeight.w600),
+                  ),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _pickAndSendVideo(ImageSource.camera);
+                  },
                 ),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _pickAndSendVideo(ImageSource.camera);
-                },
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -707,113 +711,119 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
     HapticFeedback.lightImpact();
     showGlassModalBottomSheet(
       context: context,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 12),
-                decoration: BoxDecoration(
-                  color: Colors.white24,
-                  borderRadius: BorderRadius.circular(2),
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 12),
+                  decoration: BoxDecoration(
+                    color: NgamSurfaceTokens.handleColor(isDark),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
-              ),
-              ListTile(
-                leading: const HugeIcon(icon: HugeIcons.strokeRoundedArrowTurnBackward, color: Color(0xFF42A5F5)),
-                title: Text(
-                  'inbox.action_reply'.tr(),
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-                ),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  setState(() => _replyingTo = msg);
-                },
-              ),
-              if (!msg.isImage && !msg.isVideo && !msg.isFile && msg.content.isNotEmpty)
                 ListTile(
-                  leading: const HugeIcon(icon: HugeIcons.strokeRoundedCopy01, color: Colors.white70),
+                  leading: const HugeIcon(icon: HugeIcons.strokeRoundedArrowTurnBackward, color: Color(0xFF42A5F5)),
                   title: Text(
-                    'inbox.action_copy'.tr(),
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                    'inbox.action_reply'.tr(),
+                    style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontWeight: FontWeight.w600),
                   ),
                   onTap: () {
                     Navigator.pop(ctx);
-                    Clipboard.setData(ClipboardData(text: msg.content));
-                    showGlassToast(context, 'inbox.copied_toast'.tr());
+                    setState(() => _replyingTo = msg);
                   },
                 ),
-              if (msg.status == 'failed')
-                ListTile(
-                  leading: const HugeIcon(icon: HugeIcons.strokeRoundedRefresh, color: Color(0xFFF59E0B)),
-                  title: Text(
-                    'inbox.action_retry'.tr(),
-                    style: const TextStyle(color: Color(0xFFF59E0B), fontWeight: FontWeight.w600),
+                if (!msg.isImage && !msg.isVideo && !msg.isFile && msg.content.isNotEmpty)
+                  ListTile(
+                    leading: HugeIcon(icon: HugeIcons.strokeRoundedCopy01, color: NgamSurfaceTokens.iconMuted(isDark)),
+                    title: Text(
+                      'inbox.action_copy'.tr(),
+                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontWeight: FontWeight.w600),
+                    ),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      Clipboard.setData(ClipboardData(text: msg.content));
+                      showGlassToast(context, 'inbox.copied_toast'.tr());
+                    },
                   ),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _retryMessage(msg);
-                  },
-                ),
-              if (isMerchant)
-                ListTile(
-                  leading: const HugeIcon(icon: HugeIcons.strokeRoundedDelete02, color: Colors.redAccent),
-                  title: Text(
-                    'inbox.action_delete_msg'.tr(),
-                    style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w600),
+                if (msg.status == 'failed')
+                  ListTile(
+                    leading: const HugeIcon(icon: HugeIcons.strokeRoundedRefresh, color: Color(0xFFF59E0B)),
+                    title: Text(
+                      'inbox.action_retry'.tr(),
+                      style: const TextStyle(color: Color(0xFFF59E0B), fontWeight: FontWeight.w600),
+                    ),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _retryMessage(msg);
+                    },
                   ),
-                  onTap: () async {
-                    Navigator.pop(ctx);
-                    setState(() {
-                      _messages.removeWhere((m) => m.id == msg.id);
-                    });
-                    if (!msg.id.startsWith('temp_')) {
-                      try {
-                        await MerchantChatService.deleteMessage(msg.id);
-                      } catch (_) {}
-                    }
-                  },
-                ),
-            ],
+                if (isMerchant)
+                  ListTile(
+                    leading: const HugeIcon(icon: HugeIcons.strokeRoundedDelete02, color: Colors.redAccent),
+                    title: Text(
+                      'inbox.action_delete_msg'.tr(),
+                      style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w600),
+                    ),
+                    onTap: () async {
+                      Navigator.pop(ctx);
+                      setState(() {
+                        _messages.removeWhere((m) => m.id == msg.id);
+                      });
+                      if (!msg.id.startsWith('temp_')) {
+                        try {
+                          await MerchantChatService.deleteMessage(msg.id);
+                        } catch (_) {}
+                      }
+                    },
+                  ),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
   Future<void> _confirmDeleteConversation(MerchantConversation conv) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF161628),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(
-          'inbox.delete_chat_title'.tr(),
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-        ),
-        content: Text(
-          'inbox.delete_chat_desc'.tr(),
-          style: const TextStyle(color: Colors.white70, fontSize: 13.5),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text('common.cancel'.tr(), style: const TextStyle(color: Colors.white60)),
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: Text(
+            'inbox.delete_chat_title'.tr(),
+            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontWeight: FontWeight.bold, fontSize: 16),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          content: Text(
+            'inbox.delete_chat_desc'.tr(),
+            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13.5),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text('common.cancel'.tr(), style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark))),
             ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text('common.delete'.tr()),
-          ),
-        ],
-      ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.redAccent,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text('common.delete'.tr()),
+            ),
+          ],
+        );
+      },
     );
 
     if (confirmed != true) return;
@@ -853,14 +863,16 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
             .eq('id', contextId)
             .maybeSingle();
 
+    final sheetDark = Theme.of(context).brightness == Brightness.dark;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF141826),
+      backgroundColor: NgamSurfaceTokens.cardBg(sheetDark),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (sheetCtx) {
+        final isDark = Theme.of(sheetCtx).brightness == Brightness.dark;
         return SafeArea(
           top: false,
           child: Padding(
@@ -884,7 +896,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                     child: Center(
                       child: Text(
                         'inbox.details_not_found'.tr(),
-                        style: const TextStyle(color: Colors.white70, fontSize: 14),
+                        style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 14),
                       ),
                     ),
                   );
@@ -915,15 +927,15 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                   final notes = (meta['notes'] ?? meta['special_requests'] ?? '').toString().trim();
 
                   rows.addAll([
-                    _contextDetailRow('inbox.detail_customer'.tr(), customerName),
-                    _contextDetailRow('inbox.detail_unit'.tr(), unit),
-                    _contextDetailRow('inbox.detail_date'.tr(), dateText),
-                    _contextDetailRow('inbox.detail_pax'.tr(), '$pax ${'inbox.pax_unit'.tr()}'),
-                    _contextDetailRow('inbox.detail_total'.tr(), 'RM $total', isBold: true),
+                    _contextDetailRow('inbox.detail_customer'.tr(), customerName, isDark: isDark),
+                    _contextDetailRow('inbox.detail_unit'.tr(), unit, isDark: isDark),
+                    _contextDetailRow('inbox.detail_date'.tr(), dateText, isDark: isDark),
+                    _contextDetailRow('inbox.detail_pax'.tr(), '$pax ${'inbox.pax_unit'.tr()}', isDark: isDark),
+                    _contextDetailRow('inbox.detail_total'.tr(), 'RM $total', isBold: true, isDark: isDark),
                     if (payStatus.isNotEmpty)
-                      _contextDetailRow('inbox.detail_payment'.tr(), payStatus.toUpperCase()),
+                      _contextDetailRow('inbox.detail_payment'.tr(), payStatus.toUpperCase(), isDark: isDark),
                     if (notes.isNotEmpty)
-                      _contextDetailRow('inbox.detail_notes'.tr(), notes),
+                      _contextDetailRow('inbox.detail_notes'.tr(), notes, isDark: isDark),
                   ]);
                 } else {
                   final total = ((row['total_amount'] as num?)?.toDouble() ?? 0.0).toStringAsFixed(2);
@@ -932,14 +944,14 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                   final notes = (row['notes'] ?? '').toString().trim();
 
                   rows.addAll([
-                    _contextDetailRow('inbox.detail_customer'.tr(), customerName),
-                    _contextDetailRow('inbox.detail_total'.tr(), 'RM $total', isBold: true),
+                    _contextDetailRow('inbox.detail_customer'.tr(), customerName, isDark: isDark),
+                    _contextDetailRow('inbox.detail_total'.tr(), 'RM $total', isBold: true, isDark: isDark),
                     if (payStatus.isNotEmpty)
-                      _contextDetailRow('inbox.detail_payment'.tr(), payStatus.toUpperCase()),
+                      _contextDetailRow('inbox.detail_payment'.tr(), payStatus.toUpperCase(), isDark: isDark),
                     if (fulfillment.isNotEmpty)
-                      _contextDetailRow('inbox.detail_fulfillment'.tr(), fulfillment.toUpperCase()),
+                      _contextDetailRow('inbox.detail_fulfillment'.tr(), fulfillment.toUpperCase(), isDark: isDark),
                     if (notes.isNotEmpty)
-                      _contextDetailRow('inbox.detail_notes'.tr(), notes),
+                      _contextDetailRow('inbox.detail_notes'.tr(), notes, isDark: isDark),
                   ]);
                 }
 
@@ -952,7 +964,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                         width: 40,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.white24,
+                          color: NgamSurfaceTokens.handleColor(isDark),
                           borderRadius: BorderRadius.circular(99),
                         ),
                       ),
@@ -963,8 +975,8 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                         Expanded(
                           child: Text(
                             conv.contextRef ?? (isBooking ? 'inbox.booking_details'.tr() : 'inbox.order_details'.tr()),
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textPrimary(isDark),
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
                             ),
@@ -991,7 +1003,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                       ],
                     ),
                     const SizedBox(height: 14),
-                    Divider(height: 1, color: Colors.white.withValues(alpha: 0.1)),
+                    Divider(height: 1, color: NgamSurfaceTokens.divider(isDark)),
                     const SizedBox(height: 14),
                     ...rows,
                     if (!isAlreadyConfirmed) ...[
@@ -1032,7 +1044,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
     );
   }
 
-  Widget _contextDetailRow(String label, String value, {bool isBold = false}) {
+  Widget _contextDetailRow(String label, String value, {bool isBold = false, bool isDark = true}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
@@ -1042,14 +1054,14 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
             width: 110,
             child: Text(
               label,
-              style: const TextStyle(color: Colors.white54, fontSize: 13),
+              style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13),
             ),
           ),
           Expanded(
             child: Text(
               value,
               style: TextStyle(
-                color: Colors.white,
+                color: NgamSurfaceTokens.textPrimary(isDark),
                 fontSize: isBold ? 14.5 : 13.5,
                 fontWeight: isBold ? FontWeight.w800 : FontWeight.w600,
               ),
@@ -1176,6 +1188,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
       barrierColor: Colors.black.withValues(alpha: 0.25),
       transitionDuration: const Duration(milliseconds: 180),
       pageBuilder: (dialogCtx, _, __) {
+        final isDark = Theme.of(dialogCtx).brightness == Brightness.dark;
         return Stack(
           children: [
             Positioned(
@@ -1191,15 +1204,15 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                       width: menuWidth,
                       padding: const EdgeInsets.symmetric(vertical: 6),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF141826).withValues(alpha: 0.84),
+                        color: NgamSurfaceTokens.dialogBg(isDark).withValues(alpha: isDark ? 0.90 : 0.95),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.16),
+                          color: NgamSurfaceTokens.borderStrong(isDark),
                           width: 1.0,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.42),
+                            color: Colors.black.withValues(alpha: isDark ? 0.42 : 0.14),
                             blurRadius: 24,
                             offset: const Offset(0, 10),
                           ),
@@ -1217,7 +1230,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                   height: 1,
                                   indent: 14,
                                   endIndent: 14,
-                                  color: Colors.white.withValues(alpha: 0.10),
+                                  color: NgamSurfaceTokens.divider(isDark),
                                 ),
                               InkWell(
                                 onTap: () {
@@ -1262,7 +1275,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                           style: TextStyle(
                                             color: opt.isDestructive
                                                 ? Colors.redAccent
-                                                : Colors.white.withValues(alpha: 0.94),
+                                                : NgamSurfaceTokens.textPrimary(isDark),
                                             fontSize: 13,
                                             fontWeight: FontWeight.w600,
                                           ),
@@ -1462,6 +1475,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final media = MediaQuery.of(context);
     final isLandscape = media.orientation == Orientation.landscape || media.size.width > media.size.height;
     final isDesktop = media.size.width >= 768 || isLandscape;
@@ -1476,7 +1490,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
           _closeActiveThread();
         },
         child: Scaffold(
-          backgroundColor: const Color(0xFF0C0C0C),
+          backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
           resizeToAvoidBottomInset: true,
           body: _buildChatDetail(active, showDesktopHeader: false),
         ),
@@ -1484,7 +1498,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
     }
 
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0C0C0C),
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       title: 'inbox.title'.tr(),
       subtitle: 'inbox.subtitle'.tr(),
       onBack: () => GlassNavButton.safeNavBack(context, fallbackRoute: '/home'),
@@ -1496,14 +1510,15 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
   }
 
   Widget _buildDesktopLayout() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final active = _activeConversation;
     return Row(
       children: [
         Container(
           width: 360,
           decoration: BoxDecoration(
-            color: const Color(0xFF0C0C0C),
-            border: Border(right: BorderSide(color: Colors.white.withValues(alpha: 0.08))),
+            color: NgamSurfaceTokens.scaffoldBg(isDark),
+            border: Border(right: BorderSide(color: NgamSurfaceTokens.divider(isDark))),
           ),
           child: Column(
             children: [
@@ -1533,6 +1548,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
   }
 
   Widget _buildSearchAndFilters() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final totalUnread = _conversations.fold<int>(0, (sum, c) => sum + c.unreadCount);
 
     return Column(
@@ -1544,22 +1560,22 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
             height: 48,
             padding: const EdgeInsets.only(left: 16, right: 6),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.06),
+              color: isDark ? Colors.white.withValues(alpha: 0.06) : NgamSurfaceTokens.cardBg(false),
               borderRadius: BorderRadius.circular(26),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+              border: Border.all(color: NgamSurfaceTokens.border(isDark)),
             ),
             child: Row(
               children: [
-                HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.white.withValues(alpha: 0.54), size: 19),
+                HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: NgamSurfaceTokens.iconMuted(isDark), size: 19),
                 const SizedBox(width: 12),
                 Expanded(
                   child: TextField(
                     controller: _searchController,
                     onChanged: (v) => setState(() => _searchQuery = v),
-                    style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                    style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13.5),
                     decoration: InputDecoration(
                       hintText: 'inbox.search_chats'.tr(),
-                      hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.35), fontSize: 13.5),
+                      hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13.5),
                       filled: false,
                       fillColor: Colors.transparent,
                       isDense: true,
@@ -1575,7 +1591,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                 ),
                 if (_searchQuery.isNotEmpty)
                   IconButton(
-                    icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white.withValues(alpha: 0.45), size: 18),
+                    icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: NgamSurfaceTokens.iconMuted(isDark), size: 18),
                     onPressed: () {
                       _searchController.clear();
                       setState(() => _searchQuery = '');
@@ -1604,10 +1620,10 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                     gradient: isSel
                         ? const LinearGradient(colors: [Color(0xFF42A5F5), Color(0xFF2563EB)])
                         : null,
-                    color: isSel ? null : const Color(0xFF151526),
+                    color: isSel ? null : NgamSurfaceTokens.cardBg(isDark),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: isSel ? Colors.transparent : Colors.white.withValues(alpha: 0.09),
+                      color: isSel ? Colors.transparent : NgamSurfaceTokens.border(isDark),
                     ),
                   ),
                   child: Row(
@@ -1616,7 +1632,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                       Text(
                         _filterLabel(key),
                         style: TextStyle(
-                          color: isSel ? Colors.white : Colors.white70,
+                          color: isSel ? Colors.white : NgamSurfaceTokens.textSecondary(isDark),
                           fontSize: 12,
                           fontWeight: isSel ? FontWeight.w700 : FontWeight.w500,
                         ),
@@ -1647,6 +1663,11 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
   }
 
   Widget _buildThreadList() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final amberReadable = NgamSurfaceTokens.readableAccent(const Color(0xFFFBBF24), isDark);
+    final yellowReadable = NgamSurfaceTokens.readableAccent(const Color(0xFFF9C80E), isDark);
+    final cyanReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF00E5FF), isDark);
+
     if (_isInitializing) {
       return const Center(child: CircularProgressIndicator(color: Color(0xFF42A5F5)));
     }
@@ -1674,12 +1695,12 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
               const SizedBox(height: 14),
               Text(
                 'inbox.no_chats'.tr(),
-                style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
+                style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 6),
               Text(
                 'inbox.no_messages_desc'.tr(),
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.45), fontSize: 12),
+                style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -1726,7 +1747,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                   margin: const EdgeInsets.fromLTRB(14, 6, 14, 4),
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF59E0B).withValues(alpha: 0.14),
+                    color: const Color(0xFFF59E0B).withValues(alpha: isDark ? 0.14 : 0.12),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
                       color: const Color(0xFFF59E0B).withValues(alpha: 0.45),
@@ -1734,23 +1755,23 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                   ),
                   child: Row(
                     children: [
-                      const HugeIcon(
+                      HugeIcon(
                         icon: HugeIcons.strokeRoundedShield01,
-                        color: Color(0xFFF59E0B),
+                        color: amberReadable,
                         size: 18,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           'dispute.active_disputes_banner'.tr(args: [active.length.toString()]),
-                          style: const TextStyle(
-                            color: Color(0xFFFBBF24),
+                          style: TextStyle(
+                            color: amberReadable,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
-                      const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, size: 13, color: Color(0xFFFBBF24)),
+                      HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, size: 13, color: amberReadable),
                     ],
                   ),
                 ),
@@ -1780,15 +1801,17 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
             padding: const EdgeInsets.all(13),
             decoration: BoxDecoration(
               color: isSel
-                  ? const Color(0xFF1A253A)
-                  : (unread > 0 ? const Color(0xFF15182B) : const Color(0xFF131322)),
+                  ? (isDark ? const Color(0xFF1A253A) : const Color(0xFFEAF3FF))
+                  : (unread > 0
+                      ? (isDark ? const Color(0xFF15182B) : NgamSurfaceTokens.cardBg(false))
+                      : NgamSurfaceTokens.cardBg(isDark)),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
                 color: isSel
                     ? const Color(0xFF42A5F5)
                     : (unread > 0
                         ? const Color(0xFF42A5F5).withValues(alpha: 0.4)
-                        : Colors.white.withValues(alpha: 0.06)),
+                        : NgamSurfaceTokens.border(isDark)),
                 width: isSel ? 1.4 : 1.0,
               ),
               boxShadow: isSel
@@ -1799,7 +1822,15 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                         offset: const Offset(0, 4),
                       ),
                     ]
-                  : null,
+                  : (isDark
+                      ? null
+                      : [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.045),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ]),
             ),
             child: Row(
               children: [
@@ -1859,7 +1890,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                 ? const Color(0xFFF9C80E)
                                 : const Color(0xFF10B981),
                             shape: BoxShape.circle,
-                            border: Border.all(color: const Color(0xFF131322), width: 2),
+                            border: Border.all(color: NgamSurfaceTokens.cardBg(isDark), width: 2),
                           ),
                           child: HugeIcon(
                             icon: conv.contextType == 'order'
@@ -1885,7 +1916,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                color: Colors.white,
+                                color: NgamSurfaceTokens.textPrimary(isDark),
                                 fontWeight: unread > 0 ? FontWeight.w800 : FontWeight.w700,
                                 fontSize: 14,
                               ),
@@ -1897,7 +1928,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                             style: TextStyle(
                               color: unread > 0
                                   ? const Color(0xFF42A5F5)
-                                  : Colors.white.withValues(alpha: 0.4),
+                                  : NgamSurfaceTokens.textMuted(isDark),
                               fontSize: 11,
                               fontWeight: unread > 0 ? FontWeight.w700 : FontWeight.normal,
                             ),
@@ -1913,7 +1944,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                           style: TextStyle(
                             color: conv.contextType == 'booking'
                                 ? const Color(0xFF10B981)
-                                : const Color(0xFFF9C80E),
+                                : yellowReadable,
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                           ),
@@ -1926,8 +1957,8 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                             HugeIcon(icon: conv.lastMessageIsRead ? HugeIcons.strokeRoundedTickDouble01 : HugeIcons.strokeRoundedTick01,
                               size: 14,
                               color: conv.lastMessageIsRead
-                                  ? const Color(0xFF00E5FF)
-                                  : Colors.white38,
+                                  ? cyanReadable
+                                  : NgamSurfaceTokens.iconMuted(isDark),
                             ),
                             const SizedBox(width: 4),
                           ],
@@ -1937,7 +1968,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                color: unread > 0 ? Colors.white : Colors.white60,
+                                color: unread > 0 ? NgamSurfaceTokens.textPrimary(isDark) : NgamSurfaceTokens.textSecondary(isDark),
                                 fontWeight: unread > 0 ? FontWeight.w600 : FontWeight.normal,
                                 fontSize: 12.5,
                               ),
@@ -1985,6 +2016,9 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
   }
 
   Widget _buildChatDetail(MerchantConversation conv, {required bool showDesktopHeader}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final yellowReadable = NgamSurfaceTokens.readableAccent(const Color(0xFFF9C80E), isDark);
+    final greenReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
     final hasContext = conv.contextId != null &&
         conv.contextId!.isNotEmpty &&
         (conv.contextType == 'order' || conv.contextType == 'booking');
@@ -2013,11 +2047,11 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          HugeIcon(icon: HugeIcons.strokeRoundedHandGrip, color: Colors.white.withValues(alpha: 0.25), size: 36),
+                          HugeIcon(icon: HugeIcons.strokeRoundedHandGrip, color: NgamSurfaceTokens.iconMuted(isDark), size: 36),
                           const SizedBox(height: 10),
                           Text(
                             'inbox.start_conversation_hint'.tr(),
-                            style: TextStyle(color: Colors.white.withValues(alpha: 0.45), fontSize: 13),
+                            style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13),
                           ),
                         ],
                       ),
@@ -2078,14 +2112,14 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.06),
+                                    color: NgamSurfaceTokens.subCardBg(isDark),
                                     borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                                    border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                                   ),
                                   child: Text(
                                     _formatDateDivider(msg.createdAt),
                                     style: TextStyle(
-                                      color: Colors.white.withValues(alpha: 0.6),
+                                      color: NgamSurfaceTokens.textSecondary(isDark),
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -2127,15 +2161,15 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.06),
+                                  color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.white.withValues(alpha: 0.86),
                                   borderRadius: BorderRadius.circular(30),
                                   border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.16),
+                                    color: isDark ? Colors.white.withValues(alpha: 0.16) : NgamSurfaceTokens.border(false),
                                     width: 1.0,
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.24),
+                                      color: Colors.black.withValues(alpha: isDark ? 0.24 : 0.08),
                                       blurRadius: 12,
                                       offset: const Offset(0, 4),
                                     ),
@@ -2147,11 +2181,11 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                       GestureDetector(
                                         behavior: HitTestBehavior.opaque,
                                         onTap: _closeActiveThread,
-                                        child: const Padding(
-                                          padding: EdgeInsets.only(right: 10.0),
+                                        child: Padding(
+                                          padding: const EdgeInsets.only(right: 10.0),
                                           child: HugeIcon(
                                             icon: HugeIcons.strokeRoundedArrowLeft01,
-                                            color: Colors.white,
+                                            color: NgamSurfaceTokens.textPrimary(isDark),
                                             size: 20,
                                           ),
                                         ),
@@ -2183,8 +2217,8 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                             conv.customerName,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
-                                              color: Colors.white,
+                                            style: TextStyle(
+                                              color: NgamSurfaceTokens.textPrimary(isDark),
                                               fontSize: 15,
                                               fontWeight: FontWeight.w700,
                                             ),
@@ -2217,15 +2251,15 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.06),
+                                color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.white.withValues(alpha: 0.86),
                                 borderRadius: BorderRadius.circular(30),
                                 border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.16),
+                                  color: isDark ? Colors.white.withValues(alpha: 0.16) : NgamSurfaceTokens.border(false),
                                   width: 1.0,
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.24),
+                                    color: Colors.black.withValues(alpha: isDark ? 0.24 : 0.08),
                                     blurRadius: 12,
                                     offset: const Offset(0, 4),
                                   ),
@@ -2253,10 +2287,10 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                     builder: (btnCtx) => GestureDetector(
                                       behavior: HitTestBehavior.opaque,
                                       onTap: () => _openMoreActionsDropdown(btnCtx, conv),
-                                      child: const Padding(
-                                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                         child: HugeIcon(icon: HugeIcons.strokeRoundedMoreVertical,
-                                          color: Colors.white,
+                                          color: NgamSurfaceTokens.textPrimary(isDark),
                                           size: 20,
                                         ),
                                       ),
@@ -2284,9 +2318,9 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                           height: 48,
                           padding: const EdgeInsets.only(left: 16, right: 6),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF141826).withValues(alpha: 0.85),
+                            color: isDark ? const Color(0xFF141826).withValues(alpha: 0.85) : Colors.white.withValues(alpha: 0.92),
                             borderRadius: BorderRadius.circular(26),
-                            border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+                            border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                           ),
                           child: Row(
                             children: [
@@ -2301,10 +2335,10 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                   controller: _threadSearchController,
                                   autofocus: true,
                                   onChanged: (v) => setState(() => _threadSearchQuery = v),
-                                  style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                                  style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13.5),
                                   decoration: InputDecoration(
                                     hintText: 'inbox.search_in_chat'.tr(),
-                                    hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 13.5),
+                                    hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13.5),
                                     filled: false,
                                     fillColor: Colors.transparent,
                                     isDense: true,
@@ -2319,7 +2353,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                 ),
                               ),
                               IconButton(
-                                icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 18),
+                                icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: NgamSurfaceTokens.iconMuted(isDark), size: 18),
                                 onPressed: () => setState(() {
                                   _showThreadSearch = false;
                                   _threadSearchQuery = '';
@@ -2344,9 +2378,9 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF141826).withValues(alpha: 0.78),
+                            color: isDark ? const Color(0xFF141826).withValues(alpha: 0.78) : Colors.white.withValues(alpha: 0.92),
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+                            border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                           ),
                           child: Row(
                             children: [
@@ -2365,7 +2399,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                         ),
                                         child: HugeIcon(
                                           icon: isBooking ? HugeIcons.strokeRoundedCalendar03 : HugeIcons.strokeRoundedInvoice01,
-                                          color: isBooking ? const Color(0xFF10B981) : const Color(0xFFF9C80E),
+                                          color: isBooking ? const Color(0xFF10B981) : yellowReadable,
                                           size: 15,
                                         ),
                                       ),
@@ -2379,11 +2413,11 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                               conv.contextRef!,
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
+                                              style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 12.5, fontWeight: FontWeight.w600),
                                             ),
                                             Text(
                                               'inbox.tap_view_details'.tr(),
-                                              style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 10.5),
+                                              style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 10.5),
                                             ),
                                           ],
                                         ),
@@ -2395,9 +2429,9 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                               const SizedBox(width: 8),
                               OutlinedButton.icon(
                                 style: OutlinedButton.styleFrom(
-                                  foregroundColor: isAlreadyConfirmed ? Colors.white54 : const Color(0xFF44CF6C),
+                                  foregroundColor: isAlreadyConfirmed ? NgamSurfaceTokens.textMuted(isDark) : greenReadable,
                                   side: BorderSide(
-                                    color: isAlreadyConfirmed ? Colors.white24 : const Color(0xFF44CF6C),
+                                    color: isAlreadyConfirmed ? NgamSurfaceTokens.border(isDark) : greenReadable,
                                   ),
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                   minimumSize: Size.zero,
@@ -2455,18 +2489,18 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                                   decoration: BoxDecoration(
-                                    color: Colors.black.withValues(alpha: 0.48),
+                                    color: isDark ? Colors.black.withValues(alpha: 0.48) : Colors.white.withValues(alpha: 0.88),
                                     borderRadius: BorderRadius.circular(20),
                                     border: Border.all(
-                                      color: Colors.white.withValues(alpha: 0.22),
+                                      color: isDark ? Colors.white.withValues(alpha: 0.22) : NgamSurfaceTokens.border(false),
                                       width: 1.0,
                                     ),
                                   ),
                                   child: Center(
                                     child: Text(
                                       chipText,
-                                      style: const TextStyle(
-                                        color: Colors.white,
+                                      style: TextStyle(
+                                        color: NgamSurfaceTokens.textPrimary(isDark),
                                         fontWeight: FontWeight.w700,
                                         fontSize: 12,
                                       ),
@@ -2492,9 +2526,9 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                           width: double.infinity,
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF141826).withValues(alpha: 0.82),
+                            color: isDark ? const Color(0xFF141826).withValues(alpha: 0.82) : Colors.white.withValues(alpha: 0.94),
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+                            border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                           ),
                           child: Row(
                             children: [
@@ -2527,13 +2561,13 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                       _replyingTo!.content,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(color: Colors.white70, fontSize: 12),
+                                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                                     ),
                                   ],
                                 ),
                               ),
                               IconButton(
-                                icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 18),
+                                icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: NgamSurfaceTokens.iconMuted(isDark), size: 18),
                                 onPressed: () => setState(() => _replyingTo = null),
                                 padding: EdgeInsets.zero,
                                 constraints: const BoxConstraints(),
@@ -2558,15 +2592,15 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.06),
+                                color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.white.withValues(alpha: 0.90),
                                 borderRadius: BorderRadius.circular(32),
                                 border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.16),
+                                  color: isDark ? Colors.white.withValues(alpha: 0.16) : NgamSurfaceTokens.border(false),
                                   width: 1.0,
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.24),
+                                    color: Colors.black.withValues(alpha: isDark ? 0.24 : 0.08),
                                     blurRadius: 12,
                                     offset: const Offset(0, 4),
                                   ),
@@ -2581,7 +2615,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                       padding: const EdgeInsets.all(6.0),
                                       child: HugeIcon(
                                         icon: HugeIcons.strokeRoundedAttachment01,
-                                        color: Colors.grey.shade400,
+                                        color: NgamSurfaceTokens.iconMuted(isDark),
                                         size: 21,
                                       ),
                                     ),
@@ -2591,7 +2625,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                     child: TextField(
                                       controller: _msgController,
                                       onChanged: _onInputChanged,
-                                      style: const TextStyle(color: Colors.white, fontSize: 14),
+                                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
                                       maxLines: 4,
                                       minLines: 1,
                                       textInputAction: TextInputAction.send,
@@ -2599,7 +2633,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                       decoration: InputDecoration(
                                         filled: false,
                                         hintText: 'inbox.type_message'.tr(),
-                                        hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
+                                        hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 14),
                                         border: InputBorder.none,
                                         enabledBorder: InputBorder.none,
                                         focusedBorder: InputBorder.none,
@@ -2626,10 +2660,10 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                               width: 48,
                               height: 48,
                               decoration: BoxDecoration(
-                                color: const Color(0xFF42A5F5).withValues(alpha: 0.45),
+                                color: const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.45 : 0.95),
                                 borderRadius: BorderRadius.circular(24),
                                 border: Border.all(
-                                  color: const Color(0xFF42A5F5).withValues(alpha: 0.65),
+                                  color: const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.65 : 1.0),
                                   width: 1.0,
                                 ),
                               ),
@@ -2665,6 +2699,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
   }
 
   Widget _buildTypingBubble(MerchantConversation conv) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -2687,9 +2722,10 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
           const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: const BoxDecoration(
-              color: Color(0xFF2C2C2E),
-              borderRadius: BorderRadius.only(
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF2C2C2E) : NgamSurfaceTokens.cardBg(false),
+              border: isDark ? null : Border.all(color: NgamSurfaceTokens.border(false)),
+              borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(20),
                 topRight: Radius.circular(20),
                 bottomRight: Radius.circular(20),
@@ -2712,6 +2748,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
     MerchantConversation conv, {
     bool showAvatar = true,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final timeStr = DateFormat('h:mm a').format(msg.createdAt);
     final isMedia = msg.isImage || msg.isVideo;
 
@@ -2752,7 +2789,12 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                         : const EdgeInsets.symmetric(horizontal: 15, vertical: 11),
                     constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.72),
                     decoration: BoxDecoration(
-                      color: isMerchant ? const Color(0xFF42A5F5) : const Color(0xFF2C2C2E),
+                      color: isMerchant
+                          ? const Color(0xFF42A5F5)
+                          : (isDark ? const Color(0xFF2C2C2E) : NgamSurfaceTokens.cardBg(false)),
+                      border: (!isMerchant && !isDark)
+                          ? Border.all(color: NgamSurfaceTokens.border(false))
+                          : null,
                       borderRadius: BorderRadius.only(
                         topLeft: const Radius.circular(20),
                         topRight: const Radius.circular(20),
@@ -2768,7 +2810,9 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                             margin: const EdgeInsets.only(bottom: 6),
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                             decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.18),
+                              color: isMerchant
+                                  ? Colors.black.withValues(alpha: 0.18)
+                                  : NgamSurfaceTokens.subCardBg(isDark),
                               borderRadius: BorderRadius.circular(10),
                               border: Border(
                                 left: BorderSide(
@@ -2793,7 +2837,10 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                   (msg.replyToMessage!['content'] ?? '').toString(),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                                  style: TextStyle(
+                                    color: isMerchant ? Colors.white70 : NgamSurfaceTokens.textSecondary(isDark),
+                                    fontSize: 12,
+                                  ),
                                 ),
                               ],
                             ),
@@ -2811,9 +2858,12 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                 child: Image.network(
                                   msg.imageUrl!,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => const Padding(
-                                    padding: EdgeInsets.all(16),
-                                    child: HugeIcon(icon: HugeIcons.strokeRoundedImageNotFound01, color: Colors.white54),
+                                  errorBuilder: (_, __, ___) => Padding(
+                                    padding: const EdgeInsets.all(16),
+                                    child: HugeIcon(
+                                      icon: HugeIcons.strokeRoundedImageNotFound01,
+                                      color: isMerchant ? Colors.white70 : NgamSurfaceTokens.iconMuted(isDark),
+                                    ),
                                   ), cacheWidth: 600, gaplessPlayback: true
                                 ),
                               ),
@@ -2831,15 +2881,17 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                               decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.2),
+                                color: isMerchant
+                                    ? Colors.black.withValues(alpha: 0.2)
+                                    : NgamSurfaceTokens.subCardBg(isDark),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const HugeIcon(
+                                  HugeIcon(
                                     icon: HugeIcons.strokeRoundedFile01,
-                                    color: Colors.white,
+                                    color: isMerchant ? Colors.white : NgamSurfaceTokens.textPrimary(isDark),
                                     size: 22,
                                   ),
                                   const SizedBox(width: 8),
@@ -2851,8 +2903,8 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                           msg.displayFileName,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            color: Colors.white,
+                                          style: TextStyle(
+                                            color: isMerchant ? Colors.white : NgamSurfaceTokens.textPrimary(isDark),
                                             fontSize: 13,
                                             fontWeight: FontWeight.w600,
                                             decoration: TextDecoration.underline,
@@ -2861,7 +2913,10 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                                         if (msg.formattedFileSize.isNotEmpty)
                                           Text(
                                             msg.formattedFileSize,
-                                            style: const TextStyle(color: Colors.white70, fontSize: 10.5),
+                                            style: TextStyle(
+                                              color: isMerchant ? Colors.white70 : NgamSurfaceTokens.textSecondary(isDark),
+                                              fontSize: 10.5,
+                                            ),
                                           ),
                                       ],
                                     ),
@@ -2873,7 +2928,11 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                         else
                           Text(
                             msg.content,
-                            style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.35),
+                            style: TextStyle(
+                              color: isMerchant ? Colors.white : NgamSurfaceTokens.textPrimary(isDark),
+                              fontSize: 14,
+                              height: 1.35,
+                            ),
                           ),
                         const SizedBox(height: 4),
                         Padding(
@@ -2884,7 +2943,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                               Text(
                                 timeStr,
                                 style: TextStyle(
-                                  color: isMerchant ? Colors.white70 : Colors.white54,
+                                  color: isMerchant ? Colors.white70 : NgamSurfaceTokens.textMuted(isDark),
                                   fontSize: 10.5,
                                 ),
                               ),
@@ -2964,6 +3023,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
   }
 
   Widget _buildEmptyState() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -2983,7 +3043,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
           const SizedBox(height: 16),
           Text(
             'inbox.select_conversation'.tr(),
-            style: const TextStyle(color: Colors.white54, fontSize: 15, fontWeight: FontWeight.w500),
+            style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 15, fontWeight: FontWeight.w500),
           ),
         ],
       ),

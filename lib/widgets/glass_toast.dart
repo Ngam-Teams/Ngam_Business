@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
+import '../core/theme/ngam_surface_tokens.dart';
 import 'package:hugeicons/hugeicons.dart';
 enum GlassToastType { success, error, warning, info }
 
@@ -21,7 +22,8 @@ void showGlassToast(
   
   final resolvedType = type ?? (isError ? GlassToastType.error : GlassToastType.success);
   
-  final resolvedColor = customColor ?? color ?? _colorForType(resolvedType);
+  final rawColor = customColor ?? color ?? _colorForType(resolvedType);
+  final resolvedColor = NgamSurfaceTokens.readableAccent(rawColor, isDark);
   final resolvedIcon = customIcon ?? icon ?? _iconForType(resolvedType);
 
   ScaffoldMessenger.of(context).removeCurrentSnackBar();
@@ -36,22 +38,28 @@ void showGlassToast(
       content: ClipRRect(
         borderRadius: BorderRadius.circular(20),
         child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: isDark
-                  ? resolvedColor.withValues(alpha: 0.18)
-                  : resolvedColor.withValues(alpha: 0.10),
+                  ? Color.alphaBlend(
+                      rawColor.withValues(alpha: 0.18),
+                      const Color(0xFF18181B).withValues(alpha: 0.86),
+                    )
+                  : Color.alphaBlend(
+                      resolvedColor.withValues(alpha: 0.10),
+                      Colors.white.withValues(alpha: 0.94),
+                    ),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: resolvedColor.withValues(alpha: 0.35),
-                width: 1.5,
+                color: resolvedColor.withValues(alpha: isDark ? 0.35 : 0.30),
+                width: 1.2,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: resolvedColor.withValues(alpha: 0.08),
-                  blurRadius: 20,
+                  color: Colors.black.withValues(alpha: isDark ? 0.30 : 0.10),
+                  blurRadius: 18,
                   offset: const Offset(0, 4),
                 ),
               ],
@@ -62,6 +70,8 @@ void showGlassToast(
                 if (showIcon) ...[
                   if (resolvedIcon is IconData)
                     Icon(resolvedIcon, color: resolvedColor, size: 20)
+                  else if (resolvedIcon is List<List<dynamic>>)
+                    HugeIcon(icon: resolvedIcon, color: resolvedColor, size: 20)
                   else
                     HugeIcon(icon: HugeIcons.strokeRoundedInformationCircle, color: resolvedColor, size: 20),
                   const SizedBox(width: 12),
@@ -70,7 +80,7 @@ void showGlassToast(
                   child: Text(
                     message,
                     style: TextStyle(
-                      color: isDark ? Colors.white : Colors.black87,
+                      color: NgamSurfaceTokens.textPrimary(isDark),
                       fontWeight: FontWeight.w600,
                       fontSize: 14,
                     ),

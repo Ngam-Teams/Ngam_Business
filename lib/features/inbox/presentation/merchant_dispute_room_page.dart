@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
 import '../data/merchant_dispute_service.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
 
 // =============================================================================
@@ -28,11 +29,13 @@ class MerchantDisputesListPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final topPad = MediaQuery.of(context).padding.top;
     final currFmt = NumberFormat.currency(locale: 'ms_MY', symbol: 'RM ');
+    final skyReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF38BDF8), isDark);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0C0C0C),
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       body: Stack(
         children: [
           StreamBuilder<List<MerchantDisputeCase>>(
@@ -68,7 +71,7 @@ class MerchantDisputesListPage extends StatelessWidget {
                         Text(
                           'dispute.empty_title'.tr(),
                           style: GoogleFonts.outfit(
-                            color: Colors.white,
+                            color: NgamSurfaceTokens.textPrimary(isDark),
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
                           ),
@@ -77,8 +80,8 @@ class MerchantDisputesListPage extends StatelessWidget {
                         Text(
                           'dispute.empty_subtitle'.tr(),
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Colors.white60,
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textSecondary(isDark),
                             fontSize: 13,
                           ),
                         ),
@@ -94,6 +97,7 @@ class MerchantDisputesListPage extends StatelessWidget {
                 itemBuilder: (ctx, i) {
                   final d = disputes[i];
                   final col = _disputeStatusColor(d.status);
+                  final readableCol = NgamSurfaceTokens.readableAccent(col, isDark);
                   return GestureDetector(
                     onTap: () => Navigator.push(
                       context,
@@ -108,12 +112,21 @@ class MerchantDisputesListPage extends StatelessWidget {
                       margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF141827),
+                        color: NgamSurfaceTokens.cardBg(isDark),
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
-                          color: col.withValues(alpha: 0.4),
+                          color: col.withValues(alpha: isDark ? 0.4 : 0.35),
                           width: 1.2,
                         ),
+                        boxShadow: isDark
+                            ? null
+                            : [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.045),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -126,13 +139,13 @@ class MerchantDisputesListPage extends StatelessWidget {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: col.withValues(alpha: 0.16),
+                                  color: col.withValues(alpha: isDark ? 0.16 : 0.12),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
                                   _disputeStatusLabel(d.status),
                                   style: TextStyle(
-                                    color: col,
+                                    color: readableCol,
                                     fontSize: 11,
                                     fontWeight: FontWeight.w800,
                                   ),
@@ -145,15 +158,15 @@ class MerchantDisputesListPage extends StatelessWidget {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.06),
+                                  color: NgamSurfaceTokens.subCardBg(isDark),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
                                   d.targetType == 'booking'
                                       ? 'dispute.booking_type'.tr()
                                       : 'dispute.order_type'.tr(),
-                                  style: const TextStyle(
-                                    color: Colors.white70,
+                                  style: TextStyle(
+                                    color: NgamSurfaceTokens.textSecondary(isDark),
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -165,7 +178,7 @@ class MerchantDisputesListPage extends StatelessWidget {
                                   d.approvedRefundAmount ?? d.requestedRefundAmount,
                                 ),
                                 style: GoogleFonts.outfit(
-                                  color: Colors.white,
+                                  color: NgamSurfaceTokens.textPrimary(isDark),
                                   fontSize: 16,
                                   fontWeight: FontWeight.w900,
                                 ),
@@ -175,8 +188,8 @@ class MerchantDisputesListPage extends StatelessWidget {
                           const SizedBox(height: 10),
                           Text(
                             '${d.caseNumber} • ${d.customerName}',
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textPrimary(isDark),
                               fontSize: 14.5,
                               fontWeight: FontWeight.bold,
                             ),
@@ -186,8 +199,8 @@ class MerchantDisputesListPage extends StatelessWidget {
                             d.reasonText,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white70,
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textSecondary(isDark),
                               fontSize: 12.5,
                               height: 1.35,
                             ),
@@ -198,24 +211,24 @@ class MerchantDisputesListPage extends StatelessWidget {
                               Text(
                                 DateFormat('dd MMM yyyy, hh:mm a')
                                     .format(d.createdAt),
-                                style: const TextStyle(
-                                  color: Colors.white38,
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textMuted(isDark),
                                   fontSize: 11,
                                 ),
                               ),
                               const Spacer(),
                               Text(
                                 'dispute.open_room_btn'.tr(),
-                                style: const TextStyle(
-                                  color: Color(0xFF38BDF8),
+                                style: TextStyle(
+                                  color: skyReadable,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
                               const SizedBox(width: 4),
-                              const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01,
+                              HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01,
                                 size: 12,
-                                color: Color(0xFF38BDF8),
+                                color: skyReadable,
                               ),
                             ],
                           ),
@@ -228,7 +241,7 @@ class MerchantDisputesListPage extends StatelessWidget {
             },
           ),
           FloatingTopBar(
-            isDark: true,
+            isDark: isDark,
             top: topPad + 10,
             onBack: () => GlassNavButton.safeNavBack(context, fallbackRoute: '/merchant-inbox'),
             title: 'dispute.center_title'.tr(),
@@ -340,246 +353,250 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
       context: context,
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
-            decoration: const BoxDecoration(
-              color: Color(0xFF141827),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-              border: Border(
-                top: BorderSide(color: Color(0xFF38BDF8), width: 1.2),
+        builder: (ctx, setModalState) {
+          final isDark = Theme.of(ctx).brightness == Brightness.dark;
+          final skyReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF38BDF8), isDark);
+          return Padding(
+            padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+              decoration: BoxDecoration(
+                color: NgamSurfaceTokens.cardBg(isDark),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+                border: const Border(
+                  top: BorderSide(color: Color(0xFF38BDF8), width: 1.2),
+                ),
               ),
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 42,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: Colors.white24,
-                        borderRadius: BorderRadius.circular(10),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 42,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: NgamSurfaceTokens.handleColor(isDark),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'dispute.respond_modal_title'.tr(),
-                    style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  TextField(
-                    controller: ctrl,
-                    maxLines: 4,
-                    style: const TextStyle(color: Colors.white, fontSize: 13.5),
-                    decoration: InputDecoration(
-                      hintText: 'dispute.respond_hint'.tr(),
-                      hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
-                      filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.06),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide.none,
+                    const SizedBox(height: 16),
+                    Text(
+                      'dispute.respond_modal_title'.tr(),
+                      style: GoogleFonts.outfit(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'dispute.store_evidence'.tr(),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
+                    const SizedBox(height: 14),
+                    TextField(
+                      controller: ctrl,
+                      maxLines: 4,
+                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13.5),
+                      decoration: InputDecoration(
+                        hintText: 'dispute.respond_hint'.tr(),
+                        hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13),
+                        filled: true,
+                        fillColor: NgamSurfaceTokens.subCardBg(isDark),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: [
-                      ...urls.asMap().entries.map(
-                            (e) => Stack(
-                              children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(12),
-                                  child: Image.network(
-                                    e.value,
-                                    width: 72,
-                                    height: 72,
-                                    fit: BoxFit.cover, cacheWidth: 600, gaplessPlayback: true
-                                  ),
-                                ),
-                                Positioned(
-                                  top: 2,
-                                  right: 2,
-                                  child: GestureDetector(
-                                    onTap: () =>
-                                        setModalState(() => urls.removeAt(e.key)),
-                                    child: Container(
-                                      padding: const EdgeInsets.all(3),
-                                      decoration: const BoxDecoration(
-                                        color: Colors.black87,
-                                      ),
-                                      child: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01,
-                                        size: 12,
-                                        color: Colors.white,
-                                      ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'dispute.store_evidence'.tr(),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        ...urls.asMap().entries.map(
+                              (e) => Stack(
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: Image.network(
+                                      e.value,
+                                      width: 72,
+                                      height: 72,
+                                      fit: BoxFit.cover, cacheWidth: 600, gaplessPlayback: true
                                     ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          ),
-                      if (urls.length < 4)
-                        GestureDetector(
-                          onTap: isUploading
-                              ? null
-                              : () async {
-                                  final picked = await _picker.pickImage(
-                                    source: ImageSource.gallery,
-                                    maxWidth: 1400,
-                                    maxHeight: 1400,
-                                    imageQuality: 82,
-                                  );
-                                  if (picked == null) return;
-                                  setModalState(() => isUploading = true);
-                                  try {
-                                    final b = await picked.readAsBytes();
-                                    final url = await MerchantDisputeService
-                                        .uploadEvidenceImage(b, picked.name);
-                                    setModalState(() => urls.add(url));
-                                  } catch (_) {
-                                    if (mounted) {
-                                      showGlassToast(
-                                        context,
-                                        'dispute.attach_photo_failed'.tr(),
-                                        isError: true,
-                                      );
-                                    }
-                                  } finally {
-                                    setModalState(() => isUploading = false);
-                                  }
-                                },
-                          child: Container(
-                            width: 72,
-                            height: 72,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.06),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: const Color(0xFF38BDF8).withValues(alpha: 0.5),
-                              ),
-                            ),
-                            child: isUploading
-                                ? const Center(
-                                    child: SizedBox(
-                                      width: 20,
-                                      height: 20,
-                                      child: CircularProgressIndicator(strokeWidth: 2),
-                                    ),
-                                  )
-                                : Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      const HugeIcon(
-                                        icon: HugeIcons.strokeRoundedCamera01,
-                                        color: Color(0xFF38BDF8),
-                                        size: 20,
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        'dispute.add_photo'.tr(),
-                                        textAlign: TextAlign.center,
-                                        style: const TextStyle(
-                                          color: Color(0xFF38BDF8),
-                                          fontSize: 9.5,
-                                          fontWeight: FontWeight.bold,
+                                  Positioned(
+                                    top: 2,
+                                    right: 2,
+                                    child: GestureDetector(
+                                      onTap: () =>
+                                          setModalState(() => urls.removeAt(e.key)),
+                                      child: Container(
+                                        padding: const EdgeInsets.all(3),
+                                        decoration: const BoxDecoration(
+                                          color: Colors.black87,
+                                        ),
+                                        child: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01,
+                                          size: 12,
+                                          color: Colors.white,
                                         ),
                                       ),
-                                    ],
+                                    ),
                                   ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 22),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                      ),
-                      onPressed: isSaving
-                          ? null
-                          : () async {
-                              final txt = ctrl.text.trim();
-                              if (txt.isEmpty) {
-                                showGlassToast(
-                                  context,
-                                  'dispute.respond_required'.tr(),
-                                  type: GlassToastType.warning,
-                                );
-                                return;
-                              }
-                              setModalState(() => isSaving = true);
-                              try {
-                                await MerchantDisputeService.respondDispute(
-                                  disputeId: dispute.id,
-                                  decision: 'counter_evidence',
-                                  responseText: txt,
-                                  evidenceUrls: urls,
-                                );
-                                if (ctx.mounted) Navigator.pop(ctx);
-                                if (mounted) {
-                                  showGlassToast(
-                                    context,
-                                    'dispute.respond_success'.tr(),
-                                    type: GlassToastType.success,
-                                  );
-                                }
-                              } catch (e) {
-                                setModalState(() => isSaving = false);
-                                if (mounted) {
-                                  showGlassToast(
-                                    context,
-                                    e.toString(),
-                                    isError: true,
-                                  );
-                                }
-                              }
-                            },
-                      child: isSaving
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : Text(
-                              'dispute.respond_btn'.tr(),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 14,
+                                ],
                               ),
                             ),
+                        if (urls.length < 4)
+                          GestureDetector(
+                            onTap: isUploading
+                                ? null
+                                : () async {
+                                    final picked = await _picker.pickImage(
+                                      source: ImageSource.gallery,
+                                      maxWidth: 1400,
+                                      maxHeight: 1400,
+                                      imageQuality: 82,
+                                    );
+                                    if (picked == null) return;
+                                    setModalState(() => isUploading = true);
+                                    try {
+                                      final b = await picked.readAsBytes();
+                                      final url = await MerchantDisputeService
+                                          .uploadEvidenceImage(b, picked.name);
+                                      setModalState(() => urls.add(url));
+                                    } catch (_) {
+                                      if (mounted) {
+                                        showGlassToast(
+                                          context,
+                                          'dispute.attach_photo_failed'.tr(),
+                                          isError: true,
+                                        );
+                                      }
+                                    } finally {
+                                      setModalState(() => isUploading = false);
+                                    }
+                                  },
+                            child: Container(
+                              width: 72,
+                              height: 72,
+                              decoration: BoxDecoration(
+                                color: NgamSurfaceTokens.subCardBg(isDark),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: skyReadable.withValues(alpha: 0.5),
+                                ),
+                              ),
+                              child: isUploading
+                                  ? const Center(
+                                      child: SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                      ),
+                                    )
+                                  : Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        HugeIcon(
+                                          icon: HugeIcons.strokeRoundedCamera01,
+                                          color: skyReadable,
+                                          size: 20,
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          'dispute.add_photo'.tr(),
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            color: skyReadable,
+                                            fontSize: 9.5,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                            ),
+                          ),
+                      ],
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 22),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: isSaving
+                            ? null
+                            : () async {
+                                final txt = ctrl.text.trim();
+                                if (txt.isEmpty) {
+                                  showGlassToast(
+                                    context,
+                                    'dispute.respond_required'.tr(),
+                                    type: GlassToastType.warning,
+                                  );
+                                  return;
+                                }
+                                setModalState(() => isSaving = true);
+                                try {
+                                  await MerchantDisputeService.respondDispute(
+                                    disputeId: dispute.id,
+                                    decision: 'counter_evidence',
+                                    responseText: txt,
+                                    evidenceUrls: urls,
+                                  );
+                                  if (ctx.mounted) Navigator.pop(ctx);
+                                  if (mounted) {
+                                    showGlassToast(
+                                      context,
+                                      'dispute.respond_success'.tr(),
+                                      type: GlassToastType.success,
+                                    );
+                                  }
+                                } catch (e) {
+                                  setModalState(() => isSaving = false);
+                                  if (mounted) {
+                                    showGlassToast(
+                                      context,
+                                      e.toString(),
+                                      isError: true,
+                                    );
+                                  }
+                                }
+                              },
+                        child: isSaving
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : Text(
+                                'dispute.respond_btn'.tr(),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 14,
+                                ),
+                              ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
@@ -588,40 +605,43 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
     final amtStr = dispute.requestedRefundAmount.toStringAsFixed(2);
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF141827),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(
-          'dispute.agree_title'.tr(),
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-          ),
-        ),
-        content: Text(
-          'dispute.agree_body'.tr(args: [amtStr]),
-          style: const TextStyle(color: Colors.white70, fontSize: 13.5, height: 1.4),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text('common.cancel'.tr()),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF10B981),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              'dispute.agree_confirm'.tr(),
-              style: const TextStyle(fontWeight: FontWeight.bold),
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: Text(
+            'dispute.agree_title'.tr(),
+            style: TextStyle(
+              color: NgamSurfaceTokens.textPrimary(isDark),
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
             ),
           ),
-        ],
-      ),
+          content: Text(
+            'dispute.agree_body'.tr(args: [amtStr]),
+            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13.5, height: 1.4),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text('common.cancel'.tr()),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF10B981),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(
+                'dispute.agree_confirm'.tr(),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        );
+      },
     );
     if (ok != true) return;
 
@@ -650,73 +670,76 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
     final noteCtrl = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF141827),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Row(
-          children: [
-            const HugeIcon(
-              icon: HugeIcons.strokeRoundedCrown02,
-              color: Color(0xFFA855F7),
-              size: 20,
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: Row(
+            children: [
+              const HugeIcon(
+                icon: HugeIcons.strokeRoundedCrown02,
+                color: Color(0xFFA855F7),
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'dispute.escalate_title'.tr(),
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'dispute.escalate_body'.tr(),
+                style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13, height: 1.4),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: noteCtrl,
+                maxLines: 3,
+                style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
+                decoration: InputDecoration(
+                  hintText: 'dispute.escalate_hint'.tr(),
+                  hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
+                  filled: true,
+                  fillColor: NgamSurfaceTokens.subCardBg(isDark),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text('common.cancel'.tr()),
             ),
-            const SizedBox(width: 8),
-            Expanded(
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF8B5CF6),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              onPressed: () => Navigator.pop(ctx, true),
               child: Text(
-                'dispute.escalate_title'.tr(),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15.5,
-                ),
+                'dispute.escalate_confirm'.tr(),
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
           ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'dispute.escalate_body'.tr(),
-              style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: noteCtrl,
-              maxLines: 3,
-              style: const TextStyle(color: Colors.white, fontSize: 13),
-              decoration: InputDecoration(
-                hintText: 'dispute.escalate_hint'.tr(),
-                hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
-                filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.06),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text('common.cancel'.tr()),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF8B5CF6),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              'dispute.escalate_confirm'.tr(),
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
     if (ok != true) return;
 
@@ -767,17 +790,21 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final topPad = MediaQuery.of(context).padding.top;
     final currFmt = NumberFormat.currency(locale: 'ms_MY', symbol: 'RM ');
+    final skyReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF38BDF8), isDark);
+    final violetReadable = isDark ? const Color(0xFFC084FC) : const Color(0xFF7C3AED);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0C0C0C),
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       body: StreamBuilder<MerchantDisputeCase>(
         stream: MerchantDisputeService.watchDispute(widget.initialDispute.id),
         initialData: widget.initialDispute,
         builder: (context, dispSnap) {
           final dispute = dispSnap.data ?? widget.initialDispute;
           final sColor = _disputeStatusColor(dispute.status);
+          final readableSColor = NgamSurfaceTokens.readableAccent(sColor, isDark);
           final step = _stepIndex(dispute);
 
           return Stack(
@@ -792,9 +819,18 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                     child: Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF141827),
+                        color: NgamSurfaceTokens.cardBg(isDark),
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: sColor.withValues(alpha: 0.4)),
+                        border: Border.all(color: sColor.withValues(alpha: isDark ? 0.4 : 0.35)),
+                        boxShadow: isDark
+                            ? null
+                            : [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.045),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -810,13 +846,13 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                                     vertical: 4,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: sColor.withValues(alpha: 0.16),
+                                    color: sColor.withValues(alpha: isDark ? 0.16 : 0.12),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(
                                     _disputeStatusLabel(dispute.status),
                                     style: TextStyle(
-                                      color: sColor,
+                                      color: readableSColor,
                                       fontSize: 11,
                                       fontWeight: FontWeight.w800,
                                     ),
@@ -829,7 +865,7 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                                         dispute.requestedRefundAmount,
                                   ),
                                   style: GoogleFonts.outfit(
-                                    color: Colors.white,
+                                    color: NgamSurfaceTokens.textPrimary(isDark),
                                     fontSize: 16.5,
                                     fontWeight: FontWeight.w900,
                                   ),
@@ -839,7 +875,7 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                                   icon: _showDetailsCard
                                       ? HugeIcons.strokeRoundedArrowUp01
                                       : HugeIcons.strokeRoundedArrowDown01,
-                                  color: Colors.white54,
+                                  color: NgamSurfaceTokens.iconMuted(isDark),
                                 ),
                               ],
                             ),
@@ -862,7 +898,7 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                               width: double.infinity,
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.04),
+                                color: NgamSurfaceTokens.subCardBg(isDark),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Column(
@@ -870,8 +906,8 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                                 children: [
                                   Text(
                                     '${'dispute.customer_claim'.tr()} (${dispute.customerName})',
-                                    style: const TextStyle(
-                                      color: Colors.amberAccent,
+                                    style: TextStyle(
+                                      color: isDark ? Colors.amberAccent : const Color(0xFFB45309),
                                       fontSize: 11,
                                       fontWeight: FontWeight.w800,
                                     ),
@@ -879,8 +915,8 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                                   const SizedBox(height: 3),
                                   Text(
                                     dispute.reasonText,
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: TextStyle(
+                                      color: NgamSurfaceTokens.textPrimary(isDark),
                                       fontSize: 12.5,
                                       height: 1.35,
                                     ),
@@ -933,8 +969,8 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                                     const SizedBox(height: 3),
                                     Text(
                                       dispute.moderatorNote!,
-                                      style: const TextStyle(
-                                        color: Colors.white,
+                                      style: TextStyle(
+                                        color: NgamSurfaceTokens.textPrimary(isDark),
                                         fontSize: 12.5,
                                       ),
                                     ),
@@ -950,7 +986,7 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                                   vertical: 8,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFA855F7).withValues(alpha: 0.14),
+                                  color: const Color(0xFFA855F7).withValues(alpha: isDark ? 0.14 : 0.10),
                                   borderRadius: BorderRadius.circular(12),
                                   border: Border.all(
                                     color: const Color(0xFFA855F7).withValues(alpha: 0.35),
@@ -958,17 +994,17 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                                 ),
                                 child: Row(
                                   children: [
-                                    const HugeIcon(
+                                    HugeIcon(
                                       icon: HugeIcons.strokeRoundedCrown02,
-                                      color: Color(0xFFC084FC),
+                                      color: violetReadable,
                                       size: 16,
                                     ),
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
                                         'dispute.awaiting_verdict'.tr(),
-                                        style: const TextStyle(
-                                          color: Color(0xFFE9D5FF),
+                                        style: TextStyle(
+                                          color: isDark ? const Color(0xFFE9D5FF) : const Color(0xFF6D28D9),
                                           fontSize: 11.5,
                                           fontWeight: FontWeight.w600,
                                         ),
@@ -1041,7 +1077,7 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                                 if (!dispute.isEscalated)
                                   OutlinedButton.icon(
                                     style: OutlinedButton.styleFrom(
-                                      foregroundColor: const Color(0xFFC084FC),
+                                      foregroundColor: violetReadable,
                                       side: const BorderSide(color: Color(0xFFA855F7)),
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 12,
@@ -1054,9 +1090,9 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                                     onPressed: _isSubmittingAction
                                         ? null
                                         : () => _confirmEscalate(dispute),
-                                    icon: const HugeIcon(
+                                    icon: HugeIcon(
                                       icon: HugeIcons.strokeRoundedCrown02,
-                                      color: Color(0xFFC084FC),
+                                      color: violetReadable,
                                       size: 15,
                                     ),
                                     label: Text(
@@ -1105,9 +1141,9 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                                 : 12,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF1E1E1E).withValues(alpha: 0.92),
-                            border: const Border(
-                              top: BorderSide(color: Colors.white12),
+                            color: NgamSurfaceTokens.cardBg(isDark).withValues(alpha: 0.96),
+                            border: Border(
+                              top: BorderSide(color: NgamSurfaceTokens.divider(isDark)),
                             ),
                           ),
                           child: Row(
@@ -1116,27 +1152,27 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                                 onPressed: _isSending
                                     ? null
                                     : () => _sendChatPhoto(dispute),
-                                icon: const HugeIcon(
+                                icon: HugeIcon(
                                   icon: HugeIcons.strokeRoundedImage01,
-                                  color: Color(0xFF38BDF8),
+                                  color: skyReadable,
                                   size: 22,
                                 ),
                               ),
                               Expanded(
                                 child: TextField(
                                   controller: _msgCtrl,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: NgamSurfaceTokens.textPrimary(isDark),
                                     fontSize: 13.5,
                                   ),
                                   decoration: InputDecoration(
                                     hintText: 'dispute.message_hint'.tr(),
-                                    hintStyle: const TextStyle(
-                                      color: Colors.white38,
+                                    hintStyle: TextStyle(
+                                      color: NgamSurfaceTokens.textMuted(isDark),
                                       fontSize: 13,
                                     ),
                                     filled: true,
-                                    fillColor: Colors.white.withValues(alpha: 0.06),
+                                    fillColor: NgamSurfaceTokens.subCardBg(isDark),
                                     contentPadding: const EdgeInsets.symmetric(
                                       horizontal: 14,
                                       vertical: 10,
@@ -1178,7 +1214,7 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                 ],
               ),
               FloatingTopBar(
-                isDark: true,
+                isDark: isDark,
                 top: topPad + 10,
                 onBack: () => GlassNavButton.safeNavBack(context, fallbackRoute: '/merchant-inbox'),
                 title: 'dispute.case_prefix'.tr(args: [dispute.caseNumber]),
@@ -1210,6 +1246,8 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
   }
 
   Widget _stepDot(String label, bool active, Color activeCol) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final readableCol = NgamSurfaceTokens.readableAccent(activeCol, isDark);
     return Column(
       children: [
         Container(
@@ -1217,7 +1255,7 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
           height: 18,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: active ? activeCol : Colors.white12,
+            color: active ? activeCol : NgamSurfaceTokens.borderStrong(isDark),
           ),
           child: active
               ? const HugeIcon(icon: HugeIcons.strokeRoundedTick01, size: 11, color: Colors.white)
@@ -1229,7 +1267,7 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
           style: TextStyle(
             fontSize: 9.5,
             fontWeight: active ? FontWeight.bold : FontWeight.w500,
-            color: active ? activeCol : Colors.white38,
+            color: active ? readableCol : NgamSurfaceTokens.textMuted(isDark),
           ),
         ),
       ],
@@ -1237,30 +1275,32 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
   }
 
   Widget _stepLine(bool active, Color activeCol) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Expanded(
       child: Container(
         height: 2,
         margin: const EdgeInsets.only(bottom: 14, left: 4, right: 4),
-        color: active ? activeCol : Colors.white12,
+        color: active ? activeCol : NgamSurfaceTokens.divider(isDark),
       ),
     );
   }
 
   Widget _buildBubble(MerchantDisputeMessage m) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     if (m.senderRole == 'system') {
       return Container(
         margin: const EdgeInsets.symmetric(vertical: 8),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.05),
+          color: NgamSurfaceTokens.subCardBg(isDark),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.white10),
+          border: Border.all(color: NgamSurfaceTokens.border(isDark)),
         ),
         child: Text(
           m.message,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: Colors.white70,
+          style: TextStyle(
+            color: NgamSurfaceTokens.textSecondary(isDark),
             fontSize: 12,
             fontWeight: FontWeight.w600,
             height: 1.35,
@@ -1272,18 +1312,20 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
     final bool isMe = m.senderRole == 'business';
     final bool isMediator = m.senderRole == 'moderator';
     final timeStr = DateFormat('hh:mm a').format(m.createdAt);
+    final violetReadable = isDark ? const Color(0xFFC084FC) : const Color(0xFF7C3AED);
+    final skyReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF38BDF8), isDark);
 
     Color bubbleBg;
     Color borderCol;
     if (isMediator) {
-      bubbleBg = const Color(0xFF7C3AED).withValues(alpha: 0.22);
-      borderCol = const Color(0xFFA855F7).withValues(alpha: 0.55);
+      bubbleBg = const Color(0xFF7C3AED).withValues(alpha: isDark ? 0.22 : 0.10);
+      borderCol = const Color(0xFFA855F7).withValues(alpha: isDark ? 0.55 : 0.35);
     } else if (isMe) {
-      bubbleBg = const Color(0xFF0284C7).withValues(alpha: 0.22);
-      borderCol = const Color(0xFF38BDF8).withValues(alpha: 0.45);
+      bubbleBg = const Color(0xFF0284C7).withValues(alpha: isDark ? 0.22 : 0.11);
+      borderCol = const Color(0xFF38BDF8).withValues(alpha: isDark ? 0.45 : 0.35);
     } else {
-      bubbleBg = Colors.white.withValues(alpha: 0.07);
-      borderCol = Colors.white12;
+      bubbleBg = NgamSurfaceTokens.cardBg(isDark);
+      borderCol = NgamSurfaceTokens.border(isDark);
     }
 
     return Align(
@@ -1306,9 +1348,9 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (isMediator) ...[
-                  const HugeIcon(
+                  HugeIcon(
                     icon: HugeIcons.strokeRoundedCrown02,
-                    color: Color(0xFFC084FC),
+                    color: violetReadable,
                     size: 13,
                   ),
                   const SizedBox(width: 4),
@@ -1323,8 +1365,8 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                     fontSize: 10.5,
                     fontWeight: FontWeight.w800,
                     color: isMediator
-                        ? const Color(0xFFC084FC)
-                        : (isMe ? const Color(0xFF38BDF8) : Colors.amberAccent),
+                        ? violetReadable
+                        : (isMe ? skyReadable : (isDark ? Colors.amberAccent : const Color(0xFFB45309))),
                   ),
                 ),
               ],
@@ -1332,8 +1374,8 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
             const SizedBox(height: 4),
             Text(
               m.message,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: NgamSurfaceTokens.textPrimary(isDark),
                 fontSize: 13.5,
                 height: 1.35,
               ),
@@ -1364,7 +1406,7 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
             const SizedBox(height: 4),
             Text(
               timeStr,
-              style: const TextStyle(fontSize: 9.5, color: Colors.white54),
+              style: TextStyle(fontSize: 9.5, color: NgamSurfaceTokens.textMuted(isDark)),
             ),
           ],
         ),

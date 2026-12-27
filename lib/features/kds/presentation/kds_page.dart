@@ -9,6 +9,7 @@ import '../../../core/utils/business_industry_helper.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../orders/data/orders_service.dart';
 import '../../settings/data/business_service.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_nav_button.dart';
 
 // ============================================================
@@ -432,6 +433,9 @@ class _KdsPageState extends State<KdsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final amberReadable = NgamSurfaceTokens.readableAccent(const Color(0xFFF9C80E), isDark);
+    final emeraldReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF10B981), isDark);
     final activeSource = _useDemoData ? _demoTickets : _liveTickets;
 
     final filteredTickets = activeSource.where((t) {
@@ -444,8 +448,8 @@ class _KdsPageState extends State<KdsPage> {
     final readyTickets = filteredTickets.where((t) => t['stage'] == KdsStage.ready).toList();
 
     final Widget boardBody = _isLoading
-        ? const Center(
-            child: CircularProgressIndicator(color: Color(0xFFF9C80E)),
+        ? Center(
+            child: CircularProgressIndicator(color: amberReadable),
           )
         : LayoutBuilder(
             builder: (context, constraints) {
@@ -461,9 +465,9 @@ class _KdsPageState extends State<KdsPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(child: _buildColumn('NEW ORDERS', incomingTickets, const Color(0xFF42A5F5), KdsStage.incoming)),
-                    const VerticalDivider(width: 1, color: Colors.white12),
+                    VerticalDivider(width: 1, color: NgamSurfaceTokens.divider(isDark)),
                     Expanded(child: _buildColumn('IN PREPARATION', cookingTickets, const Color(0xFFF9C80E), KdsStage.cooking)),
-                    const VerticalDivider(width: 1, color: Colors.white12),
+                    VerticalDivider(width: 1, color: NgamSurfaceTokens.divider(isDark)),
                     Expanded(child: _buildColumn('READY FOR PICKUP', readyTickets, const Color(0xFF10B981), KdsStage.ready)),
                   ],
                 );
@@ -477,26 +481,26 @@ class _KdsPageState extends State<KdsPage> {
                         margin: const EdgeInsets.fromLTRB(12, 6, 12, 8),
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.06),
+                          color: NgamSurfaceTokens.subCardBg(isDark),
                           borderRadius: BorderRadius.circular(25),
-                          border: Border.all(color: Colors.white10),
+                          border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                         ),
                         child: TabBar(
                           dividerColor: Colors.transparent,
                           indicatorSize: TabBarIndicatorSize.tab,
                           indicator: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.15),
+                            color: isDark ? Colors.white.withValues(alpha: 0.15) : NgamSurfaceTokens.cardBg(false),
                             borderRadius: BorderRadius.circular(20),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.22),
+                                color: Colors.black.withValues(alpha: isDark ? 0.22 : 0.08),
                                 blurRadius: 8,
                                 offset: const Offset(0, 2),
                               ),
                             ],
                           ),
-                          labelColor: Colors.white,
-                          unselectedLabelColor: Colors.white.withValues(alpha: 0.55),
+                          labelColor: NgamSurfaceTokens.textPrimary(isDark),
+                          unselectedLabelColor: NgamSurfaceTokens.textMuted(isDark),
                           labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
                           unselectedLabelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                           splashBorderRadius: BorderRadius.circular(20),
@@ -542,18 +546,18 @@ class _KdsPageState extends State<KdsPage> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: NgamSurfaceTokens.subtleFill(isDark),
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                      border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const HugeIcon(icon: HugeIcons.strokeRoundedFilterHorizontal, color: Color(0xFFF9C80E), size: 15),
+                        HugeIcon(icon: HugeIcons.strokeRoundedFilterHorizontal, color: amberReadable, size: 15),
                         const SizedBox(width: 6),
                         Text(
                           'store_hub.kds_filter_prefix'.tr(args: [_filterDisplayLabel(_filterType)]),
-                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+                          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 12, fontWeight: FontWeight.w700),
                         ),
                       ],
                     ),
@@ -576,26 +580,26 @@ class _KdsPageState extends State<KdsPage> {
                     decoration: BoxDecoration(
                       color: _soundEnabled
                           ? const Color(0xFF10B981).withValues(alpha: 0.14)
-                          : Colors.white.withValues(alpha: 0.05),
+                          : NgamSurfaceTokens.subtleFill(isDark),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: _soundEnabled
                             ? const Color(0xFF10B981).withValues(alpha: 0.35)
-                            : Colors.white.withValues(alpha: 0.12),
+                            : NgamSurfaceTokens.border(isDark),
                       ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         HugeIcon(icon: _soundEnabled ? HugeIcons.strokeRoundedNotification03 : HugeIcons.strokeRoundedNotificationOff01,
-                          color: _soundEnabled ? const Color(0xFF10B981) : Colors.white54,
+                          color: _soundEnabled ? emeraldReadable : NgamSurfaceTokens.iconMuted(isDark),
                           size: 15,
                         ),
                         const SizedBox(width: 6),
                         Text(
                           _soundEnabled ? 'store_hub.kds_sound_on'.tr() : 'store_hub.kds_sound_off'.tr(),
                           style: TextStyle(
-                            color: _soundEnabled ? const Color(0xFF10B981) : Colors.white70,
+                            color: _soundEnabled ? emeraldReadable : NgamSurfaceTokens.textSecondary(isDark),
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                           ),
@@ -619,7 +623,7 @@ class _KdsPageState extends State<KdsPage> {
     }
 
     return GlassScaffold(
-      backgroundColor: const Color(0xFF09090F),
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       title: 'Live Order Board',
       subtitle: _useDemoData ? 'Mod Demo (${filteredTickets.length} Tiket)' : 'Live (${filteredTickets.length} Tiket)',
       actionItems: [
@@ -653,6 +657,8 @@ class _KdsPageState extends State<KdsPage> {
   }
 
   Widget _buildEmptyState() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final amberReadable = NgamSurfaceTokens.readableAccent(const Color(0xFFF9C80E), isDark);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(28),
@@ -662,24 +668,24 @@ class _KdsPageState extends State<KdsPage> {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: const Color(0xFFF9C80E).withValues(alpha: 0.1),
+                color: const Color(0xFFF9C80E).withValues(alpha: isDark ? 0.1 : 0.14),
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: const Color(0xFFF9C80E).withValues(alpha: 0.25),
+                  color: amberReadable.withValues(alpha: 0.28),
                   width: 2,
                 ),
               ),
-              child: const HugeIcon(
+              child: HugeIcon(
                 icon: HugeIcons.strokeRoundedTv01,
-                color: Color(0xFFF9C80E),
+                color: amberReadable,
                 size: 48,
               ),
             ),
             const SizedBox(height: 20),
-            const Text(
+            Text(
               'Tiada Pesanan Aktif',
               style: TextStyle(
-                color: Colors.white,
+                color: NgamSurfaceTokens.textPrimary(isDark),
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -689,7 +695,7 @@ class _KdsPageState extends State<KdsPage> {
               'Pesanan pelanggan baharu dari kaunter atau dalam talian akan dipaparkan serta-merta di sini.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.5),
+                color: NgamSurfaceTokens.textSecondary(isDark),
                 fontSize: 13,
                 height: 1.4,
               ),
@@ -720,8 +726,10 @@ class _KdsPageState extends State<KdsPage> {
   }
 
   Widget _buildColumn(String title, List<Map<String, dynamic>> tickets, Color headerColor, KdsStage stage) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final readableHeader = NgamSurfaceTokens.readableAccent(headerColor, isDark);
     return Container(
-      color: const Color(0xFF0D0D17),
+      color: NgamSurfaceTokens.scaffoldBg(isDark),
       padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -730,16 +738,16 @@ class _KdsPageState extends State<KdsPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
-              color: headerColor.withValues(alpha: 0.15),
+              color: headerColor.withValues(alpha: isDark ? 0.15 : 0.14),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: headerColor.withValues(alpha: 0.3)),
+              border: Border.all(color: readableHeader.withValues(alpha: 0.3)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
                   title,
-                  style: TextStyle(color: headerColor, fontWeight: FontWeight.bold, fontSize: 13, letterSpacing: 0.5),
+                  style: TextStyle(color: readableHeader, fontWeight: FontWeight.bold, fontSize: 13, letterSpacing: 0.5),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -760,7 +768,7 @@ class _KdsPageState extends State<KdsPage> {
                 ? Center(
                     child: Text(
                       'No tickets in this stage',
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.3), fontSize: 13),
+                      style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13),
                     ),
                   )
                 : ListView.builder(
@@ -774,22 +782,29 @@ class _KdsPageState extends State<KdsPage> {
   }
 
   Widget _buildTicketCard(Map<String, dynamic> ticket) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final amberReadable = NgamSurfaceTokens.readableAccent(const Color(0xFFF9C80E), isDark);
     final timerColor = _getTimerColor((ticket['minutesAgo'] as int?) ?? 0);
+    final readableTimerColor = NgamSurfaceTokens.readableAccent(timerColor, isDark);
     final items = (ticket['items'] as List<dynamic>?) ?? [];
     final stage = ticket['stage'] as KdsStage;
     final rawId = ticket['rawId']?.toString();
     final ticketId = ticket['id']?.toString() ?? '#';
+    final isTakeaway = ticket['type'] == 'Takeaway';
+    final tableColor = isTakeaway
+        ? const Color(0xFFEC4899)
+        : (isDark ? const Color(0xFF42A5F5) : const Color(0xFF0284C7));
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: timerColor.withValues(alpha: 0.4), width: 1.5),
+        border: Border.all(color: timerColor.withValues(alpha: isDark ? 0.4 : 0.45), width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: timerColor.withValues(alpha: 0.1),
-            blurRadius: 10,
+            color: isDark ? timerColor.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.045),
+            blurRadius: isDark ? 10 : 12,
             offset: const Offset(0, 4),
           ),
         ],
@@ -801,9 +816,9 @@ class _KdsPageState extends State<KdsPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E1E1E),
+              color: NgamSurfaceTokens.cardBg(isDark),
               borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
-              border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08))),
+              border: Border(bottom: BorderSide(color: NgamSurfaceTokens.divider(isDark))),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -812,21 +827,19 @@ class _KdsPageState extends State<KdsPage> {
                   children: [
                     Text(
                       ticket['id'] as String,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16),
+                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontWeight: FontWeight.w900, fontSize: 16),
                     ),
                     const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
-                        color: ticket['type'] == 'Takeaway'
-                            ? const Color(0xFFEC4899).withValues(alpha: 0.2)
-                            : const Color(0xFF42A5F5).withValues(alpha: 0.2),
+                        color: tableColor.withValues(alpha: isDark ? 0.2 : 0.12),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         ticket['table'] as String,
                         style: TextStyle(
-                          color: ticket['type'] == 'Takeaway' ? const Color(0xFFEC4899) : const Color(0xFF42A5F5),
+                          color: tableColor,
                           fontWeight: FontWeight.bold,
                           fontSize: 12,
                         ),
@@ -839,17 +852,17 @@ class _KdsPageState extends State<KdsPage> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: timerColor.withValues(alpha: 0.15),
+                    color: timerColor.withValues(alpha: isDark ? 0.15 : 0.12),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: timerColor),
+                    border: Border.all(color: readableTimerColor),
                   ),
                   child: Row(
                     children: [
-                      HugeIcon(icon: HugeIcons.strokeRoundedTimer01, color: timerColor, size: 14),
+                      HugeIcon(icon: HugeIcons.strokeRoundedTimer01, color: readableTimerColor, size: 14),
                       const SizedBox(width: 4),
                       Text(
                         '${ticket['minutesAgo']}m',
-                        style: TextStyle(color: timerColor, fontWeight: FontWeight.bold, fontSize: 12),
+                        style: TextStyle(color: readableTimerColor, fontWeight: FontWeight.bold, fontSize: 12),
                       ),
                     ],
                   ),
@@ -888,7 +901,7 @@ class _KdsPageState extends State<KdsPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         HugeIcon(icon: isDone ? HugeIcons.strokeRoundedCheckmarkSquare02 : HugeIcons.strokeRoundedSquare,
-                          color: isDone ? const Color(0xFF10B981) : Colors.white38,
+                          color: isDone ? const Color(0xFF10B981) : NgamSurfaceTokens.iconMuted(isDark),
                           size: 20,
                         ),
                         const SizedBox(width: 10),
@@ -899,7 +912,7 @@ class _KdsPageState extends State<KdsPage> {
                               Text(
                                 item['name'] as String,
                                 style: TextStyle(
-                                  color: isDone ? Colors.white38 : Colors.white,
+                                  color: isDone ? NgamSurfaceTokens.textMuted(isDark) : NgamSurfaceTokens.textPrimary(isDark),
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
                                   decoration: isDone ? TextDecoration.lineThrough : null,
@@ -910,12 +923,12 @@ class _KdsPageState extends State<KdsPage> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFF9C80E).withValues(alpha: 0.15),
+                                    color: const Color(0xFFF9C80E).withValues(alpha: isDark ? 0.15 : 0.16),
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(
-                                  '$notes',
-                                    style: const TextStyle(color: Color(0xFFF9C80E), fontSize: 11, fontWeight: FontWeight.bold),
+                                    notes,
+                                    style: TextStyle(color: amberReadable, fontSize: 11, fontWeight: FontWeight.bold),
                                   ),
                                 ),
                               ],
@@ -939,8 +952,8 @@ class _KdsPageState extends State<KdsPage> {
                       // Re-trigger TV Call Button
                       OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFFF9C80E),
-                          side: const BorderSide(color: Color(0xFFF9C80E)),
+                          foregroundColor: amberReadable,
+                          side: BorderSide(color: amberReadable),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                         ),

@@ -1,6 +1,6 @@
 {
-  "version": "1.0.306",
-  "build_number": 286,
-  "released_at": "2026-12-27T02:48:38Z",
-  "changelog": "Pengukuhan keselamatan penuh (Gelombang 2): Bearer JWT pada sesi pembayaran CHIP, aliran reset kata laluan telefon melalui Edge Function selamat (tanpa pendedahan emel), pengesahan skema URL sembang, AndroidManifest selamat (allowBackup=false, usesCleartextTraffic=false) & header keselamatan web."
+  "version": "1.0.307",
+  "build_number": 287,
+  "released_at": "2026-12-27T13:53:41Z",
+  "changelog": "Pembaikan menyeluruh Light Mode di seluruh aplikasi Ngam Business: penyeragaman token permukaan cerah Apple/Graphite Neutral (sepadan aplikasi pelanggan Ngam 1:1), kontras teks & ikon mudah dibaca di semua skrin, kad, modal, dialog, dan panel tetapan tanpa menjejaskan Dark Mode."
 }

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,6 +6,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../core/utils/file_saver/file_saver.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../../widgets/stat_card.dart';
@@ -57,24 +57,43 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
     showGlassModalBottomSheet(
       context: context,
       builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        final greenAccent = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
         return Container(
           padding: const EdgeInsets.all(24),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: Colors.transparent,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-            border: Border(top: BorderSide(color: Color(0x22FFFFFF))),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            border: Border(top: BorderSide(color: NgamSurfaceTokens.border(isDark))),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Center(
-                child: Container(width: 44, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+                child: Container(
+                  width: 44,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: NgamSurfaceTokens.handleColor(isDark),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
               ),
               const SizedBox(height: 20),
-              Text('analytics.title'.tr(), style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+              Text(
+                'analytics.title'.tr(),
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textPrimary(isDark),
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               const SizedBox(height: 6),
-              Text('${'dashboard.order_trends'.tr()} (${_getPeriodLabel()})', style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13)),
+              Text(
+                '${'dashboard.order_trends'.tr()} (${_getPeriodLabel()})',
+                style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
+              ),
               const SizedBox(height: 20),
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -86,33 +105,53 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                   ),
                   child: const HugeIcon(icon: HugeIcons.strokeRoundedInvoice02, color: Color(0xFF42A5F5), size: 22),
                 ),
-                title: Text('export.executive_report'.tr(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
-                subtitle: const Text('Ringkasan KPI hasil jualan & status pesanan harian', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                title: Text(
+                  'export.executive_report'.tr(),
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+                subtitle: Text(
+                  'Ringkasan KPI hasil jualan & status pesanan harian',
+                  style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
+                ),
                 onTap: () async {
                   Navigator.pop(ctx);
                   final data = await _overviewFuture;
                   await _exportExecutiveReport(data);
                 },
               ),
-              const Divider(color: Colors.white12),
+              Divider(color: NgamSurfaceTokens.divider(isDark)),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF44CF6C).withValues(alpha: 0.15),
+                    color: greenAccent.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const HugeIcon(icon: HugeIcons.strokeRoundedDownload01, color: Color(0xFF44CF6C), size: 22),
+                  child: HugeIcon(icon: HugeIcons.strokeRoundedDownload01, color: greenAccent, size: 22),
                 ),
-                title: Text('export.raw_csv'.tr(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
-                subtitle: const Text('Senarai terperinci pesanan, masa, kaedah bayaran & jumlah RM', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                title: Text(
+                  'export.raw_csv'.tr(),
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+                subtitle: Text(
+                  'Senarai terperinci pesanan, masa, kaedah bayaran & jumlah RM',
+                  style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
+                ),
                 onTap: () async {
                   Navigator.pop(ctx);
                   await _exportCsvData();
                 },
               ),
-              const Divider(color: Colors.white12),
+              Divider(color: NgamSurfaceTokens.divider(isDark)),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: Container(
@@ -123,8 +162,18 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                   ),
                   child: const HugeIcon(icon: HugeIcons.strokeRoundedMessage01, color: Color(0xFF10B981), size: 22),
                 ),
-                title: Text('export.wa_digest'.tr(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
-                subtitle: const Text('Hantar ringkasan KPI dan jualan terus ke WhatsApp', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                title: Text(
+                  'export.wa_digest'.tr(),
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+                subtitle: Text(
+                  'Hantar ringkasan KPI dan jualan terus ke WhatsApp',
+                  style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
+                ),
                 onTap: () async {
                   Navigator.pop(ctx);
                   final data = await _overviewFuture;
@@ -312,6 +361,7 @@ Laporan dijana secara automatik oleh Ngam Business
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return SingleChildScrollView(
       padding: const EdgeInsets.only(bottom: 120),
       child: Column(
@@ -325,13 +375,13 @@ Laporan dijana secara automatik oleh Ngam Business
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
-                      _buildPeriodChip(AnalyticsPeriod.today, 'Today'),
+                      _buildPeriodChip(AnalyticsPeriod.today, 'Today', isDark),
                       const SizedBox(width: 8),
-                      _buildPeriodChip(AnalyticsPeriod.sevenDays, '7 Days'),
+                      _buildPeriodChip(AnalyticsPeriod.sevenDays, '7 Days', isDark),
                       const SizedBox(width: 8),
-                      _buildPeriodChip(AnalyticsPeriod.thirtyDays, '30 Days'),
+                      _buildPeriodChip(AnalyticsPeriod.thirtyDays, '30 Days', isDark),
                       const SizedBox(width: 8),
-                      _buildPeriodChip(AnalyticsPeriod.thisYear, 'This Year'),
+                      _buildPeriodChip(AnalyticsPeriod.thisYear, 'This Year', isDark),
                     ],
                   ),
                 ),
@@ -339,8 +389,8 @@ Laporan dijana secara automatik oleh Ngam Business
               const SizedBox(width: 8),
               IconButton(
                 style: IconButton.styleFrom(
-                  backgroundColor: const Color(0xFF1E1E1E),
-                  side: const BorderSide(color: Colors.white12),
+                  backgroundColor: NgamSurfaceTokens.cardBg(isDark),
+                  side: BorderSide(color: NgamSurfaceTokens.border(isDark)),
                   padding: const EdgeInsets.all(10),
                 ),
                 icon: const HugeIcon(icon: HugeIcons.strokeRoundedDownload04, color: Color(0xFF42A5F5), size: 18),
@@ -476,7 +526,8 @@ Laporan dijana secara automatik oleh Ngam Business
           _buildPanel(
             title: 'analytics.revenue_trend_period'.tr(args: [_getPeriodLabel()]),
             icon: HugeIcons.strokeRoundedAnalytics01,
-            child: _buildRevenueChart(),
+            isDark: isDark,
+            child: _buildRevenueChart(isDark),
           ),
           const SizedBox(height: 24),
 
@@ -484,7 +535,8 @@ Laporan dijana secara automatik oleh Ngam Business
           _buildPanel(
             title: 'analytics.hourly_peak_heatmap'.tr(),
             icon: HugeIcons.strokeRoundedClock01,
-            child: _buildPeakHoursSection(),
+            isDark: isDark,
+            child: _buildPeakHoursSection(isDark),
           ),
           const SizedBox(height: 24),
 
@@ -492,7 +544,8 @@ Laporan dijana secara automatik oleh Ngam Business
           _buildPanel(
             title: 'analytics.order_channels_payment'.tr(),
             icon: HugeIcons.strokeRoundedGridView,
-            child: _buildChannelAndPaymentSection(),
+            isDark: isDark,
+            child: _buildChannelAndPaymentSection(isDark),
           ),
           const SizedBox(height: 24),
 
@@ -506,6 +559,7 @@ Laporan dijana secara automatik oleh Ngam Business
               return _buildPanel(
                 title: 'analytics.top_selling_items'.tr(),
                 icon: HugeIcons.strokeRoundedAward01,
+                isDark: isDark,
                 child: loading
                     ? const Center(
                         child: Padding(
@@ -519,7 +573,7 @@ Laporan dijana secara automatik oleh Ngam Business
                               padding: const EdgeInsets.all(24),
                               child: Text(
                                 'analytics.no_data_yet'.tr(),
-                                style: TextStyle(color: Colors.white.withValues(alpha: 0.4)),
+                                style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark)),
                               ),
                             ),
                           )
@@ -532,6 +586,7 @@ Laporan dijana secara automatik oleh Ngam Business
                                       e.value['product_name'] as String? ?? 'Unknown',
                                       (e.value['quantity'] as num?)?.toInt() ?? 0,
                                       products.map((p) => (p['quantity'] as num?)?.toInt() ?? 0).reduce((a, b) => a > b ? a : b),
+                                      isDark,
                                     ))
                                 .toList(),
                           ),
@@ -544,28 +599,31 @@ Laporan dijana secara automatik oleh Ngam Business
           _buildPanel(
             title: 'analytics.ai_smart_insights'.tr(),
             icon: HugeIcons.strokeRoundedIdea01,
-            child: _buildAiInsightsCard(),
+            isDark: isDark,
+            child: _buildAiInsightsCard(isDark),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildPeriodChip(AnalyticsPeriod period, String label) {
+  Widget _buildPeriodChip(AnalyticsPeriod period, String label, bool isDark) {
     final isSelected = _selectedPeriod == period;
     return GestureDetector(
       onTap: () => setState(() => _selectedPeriod = period),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF42A5F5) : const Color(0xFF1E1E1E),
+          color: isSelected ? const Color(0xFF42A5F5) : NgamSurfaceTokens.cardBg(isDark),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: isSelected ? const Color(0xFF42A5F5) : Colors.white12),
+          border: Border.all(
+            color: isSelected ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark),
+          ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? Colors.white : Colors.white60,
+            color: isSelected ? Colors.white : NgamSurfaceTokens.textSecondary(isDark),
             fontWeight: FontWeight.bold,
             fontSize: 12,
           ),
@@ -574,7 +632,8 @@ Laporan dijana secara automatik oleh Ngam Business
     );
   }
 
-  Widget _buildPeakHoursSection() {
+  Widget _buildPeakHoursSection(bool isDark) {
+    final rushAccent = NgamSurfaceTokens.readableAccent(const Color(0xFFF9C80E), isDark);
     // 8 slots: 8am, 10am, 12pm (peak), 2pm, 4pm, 6pm, 8pm (peak), 10pm
     final hoursData = [
       {'hour': '8 AM', 'orders': 14, 'isPeak': false},
@@ -595,18 +654,22 @@ Laporan dijana secara automatik oleh Ngam Business
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0xFFF9C80E).withValues(alpha: 0.12),
+            color: rushAccent.withValues(alpha: isDark ? 0.12 : 0.10),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFF9C80E).withValues(alpha: 0.3)),
+            border: Border.all(color: rushAccent.withValues(alpha: 0.3)),
           ),
-          child: const Row(
+          child: Row(
             children: [
-              HugeIcon(icon: HugeIcons.strokeRoundedFlash, color: Color(0xFFF9C80E), size: 20),
-              SizedBox(width: 8),
+              HugeIcon(icon: HugeIcons.strokeRoundedFlash, color: rushAccent, size: 20),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Daily Peak Rushes: 12:00 PM – 2:00 PM Lunch & 7:30 PM – 9:30 PM Dinner',
-                  style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
@@ -634,7 +697,7 @@ Laporan dijana secara automatik oleh Ngam Business
                         child: Text(
                           '$orders',
                           style: TextStyle(
-                            color: isPeak ? const Color(0xFFF9C80E) : Colors.white54,
+                            color: isPeak ? rushAccent : NgamSurfaceTokens.textMuted(isDark),
                             fontSize: 10,
                             fontWeight: isPeak ? FontWeight.bold : FontWeight.normal,
                           ),
@@ -661,7 +724,9 @@ Laporan dijana secara automatik oleh Ngam Business
                         child: Text(
                           d['hour'] as String,
                           style: TextStyle(
-                            color: isPeak ? Colors.white : Colors.white38,
+                            color: isPeak
+                                ? NgamSurfaceTokens.textPrimary(isDark)
+                                : NgamSurfaceTokens.textMuted(isDark),
                             fontSize: 10,
                             fontWeight: isPeak ? FontWeight.bold : FontWeight.normal,
                           ),
@@ -678,40 +743,55 @@ Laporan dijana secara automatik oleh Ngam Business
     );
   }
 
-  Widget _buildChannelAndPaymentSection() {
+  Widget _buildChannelAndPaymentSection(bool isDark) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Order Channels
-        const Text('Sales by Order Channel:', style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600)),
+        Text(
+          'Sales by Order Channel:',
+          style: TextStyle(
+            color: NgamSurfaceTokens.textSecondary(isDark),
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 10),
-        _buildProgressBarRow('Dine In Orders', '62%', const Color(0xFF42A5F5), 0.62),
+        _buildProgressBarRow('Dine In Orders', '62%', const Color(0xFF42A5F5), 0.62, isDark),
         const SizedBox(height: 8),
-        _buildProgressBarRow('Takeaway / Bungkus', '26%', const Color(0xFF44CF6C), 0.26),
+        _buildProgressBarRow('Takeaway / Bungkus', '26%', const Color(0xFF44CF6C), 0.26, isDark),
         const SizedBox(height: 8),
-        _buildProgressBarRow('Self QR Table Order', '12%', const Color(0xFFAB47BC), 0.12),
-        const Divider(height: 28, color: Colors.white12),
+        _buildProgressBarRow('Self QR Table Order', '12%', const Color(0xFFAB47BC), 0.12, isDark),
+        Divider(height: 28, color: NgamSurfaceTokens.divider(isDark)),
 
         // Payment Methods
-        const Text('Payment Methods Distribution:', style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600)),
+        Text(
+          'Payment Methods Distribution:',
+          style: TextStyle(
+            color: NgamSurfaceTokens.textSecondary(isDark),
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 10),
-        _buildProgressBarRow('DuitNow QR & E-Wallets', '54%', const Color(0xFFF9C80E), 0.54),
+        _buildProgressBarRow('DuitNow QR & E-Wallets', '54%', const Color(0xFFF9C80E), 0.54, isDark),
         const SizedBox(height: 8),
-        _buildProgressBarRow('Cash Physical Drawer', '31%', const Color(0xFF10B981), 0.31),
+        _buildProgressBarRow('Cash Physical Drawer', '31%', const Color(0xFF10B981), 0.31, isDark),
         const SizedBox(height: 8),
-        _buildProgressBarRow('Credit / Debit Cards', '15%', const Color(0xFF3B82F6), 0.15),
+        _buildProgressBarRow('Credit / Debit Cards', '15%', const Color(0xFF3B82F6), 0.15, isDark),
       ],
     );
   }
 
-  Widget _buildProgressBarRow(String label, String percent, Color color, double progress) {
+  Widget _buildProgressBarRow(String label, String percent, Color color, double progress, bool isDark) {
+    final displayColor = NgamSurfaceTokens.readableAccent(color, isDark);
     return Column(
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12)),
-            Text(percent, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.bold)),
+            Text(label, style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12)),
+            Text(percent, style: TextStyle(color: displayColor, fontSize: 12, fontWeight: FontWeight.bold)),
           ],
         ),
         const SizedBox(height: 4),
@@ -719,8 +799,8 @@ Laporan dijana secara automatik oleh Ngam Business
           borderRadius: BorderRadius.circular(4),
           child: LinearProgressIndicator(
             value: progress,
-            backgroundColor: Colors.white12,
-            valueColor: AlwaysStoppedAnimation<Color>(color),
+            backgroundColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.10, lightAlpha: 0.08),
+            valueColor: AlwaysStoppedAnimation<Color>(displayColor),
             minHeight: 6,
           ),
         ),
@@ -728,7 +808,7 @@ Laporan dijana secara automatik oleh Ngam Business
     );
   }
 
-  Widget _buildAiInsightsCard() {
+  Widget _buildAiInsightsCard(bool isDark) {
     return Column(
       children: [
         _buildInsightItem(
@@ -736,6 +816,7 @@ Laporan dijana secara automatik oleh Ngam Business
           iconColor: const Color(0xFF44CF6C),
           title: 'Upcoming Weekend Sales Projected +18%',
           description: 'Historical patterns predict higher dinner traffic this Saturday. Consider prepping 25% extra sambal & rice.',
+          isDark: isDark,
         ),
         const SizedBox(height: 12),
         _buildInsightItem(
@@ -743,6 +824,7 @@ Laporan dijana secara automatik oleh Ngam Business
           iconColor: const Color(0xFF42A5F5),
           title: 'Top Combo Driver: Teh Tarik Kaw + Roti Bakar',
           description: '42% of breakfast customers purchase both. Suggest bundling as an RM 7.50 Value Set to lift basket size.',
+          isDark: isDark,
         ),
         const SizedBox(height: 12),
         _buildInsightItem(
@@ -750,6 +832,7 @@ Laporan dijana secara automatik oleh Ngam Business
           iconColor: const Color(0xFFAB47BC),
           title: 'High Customer Repeat Rate (68%)',
           description: 'Over 68% of customers visited more than once this month. Setting up a VIP loyalty promo could further increase visit frequency.',
+          isDark: isDark,
         ),
       ],
     );
@@ -760,13 +843,15 @@ Laporan dijana secara automatik oleh Ngam Business
     required Color iconColor,
     required String title,
     required String description,
+    required bool isDark,
   }) {
+    final displayColor = NgamSurfaceTokens.readableAccent(iconColor, isDark);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF0C0C0C),
+        color: NgamSurfaceTokens.subCardBg(isDark),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -774,19 +859,33 @@ Laporan dijana secara automatik oleh Ngam Business
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: iconColor.withValues(alpha: 0.15),
+              color: displayColor.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
-            child: HugeIcon(icon: icon, color: iconColor, size: 18),
+            child: HugeIcon(icon: icon, color: displayColor, size: 18),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
+                ),
                 const SizedBox(height: 3),
-                Text(description, style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 12, height: 1.35)),
+                Text(
+                  description,
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textSecondary(isDark),
+                    fontSize: 12,
+                    height: 1.35,
+                  ),
+                ),
               ],
             ),
           ),
@@ -800,6 +899,7 @@ Laporan dijana secara automatik oleh Ngam Business
     String name,
     int qty,
     int maxQty,
+    bool isDark,
   ) {
     final progress = maxQty > 0 ? qty / maxQty : 0.0;
     final colors = [
@@ -809,7 +909,7 @@ Laporan dijana secara automatik oleh Ngam Business
       const Color(0xFFF9C80E),
       const Color(0xFFFF6B6B),
     ];
-    final color = colors[(rank - 1) % colors.length];
+    final color = NgamSurfaceTokens.readableAccent(colors[(rank - 1) % colors.length], isDark);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -839,8 +939,8 @@ Laporan dijana secara automatik oleh Ngam Business
               Expanded(
                 child: Text(
                   name,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
@@ -849,7 +949,7 @@ Laporan dijana secara automatik oleh Ngam Business
               Text(
                 '$qty sold',
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.55),
+                  color: NgamSurfaceTokens.textMuted(isDark),
                   fontSize: 13,
                 ),
               ),
@@ -860,7 +960,7 @@ Laporan dijana secara automatik oleh Ngam Business
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
               value: progress,
-              backgroundColor: Colors.white.withValues(alpha: 0.07),
+              backgroundColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.08, lightAlpha: 0.07),
               valueColor: AlwaysStoppedAnimation<Color>(color),
               minHeight: 6,
             ),
@@ -870,7 +970,7 @@ Laporan dijana secara automatik oleh Ngam Business
     );
   }
 
-  Widget _buildRevenueChart() {
+  Widget _buildRevenueChart(bool isDark) {
     return FutureBuilder<List<Map<String, dynamic>>>(
       future: _service.fetchWeeklyRevenue(),
       builder: (context, snapshot) {
@@ -899,13 +999,12 @@ Laporan dijana secara automatik oleh Ngam Business
         final mockData = hasLive ? dailyTotals : [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
         final rawMax = mockData.reduce((a, b) => a > b ? a : b);
         final maxVal = rawMax > 0 ? rawMax : 100.0;
-        return _buildRevenueChartBars(mockData, days, maxVal);
+        return _buildRevenueChartBars(mockData, days, maxVal, isDark);
       },
     );
   }
 
-  Widget _buildRevenueChartBars(List<double> mockData, List<String> days, double maxVal) {
-
+  Widget _buildRevenueChartBars(List<double> mockData, List<String> days, double maxVal, bool isDark) {
     return SizedBox(
       height: 160,
       child: Row(
@@ -944,7 +1043,9 @@ Laporan dijana secara automatik oleh Ngam Business
                   Text(
                     days[i],
                     style: TextStyle(
-                      color: isToday ? Colors.white : Colors.white.withValues(alpha: 0.4),
+                      color: isToday
+                          ? NgamSurfaceTokens.textPrimary(isDark)
+                          : NgamSurfaceTokens.textMuted(isDark),
                       fontSize: 11,
                       fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
                     ),
@@ -962,65 +1063,46 @@ Laporan dijana secara automatik oleh Ngam Business
     required String title,
     required dynamic icon,
     required Widget child,
+    required bool isDark,
   }) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          padding: const EdgeInsets.all(22),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.07),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.15),
-              width: 1.2,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.2),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      padding: const EdgeInsets.all(22),
+      decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: HugeIcon(
-                      icon: icon,
-                      color: const Color(0xFF42A5F5),
-                      size: 18,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: -0.2,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: HugeIcon(
+                  icon: icon,
+                  color: const Color(0xFF42A5F5),
+                  size: 18,
+                ),
               ),
-              const SizedBox(height: 20),
-              child,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: -0.2,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
           ),
-        ),
+          const SizedBox(height: 20),
+          child,
+        ],
       ),
     );
   }

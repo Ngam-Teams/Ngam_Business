@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../core/utils/business_industry_helper.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../appointments/presentation/appointments_page.dart';
@@ -404,18 +405,19 @@ class _StoreHubPageState extends State<StoreHubPage> {
               }
             }
 
+            final isDark = Theme.of(ctx).brightness == Brightness.dark;
             final bottomInset = MediaQuery.paddingOf(ctx).bottom;
             return Container(
               constraints: BoxConstraints(
                 maxHeight: MediaQuery.sizeOf(ctx).height * 0.86,
               ),
               decoration: BoxDecoration(
-                color: const Color(0xFF10121E),
+                color: NgamSurfaceTokens.cardBg(isDark),
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.55),
+                    color: Colors.black.withValues(alpha: isDark ? 0.55 : 0.14),
                     blurRadius: 32,
                     offset: const Offset(0, -8),
                   ),
@@ -435,7 +437,7 @@ class _StoreHubPageState extends State<StoreHubPage> {
                           width: 42,
                           height: 4,
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.22),
+                            color: NgamSurfaceTokens.handleColor(isDark),
                             borderRadius: BorderRadius.circular(99),
                           ),
                         ),
@@ -470,8 +472,8 @@ class _StoreHubPageState extends State<StoreHubPage> {
                                   'store_hub.sheet_title'.tr(),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: NgamSurfaceTokens.textPrimary(isDark),
                                     fontSize: 16,
                                     fontWeight: FontWeight.w800,
                                   ),
@@ -482,7 +484,7 @@ class _StoreHubPageState extends State<StoreHubPage> {
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.55),
+                                    color: NgamSurfaceTokens.textSecondary(isDark),
                                     fontSize: 12,
                                   ),
                                 ),
@@ -501,8 +503,9 @@ class _StoreHubPageState extends State<StoreHubPage> {
                           else
                             IconButton(
                               onPressed: () => Navigator.pop(ctx),
-                              icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01,
-                                color: Colors.white.withValues(alpha: 0.65),
+                              icon: HugeIcon(
+                                icon: HugeIcons.strokeRoundedCancel01,
+                                color: NgamSurfaceTokens.iconMuted(isDark),
                               ),
                               visualDensity: VisualDensity.compact,
                             ),
@@ -514,7 +517,7 @@ class _StoreHubPageState extends State<StoreHubPage> {
                       Text(
                         'store_hub.active_modes_section'.tr(),
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.45),
+                          color: NgamSurfaceTokens.textMuted(isDark),
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.8,
@@ -524,6 +527,7 @@ class _StoreHubPageState extends State<StoreHubPage> {
 
                       // POS Card (TERAS for F&B/Retail; toggleable for Booking-core businesses)
                       _buildModeToggleCard(
+                        isDark: isDark,
                         icon: HugeIcons.strokeRoundedShoppingBag01,
                         accent: const Color(0xFF42A5F5),
                         title: 'store_hub.pos_always_on_title'.tr(),
@@ -540,6 +544,7 @@ class _StoreHubPageState extends State<StoreHubPage> {
 
                       // Walk-In Queue Toggle
                       _buildModeToggleCard(
+                        isDark: isDark,
                         icon: HugeIcons.strokeRoundedTicket01,
                         accent: const Color(0xFFF59E0B),
                         title: 'store_hub.walkin_mode_title'.tr(),
@@ -551,6 +556,7 @@ class _StoreHubPageState extends State<StoreHubPage> {
 
                       // Bookings Card (TERAS for Sports/Stay/Salon/Clinic/Workshop/Services; toggleable for F&B/Retail)
                       _buildModeToggleCard(
+                        isDark: isDark,
                         icon: HugeIcons.strokeRoundedCalendar03,
                         accent: const Color(0xFF10B981),
                         title: 'store_hub.booking_mode_title'.tr(),
@@ -567,6 +573,7 @@ class _StoreHubPageState extends State<StoreHubPage> {
 
                       // Live Prep / KDS Toggle
                       _buildModeToggleCard(
+                        isDark: isDark,
                         icon: HugeIcons.strokeRoundedTask01,
                         accent: const Color(0xFFA855F7),
                         title: 'store_hub.order_mode_title'.tr(),
@@ -581,7 +588,7 @@ class _StoreHubPageState extends State<StoreHubPage> {
                       Text(
                         'store_hub.quick_tools_section'.tr(),
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.45),
+                          color: NgamSurfaceTokens.textMuted(isDark),
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.8,
@@ -638,6 +645,7 @@ class _StoreHubPageState extends State<StoreHubPage> {
                             spacing: spacing,
                             runSpacing: spacing,
                             children: tools.map((t) {
+                              final toolColor = NgamSurfaceTokens.readableAccent(t.color, isDark);
                               return SizedBox(
                                 width: itemW,
                                 child: Material(
@@ -654,10 +662,10 @@ class _StoreHubPageState extends State<StoreHubPage> {
                                         vertical: 12,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: Colors.white.withValues(alpha: 0.045),
+                                        color: NgamSurfaceTokens.subCardBg(isDark),
                                         borderRadius: BorderRadius.circular(16),
                                         border: Border.all(
-                                          color: Colors.white.withValues(alpha: 0.09),
+                                          color: NgamSurfaceTokens.border(isDark),
                                         ),
                                       ),
                                       child: Row(
@@ -666,13 +674,13 @@ class _StoreHubPageState extends State<StoreHubPage> {
                                             width: 34,
                                             height: 34,
                                             decoration: BoxDecoration(
-                                              color: t.color.withValues(alpha: 0.16),
+                                              color: toolColor.withValues(alpha: isDark ? 0.16 : 0.12),
                                               borderRadius: BorderRadius.circular(10),
                                             ),
                                             alignment: Alignment.center,
                                             child: HugeIcon(
                                               icon: t.icon,
-                                              color: t.color,
+                                              color: toolColor,
                                               size: 17,
                                             ),
                                           ),
@@ -682,8 +690,8 @@ class _StoreHubPageState extends State<StoreHubPage> {
                                               t.label,
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                color: Colors.white,
+                                              style: TextStyle(
+                                                color: NgamSurfaceTokens.textPrimary(isDark),
                                                 fontSize: 12.5,
                                                 fontWeight: FontWeight.w700,
                                               ),
@@ -711,6 +719,7 @@ class _StoreHubPageState extends State<StoreHubPage> {
   }
 
   Widget _buildModeToggleCard({
+    required bool isDark,
     required dynamic icon,
     required Color accent,
     required String title,
@@ -719,17 +728,18 @@ class _StoreHubPageState extends State<StoreHubPage> {
     String? lockedBadge,
     ValueChanged<bool>? onChanged,
   }) {
+    final effAccent = NgamSurfaceTokens.readableAccent(accent, isDark);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: value
-            ? accent.withValues(alpha: 0.09)
-            : Colors.white.withValues(alpha: 0.035),
+            ? effAccent.withValues(alpha: isDark ? 0.09 : 0.07)
+            : NgamSurfaceTokens.subCardBg(isDark),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: value
-              ? accent.withValues(alpha: 0.35)
-              : Colors.white.withValues(alpha: 0.08),
+              ? effAccent.withValues(alpha: isDark ? 0.35 : 0.28)
+              : NgamSurfaceTokens.border(isDark),
         ),
       ),
       child: Row(
@@ -738,13 +748,13 @@ class _StoreHubPageState extends State<StoreHubPage> {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: accent.withValues(alpha: value ? 0.22 : 0.1),
+              color: effAccent.withValues(alpha: value ? (isDark ? 0.22 : 0.14) : 0.09),
               borderRadius: BorderRadius.circular(12),
             ),
             alignment: Alignment.center,
             child: HugeIcon(
               icon: icon,
-              color: value ? accent : Colors.white54,
+              color: value ? effAccent : NgamSurfaceTokens.iconMuted(isDark),
               size: 19,
             ),
           ),
@@ -757,8 +767,8 @@ class _StoreHubPageState extends State<StoreHubPage> {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -769,7 +779,7 @@ class _StoreHubPageState extends State<StoreHubPage> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.52),
+                    color: NgamSurfaceTokens.textSecondary(isDark),
                     fontSize: 11.5,
                   ),
                 ),
@@ -781,14 +791,14 @@ class _StoreHubPageState extends State<StoreHubPage> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
               decoration: BoxDecoration(
-                color: accent.withValues(alpha: 0.18),
+                color: effAccent.withValues(alpha: isDark ? 0.18 : 0.12),
                 borderRadius: BorderRadius.circular(99),
-                border: Border.all(color: accent.withValues(alpha: 0.4)),
+                border: Border.all(color: effAccent.withValues(alpha: 0.35)),
               ),
               child: Text(
                 lockedBadge,
                 style: TextStyle(
-                  color: accent,
+                  color: effAccent,
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.5,
@@ -862,11 +872,13 @@ class _StoreHubPageState extends State<StoreHubPage> {
   }
 
   Widget _buildModeSwitcherBar(List<_StoreMode> modes) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final activeColor = isDark ? const Color(0xFF42A5F5) : const Color(0xFF2196F3);
     return Container(
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(
-            color: Colors.white.withValues(alpha: 0.10),
+            color: NgamSurfaceTokens.divider(isDark),
             width: 1.0,
           ),
         ),
@@ -896,7 +908,7 @@ class _StoreHubPageState extends State<StoreHubPage> {
                           border: Border(
                             bottom: BorderSide(
                               color: isSelected
-                                  ? const Color(0xFF42A5F5)
+                                  ? activeColor
                                   : Colors.transparent,
                               width: 2.5,
                             ),
@@ -909,8 +921,8 @@ class _StoreHubPageState extends State<StoreHubPage> {
                               _modeLabel(mode),
                               style: TextStyle(
                                 color: isSelected
-                                    ? const Color(0xFF42A5F5)
-                                    : Colors.white.withValues(alpha: 0.65),
+                                    ? activeColor
+                                    : NgamSurfaceTokens.textSecondary(isDark),
                                 fontSize: 13.5,
                                 fontWeight: isSelected
                                     ? FontWeight.w700
@@ -923,8 +935,8 @@ class _StoreHubPageState extends State<StoreHubPage> {
                                 badge > 99 ? '99+' : '$badge',
                                 style: TextStyle(
                                   color: isSelected
-                                      ? const Color(0xFF42A5F5).withValues(alpha: 0.85)
-                                      : Colors.white.withValues(alpha: 0.42),
+                                      ? activeColor.withValues(alpha: 0.85)
+                                      : NgamSurfaceTokens.textMuted(isDark),
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -952,7 +964,7 @@ class _StoreHubPageState extends State<StoreHubPage> {
                   padding: const EdgeInsets.all(6),
                   child: HugeIcon(
                     icon: HugeIcons.strokeRoundedSlidersHorizontal,
-                    color: Colors.white.withValues(alpha: 0.72),
+                    color: NgamSurfaceTokens.iconMuted(isDark),
                     size: 16,
                   ),
                 ),

@@ -1,11 +1,11 @@
 import 'dart:async';
-import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_ringtone_player/flutter_ringtone_player.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../router/app_router.dart';
+import '../theme/ngam_surface_tokens.dart';
 import '../utils/ngam_ref.dart';
 import 'sound_service.dart';
 import 'notification_bridge.dart';
@@ -266,8 +266,15 @@ class OrderAlertService {
     showDialog(
       context: navContext,
       barrierDismissible: false, // Force interaction so order isn't ignored
-      barrierColor: Colors.black.withValues(alpha: 0.72),
+      barrierColor: Colors.black.withValues(alpha: 0.58),
       builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        final primaryText = NgamSurfaceTokens.textPrimary(isDark);
+        final secondaryText = NgamSurfaceTokens.textSecondary(isDark);
+        final mutedText = NgamSurfaceTokens.textMuted(isDark);
+        final readableAccent = NgamSurfaceTokens.readableAccent(accentColor, isDark);
+        final truckAccent = NgamSurfaceTokens.readableAccent(const Color(0xFF38BDF8), isDark);
+
         return PopScope(
           canPop: true,
           onPopInvokedWithResult: (didPop, result) {
@@ -290,15 +297,19 @@ class OrderAlertService {
                       width: double.infinity,
                       padding: const EdgeInsets.fromLTRB(22, 24, 22, 18),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1E1E1E).withValues(alpha: 0.94),
+                        color: isDark
+                            ? const Color(0xFF1E1E1E).withValues(alpha: 0.96)
+                            : Colors.white,
                         borderRadius: BorderRadius.circular(28),
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.12),
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.12)
+                              : Colors.black.withValues(alpha: 0.08),
                           width: 1.0,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.55),
+                            color: Colors.black.withValues(alpha: isDark ? 0.55 : 0.16),
                             blurRadius: 36,
                             offset: const Offset(0, 14),
                           ),
@@ -314,14 +325,14 @@ class OrderAlertService {
                               height: 66,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: accentColor.withValues(alpha: 0.14),
+                                color: readableAccent.withValues(alpha: 0.14),
                                 border: Border.all(
-                                  color: accentColor.withValues(alpha: 0.45),
+                                  color: readableAccent.withValues(alpha: 0.45),
                                   width: 1.5,
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: accentColor.withValues(alpha: 0.22),
+                                    color: readableAccent.withValues(alpha: isDark ? 0.22 : 0.14),
                                     blurRadius: 20,
                                     spreadRadius: 1,
                                   ),
@@ -330,7 +341,7 @@ class OrderAlertService {
                               child: Center(
                                 child: HugeIcon(
                                   icon: headerIcon,
-                                  color: accentColor,
+                                  color: readableAccent,
                                   size: 28,
                                 ),
                               ),
@@ -341,10 +352,10 @@ class OrderAlertService {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                               decoration: BoxDecoration(
-                                color: accentColor.withValues(alpha: 0.12),
+                                color: readableAccent.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(100),
                                 border: Border.all(
-                                  color: accentColor.withValues(alpha: 0.3),
+                                  color: readableAccent.withValues(alpha: 0.3),
                                   width: 0.8,
                                 ),
                               ),
@@ -355,7 +366,7 @@ class OrderAlertService {
                                     width: 6,
                                     height: 6,
                                     decoration: BoxDecoration(
-                                      color: accentColor,
+                                      color: readableAccent,
                                       shape: BoxShape.circle,
                                     ),
                                   ),
@@ -363,7 +374,7 @@ class OrderAlertService {
                                   Text(
                                     badgeText,
                                     style: TextStyle(
-                                      color: accentColor,
+                                      color: readableAccent,
                                       fontSize: 11,
                                       fontWeight: FontWeight.w800,
                                       letterSpacing: 0.5,
@@ -377,8 +388,8 @@ class OrderAlertService {
                             // Total Amount
                             Text(
                               'RM ${total.toStringAsFixed(2)}',
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: primaryText,
                                 fontSize: 34,
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: -0.6,
@@ -390,7 +401,7 @@ class OrderAlertService {
                             Text(
                               customerName,
                               style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.78),
+                                color: secondaryText,
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -407,10 +418,12 @@ class OrderAlertService {
                                 width: double.infinity,
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.04),
+                                  color: isDark
+                                      ? Colors.white.withValues(alpha: 0.04)
+                                      : NgamSurfaceTokens.subCardBg(false),
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.08),
+                                    color: NgamSurfaceTokens.border(isDark),
                                   ),
                                 ),
                                 child: Column(
@@ -419,17 +432,17 @@ class OrderAlertService {
                                     if (parsedCourier != null && parsedCourier.isNotEmpty)
                                       Row(
                                         children: [
-                                          const HugeIcon(
+                                          HugeIcon(
                                             icon: HugeIcons.strokeRoundedDeliveryTruck01,
-                                            color: Color(0xFF38BDF8),
+                                            color: truckAccent,
                                             size: 15,
                                           ),
                                           const SizedBox(width: 7),
                                           Expanded(
                                             child: Text(
                                               parsedCourier,
-                                              style: const TextStyle(
-                                                color: Colors.white,
+                                              style: TextStyle(
+                                                color: primaryText,
                                                 fontSize: 12.5,
                                                 fontWeight: FontWeight.w700,
                                               ),
@@ -446,8 +459,9 @@ class OrderAlertService {
                                         children: [
                                           Padding(
                                             padding: const EdgeInsets.only(top: 1),
-                                            child: HugeIcon(icon: HugeIcons.strokeRoundedLocation01,
-                                              color: Colors.white.withValues(alpha: 0.5),
+                                            child: HugeIcon(
+                                              icon: HugeIcons.strokeRoundedLocation01,
+                                              color: secondaryText,
                                               size: 14,
                                             ),
                                           ),
@@ -456,7 +470,7 @@ class OrderAlertService {
                                             child: Text(
                                               parsedAddress,
                                               style: TextStyle(
-                                                color: Colors.white.withValues(alpha: 0.65),
+                                                color: secondaryText,
                                                 fontSize: 12,
                                                 height: 1.3,
                                               ),
@@ -473,7 +487,7 @@ class OrderAlertService {
                                       Text(
                                         'Nota: $cleanNote',
                                         style: TextStyle(
-                                          color: Colors.white.withValues(alpha: 0.7),
+                                          color: secondaryText,
                                           fontSize: 12,
                                         ),
                                         maxLines: 2,
@@ -567,25 +581,27 @@ class OrderAlertService {
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(vertical: 13),
                                         decoration: BoxDecoration(
-                                          color: Colors.white.withValues(alpha: 0.08),
+                                          color: isDark
+                                              ? Colors.white.withValues(alpha: 0.08)
+                                              : NgamSurfaceTokens.subCardBg(false),
                                           borderRadius: BorderRadius.circular(14),
                                           border: Border.all(
-                                            color: Colors.white.withValues(alpha: 0.14),
+                                            color: NgamSurfaceTokens.borderStrong(isDark),
                                           ),
                                         ),
-                                        child: const Row(
+                                        child: Row(
                                           mainAxisAlignment: MainAxisAlignment.center,
                                           children: [
                                             HugeIcon(
                                               icon: HugeIcons.strokeRoundedInvoice01,
-                                              color: Colors.white,
+                                              color: primaryText,
                                               size: 18,
                                             ),
-                                            SizedBox(width: 6),
+                                            const SizedBox(width: 6),
                                             Text(
                                               'Buka Order',
                                               style: TextStyle(
-                                                color: Colors.white,
+                                                color: primaryText,
                                                 fontWeight: FontWeight.w700,
                                                 fontSize: 14,
                                               ),
@@ -614,7 +630,7 @@ class OrderAlertService {
                               child: Text(
                                 'Senyapkan / Tutup',
                                 style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.45),
+                                  color: mutedText,
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
                                 ),

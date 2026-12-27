@@ -11,6 +11,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:latlong2/latlong.dart' hide Path;
+import '../core/theme/ngam_surface_tokens.dart';
 import 'glass_nav_button.dart';
 import 'glass_toast.dart';
 import 'ngam_maps_dialog.dart';
@@ -38,6 +39,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
   LatLng? _userGpsLocation;
   bool _isLocating = false;
   MapLayerType _currentLayer = MapLayerType.darkMatter;
+  bool _layerInitialized = false;
   late AnimationController _pulseController;
 
   // Search Autocomplete State
@@ -74,6 +76,16 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
         _fetchInitialGps();
       }
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_layerInitialized) {
+      _layerInitialized = true;
+      final isDark = Theme.of(context).brightness == Brightness.dark;
+      _currentLayer = isDark ? MapLayerType.darkMatter : MapLayerType.voyager;
+    }
   }
 
   @override
@@ -809,157 +821,180 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
               top: topPadding + 12,
               left: 16,
               right: 16,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
+              child: Builder(
+                builder: (context) {
+                  final isDark = Theme.of(context).brightness == Brightness.dark;
+                  final primaryText = NgamSurfaceTokens.textPrimary(isDark);
+                  final secondaryText = NgamSurfaceTokens.textSecondary(isDark);
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      // Back Button (Circular White Button)
-                      _buildCircularWhiteBtn(
-                        icon: HugeIcons.strokeRoundedArrowLeft01,
-                        onTap: () {
-                          if (Navigator.of(context).canPop()) {
-                            Navigator.of(context).pop();
-                          } else {
-                            GlassNavButton.safeNavBack(
-                              context,
-                              fallbackRoute: '/business-profile',
-                            );
-                          }
-                        },
-                        tooltip: 'map_picker.back'.tr(),
-                      ),
-                      const SizedBox(width: 10),
+                      Row(
+                        children: [
+                          // Back Button (Circular Glass Button)
+                          _buildCircularWhiteBtn(
+                            isDark: isDark,
+                            icon: HugeIcons.strokeRoundedArrowLeft01,
+                            iconColor: primaryText,
+                            onTap: () {
+                              if (Navigator.of(context).canPop()) {
+                                Navigator.of(context).pop();
+                              } else {
+                                GlassNavButton.safeNavBack(
+                                  context,
+                                  fallbackRoute: '/business-profile',
+                                );
+                              }
+                            },
+                            tooltip: 'map_picker.back'.tr(),
+                          ),
+                          const SizedBox(width: 10),
 
-                      // Search Bar Capsule (Ngam Maps Glassmorphism 44px)
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(26),
-                          child: BackdropFilter(
-                            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                            child: Container(
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF0C0C0C).withValues(alpha: 0.72),
-                                borderRadius: BorderRadius.circular(26),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.14),
-                                  width: 1.0,
+                          // Search Bar Capsule (Ngam Maps Glassmorphism 44px)
+                          Expanded(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(26),
+                              child: BackdropFilter(
+                                filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                                child: Container(
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    color: isDark
+                                        ? const Color(0xFF0C0C0C).withValues(alpha: 0.72)
+                                        : Colors.white.withValues(alpha: 0.92),
+                                    borderRadius: BorderRadius.circular(26),
+                                    border: Border.all(
+                                      color: isDark
+                                          ? Colors.white.withValues(alpha: 0.14)
+                                          : Colors.black.withValues(alpha: 0.08),
+                                      width: 1.0,
+                                    ),
+                                    boxShadow: isDark
+                                        ? null
+                                        : [
+                                            BoxShadow(
+                                              color: Colors.black.withValues(alpha: 0.08),
+                                              blurRadius: 12,
+                                              offset: const Offset(0, 4),
+                                            ),
+                                          ],
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const SizedBox(width: 14),
+                                      const HugeIcon(
+                                        icon: HugeIcons.strokeRoundedSearch01,
+                                        color: Color(0xFF42A5F5),
+                                        size: 18,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: TextField(
+                                          controller: _searchController,
+                                          focusNode: _searchFocusNode,
+                                          onChanged: _onSearchChanged,
+                                          style: TextStyle(color: primaryText, fontSize: 13.5, fontWeight: FontWeight.w500),
+                                          decoration: InputDecoration(
+                                            hintText: 'map_picker.search_hint'.tr(),
+                                            hintStyle: TextStyle(color: secondaryText, fontSize: 13.5),
+                                            filled: false,
+                                            fillColor: Colors.transparent,
+                                            isDense: true,
+                                            contentPadding: EdgeInsets.zero,
+                                            border: InputBorder.none,
+                                            enabledBorder: InputBorder.none,
+                                            focusedBorder: InputBorder.none,
+                                            errorBorder: InputBorder.none,
+                                            disabledBorder: InputBorder.none,
+                                            focusedErrorBorder: InputBorder.none,
+                                          ),
+                                        ),
+                                      ),
+                                      if (_isSearching)
+                                        const Padding(
+                                          padding: EdgeInsets.symmetric(horizontal: 10),
+                                          child: SizedBox(
+                                            width: 14,
+                                            height: 14,
+                                            child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF42A5F5)),
+                                          ),
+                                        )
+                                      else if (_searchController.text.isNotEmpty)
+                                        IconButton(
+                                          icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: secondaryText, size: 18),
+                                          onPressed: () {
+                                            _searchController.clear();
+                                            setState(() {
+                                              _searchResults = [];
+                                            });
+                                          },
+                                          padding: EdgeInsets.zero,
+                                          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                                        ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                              child: Row(
-                                children: [
-                                  const SizedBox(width: 14),
-                                  const HugeIcon(
-                                    icon: HugeIcons.strokeRoundedSearch01,
-                                    color: Color(0xFF42A5F5),
-                                    size: 18,
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: TextField(
-                                      controller: _searchController,
-                                      focusNode: _searchFocusNode,
-                                      onChanged: _onSearchChanged,
-                                      style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w500),
-                                      decoration: InputDecoration(
-                                        hintText: 'map_picker.search_hint'.tr(),
-                                        hintStyle: const TextStyle(color: Colors.white54, fontSize: 13.5),
-                                        filled: false,
-                                        fillColor: Colors.transparent,
-                                        isDense: true,
-                                        contentPadding: EdgeInsets.zero,
-                                        border: InputBorder.none,
-                                        enabledBorder: InputBorder.none,
-                                        focusedBorder: InputBorder.none,
-                                        errorBorder: InputBorder.none,
-                                        disabledBorder: InputBorder.none,
-                                        focusedErrorBorder: InputBorder.none,
-                                      ),
-                                    ),
-                                  ),
-                                  if (_isSearching)
-                                    const Padding(
-                                      padding: EdgeInsets.symmetric(horizontal: 10),
-                                      child: SizedBox(
-                                        width: 14,
-                                        height: 14,
-                                        child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF42A5F5)),
-                                      ),
-                                    )
-                                  else if (_searchController.text.isNotEmpty)
-                                    IconButton(
-                                      icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white60, size: 18),
-                                      onPressed: () {
-                                        _searchController.clear();
-                                        setState(() {
-                                          _searchResults = [];
-                                        });
-                                      },
-                                      padding: EdgeInsets.zero,
-                                      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                                    ),
-                                ],
-                              ),
                             ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  // Search Results Dropdown List
-                  if (_searchResults.isNotEmpty)
-                    Container(
-                      margin: const EdgeInsets.only(top: 10),
-                      constraints: const BoxConstraints(maxHeight: 220),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(18),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.18),
-                            blurRadius: 18,
-                            offset: const Offset(0, 6),
                           ),
                         ],
                       ),
-                      child: ListView.separated(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        shrinkWrap: true,
-                        itemCount: _searchResults.length,
-                        separatorBuilder: (_, __) => Divider(color: Colors.grey.shade100, height: 1),
-                        itemBuilder: (context, index) {
-                          final item = _searchResults[index];
-                          return ListTile(
-                            dense: true,
-                            visualDensity: VisualDensity.compact,
-                            leading: Container(
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF00B14F).withValues(alpha: 0.1),
-                                shape: BoxShape.circle,
+
+                      // Search Results Dropdown List
+                      if (_searchResults.isNotEmpty)
+                        Container(
+                          margin: const EdgeInsets.only(top: 10),
+                          constraints: const BoxConstraints(maxHeight: 220),
+                          decoration: BoxDecoration(
+                            color: NgamSurfaceTokens.cardBg(isDark),
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.18),
+                                blurRadius: 18,
+                                offset: const Offset(0, 6),
                               ),
-                              child: const HugeIcon(icon: HugeIcons.strokeRoundedLocation01, color: Color(0xFF00B14F), size: 16),
-                            ),
-                            title: Text(
-                              item['title'] as String,
-                              style: const TextStyle(color: Color(0xFF1C1C1E), fontSize: 13, fontWeight: FontWeight.w600),
-                            ),
-                            subtitle: (item['subtitle'] as String).isNotEmpty
-                                ? Text(
-                                    item['subtitle'] as String,
-                                    style: TextStyle(color: Colors.grey.shade500, fontSize: 11),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  )
-                                : null,
-                            onTap: () => _selectSearchResult(item),
-                          );
-                        },
-                      ),
-                    ),
-                ],
+                            ],
+                          ),
+                          child: ListView.separated(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            shrinkWrap: true,
+                            itemCount: _searchResults.length,
+                            separatorBuilder: (_, __) => Divider(color: NgamSurfaceTokens.divider(isDark), height: 1),
+                            itemBuilder: (context, index) {
+                              final item = _searchResults[index];
+                              return ListTile(
+                                dense: true,
+                                visualDensity: VisualDensity.compact,
+                                leading: Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF00B14F).withValues(alpha: 0.1),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const HugeIcon(icon: HugeIcons.strokeRoundedLocation01, color: Color(0xFF00B14F), size: 16),
+                                ),
+                                title: Text(
+                                  item['title'] as String,
+                                  style: TextStyle(color: primaryText, fontSize: 13, fontWeight: FontWeight.w600),
+                                ),
+                                subtitle: (item['subtitle'] as String).isNotEmpty
+                                    ? Text(
+                                        item['subtitle'] as String,
+                                        style: TextStyle(color: secondaryText, fontSize: 11),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      )
+                                    : null,
+                                onTap: () => _selectSearchResult(item),
+                              );
+                            },
+                          ),
+                        ),
+                    ],
+                  );
+                },
               ),
             ),
 
@@ -968,23 +1003,29 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
               bottom: 202 + MediaQuery.of(context).padding.bottom,
               left: 16,
               right: 16,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  // NgamMaps Attribution Badge (Bottom Left)
-                  const NgamMapsAttributionBadge(isDark: true),
+              child: Builder(
+                builder: (context) {
+                  final isDark = Theme.of(context).brightness == Brightness.dark;
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      // NgamMaps Attribution Badge (Bottom Left)
+                      NgamMapsAttributionBadge(isDark: isDark),
 
-                  // GPS / Crosshair Button (Bottom Right)
-                  _buildCircularWhiteBtn(
-                    size: 44,
-                    icon: HugeIcons.strokeRoundedGps01,
-                    iconColor: Colors.white,
-                    isLoading: _isLocating,
-                    onTap: () => _locateMe(isAuto: false),
-                    tooltip: 'map_picker.my_location'.tr(),
-                  ),
-                ],
+                      // GPS / Crosshair Button (Bottom Right)
+                      _buildCircularWhiteBtn(
+                        isDark: isDark,
+                        size: 44,
+                        icon: HugeIcons.strokeRoundedGps01,
+                        iconColor: NgamSurfaceTokens.textPrimary(isDark),
+                        isLoading: _isLocating,
+                        onTap: () => _locateMe(isAuto: false),
+                        tooltip: 'map_picker.my_location'.tr(),
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
 
@@ -993,152 +1034,167 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
               bottom: 0,
               left: 0,
               right: 0,
-              child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
-                  child: Container(
-                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 22),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0C0C0C).withValues(alpha: 0.24),
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.14),
-                        width: 1.0,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.30),
-                          blurRadius: 20,
-                          offset: const Offset(0, -4),
-                        ),
-                      ],
-                    ),
-                    child: SafeArea(
-                      top: false,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          // Drag Handle Pill
-                          Container(
-                            width: 44,
-                            height: 4,
-                            margin: const EdgeInsets.only(bottom: 14),
-                            decoration: BoxDecoration(
-                              color: Colors.white24,
-                              borderRadius: BorderRadius.circular(2),
-                            ),
+              child: Builder(
+                builder: (context) {
+                  final isDark = Theme.of(context).brightness == Brightness.dark;
+                  final primaryText = NgamSurfaceTokens.textPrimary(isDark);
+                  final secondaryText = NgamSurfaceTokens.textSecondary(isDark);
+                  return ClipRRect(
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 14.0, sigmaY: 14.0),
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(20, 10, 20, 22),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? const Color(0xFF0C0C0C).withValues(alpha: 0.78)
+                              : Colors.white.withValues(alpha: 0.94),
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                          border: Border.all(
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.14)
+                                : Colors.black.withValues(alpha: 0.08),
+                            width: 1.0,
                           ),
-
-                          // Location Detail Card (g2 glassmorphism inner card)
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF0C0C0C).withValues(alpha: 0.40),
-                              borderRadius: BorderRadius.circular(18),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.20),
-                              ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: isDark ? 0.30 : 0.12),
+                              blurRadius: 20,
+                              offset: const Offset(0, -4),
                             ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF42A5F5).withValues(alpha: 0.16),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const HugeIcon(
-                                    icon: HugeIcons.strokeRoundedLocation01,
-                                    color: Color(0xFF42A5F5),
-                                    size: 19,
+                          ],
+                        ),
+                        child: SafeArea(
+                          top: false,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // Drag Handle Pill
+                              Container(
+                                width: 44,
+                                height: 4,
+                                margin: const EdgeInsets.only(bottom: 14),
+                                decoration: BoxDecoration(
+                                  color: NgamSurfaceTokens.handleColor(isDark),
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
+
+                              // Location Detail Card
+                              Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? const Color(0xFF0C0C0C).withValues(alpha: 0.40)
+                                      : NgamSurfaceTokens.subCardBg(false),
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(
+                                    color: isDark
+                                        ? Colors.white.withValues(alpha: 0.20)
+                                        : NgamSurfaceTokens.border(false),
                                   ),
                                 ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(8),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF42A5F5).withValues(alpha: 0.16),
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const HugeIcon(
+                                        icon: HugeIcons.strokeRoundedLocation01,
+                                        color: Color(0xFF42A5F5),
+                                        size: 19,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Expanded(
-                                            child: Text(
-                                              _currentAddressTitle,
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 14.5,
-                                                fontWeight: FontWeight.w700,
-                                                letterSpacing: -0.2,
+                                          Row(
+                                            children: [
+                                              Expanded(
+                                                child: Text(
+                                                  _currentAddressTitle,
+                                                  style: TextStyle(
+                                                    color: primaryText,
+                                                    fontSize: 14.5,
+                                                    fontWeight: FontWeight.w700,
+                                                    letterSpacing: -0.2,
+                                                  ),
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                ),
                                               ),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
+                                              if (_isReverseGeocoding) ...[
+                                                const SizedBox(width: 6),
+                                                const SizedBox(
+                                                  width: 12,
+                                                  height: 12,
+                                                  child: CircularProgressIndicator(strokeWidth: 1.8, color: Color(0xFF42A5F5)),
+                                                ),
+                                              ],
+                                            ],
                                           ),
-                                          if (_isReverseGeocoding) ...[
-                                            const SizedBox(width: 6),
-                                            const SizedBox(
-                                              width: 12,
-                                              height: 12,
-                                              child: CircularProgressIndicator(strokeWidth: 1.8, color: Color(0xFF42A5F5)),
+                                          const SizedBox(height: 3),
+                                          Text(
+                                            '0km • $_currentAddressSubtitle',
+                                            style: TextStyle(
+                                              color: secondaryText,
+                                              fontSize: 12,
+                                              height: 1.25,
                                             ),
-                                          ],
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
                                         ],
                                       ),
-                                      const SizedBox(height: 3),
-                                      Text(
-                                        '0km • $_currentAddressSubtitle',
-                                        style: const TextStyle(
-                                          color: Colors.white60,
-                                          fontSize: 12,
-                                          height: 1.25,
-                                        ),
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+
+                              // Confirm Location CTA Button
+                              SizedBox(
+                                width: double.infinity,
+                                height: 50,
+                                child: ElevatedButton(
+                                  onPressed: () {
+                                    if (Navigator.of(context).canPop()) {
+                                      Navigator.pop(context, _currentCenter);
+                                    } else {
+                                      GlassNavButton.safeNavBack(context, fallbackRoute: '/business-profile');
+                                    }
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xFF42A5F5),
+                                    elevation: 0,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(25),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    'map_picker.confirm_location'.tr(),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 15.5,
+                                      fontWeight: FontWeight.bold,
+                                      letterSpacing: -0.2,
+                                    ),
                                   ),
                                 ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-
-                          // Confirm Location CTA Button
-                          SizedBox(
-                            width: double.infinity,
-                            height: 50,
-                            child: ElevatedButton(
-                              onPressed: () {
-                                if (Navigator.of(context).canPop()) {
-                                  Navigator.pop(context, _currentCenter);
-                                } else {
-                                  GlassNavButton.safeNavBack(context, fallbackRoute: '/business-profile');
-                                }
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF42A5F5),
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(25),
-                                ),
                               ),
-                              child: Text(
-                                'map_picker.confirm_location'.tr(),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 15.5,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: -0.2,
-                                ),
-                              ),
-                            ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
             ),
           ],
@@ -1149,14 +1205,15 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
 }
 
   Widget _buildCircularWhiteBtn({
+    required bool isDark,
     required List<List<dynamic>> icon,
     required VoidCallback onTap,
     required String tooltip,
-    Color iconColor = Colors.white,
+    Color? iconColor,
     double size = 44,
     bool isLoading = false,
   }) {
-    final effectiveIconColor = iconColor == const Color(0xFF1C1C1E) ? Colors.white : iconColor;
+    final effectiveIconColor = iconColor ?? NgamSurfaceTokens.textPrimary(isDark);
     return Tooltip(
       message: tooltip,
       child: ClipOval(
@@ -1171,10 +1228,14 @@ class _MapPickerScreenState extends State<MapPickerScreen> with SingleTickerProv
                 width: size,
                 height: size,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0C0C0C).withValues(alpha: 0.72),
+                  color: isDark
+                      ? const Color(0xFF0C0C0C).withValues(alpha: 0.72)
+                      : Colors.white.withValues(alpha: 0.92),
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.14),
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.14)
+                        : Colors.black.withValues(alpha: 0.08),
                     width: 1.0,
                   ),
                 ),

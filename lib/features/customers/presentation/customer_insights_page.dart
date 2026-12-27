@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../core/utils/file_saver/file_saver.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
@@ -64,14 +65,14 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
     }
   }
 
-  Color _tierColor(String tierKey) {
+  Color _tierColor(String tierKey, bool isDark) {
     switch (tierKey) {
       case 'gold':
-        return Colors.amber;
+        return NgamSurfaceTokens.readableAccent(const Color(0xFFFBBF24), isDark);
       case 'silver':
         return const Color(0xFF42A5F5);
       default:
-        return Colors.white54;
+        return NgamSurfaceTokens.textMuted(isDark);
     }
   }
 
@@ -447,6 +448,7 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final totalCount = _customers.length;
     final repeatCount = _customers.where((c) => (c['visits'] as int? ?? 0) >= 2).length;
     final repeatRate = totalCount > 0 ? ((repeatCount / totalCount) * 100).round() : 0;
@@ -455,9 +457,11 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
       (sum, c) => sum + ((c['totalSpent'] as num?)?.toDouble() ?? 0.0),
     );
     final avgSpend = totalCount > 0 ? totalRevenue / totalCount : 0.0;
+    final greenAccent = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
+    final skyAccent = NgamSurfaceTokens.readableAccent(const Color(0xFF38BDF8), isDark);
 
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0C0C0C),
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       title: 'customers.title'.tr(),
       subtitle: 'customers.subtitle'.tr(),
       actionItems: [
@@ -482,11 +486,7 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
                   Expanded(
                     child: Container(
                       padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.04),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-                      ),
+                      decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -494,12 +494,16 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
                             'customers.total_customers'.tr(),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white54, fontSize: 11),
+                            style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             '$totalCount',
-                            style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textPrimary(isDark),
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ],
                       ),
@@ -509,11 +513,7 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
                   Expanded(
                     child: Container(
                       padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.04),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-                      ),
+                      decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -521,12 +521,12 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
                             'customers.returning_rate'.tr(),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white54, fontSize: 11),
+                            style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             '$repeatRate%',
-                            style: const TextStyle(color: Color(0xFF44CF6C), fontSize: 20, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: greenAccent, fontSize: 20, fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),
@@ -536,11 +536,7 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
                   Expanded(
                     child: Container(
                       padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.04),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-                      ),
+                      decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -548,7 +544,7 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
                             'customers.avg_spend'.tr(),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white54, fontSize: 11),
+                            style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                           ),
                           const SizedBox(height: 4),
                           Text(
@@ -572,25 +568,38 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
                 height: 48,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.06),
+                  color: NgamSurfaceTokens.cardBg(isDark),
                   borderRadius: BorderRadius.circular(26),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.14),
+                    color: NgamSurfaceTokens.border(isDark),
                     width: 1.0,
                   ),
+                  boxShadow: isDark
+                      ? null
+                      : [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.04),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
                 ),
                 child: Row(
                   children: [
-                    const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.white54, size: 19),
+                    HugeIcon(
+                      icon: HugeIcons.strokeRoundedSearch01,
+                      color: NgamSurfaceTokens.iconMuted(isDark),
+                      size: 19,
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: TextField(
                         controller: _searchCtrl,
                         onChanged: (val) => setState(() => _searchQuery = val.trim()),
-                        style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                        style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13.5),
                         decoration: InputDecoration(
                           hintText: 'customers.search_hint'.tr(),
-                          hintStyle: const TextStyle(color: Colors.white38, fontSize: 13.5),
+                          hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13.5),
                           filled: false,
                           fillColor: Colors.transparent,
                           isDense: true,
@@ -627,16 +636,24 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      HugeIcon(icon: HugeIcons.strokeRoundedUserGroup, size: 48, color: Colors.white.withValues(alpha: 0.3)),
+                      HugeIcon(
+                        icon: HugeIcons.strokeRoundedUserGroup,
+                        size: 48,
+                        color: NgamSurfaceTokens.iconMuted(isDark),
+                      ),
                       const SizedBox(height: 14),
                       Text(
                         'customers.no_customers'.tr(),
-                        style: const TextStyle(color: Colors.white70, fontSize: 15, fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textSecondary(isDark),
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         'customers.no_customers_desc'.tr(),
-                        style: const TextStyle(color: Colors.white38, fontSize: 12),
+                        style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                         textAlign: TextAlign.center,
                       ),
                     ],
@@ -652,7 +669,7 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
                   (context, index) {
                     final cust = _filteredCustomers[index];
                     final tierKey = (cust['tierKey'] ?? 'regular').toString();
-                    final tierCol = _tierColor(tierKey);
+                    final tierCol = _tierColor(tierKey, isDark);
                     final tierLabel = _tierLabel(tierKey);
                     final visits = (cust['visits'] as num?)?.toInt() ?? 0;
                     final spentStr = ((cust['totalSpent'] as num?)?.toDouble() ?? 0.0).toStringAsFixed(2);
@@ -661,11 +678,7 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
                     return Container(
                       margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.04),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-                      ),
+                      decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 18),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -688,7 +701,11 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
                                             (cust['name'] ?? 'customers.fallback_customer'.tr()).toString(),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                                            style: TextStyle(
+                                              color: NgamSurfaceTokens.textPrimary(isDark),
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.bold,
+                                            ),
                                           ),
                                         ),
                                         const SizedBox(width: 8),
@@ -708,14 +725,18 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
                                     const SizedBox(height: 2),
                                     Text(
                                       (cust['phone'] ?? '-').toString(),
-                                      style: const TextStyle(color: Colors.white54, fontSize: 12),
+                                      style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                                     ),
                                   ],
                                 ),
                               ),
                               if ((cust['customerId'] ?? '').toString().trim().isNotEmpty)
                                 IconButton(
-                                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedMessageMultiple01, color: Color(0xFF38BDF8), size: 20),
+                                  icon: HugeIcon(
+                                    icon: HugeIcons.strokeRoundedMessageMultiple01,
+                                    color: skyAccent,
+                                    size: 20,
+                                  ),
                                   tooltip: 'inbox.title'.tr(),
                                   onPressed: () => context.push(
                                     '/merchant-inbox',
@@ -733,7 +754,7 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
                             ],
                           ),
                           const SizedBox(height: 12),
-                          Divider(color: Colors.white.withValues(alpha: 0.06), height: 1),
+                          Divider(color: NgamSurfaceTokens.divider(isDark), height: 1),
                           const SizedBox(height: 10),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -741,12 +762,16 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
                               Flexible(
                                 child: Text(
                                   'customers.visits_and_spent'.tr(args: ['$visits', spentStr]),
-                                  style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold),
+                                  style: TextStyle(
+                                    color: NgamSurfaceTokens.textSecondary(isDark),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ),
                               Text(
                                 'customers.last_label'.tr(args: [lastVisitText]),
-                                style: const TextStyle(color: Colors.white38, fontSize: 11),
+                                style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                               ),
                             ],
                           ),

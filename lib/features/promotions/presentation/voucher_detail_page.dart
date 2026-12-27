@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:intl/intl.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
 import '../data/voucher_service.dart';
@@ -215,10 +216,16 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final promoUrl = Uri.https('ngam.dev', '/promo/${_voucher.code.trim().toUpperCase()}').toString();
-    final statusColor = _voucher.isCurrentlyValid
-        ? const Color(0xFF44CF6C)
-        : (_voucher.isExpired || _voucher.isFullyRedeemed ? const Color(0xFFEF5350) : Colors.amber);
+    final statusColor = NgamSurfaceTokens.readableAccent(
+      _voucher.isCurrentlyValid
+          ? const Color(0xFF44CF6C)
+          : (_voucher.isExpired || _voucher.isFullyRedeemed
+              ? const Color(0xFFEF5350)
+              : const Color(0xFFFBBF24)),
+      isDark,
+    );
 
     return PopScope(
       canPop: false,
@@ -230,7 +237,7 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
       child: GlassScaffold(
         title: _isEditing ? 'Sunting Baucar' : 'Butiran Baucar',
         subtitle: _voucher.code,
-        backgroundColor: const Color(0xFF0C0C0C),
+        backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
         onBack: () => Navigator.of(context).pop(_hasChanges),
         actionItems: [
           GlassNavPillItem(
@@ -255,11 +262,7 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
               // QR Code Card for Instant Scan
               Container(
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF141722),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-                ),
+                decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 20),
                 child: Column(
                   children: [
                     Container(
@@ -267,6 +270,7 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(14),
+                        border: isDark ? null : Border.all(color: NgamSurfaceTokens.border(isDark)),
                       ),
                       child: QrImageView(
                         data: promoUrl,
@@ -314,7 +318,7 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
                     const SizedBox(height: 6),
                     Text(
                       'Imbas QR ini untuk tebus baucar terus',
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 11.5),
+                      style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11.5),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -323,9 +327,9 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
               const SizedBox(height: 16),
 
               if (_isEditing)
-                _buildEditForm()
+                _buildEditForm(isDark)
               else
-                _buildDetailSummaryCard(statusColor),
+                _buildDetailSummaryCard(statusColor, isDark),
             ],
           ),
         ),
@@ -333,7 +337,7 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
     );
   }
 
-  Widget _buildDetailSummaryCard(Color statusColor) {
+  Widget _buildDetailSummaryCard(Color statusColor, bool isDark) {
     final quotaText = _voucher.totalUsageLimit != null
         ? '${_voucher.timesUsed} / ${_voucher.totalUsageLimit}'
         : '${_voucher.timesUsed} / Tanpa Had';
@@ -345,11 +349,7 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0xFF141722),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
+      decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -358,7 +358,11 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
               Expanded(
                 child: Text(
                   _voucher.title,
-                  style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
               Container(
@@ -378,37 +382,41 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
             const SizedBox(height: 6),
             Text(
               _voucher.description!.trim(),
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 13),
+              style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
             ),
           ],
-          const Divider(height: 24, color: Colors.white12),
-          _buildInfoRow('Ganjaran', _voucher.formattedDiscount),
-          _buildInfoRow('Min. Belanja', _voucher.minSpend > 0 ? 'RM ${_voucher.minSpend.toStringAsFixed(2)}' : 'Tiada'),
-          _buildInfoRow('Kelayakan', eligLabel),
-          _buildInfoRow('Ditebus / Kuota', quotaText),
-          _buildInfoRow('Had / Pelanggan', '${_voucher.usageLimitPerUser}x'),
-          _buildInfoRow('Tarikh Mula', startText),
-          _buildInfoRow('Tarikh Tamat', endText),
+          Divider(height: 24, color: NgamSurfaceTokens.divider(isDark)),
+          _buildInfoRow('Ganjaran', _voucher.formattedDiscount, isDark),
+          _buildInfoRow('Min. Belanja', _voucher.minSpend > 0 ? 'RM ${_voucher.minSpend.toStringAsFixed(2)}' : 'Tiada', isDark),
+          _buildInfoRow('Kelayakan', eligLabel, isDark),
+          _buildInfoRow('Ditebus / Kuota', quotaText, isDark),
+          _buildInfoRow('Had / Pelanggan', '${_voucher.usageLimitPerUser}x', isDark),
+          _buildInfoRow('Tarikh Mula', startText, isDark),
+          _buildInfoRow('Tarikh Tamat', endText, isDark),
         ],
       ),
     );
   }
 
-  Widget _buildInfoRow(String label, String value) {
+  Widget _buildInfoRow(String label, String value, bool isDark) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Flexible(
-            child: Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 13)),
+            child: Text(label, style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13)),
           ),
           const SizedBox(width: 12),
           Flexible(
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                color: NgamSurfaceTokens.textPrimary(isDark),
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -416,28 +424,37 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
     );
   }
 
-  Widget _buildEditForm() {
+  Widget _buildEditForm(bool isDark) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF141722),
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.3)),
+        border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.35)),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.045),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildInputField('Kod Baucar', _codeCtrl, uppercase: true),
+          _buildInputField('Kod Baucar', _codeCtrl, isDark, uppercase: true),
           const SizedBox(height: 12),
-          _buildInputField('Tajuk Baucar', _titleCtrl),
+          _buildInputField('Tajuk Baucar', _titleCtrl, isDark),
           const SizedBox(height: 12),
-          _buildInputField('Penerangan (Pilihan)', _descCtrl),
+          _buildInputField('Penerangan (Pilihan)', _descCtrl, isDark),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
             initialValue: _discountType,
-            dropdownColor: const Color(0xFF141829),
-            style: const TextStyle(color: Colors.white, fontSize: 13),
-            decoration: _dropdownDecoration('Jenis Baucar / Promosi'),
+            dropdownColor: NgamSurfaceTokens.dialogBg(isDark),
+            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
+            decoration: _dropdownDecoration('Jenis Baucar / Promosi', isDark),
             items: const [
               DropdownMenuItem(value: 'percentage', child: Text('Diskaun Peratus (%)')),
               DropdownMenuItem(value: 'fixed_amount', child: Text('Diskaun Tunai (RM)')),
@@ -452,14 +469,14 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
           ),
           const SizedBox(height: 12),
           if (_discountType == 'free_item') ...[
-            _buildInputField('Nama Item Percuma', _rewardItemCtrl),
+            _buildInputField('Nama Item Percuma', _rewardItemCtrl, isDark),
             const SizedBox(height: 12),
           ] else if (_discountType == 'percentage') ...[
             Row(
               children: [
-                Expanded(child: _buildInputField('Nilai Diskaun (%)', _discountCtrl, isNumber: true)),
+                Expanded(child: _buildInputField('Nilai Diskaun (%)', _discountCtrl, isDark, isNumber: true)),
                 const SizedBox(width: 10),
-                Expanded(child: _buildInputField('Had Maks. (RM)', _maxCapCtrl, isNumber: true)),
+                Expanded(child: _buildInputField('Had Maks. (RM)', _maxCapCtrl, isDark, isNumber: true)),
               ],
             ),
             const SizedBox(height: 12),
@@ -467,25 +484,26 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
             _buildInputField(
               _discountType == 'points_multiplier' ? 'Gandaan Poin (x)' : 'Nilai Diskaun (RM)',
               _discountCtrl,
+              isDark,
               isNumber: true,
             ),
             const SizedBox(height: 12),
           ],
-          _buildInputField('Min. Belanja (RM)', _minSpendCtrl, isNumber: true),
+          _buildInputField('Min. Belanja (RM)', _minSpendCtrl, isDark, isNumber: true),
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(child: _buildInputField('Had Kuota', _maxUsesCtrl, isNumber: true)),
+              Expanded(child: _buildInputField('Had Kuota', _maxUsesCtrl, isDark, isNumber: true)),
               const SizedBox(width: 10),
-              Expanded(child: _buildInputField('Had / Pelanggan', _limitPerUserCtrl, isNumber: true)),
+              Expanded(child: _buildInputField('Had / Pelanggan', _limitPerUserCtrl, isDark, isNumber: true)),
             ],
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
             initialValue: _eligibility,
-            dropdownColor: const Color(0xFF141829),
-            style: const TextStyle(color: Colors.white, fontSize: 13),
-            decoration: _dropdownDecoration('Kelayakan Pelanggan'),
+            dropdownColor: NgamSurfaceTokens.dialogBg(isDark),
+            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
+            decoration: _dropdownDecoration('Kelayakan Pelanggan', isDark),
             items: const [
               DropdownMenuItem(value: 'all', child: Text('Semua Pelanggan')),
               DropdownMenuItem(value: 'new_customers', child: Text('Pelanggan Baharu Sahaja')),
@@ -505,16 +523,23 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0C0C0C),
+                      color: NgamSurfaceTokens.subCardBg(isDark),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.white12),
+                      border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Tarikh Mula', style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 10.5)),
+                        Text('Tarikh Mula', style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 10.5)),
                         const SizedBox(height: 3),
-                        Text(_dateFmt.format(_startsAt), style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600)),
+                        Text(
+                          _dateFmt.format(_startsAt),
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -528,18 +553,22 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0C0C0C),
+                      color: NgamSurfaceTokens.subCardBg(isDark),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.white12),
+                      border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Tarikh Tamat', style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 10.5)),
+                        Text('Tarikh Tamat', style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 10.5)),
                         const SizedBox(height: 3),
                         Text(
                           _endsAt != null ? _dateFmt.format(_endsAt!) : 'Tiada Had',
-                          style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ],
                     ),
@@ -551,7 +580,14 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
           const SizedBox(height: 10),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Aktifkan Baucar', style: TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w600)),
+            title: Text(
+              'Aktifkan Baucar',
+              style: TextStyle(
+                color: NgamSurfaceTokens.textPrimary(isDark),
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
             value: _isActive,
             activeThumbColor: const Color(0xFF42A5F5),
             onChanged: (v) => setState(() => _isActive = v),
@@ -561,25 +597,37 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
     );
   }
 
-  InputDecoration _dropdownDecoration(String label) {
+  InputDecoration _dropdownDecoration(String label, bool isDark) {
     return InputDecoration(
       labelText: label,
-      labelStyle: const TextStyle(color: Colors.white60, fontSize: 12),
+      labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
       filled: true,
-      fillColor: const Color(0xFF0C0C0C),
+      fillColor: NgamSurfaceTokens.subCardBg(isDark),
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.white12)),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF42A5F5))),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFF42A5F5)),
+      ),
     );
   }
 
-  Widget _buildInputField(String label, TextEditingController ctrl, {bool isNumber = false, bool uppercase = false}) {
+  Widget _buildInputField(
+    String label,
+    TextEditingController ctrl,
+    bool isDark, {
+    bool isNumber = false,
+    bool uppercase = false,
+  }) {
     return TextField(
       controller: ctrl,
       keyboardType: isNumber ? const TextInputType.numberWithOptions(decimal: true) : TextInputType.text,
       textCapitalization: uppercase ? TextCapitalization.characters : TextCapitalization.none,
-      style: const TextStyle(color: Colors.white, fontSize: 13.5),
-      decoration: _dropdownDecoration(label),
+      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13.5),
+      decoration: _dropdownDecoration(label, isDark),
     );
   }
 }

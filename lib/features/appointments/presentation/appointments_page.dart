@@ -20,6 +20,7 @@ import '../../pos/presentation/widgets/payment_terminal_modal.dart';
 import '../../orders/presentation/widgets/order_pickup_qr_scanner_screen.dart';
 import '../../inbox/data/merchant_dispute_service.dart';
 import '../../inbox/presentation/merchant_dispute_room_page.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
 
 // ============================================================
@@ -834,14 +835,15 @@ Terima kasih!
     bool isBold = false,
     Widget? trailing,
   }) {
+    final isDark = context.isDarkMode;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        HugeIcon(icon: icon, size: 16, color: Colors.white54),
+        HugeIcon(icon: icon, size: 16, color: NgamSurfaceTokens.iconMuted(isDark)),
         const SizedBox(width: 10),
         Text(
           label,
-          style: const TextStyle(color: Colors.white54, fontSize: 13),
+          style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -849,7 +851,9 @@ Terima kasih!
             value,
             textAlign: TextAlign.end,
             style: TextStyle(
-              color: valueColor ?? Colors.white,
+              color: valueColor != null
+                  ? NgamSurfaceTokens.readableAccent(valueColor, isDark)
+                  : NgamSurfaceTokens.textPrimary(isDark),
               fontSize: 13,
               fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
             ),
@@ -881,30 +885,33 @@ Terima kasih!
       final selected = await showModalBottomSheet<Map<String, dynamic>>(
         context: context,
         backgroundColor: Colors.transparent,
-        builder: (ctx) => Container(
-          padding: const EdgeInsets.all(20),
-          decoration: const BoxDecoration(
-            color: Color(0xFF1E1E1E),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Tugaskan Krew untuk Tempahan',
-                style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 12),
-              ...staffList.map((s) => ListTile(
-                leading: const HugeIcon(icon: HugeIcons.strokeRoundedLocation01, color: Color(0xFF42A5F5)),
-                title: Text(s['name'] ?? 'Krew', style: const TextStyle(color: Colors.white)),
-                subtitle: Text((s['role'] ?? 'krew').toString().toUpperCase(), style: const TextStyle(color: Colors.white54, fontSize: 11)),
-                onTap: () => Navigator.pop(ctx, s),
-              )),
-            ],
-          ),
-        ),
+        builder: (ctx) {
+          final isDark = Theme.of(ctx).brightness == Brightness.dark;
+          return Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: NgamSurfaceTokens.dialogBg(isDark),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Tugaskan Krew untuk Tempahan',
+                  style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 12),
+                ...staffList.map((s) => ListTile(
+                  leading: const HugeIcon(icon: HugeIcons.strokeRoundedLocation01, color: Color(0xFF42A5F5)),
+                  title: Text(s['name'] ?? 'Krew', style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark))),
+                  subtitle: Text((s['role'] ?? 'krew').toString().toUpperCase(), style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11)),
+                  onTap: () => Navigator.pop(ctx, s),
+                )),
+              ],
+            ),
+          );
+        },
       );
 
       if (selected == null || !mounted) return;
@@ -993,52 +1000,55 @@ Terima kasih!
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModal) => AlertDialog(
-          backgroundColor: const Color(0xFF1E1E1E),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-          title: const Text(
-            'Sebab Penolakan / Pembatalan',
-            style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: reasons.map((r) {
-              final sel = selectedReason == r;
-              return RadioListTile<String>(
-                value: r,
-                groupValue: selectedReason,
-                activeColor: Colors.redAccent,
-                contentPadding: EdgeInsets.zero,
-                title: Text(
-                  r,
-                  style: TextStyle(
-                    color: sel ? Colors.white : Colors.white70,
-                    fontSize: 13,
-                    fontWeight: sel ? FontWeight.bold : FontWeight.normal,
+        builder: (ctx, setModal) {
+          final isDark = Theme.of(ctx).brightness == Brightness.dark;
+          return AlertDialog(
+            backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+            title: Text(
+              'Sebab Penolakan / Pembatalan',
+              style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: reasons.map((r) {
+                final sel = selectedReason == r;
+                return RadioListTile<String>(
+                  value: r,
+                  groupValue: selectedReason,
+                  activeColor: Colors.redAccent,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    r,
+                    style: TextStyle(
+                      color: sel ? NgamSurfaceTokens.textPrimary(isDark) : NgamSurfaceTokens.textSecondary(isDark),
+                      fontSize: 13,
+                      fontWeight: sel ? FontWeight.bold : FontWeight.normal,
+                    ),
                   ),
-                ),
-                onChanged: (v) {
-                  if (v != null) setModal(() => selectedReason = v);
-                },
-              );
-            }).toList(),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Batal', style: TextStyle(color: Colors.white54)),
+                  onChanged: (v) {
+                    if (v != null) setModal(() => selectedReason = v);
+                  },
+                );
+              }).toList(),
             ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.redAccent,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text('Batal', style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark))),
               ),
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Sahkan Batal', style: TextStyle(fontWeight: FontWeight.bold)),
-            ),
-          ],
-        ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.redAccent,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Sahkan Batal', style: TextStyle(fontWeight: FontWeight.bold)),
+              ),
+            ],
+          );
+        },
       ),
     );
 
@@ -1160,58 +1170,61 @@ Terima kasih!
     );
     final saved = await showDialog<bool>(
       context: context,
-      builder: (dCtx) => AlertDialog(
-        backgroundColor: const Color(0xFF161922),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(
-          'stay_rooms.change_room_title'.tr(),
-          style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: roomCtrl,
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                hintText: 'stay_rooms.change_room_hint'.tr(),
-                hintStyle: const TextStyle(color: Colors.white38),
-                filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.06),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
+      builder: (dCtx) {
+        final isDark = Theme.of(dCtx).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: Text(
+            'stay_rooms.change_room_title'.tr(),
+            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 16, fontWeight: FontWeight.w800),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: roomCtrl,
+                style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
+                decoration: InputDecoration(
+                  hintText: 'stay_rooms.change_room_hint'.tr(),
+                  hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark)),
+                  filled: true,
+                  fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.06, lightAlpha: 0.05),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
                 ),
               ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: pinCtrl,
+                style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
+                decoration: InputDecoration(
+                  hintText: 'stay_rooms.change_room_pin_hint'.tr(),
+                  hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark)),
+                  filled: true,
+                  fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.06, lightAlpha: 0.05),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dCtx, false),
+              child: Text('common.cancel'.tr()),
             ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: pinCtrl,
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                hintText: 'stay_rooms.change_room_pin_hint'.tr(),
-                hintStyle: const TextStyle(color: Colors.white38),
-                filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.06),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
-              ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(dCtx, true),
+              child: Text('stay_rooms.save_changes_btn'.tr()),
             ),
           ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dCtx, false),
-            child: Text('common.cancel'.tr()),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(dCtx, true),
-            child: Text('stay_rooms.save_changes_btn'.tr()),
-          ),
-        ],
-      ),
+        );
+      },
     );
     final newRoom = roomCtrl.text.trim();
     final newPin = pinCtrl.text.trim();
@@ -1258,8 +1271,9 @@ Terima kasih!
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
         builder: (modalCtx, setModalState) {
+          final isDark = Theme.of(modalCtx).brightness == Brightness.dark;
           final status = appt['status'] as AppointmentStatus;
-          final color = _statusColor(status);
+          final color = NgamSurfaceTokens.readableAccent(_statusColor(status), isDark);
           final price = (appt['price'] as num?)?.toDouble() ?? 0.0;
           final phone = appt['phone']?.toString() ?? '';
           final bookingId = appt['id']?.toString() ?? '';
@@ -1270,6 +1284,7 @@ Terima kasih!
           final notes = appt['notes']?.toString() ?? '';
           final paymentMethod = appt['payment_method']?.toString() ?? 'Bayar Tunai di Kedai';
           final pax = appt['pax']?.toString() ?? '1';
+          final div = Divider(color: NgamSurfaceTokens.divider(isDark), height: 20);
 
           return Container(
             padding: EdgeInsets.only(
@@ -1281,11 +1296,11 @@ Terima kasih!
             constraints: BoxConstraints(
               maxHeight: MediaQuery.of(context).size.height * 0.88,
             ),
-            decoration: const BoxDecoration(
-              color: Color(0xFF1E1E1E),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            decoration: BoxDecoration(
+              color: NgamSurfaceTokens.dialogBg(isDark),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
               border: Border(
-                top: BorderSide(color: Colors.white12, width: 1),
+                top: BorderSide(color: NgamSurfaceTokens.border(isDark), width: 1),
               ),
             ),
             child: SingleChildScrollView(
@@ -1299,7 +1314,7 @@ Terima kasih!
                       width: 44,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.white24,
+                        color: NgamSurfaceTokens.handleColor(isDark),
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
@@ -1313,12 +1328,12 @@ Terima kasih!
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Butiran Tempahan',
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                              color: NgamSurfaceTokens.textPrimary(isDark),
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -1368,9 +1383,9 @@ Terima kasih!
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.04),
+                      color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.04, lightAlpha: 0.04),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                      border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                     ),
                     child: Row(
                       children: [
@@ -1379,6 +1394,7 @@ Terima kasih!
                           height: 46,
                           decoration: BoxDecoration(
                             color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(12),
                           ),
                           child: const Center(
                             child: HugeIcon(icon: HugeIcons.strokeRoundedUser, color: Color(0xFF42A5F5), size: 24),
@@ -1391,8 +1407,8 @@ Terima kasih!
                             children: [
                               Text(
                                 customerName,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textPrimary(isDark),
                                   fontSize: 15,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -1400,8 +1416,8 @@ Terima kasih!
                               const SizedBox(height: 2),
                               Text(
                                 phone,
-                                style: const TextStyle(
-                                  color: Colors.white70,
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textSecondary(isDark),
                                   fontSize: 13,
                                 ),
                               ),
@@ -1428,9 +1444,9 @@ Terima kasih!
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.04),
+                      color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.04, lightAlpha: 0.04),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                      border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                     ),
                     child: Column(
                       children: [
@@ -1460,14 +1476,14 @@ Terima kasih!
                               label: isStay ? 'stay_mgmt.walkin_select_room'.tr() : 'Perkhidmatan',
                               value: isStay ? (rMeta['room_name']?.toString().trim().isNotEmpty == true ? rMeta['room_name'].toString() : service) : service,
                             ),
-                            const Divider(color: Colors.white10, height: 20),
+                            div,
                             _buildDetailRow(
                               icon: HugeIcons.strokeRoundedCalendar03,
                               label: isStay ? 'stay_mgmt.stay_dates_label'.tr() : 'Tarikh & Masa',
                               value: dateTime,
                             ),
                             if (isStay && (nightsVal > 0 || roomsVal > 0)) ...[
-                              const Divider(color: Colors.white10, height: 20),
+                              div,
                               _buildDetailRow(
                                 icon: HugeIcons.strokeRoundedBedDouble,
                                 label: 'stay_mgmt.walkin_rooms_count'.tr(),
@@ -1479,7 +1495,7 @@ Terima kasih!
                               ),
                             ],
                             if (!isStay) ...[
-                              const Divider(color: Colors.white10, height: 20),
+                              div,
                               _buildDetailRow(
                                 icon: HugeIcons.strokeRoundedUserIdVerification,
                                 label: 'Kakitangan / Staf',
@@ -1502,14 +1518,14 @@ Terima kasih!
                                 ),
                               ),
                             ],
-                            const Divider(color: Colors.white10, height: 20),
+                            div,
                             _buildDetailRow(
                               icon: HugeIcons.strokeRoundedUserGroup,
                               label: 'Bilangan Pax',
                               value: '$pax Orang',
                             ),
                             if (isStay && stayEta.isNotEmpty) ...[
-                              const Divider(color: Colors.white10, height: 20),
+                              div,
                               _buildDetailRow(
                                 icon: HugeIcons.strokeRoundedClock01,
                                 label: 'stay_mgmt.guest_eta'.tr(),
@@ -1517,7 +1533,7 @@ Terima kasih!
                               ),
                             ],
                             if (isStay && stayReqs.isNotEmpty) ...[
-                              const Divider(color: Colors.white10, height: 20),
+                              div,
                               _buildDetailRow(
                                 icon: HugeIcons.strokeRoundedNoteEdit,
                                 label: 'stay_mgmt.special_requests'.tr(),
@@ -1525,7 +1541,7 @@ Terima kasih!
                               ),
                             ],
                             if (discountVal > 0) ...[
-                              const Divider(color: Colors.white10, height: 20),
+                              div,
                               _buildDetailRow(
                                 icon: HugeIcons.strokeRoundedTicket02,
                                 label: voucherCode.isNotEmpty
@@ -1536,15 +1552,15 @@ Terima kasih!
                               ),
                             ],
                             if (isStay && depositVal > 0) ...[
-                              const Divider(color: Colors.white10, height: 20),
+                              div,
                               _buildDetailRow(
                                 icon: HugeIcons.strokeRoundedShield01,
                                 label: 'stay_mgmt.security_deposit'.tr(),
                                 value: 'RM ${depositVal.toStringAsFixed(2)}',
-                                valueColor: Colors.amberAccent,
+                                valueColor: isDark ? Colors.amberAccent : const Color(0xFFB45309),
                               ),
                             ],
-                            const Divider(color: Colors.white10, height: 20),
+                            div,
                             _buildDetailRow(
                               icon: HugeIcons.strokeRoundedMoney03,
                               label: 'Jumlah Harga',
@@ -1552,13 +1568,13 @@ Terima kasih!
                               valueColor: const Color(0xFF44CF6C),
                               isBold: true,
                             ),
-                            const Divider(color: Colors.white10, height: 20),
+                            div,
                             _buildDetailRow(
                               icon: HugeIcons.strokeRoundedWallet01,
                               label: 'Kaedah Bayaran',
                               value: paymentMethod,
                             ),
-                            const Divider(color: Colors.white10, height: 20),
+                            div,
                             _buildDetailRow(
                               icon: HugeIcons.strokeRoundedCheckmarkBadge01,
                               label: 'Status Bayaran',
@@ -1569,7 +1585,7 @@ Terima kasih!
                                       : 'BELUM DIBAYAR BAYAR DI KEDAI'),
                               valueColor: appt['payment_status'] == 'paid'
                                   ? const Color(0xFF44CF6C)
-                                  : Colors.orangeAccent,
+                                  : (isDark ? Colors.orangeAccent : const Color(0xFFD97706)),
                               isBold: true,
                             ),
                           ];
@@ -1584,21 +1600,21 @@ Terima kasih!
                       width: double.infinity,
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.03),
+                        color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.03, lightAlpha: 0.04),
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.white10),
+                        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Row(
+                          Row(
                             children: [
-                              HugeIcon(icon: HugeIcons.strokeRoundedNote, size: 16, color: Colors.white54),
-                              SizedBox(width: 6),
+                              HugeIcon(icon: HugeIcons.strokeRoundedNote, size: 16, color: NgamSurfaceTokens.iconMuted(isDark)),
+                              const SizedBox(width: 6),
                               Text(
                                 'Catatan / Nota Pelanggan:',
                                 style: TextStyle(
-                                  color: Colors.white70,
+                                  color: NgamSurfaceTokens.textSecondary(isDark),
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -1608,8 +1624,8 @@ Terima kasih!
                           const SizedBox(height: 6),
                           Text(
                             notes,
-                            style: const TextStyle(
-                              color: Colors.white70,
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textPrimary(isDark),
                               fontSize: 13,
                               height: 1.4,
                             ),
@@ -1633,13 +1649,13 @@ Terima kasih!
                         children: [
                           Row(
                             children: [
-                              const HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: Colors.orangeAccent, size: 22),
+                              HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: isDark ? Colors.orangeAccent : const Color(0xFFD97706), size: 22),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
                                   'dispute.dispute_banner_desc'.tr(),
-                                  style: const TextStyle(
-                                    color: Colors.orangeAccent,
+                                  style: TextStyle(
+                                    color: isDark ? Colors.orangeAccent : const Color(0xFFD97706),
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                     height: 1.35,
@@ -1678,15 +1694,16 @@ Terima kasih!
                         : const {};
                     if (!_isStayAppt(appt)) return const <Widget>[];
                     final assignedNo = (rMeta['checkin_room_no'] ?? '').toString().trim();
+                    final cyanAccent = NgamSurfaceTokens.readableAccent(const Color(0xFF00E5FF), isDark);
                     return <Widget>[
                       const SizedBox(height: 12),
                       SizedBox(
                         width: double.infinity,
                         child: OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFF00E5FF),
+                            foregroundColor: cyanAccent,
                             side: BorderSide(
-                              color: const Color(0xFF00E5FF).withValues(alpha: 0.45),
+                              color: cyanAccent.withValues(alpha: 0.45),
                             ),
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             shape: RoundedRectangleBorder(
@@ -2026,6 +2043,7 @@ Terima kasih!
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
         builder: (modalCtx, setModalState) {
+          final isDark = Theme.of(modalCtx).brightness == Brightness.dark;
           void syncStayPrice() {
             if (!useStayMode) return;
             final r = stayRooms[selectedRoomIdx];
@@ -2042,9 +2060,9 @@ Terima kasih!
               bottom: MediaQuery.of(context).viewInsets.bottom + 24,
             ),
             constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.88),
-            decoration: const BoxDecoration(
-              color: Color(0xFF1E1E1E),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            decoration: BoxDecoration(
+              color: NgamSurfaceTokens.dialogBg(isDark),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
             ),
             child: SingleChildScrollView(
               child: Column(
@@ -2056,34 +2074,34 @@ Terima kasih!
                       width: 44,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.white24,
+                        color: NgamSurfaceTokens.handleColor(isDark),
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
                   ),
                   const SizedBox(height: 18),
-                  const Text(
+                  Text(
                     'Cipta Tempahan / Temu Janji Baharu',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: NgamSurfaceTokens.textPrimary(isDark)),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  Text(
                     'Sesuai untuk sebarang khidmat, konsultasi, meja, ruang atau slot servis',
-                    style: TextStyle(fontSize: 12, color: Colors.white54),
+                    style: TextStyle(fontSize: 12, color: NgamSurfaceTokens.textSecondary(isDark)),
                   ),
                   const SizedBox(height: 20),
 
                   // 1. Nama Pelanggan
                   TextField(
                     controller: nameCtrl,
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                    style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
                     decoration: InputDecoration(
                       labelText: 'Nama Pelanggan *',
                       hintText: 'Cth: Amirul Hakim / Syarikat ABC',
-                      hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
-                      labelStyle: const TextStyle(color: Colors.white70),
+                      hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
+                      labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
                       filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.05),
+                      fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.05),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     ),
@@ -2094,15 +2112,15 @@ Terima kasih!
                   TextField(
                     controller: phoneCtrl,
                     keyboardType: TextInputType.phone,
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                    style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
                     decoration: InputDecoration(
                       labelText: 'Nombor Telefon WhatsApp *',
                       hintText: 'Cth: 01115892468',
-                      hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
-                      labelStyle: const TextStyle(color: Colors.white70),
+                      hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
+                      labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
                       prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedCall, color: Color(0xFF25D366), size: 18),
                       filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.05),
+                      fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.05),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     ),
@@ -2113,7 +2131,7 @@ Terima kasih!
                     // Stay Room Type Selector
                     Text(
                       'stay_mgmt.walkin_select_room'.tr(),
-                      style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
+                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12, fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 8),
                     SingleChildScrollView(
@@ -2128,13 +2146,14 @@ Terima kasih!
                               label: Text(
                                 (r['name'] ?? 'Bilik ${i + 1}').toString(),
                                 style: TextStyle(
-                                  color: isSel ? Colors.black : Colors.white70,
+                                  color: isSel ? Colors.white : NgamSurfaceTokens.textSecondary(isDark),
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                               selected: isSel,
                               selectedColor: const Color(0xFF42A5F5),
+                              backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
                               onSelected: (_) => setModalState(() {
                                 selectedRoomIdx = i;
                                 final maxU = effectiveRoomUnits(stayRooms[i]).clamp(1, 20);
@@ -2174,18 +2193,18 @@ Terima kasih!
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.05),
+                                color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.05),
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: Colors.white12),
+                                border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('stay_mgmt.walkin_checkin'.tr(), style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                                  Text('stay_mgmt.walkin_checkin'.tr(), style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11)),
                                   const SizedBox(height: 3),
                                   Text(
                                     DateFormat('d MMM yyyy').format(walkInCheckIn),
-                                    style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w700),
+                                    style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13.5, fontWeight: FontWeight.w700),
                                   ),
                                 ],
                               ),
@@ -2214,18 +2233,18 @@ Terima kasih!
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.05),
+                                color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.05),
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: Colors.white12),
+                                border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('stay_mgmt.walkin_checkout'.tr(), style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                                  Text('stay_mgmt.walkin_checkout'.tr(), style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11)),
                                   const SizedBox(height: 3),
                                   Text(
                                     DateFormat('d MMM yyyy').format(walkInCheckOut),
-                                    style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w700),
+                                    style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13.5, fontWeight: FontWeight.w700),
                                   ),
                                 ],
                               ),
@@ -2243,13 +2262,13 @@ Terima kasih!
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.05),
+                              color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.05),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text('stay_mgmt.walkin_rooms_count'.tr(), style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
+                                Text('stay_mgmt.walkin_rooms_count'.tr(), style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12.5)),
                                 Row(
                                   children: [
                                     IconButton(
@@ -2265,7 +2284,7 @@ Terima kasih!
                                     ),
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 6),
-                                      child: Text('$walkInRoomsCount', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                                      child: Text('$walkInRoomsCount', style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontWeight: FontWeight.bold)),
                                     ),
                                     IconButton(
                                       constraints: const BoxConstraints(),
@@ -2289,13 +2308,13 @@ Terima kasih!
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.05),
+                              color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.05),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text('Pax', style: TextStyle(color: Colors.white70, fontSize: 12.5)),
+                                Text('Pax', style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12.5)),
                                 Row(
                                   children: [
                                     IconButton(
@@ -2306,7 +2325,7 @@ Terima kasih!
                                     ),
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 6),
-                                      child: Text('$walkInPax', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                                      child: Text('$walkInPax', style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontWeight: FontWeight.bold)),
                                     ),
                                     IconButton(
                                       constraints: const BoxConstraints(),
@@ -2327,14 +2346,14 @@ Terima kasih!
                     // 3. Nama Servis / Perkhidmatan / Meja
                     TextField(
                       controller: serviceCtrl,
-                      style: const TextStyle(color: Colors.white, fontSize: 14),
+                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
                       decoration: InputDecoration(
                         labelText: 'Servis / Perkhidmatan / Meja *',
                         hintText: 'Cth: Konsultasi / Servis Kereta / Gunting Rambut / Meja VIP',
-                        hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
-                        labelStyle: const TextStyle(color: Colors.white70),
+                        hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
+                        labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.05),
+                        fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.05),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                       ),
@@ -2349,8 +2368,9 @@ Terima kasih!
                           return Padding(
                             padding: const EdgeInsets.only(right: 6),
                             child: ActionChip(
-                              label: Text(sample, style: const TextStyle(fontSize: 11, color: Colors.white70)),
-                              side: const BorderSide(color: Colors.white12),
+                              label: Text(sample, style: TextStyle(fontSize: 11, color: NgamSurfaceTokens.textSecondary(isDark))),
+                              backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
+                              side: BorderSide(color: NgamSurfaceTokens.border(isDark)),
                               onPressed: () {
                                 setModalState(() {
                                   serviceCtrl.text = sample;
@@ -2366,14 +2386,14 @@ Terima kasih!
                     // 4. Staf / Meja / Bilik
                     TextField(
                       controller: staffCtrl,
-                      style: const TextStyle(color: Colors.white, fontSize: 14),
+                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
                       decoration: InputDecoration(
                         labelText: 'Penyedia Khidmat Meja Bilik Pilihan',
                         hintText: 'Cth: En. Farid / Meja 04 / Bilik 2 / Mana-mana staf sedia ada',
-                        hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
-                        labelStyle: const TextStyle(color: Colors.white70),
+                        hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
+                        labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.05),
+                        fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.05),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                       ),
@@ -2381,7 +2401,7 @@ Terima kasih!
                     const SizedBox(height: 14),
 
                     // 5. Tarikh & Masa Row
-                    const Text('Tarikh & Masa Slot', style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+                    Text('Tarikh & Masa Slot', style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 6),
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
@@ -2391,9 +2411,10 @@ Terima kasih!
                           return Padding(
                             padding: const EdgeInsets.only(right: 6),
                             child: ChoiceChip(
-                              label: Text(d, style: TextStyle(color: isSel ? Colors.black : Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
+                              label: Text(d, style: TextStyle(color: isSel ? Colors.white : NgamSurfaceTokens.textSecondary(isDark), fontSize: 11, fontWeight: FontWeight.bold)),
                               selected: isSel,
                               selectedColor: const Color(0xFF42A5F5),
+                              backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
                               onSelected: (_) => setModalState(() => selectedDateText = d),
                             ),
                           );
@@ -2411,9 +2432,10 @@ Terima kasih!
                           return Padding(
                             padding: const EdgeInsets.only(right: 6),
                             child: ChoiceChip(
-                              label: Text(t, style: TextStyle(color: isSel ? Colors.black : Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
+                              label: Text(t, style: TextStyle(color: isSel ? Colors.white : NgamSurfaceTokens.textSecondary(isDark), fontSize: 11, fontWeight: FontWeight.bold)),
                               selected: isSel,
                               selectedColor: const Color(0xFF10B981),
+                              backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
                               onSelected: (_) => setModalState(() => selectedTimeText = t),
                             ),
                           );
@@ -2430,14 +2452,14 @@ Terima kasih!
                         child: TextField(
                           controller: priceCtrl,
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          style: const TextStyle(color: Colors.white, fontSize: 14),
+                          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
                           decoration: InputDecoration(
                             labelText: 'Harga Servis RM *',
-                            labelStyle: const TextStyle(color: Colors.white70),
+                            labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
                             prefixText: 'RM ',
                             prefixStyle: const TextStyle(color: Color(0xFF42A5F5), fontWeight: FontWeight.bold),
                             filled: true,
-                            fillColor: Colors.white.withValues(alpha: 0.05),
+                            fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.05),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                           ),
@@ -2448,14 +2470,14 @@ Terima kasih!
                         child: TextField(
                           controller: depositCtrl,
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          style: const TextStyle(color: Colors.white, fontSize: 14),
+                          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
                           decoration: InputDecoration(
                             labelText: 'Deposit Diterima RM',
-                            labelStyle: const TextStyle(color: Colors.white70),
+                            labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
                             prefixText: 'RM ',
                             prefixStyle: const TextStyle(color: Color(0xFF10B981), fontWeight: FontWeight.bold),
                             filled: true,
-                            fillColor: Colors.white.withValues(alpha: 0.05),
+                            fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.05),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                           ),
@@ -2468,14 +2490,14 @@ Terima kasih!
                   // 7. Catatan
                   TextField(
                     controller: notesCtrl,
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                    style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                     decoration: InputDecoration(
                       labelText: 'Catatan Tambahan Pilihan',
                       hintText: 'Cth: Permintaan khas pelanggan / sebarang butiran penting',
-                      hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
-                      labelStyle: const TextStyle(color: Colors.white54),
+                      hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
+                      labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
                       filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.05),
+                      fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.05),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     ),
@@ -2989,6 +3011,7 @@ Terima kasih!
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDarkMode;
     final contentColumn = Column(
       children: [
         // Quick Homestay / Merchant Action Row: Block Dates + Share Booking Link
@@ -3011,9 +3034,9 @@ Terima kasih!
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const HugeIcon(
+                          HugeIcon(
                             icon: HugeIcons.strokeRoundedCalendarBlock01,
-                            color: Color(0xFFF59E0B),
+                            color: isDark ? const Color(0xFFF59E0B) : const Color(0xFFB45309),
                             size: 15,
                           ),
                           const SizedBox(width: 6),
@@ -3022,8 +3045,8 @@ Terima kasih!
                               'appointments.block_dates_btn'.tr(),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Color(0xFFF59E0B),
+                              style: TextStyle(
+                                color: isDark ? const Color(0xFFF59E0B) : const Color(0xFFB45309),
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -3050,9 +3073,9 @@ Terima kasih!
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const HugeIcon(
+                        HugeIcon(
                           icon: HugeIcons.strokeRoundedShare08,
-                          color: Color(0xFF10B981),
+                          color: isDark ? const Color(0xFF10B981) : const Color(0xFF059669),
                           size: 15,
                         ),
                         const SizedBox(width: 6),
@@ -3061,8 +3084,8 @@ Terima kasih!
                             'appointments.share_booking_link_btn'.tr(),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Color(0xFF10B981),
+                            style: TextStyle(
+                              color: isDark ? const Color(0xFF10B981) : const Color(0xFF059669),
                               fontSize: 11.5,
                               fontWeight: FontWeight.bold,
                             ),
@@ -3092,18 +3115,18 @@ Terima kasih!
                                 borderRadius: BorderRadius.circular(14),
                                 border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.35)),
                               ),
-                              child: const Row(
+                              child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  HugeIcon(icon: HugeIcons.strokeRoundedQrCode01, color: Color(0xFF42A5F5), size: 17),
-                                  SizedBox(width: 6),
+                                  HugeIcon(icon: HugeIcons.strokeRoundedQrCode01, color: isDark ? const Color(0xFF42A5F5) : const Color(0xFF0284C7), size: 17),
+                                  const SizedBox(width: 6),
                                   Flexible(
                                     child: Text(
                                       'Imbas QR',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                        color: Color(0xFF42A5F5),
+                                        color: isDark ? const Color(0xFF42A5F5) : const Color(0xFF0284C7),
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -3175,17 +3198,17 @@ Terima kasih!
                       decoration: BoxDecoration(
                         color: isSelected
                             ? const Color(0xFF42A5F5)
-                            : Colors.white.withValues(alpha: 0.05),
+                            : (isDark ? Colors.white.withValues(alpha: 0.05) : NgamSurfaceTokens.cardBg(isDark)),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: isSelected ? const Color(0xFF42A5F5) : Colors.white.withValues(alpha: 0.1),
+                          color: isSelected ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark),
                         ),
                       ),
                       child: Center(
                         child: Text(
                           _filters[idx],
                           style: TextStyle(
-                            color: isSelected ? Colors.white : Colors.white70,
+                            color: isSelected ? Colors.white : NgamSurfaceTokens.textSecondary(isDark),
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                             fontSize: 13,
                           ),
@@ -3218,16 +3241,16 @@ Terima kasih!
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        HugeIcon(icon: HugeIcons.strokeRoundedCalendar03, size: 48, color: Colors.white.withValues(alpha: 0.3)),
+                                        HugeIcon(icon: HugeIcons.strokeRoundedCalendar03, size: 48, color: NgamSurfaceTokens.textMuted(isDark)),
                                         const SizedBox(height: 14),
-                                        const Text(
+                                        Text(
                                           'Tiada tempahan dijumpai',
-                                          style: TextStyle(color: Colors.white70, fontSize: 16, fontWeight: FontWeight.bold),
+                                          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 16, fontWeight: FontWeight.bold),
                                         ),
                                         const SizedBox(height: 6),
-                                        const Text(
+                                        Text(
                                           'Tempahan pelanggan baharu akan dipaparkan di sini.',
-                                          style: TextStyle(color: Colors.white38, fontSize: 13),
+                                          style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13),
                                         ),
                                       ],
                                     ),
@@ -3242,7 +3265,7 @@ Terima kasih!
                               itemBuilder: (context, index) {
                         final appt = _filteredAppointments[index];
                         final status = appt['status'] as AppointmentStatus;
-                        final color = _statusColor(status);
+                        final color = NgamSurfaceTokens.readableAccent(_statusColor(status), isDark);
 
                         return GestureDetector(
                           onTap: () => _showBookingDetailsModal(appt),
@@ -3251,9 +3274,18 @@ Terima kasih!
                             margin: const EdgeInsets.only(bottom: 14),
                             padding: const EdgeInsets.all(18),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.04),
+                              color: isDark ? Colors.white.withValues(alpha: 0.04) : NgamSurfaceTokens.cardBg(isDark),
                               borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                              border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+                              boxShadow: isDark
+                                  ? null
+                                  : [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(alpha: 0.04),
+                                        blurRadius: 12,
+                                        offset: const Offset(0, 3),
+                                      ),
+                                    ],
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -3273,7 +3305,7 @@ Terima kasih!
                                           ),
                                         ),
                                         const SizedBox(width: 4),
-                                        const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, size: 12, color: Colors.white38),
+                                        HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, size: 12, color: NgamSurfaceTokens.textMuted(isDark)),
                                       ],
                                     ),
                                   Container(
@@ -3300,8 +3332,8 @@ Terima kasih!
                               // Customer & Service
                               Text(
                                 appt['customerName'],
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textPrimary(isDark),
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -3314,7 +3346,7 @@ Terima kasih!
                                   Expanded(
                                     child: Text(
                                       appt['service'],
-                                      style: const TextStyle(color: Colors.white70, fontSize: 13),
+                                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
                                     ),
                                   ),
                                 ],
@@ -3322,26 +3354,26 @@ Terima kasih!
                               const SizedBox(height: 4),
                               Row(
                                 children: [
-                                  const HugeIcon(icon: HugeIcons.strokeRoundedClock01, size: 14, color: Colors.white54),
+                                  HugeIcon(icon: HugeIcons.strokeRoundedClock01, size: 14, color: NgamSurfaceTokens.iconMuted(isDark)),
                                   const SizedBox(width: 6),
                                   Flexible(
                                     child: Text(
                                       (appt['dateTime'] ?? '').toString(),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(color: Colors.white70, fontSize: 13),
+                                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
                                     ),
                                   ),
                                   if (!_isStayAppt(appt)) ...[
                                     const SizedBox(width: 12),
-                                    const HugeIcon(icon: HugeIcons.strokeRoundedUser, size: 14, color: Colors.white54),
+                                    HugeIcon(icon: HugeIcons.strokeRoundedUser, size: 14, color: NgamSurfaceTokens.iconMuted(isDark)),
                                     const SizedBox(width: 4),
                                     Flexible(
                                       child: Text(
                                         (appt['staff'] ?? '').toString(),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(color: Colors.white54, fontSize: 12),
+                                        style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                                       ),
                                     ),
                                   ],
@@ -3382,7 +3414,7 @@ Terima kasih!
                                   if (depVal > 0) {
                                     pills.add(_buildStayMiniChip(
                                       '${'stay_mgmt.security_deposit'.tr()}: RM${depVal.toStringAsFixed(0)}',
-                                      Colors.amberAccent,
+                                      isDark ? Colors.amberAccent : const Color(0xFFB45309),
                                     ));
                                   }
                                 }
@@ -3405,12 +3437,12 @@ Terima kasih!
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.03),
+                                    color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.03, lightAlpha: 0.04),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(
                                     'Catatan: ${appt['notes']}',
-                                    style: const TextStyle(color: Colors.white60, fontSize: 12, fontStyle: FontStyle.italic),
+                                    style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12, fontStyle: FontStyle.italic),
                                   ),
                                 ),
                               ],
@@ -3428,15 +3460,15 @@ Terima kasih!
                                     ),
                                     child: Row(
                                       children: [
-                                        const HugeIcon(icon: HugeIcons.strokeRoundedMessageMultiple01, color: Colors.orangeAccent, size: 18),
+                                        HugeIcon(icon: HugeIcons.strokeRoundedMessageMultiple01, color: isDark ? Colors.orangeAccent : const Color(0xFFD97706), size: 18),
                                         const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
                                             '${'dispute.dispute_banner_desc'.tr()} (${'dispute.open_room_btn'.tr()})',
-                                            style: const TextStyle(color: Colors.orangeAccent, fontSize: 11.5, fontWeight: FontWeight.w700),
+                                            style: TextStyle(color: isDark ? Colors.orangeAccent : const Color(0xFFD97706), fontSize: 11.5, fontWeight: FontWeight.w700),
                                           ),
                                         ),
-                                        const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, size: 12, color: Colors.orangeAccent),
+                                        HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, size: 12, color: isDark ? Colors.orangeAccent : const Color(0xFFD97706)),
                                       ],
                                     ),
                                   ),
@@ -3444,7 +3476,7 @@ Terima kasih!
                               ],
 
                               const SizedBox(height: 14),
-                              Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
+                              Divider(color: NgamSurfaceTokens.divider(isDark), height: 1),
                               const SizedBox(height: 14),
 
                               // Price & Deposit Row
@@ -3453,8 +3485,8 @@ Terima kasih!
                                 children: [
                                   Text(
                                     'RM ${((appt['price'] as num?)?.toDouble() ?? 0.0).toStringAsFixed(2)}',
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: TextStyle(
+                                      color: NgamSurfaceTokens.textPrimary(isDark),
                                       fontSize: 17,
                                       fontWeight: FontWeight.w900,
                                       letterSpacing: -0.3,
@@ -3471,8 +3503,8 @@ Terima kasih!
                                     ),
                                     child: Text(
                                       'Deposit: RM ${((appt['deposit'] as num?)?.toDouble() ?? 0.0).toStringAsFixed(2)}',
-                                      style: const TextStyle(
-                                        color: Color(0xFF44CF6C),
+                                      style: TextStyle(
+                                        color: NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark),
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.w700,
                                       ),
@@ -3494,7 +3526,7 @@ Terima kasih!
                                   const SizedBox(width: 8),
                                   _buildCompactActionIcon(
                                     icon: HugeIcons.strokeRoundedMessageMultiple01,
-                                    color: const Color(0xFF38BDF8),
+                                    color: NgamSurfaceTokens.readableAccent(const Color(0xFF38BDF8), isDark),
                                     tooltip: 'inbox.title'.tr(),
                                     onTap: () {
                                       final custId = (appt['customer_id'] ?? appt['user_id'] ?? '').toString().trim();
@@ -3609,7 +3641,7 @@ Terima kasih!
     }
 
     final scaffold = Scaffold(
-      backgroundColor: const Color(0xFF0C0C0C),
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       body: SafeArea(
         child: Stack(
           children: [
@@ -3638,17 +3670,19 @@ Terima kasih!
   }
 
   Widget _buildStayMiniChip(String label, Color color) {
+    final isDark = context.isDarkMode;
+    final effectiveColor = NgamSurfaceTokens.readableAccent(color, isDark);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
+        color: effectiveColor.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
+        border: Border.all(color: effectiveColor.withValues(alpha: 0.35)),
       ),
       child: Text(
         label,
         style: TextStyle(
-          color: color,
+          color: effectiveColor,
           fontSize: 11,
           fontWeight: FontWeight.w700,
         ),

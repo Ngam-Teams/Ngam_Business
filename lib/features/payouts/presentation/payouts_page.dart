@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/config/platform_fee_config.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../core/utils/file_saver/file_saver.dart';
 import '../../../core/utils/ngam_ref.dart';
 import '../../settings/data/business_service.dart';
@@ -191,6 +192,8 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
+            final isDark = Theme.of(ctx).brightness == Brightness.dark;
+            final greenAccent = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
             return Container(
               padding: EdgeInsets.only(
                 left: 24,
@@ -198,10 +201,10 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                 top: 24,
                 bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
               ),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: Colors.transparent,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-                border: Border(top: BorderSide(color: Color(0x22FFFFFF))),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                border: Border(top: BorderSide(color: NgamSurfaceTokens.border(isDark))),
               ),
               child: SingleChildScrollView(
                 child: Column(
@@ -213,24 +216,24 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                         width: 44,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.white24,
+                          color: NgamSurfaceTokens.handleColor(isDark),
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
                     ),
                     const SizedBox(height: 20),
-                    const Row(
+                    Row(
                       children: [
                         HugeIcon(
                           icon: HugeIcons.strokeRoundedMoneySend02,
-                          color: Color(0xFF44CF6C),
+                          color: greenAccent,
                           size: 26,
                         ),
-                        SizedBox(width: 12),
+                        const SizedBox(width: 12),
                         Text(
                           'Instant Payout Request',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: NgamSurfaceTokens.textPrimary(isDark),
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),
@@ -240,7 +243,7 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                     const SizedBox(height: 8),
                     Text(
                       'Funds will be transferred via DuitNow Instant Settlement.',
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13),
+                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
                     ),
                     const SizedBox(height: 20),
 
@@ -248,21 +251,21 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1C1C30),
+                        color: NgamSurfaceTokens.subCardBg(isDark),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.white10),
+                        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
+                          Text(
                             'Available to Withdraw',
-                            style: TextStyle(color: Colors.white70, fontSize: 13),
+                            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
                           ),
                           Text(
                             'RM ${_availableBalance.toStringAsFixed(2)}',
-                            style: const TextStyle(
-                              color: Color(0xFF44CF6C),
+                            style: TextStyle(
+                              color: greenAccent,
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
                             ),
@@ -273,22 +276,30 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                     const SizedBox(height: 20),
 
                     // Amount input
-                    const Text(
+                    Text(
                       'Withdrawal Amount (RM)',
-                      style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textSecondary(isDark),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     TextField(
                       controller: amountController,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
                       decoration: InputDecoration(
                         prefixText: 'RM ',
-                        prefixStyle: const TextStyle(color: Color(0xFF44CF6C), fontSize: 20, fontWeight: FontWeight.bold),
+                        prefixStyle: TextStyle(color: greenAccent, fontSize: 20, fontWeight: FontWeight.bold),
                         hintText: '0.00',
-                        hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3)),
+                        hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark)),
                         filled: true,
-                        fillColor: const Color(0xFF0C0C0C),
+                        fillColor: NgamSurfaceTokens.subCardBg(isDark),
                         suffixIcon: TextButton(
                           onPressed: () {
                             setModalState(() {
@@ -299,11 +310,11 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                         ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: Colors.white12),
+                          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: Colors.white12),
+                          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -314,9 +325,13 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                     const SizedBox(height: 20),
 
                     // Bank selector
-                    const Text(
+                    Text(
                       'Destination Bank Account',
-                      style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textSecondary(isDark),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     ..._bankAccounts.map((b) {
@@ -327,10 +342,12 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                           margin: const EdgeInsets.only(bottom: 10),
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: isSelected ? const Color(0xFF42A5F5).withValues(alpha: 0.15) : const Color(0xFF1B1B2C),
+                            color: isSelected
+                                ? const Color(0xFF42A5F5).withValues(alpha: 0.15)
+                                : NgamSurfaceTokens.subCardBg(isDark),
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                              color: isSelected ? const Color(0xFF42A5F5) : Colors.white10,
+                              color: isSelected ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark),
                               width: isSelected ? 1.5 : 1,
                             ),
                           ),
@@ -350,11 +367,18 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                                   children: [
                                     Text(
                                       b['bankName'] as String,
-                                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                                      style: TextStyle(
+                                        color: NgamSurfaceTokens.textPrimary(isDark),
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14,
+                                      ),
                                     ),
                                     Text(
                                       '${b['accountNumber']} • ${b['accountHolder']}',
-                                      style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12),
+                                      style: TextStyle(
+                                        color: NgamSurfaceTokens.textSecondary(isDark),
+                                        fontSize: 12,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -374,6 +398,9 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                       height: 52,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF44CF6C),
+                          foregroundColor: Colors.black,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
                         onPressed: () {
                           final amt = double.tryParse(amountController.text.trim()) ?? 0;
@@ -438,6 +465,7 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
       context: context,
       isScrollControlled: true,
       builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
         return Container(
           padding: EdgeInsets.only(
             left: 24,
@@ -445,10 +473,10 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
             top: 24,
             bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
           ),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: Colors.transparent,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-            border: Border(top: BorderSide(color: Color(0x22FFFFFF))),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            border: Border(top: BorderSide(color: NgamSurfaceTokens.border(isDark))),
           ),
           child: SingleChildScrollView(
             child: Column(
@@ -459,54 +487,82 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                   child: Container(
                     width: 44,
                     height: 4,
-                    decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)),
+                    decoration: BoxDecoration(
+                      color: NgamSurfaceTokens.handleColor(isDark),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
-                const Text(
+                Text(
                   'Link Business Bank Account',
-                  style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   'Must match SSM registered business name for compliance.',
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13),
+                  style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
                 ),
                 const SizedBox(height: 20),
                 TextField(
                   controller: bankNameController,
-                  style: const TextStyle(color: Colors.white),
+                  style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
                   decoration: InputDecoration(
                     labelText: 'Bank Name (e.g. Public Bank / Hong Leong)',
-                    labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
+                    labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
                     filled: true,
-                    fillColor: const Color(0xFF0C0C0C),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.white12)),
+                    fillColor: NgamSurfaceTokens.subCardBg(isDark),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 14),
                 TextField(
                   controller: accNoController,
                   keyboardType: TextInputType.number,
-                  style: const TextStyle(color: Colors.white),
+                  style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
                   decoration: InputDecoration(
                     labelText: 'Account Number',
-                    labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
+                    labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
                     filled: true,
-                    fillColor: const Color(0xFF0C0C0C),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.white12)),
+                    fillColor: NgamSurfaceTokens.subCardBg(isDark),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 14),
                 TextField(
                   controller: holderController,
-                  style: const TextStyle(color: Colors.white),
+                  style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
                   decoration: InputDecoration(
                     labelText: 'Account Holder Name',
-                    labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
+                    labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
                     filled: true,
-                    fillColor: const Color(0xFF0C0C0C),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.white12)),
+                    fillColor: NgamSurfaceTokens.subCardBg(isDark),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -515,6 +571,9 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                   height: 50,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF42A5F5),
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
                     onPressed: () {
                       if (bankNameController.text.trim().isEmpty || accNoController.text.trim().isEmpty) {
@@ -598,8 +657,9 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0C0C0C),
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       title: 'Payouts & Settlement',
       subtitle: 'Direct bank transfers & DuitNow settlements',
       actionItems: [
@@ -619,20 +679,20 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
       body: TabBarView(
         controller: _tabController,
         children: [
-          _buildOverviewTab(),
-          _buildHistoryTab(),
+          _buildOverviewTab(isDark),
+          _buildHistoryTab(isDark),
         ],
       ),
     );
   }
 
-  Widget _buildOverviewTab() {
+  Widget _buildOverviewTab(bool isDark) {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 120, 20, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Available Balance Hero Card
+          // Available Balance Hero Card (branded dark-blue gradient card — keep white foreground)
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(24),
@@ -762,13 +822,17 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Auto-Payout Schedule',
-                style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textPrimary(isDark),
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               DropdownButton<String>(
                 value: _selectedSchedule,
-                dropdownColor: const Color(0xFF1B1B2C),
+                dropdownColor: NgamSurfaceTokens.dialogBg(isDark),
                 style: const TextStyle(color: Color(0xFF42A5F5), fontSize: 13, fontWeight: FontWeight.bold),
                 underline: const SizedBox(),
                 icon: const HugeIcon(icon: HugeIcons.strokeRoundedArrowDown01, color: Color(0xFF42A5F5)),
@@ -790,9 +854,13 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Linked Bank Accounts',
-                style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textPrimary(isDark),
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               TextButton.icon(
                 onPressed: _openAddBankDialog,
@@ -802,35 +870,47 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
             ],
           ),
           const SizedBox(height: 12),
-          ..._bankAccounts.map((acc) => _buildBankCard(acc)),
+          ..._bankAccounts.map((acc) => _buildBankCard(acc, isDark)),
         ],
       ),
     );
   }
 
-  Widget _buildBankCard(Map<String, dynamic> acc) {
+  Widget _buildBankCard(Map<String, dynamic> acc, bool isDark) {
     final isDefault = acc['isDefault'] as bool;
+    final badgeColor = NgamSurfaceTokens.readableAccent(acc['badgeColor'] as Color, isDark);
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: isDefault ? const Color(0xFF42A5F5).withValues(alpha: 0.4) : Colors.white.withValues(alpha: 0.08),
+          color: isDefault
+              ? const Color(0xFF42A5F5).withValues(alpha: 0.45)
+              : NgamSurfaceTokens.border(isDark),
         ),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.045),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: (acc['badgeColor'] as Color).withValues(alpha: 0.15),
+              color: badgeColor.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(14),
             ),
             child: HugeIcon(
               icon: HugeIcons.strokeRoundedBuilding06,
-              color: acc['badgeColor'] as Color,
+              color: badgeColor,
               size: 24,
             ),
           ),
@@ -843,7 +923,11 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                   children: [
                     Text(
                       acc['bankName'] as String,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
                     ),
                     if (isDefault) ...[
                       const SizedBox(width: 8),
@@ -864,11 +948,15 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                 const SizedBox(height: 4),
                 Text(
                   acc['accountNumber'] as String,
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 13, letterSpacing: 0.5),
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textSecondary(isDark),
+                    fontSize: 13,
+                    letterSpacing: 0.5,
+                  ),
                 ),
                 Text(
                   acc['accountHolder'] as String,
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 11),
+                  style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                 ),
               ],
             ),
@@ -883,41 +971,41 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                 });
                 showGlassToast(context, '${acc['bankName']} set as primary account');
               },
-              child: const Text('Set Primary', style: TextStyle(color: Colors.white54, fontSize: 12)),
+              child: Text(
+                'Set Primary',
+                style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
+              ),
             ),
         ],
       ),
     );
   }
 
-  Widget _buildHistoryTab() {
+  Widget _buildHistoryTab(bool isDark) {
+    final pendingAccent = NgamSurfaceTokens.readableAccent(const Color(0xFFF9C80E), isDark);
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(20, 120, 20, 20),
       itemCount: _settlementHistory.length,
       itemBuilder: (context, index) {
         final item = _settlementHistory[index];
         final isCompleted = item['status'] == PayoutStatus.completed;
+        final statusColor = isCompleted ? const Color(0xFF10B981) : pendingAccent;
 
         return Container(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: const Color(0xFF1E1E1E),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-          ),
+          decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 16),
           child: Row(
             children: [
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: isCompleted
-                      ? const Color(0xFF10B981).withValues(alpha: 0.15)
-                      : const Color(0xFFF9C80E).withValues(alpha: 0.15),
+                  color: statusColor.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: HugeIcon(icon: isCompleted ? HugeIcons.strokeRoundedTick01 : HugeIcons.strokeRoundedClock01,
-                  color: isCompleted ? const Color(0xFF10B981) : const Color(0xFFF9C80E),
+                child: HugeIcon(
+                  icon: isCompleted ? HugeIcons.strokeRoundedTick01 : HugeIcons.strokeRoundedClock01,
+                  color: statusColor,
                   size: 20,
                 ),
               ),
@@ -930,12 +1018,20 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                       children: [
                         Text(
                           item['bankName'] as String,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
                         ),
                         const Spacer(),
                         Text(
                           'RM ${(item['amount'] as double).toStringAsFixed(2)}',
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                          ),
                         ),
                       ],
                     ),
@@ -944,21 +1040,19 @@ class _PayoutsPageState extends State<PayoutsPage> with SingleTickerProviderStat
                       children: [
                         Text(
                           '${item['date']} • Ref: ${item['id']}',
-                          style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 12),
+                          style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                         ),
                         const Spacer(),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: isCompleted
-                                ? const Color(0xFF10B981).withValues(alpha: 0.15)
-                                : const Color(0xFFF9C80E).withValues(alpha: 0.15),
+                            color: statusColor.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             isCompleted ? 'Transferred' : 'Processing',
                             style: TextStyle(
-                              color: isCompleted ? const Color(0xFF10B981) : const Color(0xFFF9C80E),
+                              color: statusColor,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),

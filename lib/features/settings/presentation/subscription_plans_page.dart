@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
@@ -46,12 +47,13 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
         String paymentMethod = 'fpx';
         return StatefulBuilder(
           builder: (ctx, setModalState) {
+            final isDark = Theme.of(ctx).brightness == Brightness.dark;
             return Container(
               padding: const EdgeInsets.all(24),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: Colors.transparent,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-                border: Border(top: BorderSide(color: Color(0x22FFFFFF))),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                border: Border(top: BorderSide(color: NgamSurfaceTokens.border(isDark))),
               ),
               child: SingleChildScrollView(
                 child: Column(
@@ -62,7 +64,10 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                       child: Container(
                         width: 44,
                         height: 4,
-                        decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)),
+                        decoration: BoxDecoration(
+                          color: NgamSurfaceTokens.handleColor(isDark),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -72,6 +77,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(12),
                           ),
                           child: const HugeIcon(icon: HugeIcons.strokeRoundedDiamond, color: Color(0xFF42A5F5), size: 24),
                         ),
@@ -84,13 +90,20 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                                 isUpgrade
                                     ? 'subscription.upgrade_to'.tr(args: [planName])
                                     : 'subscription.switch_to'.tr(args: [planName]),
-                                style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textPrimary(isDark),
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                               Text(
                                 _isAnnual
                                     ? 'subscription.billed_annually'.tr(args: [totalBilled])
                                     : 'subscription.billed_monthly'.tr(args: [totalBilled]),
-                                style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13),
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textSecondary(isDark),
+                                  fontSize: 13,
+                                ),
                               ),
                             ],
                           ),
@@ -102,7 +115,11 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                     // Payment Method selector
                     Text(
                       'subscription.select_payment_method'.tr(),
-                      style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textSecondary(isDark),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     _buildPaymentOption(
@@ -111,6 +128,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                       subtitle: 'subscription.pay_fpx_sub'.tr(),
                       icon: HugeIcons.strokeRoundedBuilding03,
                       selected: paymentMethod == 'fpx',
+                      isDark: isDark,
                       onTap: () => setModalState(() => paymentMethod = 'fpx'),
                     ),
                     const SizedBox(height: 8),
@@ -120,6 +138,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                       subtitle: 'subscription.pay_duitnow_sub'.tr(),
                       icon: HugeIcons.strokeRoundedQrCode,
                       selected: paymentMethod == 'duitnow',
+                      isDark: isDark,
                       onTap: () => setModalState(() => paymentMethod = 'duitnow'),
                     ),
                     const SizedBox(height: 8),
@@ -129,6 +148,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                       subtitle: 'subscription.pay_card_sub'.tr(),
                       icon: HugeIcons.strokeRoundedCreditCard,
                       selected: paymentMethod == 'card',
+                      isDark: isDark,
                       onTap: () => setModalState(() => paymentMethod = 'card'),
                     ),
                     const SizedBox(height: 24),
@@ -167,7 +187,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                       child: Text(
                         'subscription.cancel_anytime_note'.tr(),
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.45), fontSize: 11),
+                        style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                       ),
                     ),
                   ],
@@ -186,6 +206,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
     required String subtitle,
     required List<List<dynamic>> icon,
     required bool selected,
+    required bool isDark,
     required VoidCallback onTap,
   }) {
     return GestureDetector(
@@ -193,24 +214,46 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFF42A5F5).withValues(alpha: 0.12) : const Color(0xFF0C0C0C),
+          color: selected
+              ? const Color(0xFF42A5F5).withValues(alpha: 0.12)
+              : NgamSurfaceTokens.subCardBg(isDark),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: selected ? const Color(0xFF42A5F5) : Colors.white12),
+          border: Border.all(
+            color: selected ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark),
+          ),
         ),
         child: Row(
           children: [
-            HugeIcon(icon: icon, color: selected ? const Color(0xFF42A5F5) : Colors.white54, size: 22),
+            HugeIcon(
+              icon: icon,
+              color: selected ? const Color(0xFF42A5F5) : NgamSurfaceTokens.iconMuted(isDark),
+              size: 22,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: TextStyle(color: Colors.white, fontWeight: selected ? FontWeight.bold : FontWeight.w600, fontSize: 13)),
-                  Text(subtitle, style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 11)),
+                  Text(
+                    title,
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textPrimary(isDark),
+                      fontWeight: selected ? FontWeight.bold : FontWeight.w600,
+                      fontSize: 13,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
+                  ),
                 ],
               ),
             ),
-            HugeIcon(icon: selected ? HugeIcons.strokeRoundedRadioButton : HugeIcons.strokeRoundedCircle, color: selected ? const Color(0xFF42A5F5) : Colors.white30, size: 20),
+            HugeIcon(
+              icon: selected ? HugeIcons.strokeRoundedRadioButton : HugeIcons.strokeRoundedCircle,
+              color: selected ? const Color(0xFF42A5F5) : NgamSurfaceTokens.textMuted(isDark),
+              size: 20,
+            ),
           ],
         ),
       ),
@@ -252,8 +295,9 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0C0C0C),
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       title: 'subscription.page_title'.tr(),
       subtitle: 'subscription.page_subtitle'.tr(),
       body: SingleChildScrollView(
@@ -262,7 +306,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Current Plan Overview Hero Card
-            _buildCurrentPlanHero(),
+            _buildCurrentPlanHero(isDark),
             const SizedBox(height: 28),
 
             // Billing Cycle Toggle (Monthly vs Annual)
@@ -270,9 +314,18 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
               child: Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E1E1E),
+                  color: NgamSurfaceTokens.cardBg(isDark),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.white12),
+                  border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+                  boxShadow: isDark
+                      ? null
+                      : [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.045),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -288,7 +341,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                         child: Text(
                           'subscription.billing_monthly'.tr(),
                           style: TextStyle(
-                            color: !_isAnnual ? Colors.white : Colors.white60,
+                            color: !_isAnnual ? Colors.white : NgamSurfaceTokens.textSecondary(isDark),
                             fontWeight: FontWeight.bold,
                             fontSize: 12.5,
                           ),
@@ -309,7 +362,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                             Text(
                               'subscription.billing_annual'.tr(),
                               style: TextStyle(
-                                color: _isAnnual ? Colors.white : Colors.white60,
+                                color: _isAnnual ? Colors.white : NgamSurfaceTokens.textSecondary(isDark),
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12.5,
                               ),
@@ -338,9 +391,10 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
 
             // 3 Subscription Cards
             _buildPlanCard(
+              isDark: isDark,
               tier: SubscriptionTier.starter,
               badge: 'subscription.badge_free_forever'.tr(),
-              badgeColor: Colors.white54,
+              badgeColor: NgamSurfaceTokens.textSecondary(isDark),
               price: 'RM 0',
               billingNote: 'subscription.starter_billing_note'.tr(),
               tagline: 'subscription.starter_tagline'.tr(),
@@ -363,6 +417,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
             const SizedBox(height: 18),
 
             _buildPlanCard(
+              isDark: isDark,
               tier: SubscriptionTier.pro,
               badge: 'subscription.badge_popular'.tr(),
               badgeColor: const Color(0xFF42A5F5),
@@ -391,6 +446,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
             const SizedBox(height: 18),
 
             _buildPlanCard(
+              isDark: isDark,
               tier: SubscriptionTier.enterprise,
               badge: 'subscription.badge_enterprise'.tr(),
               badgeColor: const Color(0xFFAB47BC),
@@ -415,20 +471,27 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
             // FAQ Accordion Section
             Text(
               'subscription.faq_title'.tr(),
-              style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: NgamSurfaceTokens.textPrimary(isDark),
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 12),
             _buildFaqTile(
+              isDark: isDark,
               question: 'subscription.faq_q1'.tr(),
               answer: 'subscription.faq_a1'.tr(),
             ),
             const SizedBox(height: 10),
             _buildFaqTile(
+              isDark: isDark,
               question: 'subscription.faq_q2'.tr(),
               answer: 'subscription.faq_a2'.tr(),
             ),
             const SizedBox(height: 10),
             _buildFaqTile(
+              isDark: isDark,
               question: 'subscription.faq_q3'.tr(),
               answer: 'subscription.faq_a3'.tr(),
             ),
@@ -439,20 +502,32 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
     );
   }
 
-  Widget _buildCurrentPlanHero() {
+  Widget _buildCurrentPlanHero(bool isDark) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            const Color(0xFF42A5F5).withValues(alpha: 0.18),
-            const Color(0xFF1E1E1E),
+            const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.18 : 0.12),
+            NgamSurfaceTokens.cardBg(isDark),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.4), width: 1.2),
+        border: Border.all(
+          color: const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.4 : 0.3),
+          width: 1.2,
+        ),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.045),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -477,7 +552,11 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                         Flexible(
                           child: Text(
                             _getPlanName(_currentTier),
-                            style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textPrimary(isDark),
+                              fontSize: 17,
+                              fontWeight: FontWeight.bold,
+                            ),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -500,19 +579,23 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                       _currentTier == SubscriptionTier.starter
                           ? 'subscription.hero_free_desc'.tr()
                           : 'subscription.hero_paid_desc'.tr(),
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12),
+                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                     ),
                   ],
                 ),
               ),
             ],
           ),
-          const Divider(height: 28, color: Colors.white12),
+          Divider(height: 28, color: NgamSurfaceTokens.divider(isDark)),
 
           // Quota & Resource Usage
           Text(
             'subscription.quota_title'.tr(),
-            style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              color: NgamSurfaceTokens.textSecondary(isDark),
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 12),
           _buildUsageBar(
@@ -520,6 +603,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
             15,
             _currentTier == SubscriptionTier.starter ? 50 : 999,
             'subscription.quota_items_fmt'.tr(args: ['15', '50']),
+            isDark,
           ),
           const SizedBox(height: 8),
           _buildUsageBar(
@@ -527,6 +611,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
             2,
             _currentTier == SubscriptionTier.starter ? 2 : 999,
             'subscription.quota_accounts_fmt'.tr(args: ['2', '2']),
+            isDark,
           ),
           const SizedBox(height: 8),
           _buildUsageBar(
@@ -534,13 +619,14 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
             480,
             _currentTier == SubscriptionTier.starter ? 1000 : 9999,
             'subscription.quota_orders_fmt'.tr(args: ['480', '1,000']),
+            isDark,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildUsageBar(String label, int used, int limit, String display) {
+  Widget _buildUsageBar(String label, int used, int limit, String display, bool isDark) {
     final double fraction = limit >= 999 ? 0.2 : (used / limit).clamp(0.0, 1.0);
     final isFull = fraction >= 1.0 && limit < 999;
 
@@ -549,10 +635,14 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+            Text(label, style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12)),
             Text(
               limit >= 999 ? 'subscription.quota_unlimited'.tr(args: ['$used']) : display,
-              style: TextStyle(color: isFull ? const Color(0xFFEF4444) : Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: isFull ? const Color(0xFFEF4444) : NgamSurfaceTokens.textPrimary(isDark),
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ],
         ),
@@ -562,7 +652,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
           child: LinearProgressIndicator(
             value: fraction,
             minHeight: 5,
-            backgroundColor: Colors.white12,
+            backgroundColor: NgamSurfaceTokens.divider(isDark),
             valueColor: AlwaysStoppedAnimation<Color>(isFull ? const Color(0xFFEF4444) : const Color(0xFF42A5F5)),
           ),
         ),
@@ -571,6 +661,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
   }
 
   Widget _buildPlanCard({
+    required bool isDark,
     required SubscriptionTier tier,
     required String badge,
     required Color badgeColor,
@@ -582,20 +673,35 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
     bool isHighlighted = false,
   }) {
     final isCurrent = _currentTier == tier;
+    final checkGreen = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: isHighlighted
               ? const Color(0xFF42A5F5)
-              : (isCurrent ? const Color(0xFF44CF6C).withValues(alpha: 0.6) : Colors.white12),
+              : (isCurrent ? checkGreen.withValues(alpha: 0.6) : NgamSurfaceTokens.border(isDark)),
           width: isHighlighted ? 1.8 : 1.0,
         ),
         boxShadow: isHighlighted
-            ? [BoxShadow(color: const Color(0xFF42A5F5).withValues(alpha: 0.15), blurRadius: 20, spreadRadius: 2)]
-            : null,
+            ? [
+                BoxShadow(
+                  color: const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.15 : 0.14),
+                  blurRadius: 20,
+                  spreadRadius: 2,
+                ),
+              ]
+            : (isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.045),
+                      blurRadius: 14,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]),
       ),
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -653,13 +759,17 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
             children: [
               Text(
                 price,
-                style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900),
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textPrimary(isDark),
+                  fontSize: 32,
+                  fontWeight: FontWeight.w900,
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.only(bottom: 5),
                 child: Text(
                   billingNote,
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13),
+                  style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
                 ),
               ),
             ],
@@ -667,9 +777,9 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
           const SizedBox(height: 4),
           Text(
             tagline,
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12),
+            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
           ),
-          const Divider(height: 28, color: Colors.white12),
+          Divider(height: 28, color: NgamSurfaceTokens.divider(isDark)),
 
           // Included features
           ...features.map((feat) => Padding(
@@ -677,10 +787,13 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, color: Color(0xFF44CF6C), size: 16),
+                    HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, color: checkGreen, size: 16),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(feat, style: const TextStyle(color: Colors.white, fontSize: 13)),
+                      child: Text(
+                        feat,
+                        style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
+                      ),
                     ),
                   ],
                 ),
@@ -692,12 +805,20 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    HugeIcon(icon: HugeIcons.strokeRoundedRemoveCircle, color: Colors.white.withValues(alpha: 0.25), size: 16),
+                    HugeIcon(
+                      icon: HugeIcons.strokeRoundedRemoveCircle,
+                      color: NgamSurfaceTokens.textMuted(isDark).withValues(alpha: 0.65),
+                      size: 16,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         feat,
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.35), fontSize: 13, decoration: TextDecoration.lineThrough),
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textMuted(isDark),
+                          fontSize: 13,
+                          decoration: TextDecoration.lineThrough,
+                        ),
                       ),
                     ),
                   ],
@@ -713,12 +834,21 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: isCurrent
-                    ? Colors.white.withValues(alpha: 0.08)
-                    : (isHighlighted ? const Color(0xFF42A5F5) : const Color(0xFF1B1B2C)),
-                foregroundColor: isCurrent ? Colors.white54 : Colors.white,
+                    ? NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.08, lightAlpha: 0.06)
+                    : (isHighlighted ? const Color(0xFF42A5F5) : NgamSurfaceTokens.subCardBg(isDark)),
+                disabledBackgroundColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.08, lightAlpha: 0.06),
+                disabledForegroundColor: NgamSurfaceTokens.textMuted(isDark),
+                foregroundColor: isCurrent
+                    ? NgamSurfaceTokens.textMuted(isDark)
+                    : (isHighlighted ? Colors.white : NgamSurfaceTokens.textPrimary(isDark)),
+                elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
-                  side: isCurrent ? BorderSide.none : BorderSide(color: isHighlighted ? Colors.transparent : Colors.white24),
+                  side: isCurrent
+                      ? BorderSide.none
+                      : BorderSide(
+                          color: isHighlighted ? Colors.transparent : NgamSurfaceTokens.borderStrong(isDark),
+                        ),
                 ),
               ),
               onPressed: isCurrent ? null : () => _confirmPlanChange(tier),
@@ -737,12 +867,25 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
     );
   }
 
-  Widget _buildFaqTile({required String question, required String answer}) {
+  Widget _buildFaqTile({
+    required bool isDark,
+    required String question,
+    required String answer,
+  }) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(14),
@@ -754,17 +897,25 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
             tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             childrenPadding: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
             iconColor: const Color(0xFF42A5F5),
-            collapsedIconColor: Colors.white54,
+            collapsedIconColor: NgamSurfaceTokens.iconMuted(isDark),
             title: Text(
               question,
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
+              style: TextStyle(
+                color: NgamSurfaceTokens.textPrimary(isDark),
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+              ),
             ),
             children: [
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
                   answer,
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 12, height: 1.45),
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textSecondary(isDark),
+                    fontSize: 12,
+                    height: 1.45,
+                  ),
                 ),
               ),
             ],

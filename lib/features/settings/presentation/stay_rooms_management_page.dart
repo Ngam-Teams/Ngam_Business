@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/services/r2_storage_service.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../../shared/widgets/unified_block_dates_sheet.dart';
@@ -29,8 +30,9 @@ class _StayRoomsManagementPageState extends State<StayRoomsManagementPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDarkMode;
     return Scaffold(
-      backgroundColor: const Color(0xFF0C0C0C),
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: _profile.accentColor,
         foregroundColor: Colors.white,
@@ -61,8 +63,8 @@ class _StayRoomsManagementPageState extends State<StayRoomsManagementPage> {
                           _profile.pageTitleKey.tr(),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
                             fontSize: 19,
                             fontWeight: FontWeight.w800,
                           ),
@@ -71,8 +73,8 @@ class _StayRoomsManagementPageState extends State<StayRoomsManagementPage> {
                           _profile.pageSubtitleKey.tr(),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white54,
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textSecondary(isDark),
                             fontSize: 12,
                           ),
                         ),
@@ -124,8 +126,6 @@ class StayRoomsManagementBody extends StatefulWidget {
 }
 
 class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
-  static const Color _cardDark = Color(0xFF1E1E1E);
-
   static const List<String> _checkInOptions = [
     '13:00',
     '14:00',
@@ -156,6 +156,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
   Color get _accentDark => _profile.accentSecondary;
   Color get _accentSoft =>
       _profile.isPetHotel ? const Color(0xFFFDE68A) : const Color(0xFFC4B5FD);
+  Color _accentText(bool isDark) => isDark ? _accentSoft : _accent;
 
   Map<String, dynamic> _deepCopyMap(Map<dynamic, dynamic> src) {
     final out = <String, dynamic>{};
@@ -613,13 +614,14 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF11131F),
+      backgroundColor: NgamSurfaceTokens.dialogBg(context.isDarkMode),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) {
         return StatefulBuilder(
           builder: (modalCtx, setModal) {
+            final isDark = Theme.of(modalCtx).brightness == Brightness.dark;
             final needsCode = method == 'smart_lock' || method == 'lockbox';
             final needsLockboxLoc = method == 'lockbox';
             return Padding(
@@ -639,7 +641,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                         width: 42,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.white24,
+                          color: NgamSurfaceTokens.handleColor(isDark),
                           borderRadius: BorderRadius.circular(100),
                         ),
                       ),
@@ -647,8 +649,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                     const SizedBox(height: 16),
                     Text(
                       'checkin_guide.section_title'.tr(),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
                       ),
@@ -656,13 +658,13 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                     const SizedBox(height: 4),
                     Text(
                       'checkin_guide.section_sub'.tr(),
-                      style: const TextStyle(color: Colors.white54, fontSize: 12),
+                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                     ),
                     const SizedBox(height: 16),
                     Text(
                       'checkin_guide.method_label'.tr(),
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textSecondary(isDark),
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
@@ -682,11 +684,11 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                             ),
                             decoration: BoxDecoration(
                               color: active
-                                  ? _accent.withValues(alpha: 0.22)
-                                  : Colors.white.withValues(alpha: 0.05),
+                                  ? _accent.withValues(alpha: isDark ? 0.22 : 0.14)
+                                  : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.045),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: active ? _accent : Colors.white12,
+                                color: active ? _accent : NgamSurfaceTokens.border(isDark),
                               ),
                             ),
                             child: Row(
@@ -695,13 +697,13 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                 HugeIcon(
                                   icon: m.$3,
                                   size: 15,
-                                  color: active ? _accentSoft : Colors.white60,
+                                  color: active ? _accentText(isDark) : NgamSurfaceTokens.iconMuted(isDark),
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
                                   m.$2,
                                   style: TextStyle(
-                                    color: active ? Colors.white : Colors.white70,
+                                    color: active ? (isDark ? Colors.white : _accent) : NgamSurfaceTokens.textSecondary(isDark),
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -739,8 +741,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                     const SizedBox(height: 14),
                     Text(
                       'checkin_guide.unlock_timing_label'.tr(),
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textSecondary(isDark),
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
@@ -757,17 +759,17 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
                             decoration: BoxDecoration(
                               color: active
-                                  ? _accent.withValues(alpha: 0.22)
-                                  : Colors.white.withValues(alpha: 0.05),
+                                  ? _accent.withValues(alpha: isDark ? 0.22 : 0.14)
+                                  : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.045),
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
-                                color: active ? _accent : Colors.white.withValues(alpha: 0.12),
+                                color: active ? _accent : NgamSurfaceTokens.border(isDark),
                               ),
                             ),
                             child: Text(
                               t.$2,
                               style: TextStyle(
-                                color: active ? Colors.white : Colors.white70,
+                                color: active ? (isDark ? Colors.white : _accent) : NgamSurfaceTokens.textSecondary(isDark),
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -873,24 +875,25 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     required String hint,
     int maxLines = 1,
   }) {
+    final isDark = context.isDarkMode;
     return TextField(
       controller: controller,
       maxLines: maxLines,
-      style: const TextStyle(color: Colors.white, fontSize: 13.5),
+      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13.5),
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
-        labelStyle: const TextStyle(color: Colors.white60, fontSize: 12),
-        hintStyle: const TextStyle(color: Colors.white30, fontSize: 12),
+        labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
+        hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
         filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.05),
+        fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.045),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(13),
-          borderSide: const BorderSide(color: Colors.white12),
+          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(13),
-          borderSide: const BorderSide(color: Colors.white12),
+          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(13),
@@ -911,17 +914,27 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     Color? borderColor,
     Widget? trailing,
   }) {
+    final isDark = context.isDarkMode;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(13),
         decoration: BoxDecoration(
-          color: gradient == null ? _cardDark : null,
+          color: gradient == null ? NgamSurfaceTokens.cardBg(isDark) : null,
           gradient: gradient,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: borderColor ?? Colors.white.withValues(alpha: 0.08),
+            color: borderColor ?? NgamSurfaceTokens.border(isDark),
           ),
+          boxShadow: isDark
+              ? null
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -946,7 +959,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                 else if (onTap != null)
                   HugeIcon(
                       icon: HugeIcons.strokeRoundedArrowRight01,
-                      color: Colors.white.withValues(alpha: 0.45),
+                      color: NgamSurfaceTokens.textMuted(isDark),
                       size: 18),
               ],
             ),
@@ -955,8 +968,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
               title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: NgamSurfaceTokens.textPrimary(isDark),
                 fontSize: 13,
                 fontWeight: FontWeight.w800,
                 height: 1.2,
@@ -967,8 +980,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
               subtitle,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white60,
+              style: TextStyle(
+                color: NgamSurfaceTokens.textSecondary(isDark),
                 fontSize: 11,
                 height: 1.25,
               ),
@@ -1114,44 +1127,47 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     final roomName = (_rooms[index]['name'] ?? '').toString();
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: _cardDark,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-        ),
-        title: Text(
-          _profile.deleteTitleKey.tr(),
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w800,
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: NgamSurfaceTokens.border(isDark)),
           ),
-        ),
-        content: Text(
-          _profile.deleteConfirmKey.tr(args: [roomName]),
-          style: const TextStyle(color: Colors.white70, fontSize: 14),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(
-              'common.cancel'.tr(),
-              style: const TextStyle(color: Colors.white54),
+          title: Text(
+            _profile.deleteTitleKey.tr(),
+            style: TextStyle(
+              color: NgamSurfaceTokens.textPrimary(isDark),
+              fontWeight: FontWeight.w800,
             ),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+          content: Text(
+            _profile.deleteConfirmKey.tr(args: [roomName]),
+            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 14),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(
+                'common.cancel'.tr(),
+                style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
               ),
             ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text('common.delete'.tr()),
-          ),
-        ],
-      ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.redAccent,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text('common.delete'.tr()),
+            ),
+          ],
+        );
+      },
     );
     if (confirm != true) return;
     final deletedRoom = _deepCopyMap(_rooms[index]);
@@ -1289,282 +1305,289 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModal) => Container(
-          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.88),
-          padding: EdgeInsets.fromLTRB(
-            20, 14, 20, MediaQuery.of(ctx).viewInsets.bottom + 20,
-          ),
-          decoration: const BoxDecoration(
-            color: Color(0xFF141726),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40, height: 4,
-                margin: const EdgeInsets.only(bottom: 14),
-                decoration: BoxDecoration(
-                  color: Colors.white24,
-                  borderRadius: BorderRadius.circular(4),
+        builder: (ctx, setModal) {
+          final isDark = Theme.of(ctx).brightness == Brightness.dark;
+          return Container(
+            constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.88),
+            padding: EdgeInsets.fromLTRB(
+              20, 14, 20, MediaQuery.of(ctx).viewInsets.bottom + 20,
+            ),
+            decoration: BoxDecoration(
+              color: NgamSurfaceTokens.dialogBg(isDark),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40, height: 4,
+                  margin: const EdgeInsets.only(bottom: 14),
+                  decoration: BoxDecoration(
+                    color: NgamSurfaceTokens.handleColor(isDark),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
                 ),
-              ),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      existing == null
-                          ? 'stay_rooms.child_room_add_title'.tr()
-                          : 'stay_rooms.child_room_edit_title'.tr(),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        existing == null
+                            ? 'stay_rooms.child_room_add_title'.tr()
+                            : 'stay_rooms.child_room_edit_title'.tr(),
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textPrimary(isDark),
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.of(ctx).pop(),
-                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 20),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Flexible(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          GestureDetector(
-                            onTap: isUploading ? null : () async {
-                              final f = await ImagePicker().pickImage(source: ImageSource.gallery);
-                              if (f == null) return;
-                              setModal(() => isUploading = true);
-                              try {
-                                final bytes = await f.readAsBytes();
-                                final l = f.name.toLowerCase();
-                                final mime = l.endsWith('.png') ? 'image/png' : (l.endsWith('.webp') ? 'image/webp' : 'image/jpeg');
-                                final url = await R2StorageService().uploadMedia(
-                                  bytes: bytes, fileName: f.name, folder: 'stay_rooms', mimeType: mime,
-                                );
-                                if (url.isNotEmpty) imageUrl = url;
-                              } finally {
-                                if (ctx.mounted) setModal(() => isUploading = false);
-                              }
-                            },
-                            child: Container(
-                              width: 76, height: 76,
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.06),
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: _accent.withValues(alpha: 0.4)),
-                              ),
-                              clipBehavior: Clip.antiAlias,
-                              child: imageUrl.isNotEmpty
-                                  ? NgamNetworkImage(imageUrl: imageUrl, fit: BoxFit.cover, cacheWidth: 200)
-                                  : HugeIcon(icon: HugeIcons.strokeRoundedImageAdd01, color: _accentSoft, size: 24),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'stay_rooms.extra_photos_label'.tr(args: ['${galleryUrls.length}']),
-                                  style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w700),
+                    IconButton(
+                      onPressed: () => Navigator.of(ctx).pop(),
+                      icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: NgamSurfaceTokens.iconMuted(isDark), size: 20),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            GestureDetector(
+                              onTap: isUploading ? null : () async {
+                                final f = await ImagePicker().pickImage(source: ImageSource.gallery);
+                                if (f == null) return;
+                                setModal(() => isUploading = true);
+                                try {
+                                  final bytes = await f.readAsBytes();
+                                  final l = f.name.toLowerCase();
+                                  final mime = l.endsWith('.png') ? 'image/png' : (l.endsWith('.webp') ? 'image/webp' : 'image/jpeg');
+                                  final url = await R2StorageService().uploadMedia(
+                                    bytes: bytes, fileName: f.name, folder: 'stay_rooms', mimeType: mime,
+                                  );
+                                  if (url.isNotEmpty) imageUrl = url;
+                                } finally {
+                                  if (ctx.mounted) setModal(() => isUploading = false);
+                                }
+                              },
+                              child: Container(
+                                width: 76, height: 76,
+                                decoration: BoxDecoration(
+                                  color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.06, lightAlpha: 0.05),
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(color: _accent.withValues(alpha: 0.4)),
                                 ),
-                                const SizedBox(height: 6),
-                                GestureDetector(
-                                  onTap: isUploading ? null : () async {
-                                    final picked = await ImagePicker().pickMultiImage();
-                                    if (picked.isEmpty) return;
-                                    setModal(() => isUploading = true);
-                                    try {
-                                      for (final f in picked) {
-                                        final bytes = await f.readAsBytes();
-                                        final l = f.name.toLowerCase();
-                                        final mime = l.endsWith('.png') ? 'image/png' : (l.endsWith('.webp') ? 'image/webp' : 'image/jpeg');
-                                        final url = await R2StorageService().uploadMedia(
-                                          bytes: bytes, fileName: f.name, folder: 'stay_rooms', mimeType: mime,
-                                        );
-                                        if (url.isNotEmpty) galleryUrls.add(url);
+                                clipBehavior: Clip.antiAlias,
+                                child: imageUrl.isNotEmpty
+                                    ? NgamNetworkImage(imageUrl: imageUrl, fit: BoxFit.cover, cacheWidth: 200)
+                                    : HugeIcon(icon: HugeIcons.strokeRoundedImageAdd01, color: _accentText(isDark), size: 24),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'stay_rooms.extra_photos_label'.tr(args: ['${galleryUrls.length}']),
+                                    style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12, fontWeight: FontWeight.w700),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  GestureDetector(
+                                    onTap: isUploading ? null : () async {
+                                      final picked = await ImagePicker().pickMultiImage();
+                                      if (picked.isEmpty) return;
+                                      setModal(() => isUploading = true);
+                                      try {
+                                        for (final f in picked) {
+                                          final bytes = await f.readAsBytes();
+                                          final l = f.name.toLowerCase();
+                                          final mime = l.endsWith('.png') ? 'image/png' : (l.endsWith('.webp') ? 'image/webp' : 'image/jpeg');
+                                          final url = await R2StorageService().uploadMedia(
+                                            bytes: bytes, fileName: f.name, folder: 'stay_rooms', mimeType: mime,
+                                          );
+                                          if (url.isNotEmpty) galleryUrls.add(url);
+                                        }
+                                      } finally {
+                                        if (ctx.mounted) setModal(() => isUploading = false);
                                       }
-                                    } finally {
-                                      if (ctx.mounted) setModal(() => isUploading = false);
-                                    }
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                    decoration: BoxDecoration(
-                                      color: _accent.withValues(alpha: 0.16),
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Text(
-                                      isUploading ? '...' : 'stay_rooms.add_multi_photos'.tr(),
-                                      style: TextStyle(color: _accentSoft, fontSize: 12, fontWeight: FontWeight.w700),
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                      decoration: BoxDecoration(
+                                        color: _accent.withValues(alpha: 0.16),
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Text(
+                                        isUploading ? '...' : 'stay_rooms.add_multi_photos'.tr(),
+                                        style: TextStyle(color: _accentText(isDark), fontSize: 12, fontWeight: FontWeight.w700),
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (galleryUrls.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            height: 60,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: galleryUrls.length,
+                              separatorBuilder: (_, __) => const SizedBox(width: 6),
+                              itemBuilder: (_, idx) => Stack(
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: NgamNetworkImage(imageUrl: galleryUrls[idx], width: 60, height: 60, cacheWidth: 160, fit: BoxFit.cover),
+                                  ),
+                                  Positioned(
+                                    top: 2, right: 2,
+                                    child: GestureDetector(
+                                      onTap: () => setModal(() => galleryUrls.removeAt(idx)),
+                                      child: Container(
+                                        padding: const EdgeInsets.all(2),
+                                        decoration: const BoxDecoration(color: Colors.black87, shape: BoxShape.circle),
+                                        child: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, size: 11, color: Colors.white),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ],
-                      ),
-                      if (galleryUrls.isNotEmpty) ...[
+                        const SizedBox(height: 14),
+                        _fieldLabel('stay_rooms.child_room_name_label'.tr()),
+                        const SizedBox(height: 6),
+                        _buildDarkInput(controller: nameCtrl, hint: 'stay_rooms.child_room_name_hint'.tr()),
+                        const SizedBox(height: 14),
+                        _fieldLabel('stay_rooms.bed_layout_label'.tr()),
+                        const SizedBox(height: 6),
+                        _buildDarkInput(controller: bedCtrl, hint: 'stay_rooms.bedroom_beds_hint'.tr()),
                         const SizedBox(height: 8),
-                        SizedBox(
-                          height: 60,
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: galleryUrls.length,
-                            separatorBuilder: (_, __) => const SizedBox(width: 6),
-                            itemBuilder: (_, idx) => Stack(
-                              children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: NgamNetworkImage(imageUrl: galleryUrls[idx], width: 60, height: 60, cacheWidth: 160, fit: BoxFit.cover),
+                        Wrap(
+                          spacing: 6, runSpacing: 6,
+                          children: stdBeds.map((bt) {
+                            final c = bedCounts[bt] ?? 0;
+                            final active = c > 0;
+                            return GestureDetector(
+                              onTap: () => setModal(() { bedCounts[bt] = c + 1; syncBeds(); }),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: active
+                                      ? _accent.withValues(alpha: isDark ? 0.22 : 0.14)
+                                      : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.045),
+                                  borderRadius: BorderRadius.circular(100),
+                                  border: Border.all(color: active ? _accent : NgamSurfaceTokens.border(isDark)),
                                 ),
-                                Positioned(
-                                  top: 2, right: 2,
-                                  child: GestureDetector(
-                                    onTap: () => setModal(() => galleryUrls.removeAt(idx)),
-                                    child: Container(
-                                      padding: const EdgeInsets.all(2),
-                                      decoration: const BoxDecoration(color: Colors.black87, shape: BoxShape.circle),
-                                      child: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, size: 11, color: Colors.white),
-                                    ),
-                                  ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(active ? '$c× $bt' : '+ $bt',
+                                        style: TextStyle(color: active ? (isDark ? Colors.white : _accent) : NgamSurfaceTokens.textSecondary(isDark), fontSize: 11.5, fontWeight: FontWeight.w700)),
+                                    if (active) ...[
+                                      const SizedBox(width: 4),
+                                      GestureDetector(
+                                        onTap: () => setModal(() {
+                                          if (c <= 1) bedCounts.remove(bt); else bedCounts[bt] = c - 1;
+                                          syncBeds();
+                                        }),
+                                        child: HugeIcon(icon: HugeIcons.strokeRoundedRemoveCircle, size: 14, color: isDark ? Colors.white70 : _accent),
+                                      ),
+                                    ],
+                                  ],
                                 ),
-                              ],
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                        const SizedBox(height: 14),
+                        _buildStepperTile(
+                          label: _profile.fieldMaxCapacityKey.tr(),
+                          value: maxGuests, min: 1, max: 15,
+                          onChanged: (v) => setModal(() => maxGuests = v),
+                        ),
+                        const SizedBox(height: 8),
+                        _buildStepperTile(
+                          label: 'stay_rooms.field_bathrooms'.tr(),
+                          value: bathrooms, min: 0, max: 5,
+                          onChanged: (v) => setModal(() => bathrooms = v),
+                        ),
+                        const SizedBox(height: 14),
+                        _fieldLabel('stay_rooms.amenities_title'.tr()),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 6, runSpacing: 6,
+                          children: _profile.amenityKeys.map((ak) {
+                            final on = amenities.contains(ak);
+                            return GestureDetector(
+                              onTap: () => setModal(() {
+                                if (on) amenities.remove(ak); else amenities.add(ak);
+                              }),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: on
+                                      ? _accent.withValues(alpha: isDark ? 0.22 : 0.14)
+                                      : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.045),
+                                  borderRadius: BorderRadius.circular(100),
+                                  border: Border.all(color: on ? _accent : NgamSurfaceTokens.border(isDark)),
+                                ),
+                                child: Text(_profile.amenityLabelKey(ak).tr(),
+                                    style: TextStyle(color: on ? (isDark ? Colors.white : _accent) : NgamSurfaceTokens.textSecondary(isDark), fontSize: 11.5, fontWeight: FontWeight.w600)),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                        const SizedBox(height: 14),
+                        _fieldLabel('stay_rooms.field_description'.tr()),
+                        const SizedBox(height: 6),
+                        _buildDarkInput(controller: descCtrl, hint: 'stay_rooms.field_description_hint'.tr()),
+                        const SizedBox(height: 18),
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.of(ctx).pop({
+                              'name': nameCtrl.text.trim().isNotEmpty
+                                  ? nameCtrl.text.trim()
+                                  : 'stay_rooms.bedroom_item_label'.tr(args: ['$defaultIndex']),
+                              'bed_type': bedCtrl.text.trim(),
+                              'beds': bedCtrl.text.trim(),
+                              if (bedCounts.isNotEmpty) 'bed_counts': Map<String, int>.from(bedCounts),
+                              if (imageUrl.isNotEmpty) 'image_url': imageUrl,
+                              if (galleryUrls.isNotEmpty) 'gallery_urls': List<String>.from(galleryUrls),
+                              'max_guests': maxGuests,
+                              'bathrooms': bathrooms,
+                              'amenities': amenities.toList(),
+                              if (descCtrl.text.trim().isNotEmpty) 'description': descCtrl.text.trim(),
+                            });
+                          },
+                          child: Container(
+                            width: double.infinity, height: 48,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: _accent,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Text(
+                              'common.save'.tr(),
+                              style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
                             ),
                           ),
                         ),
                       ],
-                      const SizedBox(height: 14),
-                      _fieldLabel('stay_rooms.child_room_name_label'.tr()),
-                      const SizedBox(height: 6),
-                      _buildDarkInput(controller: nameCtrl, hint: 'stay_rooms.child_room_name_hint'.tr()),
-                      const SizedBox(height: 14),
-                      _fieldLabel('stay_rooms.bed_layout_label'.tr()),
-                      const SizedBox(height: 6),
-                      _buildDarkInput(controller: bedCtrl, hint: 'stay_rooms.bedroom_beds_hint'.tr()),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 6, runSpacing: 6,
-                        children: stdBeds.map((bt) {
-                          final c = bedCounts[bt] ?? 0;
-                          final active = c > 0;
-                          return GestureDetector(
-                            onTap: () => setModal(() { bedCounts[bt] = c + 1; syncBeds(); }),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: active ? _accent.withValues(alpha: 0.22) : Colors.white.withValues(alpha: 0.05),
-                                borderRadius: BorderRadius.circular(100),
-                                border: Border.all(color: active ? _accent : Colors.white.withValues(alpha: 0.10)),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(active ? '$c× $bt' : '+ $bt',
-                                      style: TextStyle(color: active ? Colors.white : Colors.white70, fontSize: 11.5, fontWeight: FontWeight.w700)),
-                                  if (active) ...[
-                                    const SizedBox(width: 4),
-                                    GestureDetector(
-                                      onTap: () => setModal(() {
-                                        if (c <= 1) bedCounts.remove(bt); else bedCounts[bt] = c - 1;
-                                        syncBeds();
-                                      }),
-                                      child: const HugeIcon(icon: HugeIcons.strokeRoundedRemoveCircle, size: 14, color: Colors.white70),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                      const SizedBox(height: 14),
-                      _buildStepperTile(
-                        label: _profile.fieldMaxCapacityKey.tr(),
-                        value: maxGuests, min: 1, max: 15,
-                        onChanged: (v) => setModal(() => maxGuests = v),
-                      ),
-                      const SizedBox(height: 8),
-                      _buildStepperTile(
-                        label: 'stay_rooms.field_bathrooms'.tr(),
-                        value: bathrooms, min: 0, max: 5,
-                        onChanged: (v) => setModal(() => bathrooms = v),
-                      ),
-                      const SizedBox(height: 14),
-                      _fieldLabel('stay_rooms.amenities_title'.tr()),
-                      const SizedBox(height: 6),
-                      Wrap(
-                        spacing: 6, runSpacing: 6,
-                        children: _profile.amenityKeys.map((ak) {
-                          final on = amenities.contains(ak);
-                          return GestureDetector(
-                            onTap: () => setModal(() {
-                              if (on) amenities.remove(ak); else amenities.add(ak);
-                            }),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: on ? _accent.withValues(alpha: 0.22) : Colors.white.withValues(alpha: 0.05),
-                                borderRadius: BorderRadius.circular(100),
-                                border: Border.all(color: on ? _accent : Colors.white.withValues(alpha: 0.10)),
-                              ),
-                              child: Text(_profile.amenityLabelKey(ak).tr(),
-                                  style: TextStyle(color: on ? Colors.white : Colors.white70, fontSize: 11.5, fontWeight: FontWeight.w600)),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                      const SizedBox(height: 14),
-                      _fieldLabel('stay_rooms.field_description'.tr()),
-                      const SizedBox(height: 6),
-                      _buildDarkInput(controller: descCtrl, hint: 'stay_rooms.field_description_hint'.tr()),
-                      const SizedBox(height: 18),
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.of(ctx).pop({
-                            'name': nameCtrl.text.trim().isNotEmpty
-                                ? nameCtrl.text.trim()
-                                : 'stay_rooms.bedroom_item_label'.tr(args: ['$defaultIndex']),
-                            'bed_type': bedCtrl.text.trim(),
-                            'beds': bedCtrl.text.trim(),
-                            if (bedCounts.isNotEmpty) 'bed_counts': Map<String, int>.from(bedCounts),
-                            if (imageUrl.isNotEmpty) 'image_url': imageUrl,
-                            if (galleryUrls.isNotEmpty) 'gallery_urls': List<String>.from(galleryUrls),
-                            'max_guests': maxGuests,
-                            'bathrooms': bathrooms,
-                            'amenities': amenities.toList(),
-                            if (descCtrl.text.trim().isNotEmpty) 'description': descCtrl.text.trim(),
-                          });
-                        },
-                        child: Container(
-                          width: double.infinity, height: 48,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: _accent,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Text(
-                            'common.save'.tr(),
-                            style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-        ),
+              ],
+            ),
+          );
+        },
       ),
     );
     nameCtrl.dispose();
@@ -1780,6 +1803,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
+            final isDark = Theme.of(ctx).brightness == Brightness.dark;
+            final cyanAccent = NgamSurfaceTokens.readableAccent(const Color(0xFF00E5FF), isDark);
             final activeModeOption = _profile.modeForId(unitMode);
             return Padding(
               padding: EdgeInsets.only(
@@ -1790,12 +1815,12 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                   maxHeight: MediaQuery.of(ctx).size.height * 0.92,
                 ),
                 decoration: BoxDecoration(
-                  color: _cardDark,
+                  color: NgamSurfaceTokens.dialogBg(isDark),
                   borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(28),
                   ),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.1),
+                    color: NgamSurfaceTokens.border(isDark),
                   ),
                 ),
                 child: Column(
@@ -1806,7 +1831,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.white24,
+                        color: NgamSurfaceTokens.handleColor(isDark),
                         borderRadius: BorderRadius.circular(100),
                       ),
                     ),
@@ -1830,8 +1855,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                           Expanded(
                             child: Text(
                               modalTitle,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: NgamSurfaceTokens.textPrimary(isDark),
                                 fontSize: 17,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -1839,14 +1864,14 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                           ),
                           IconButton(
                             onPressed: () => Navigator.pop(ctx),
-                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01,
-                              color: Colors.white54,
+                            icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01,
+                              color: NgamSurfaceTokens.iconMuted(isDark),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const Divider(height: 1, color: Color(0x18FFFFFF)),
+                    Divider(height: 1, color: NgamSurfaceTokens.divider(isDark)),
                     Flexible(
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -1945,12 +1970,12 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                 width: double.infinity,
                                 height: 140,
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.04),
+                                  color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.04, lightAlpha: 0.04),
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
                                     color: imageUrl.isNotEmpty
                                         ? _accent.withValues(alpha: 0.55)
-                                        : Colors.white.withValues(alpha: 0.12),
+                                        : NgamSurfaceTokens.border(isDark),
                                   ),
                                 ),
                                 clipBehavior: Clip.antiAlias,
@@ -1977,8 +2002,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                           const SizedBox(height: 8),
                                           Text(
                                             'stay_rooms.photo_upload_hint'.tr(),
-                                            style: const TextStyle(
-                                              color: Colors.white70,
+                                            style: TextStyle(
+                                              color: NgamSurfaceTokens.textSecondary(isDark),
                                               fontSize: 12.5,
                                               fontWeight: FontWeight.w700,
                                             ),
@@ -2050,8 +2075,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                   child: Text(
                                     'stay_rooms.extra_photos_label'
                                         .tr(args: ['${roomGalleryUrls.length}']),
-                                    style: const TextStyle(
-                                      color: Colors.white70,
+                                    style: TextStyle(
+                                      color: NgamSurfaceTokens.textSecondary(isDark),
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -2190,13 +2215,13 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                       ),
                                       decoration: BoxDecoration(
                                         color: active
-                                            ? _accent.withValues(alpha: 0.22)
-                                            : Colors.white.withValues(alpha: 0.05),
+                                            ? _accent.withValues(alpha: isDark ? 0.22 : 0.14)
+                                            : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.045),
                                         borderRadius: BorderRadius.circular(100),
                                         border: Border.all(
                                           color: active
                                               ? _accent
-                                              : Colors.white.withValues(alpha: 0.10),
+                                              : NgamSurfaceTokens.border(isDark),
                                         ),
                                       ),
                                       child: Row(
@@ -2205,7 +2230,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                           Text(
                                             active ? '$count× $bt' : '+ $bt',
                                             style: TextStyle(
-                                              color: active ? Colors.white : Colors.white70,
+                                              color: active ? (isDark ? Colors.white : _accent) : NgamSurfaceTokens.textSecondary(isDark),
                                               fontSize: 11.5,
                                               fontWeight: active ? FontWeight.w800 : FontWeight.w600,
                                             ),
@@ -2221,10 +2246,10 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                                 }
                                                 syncBedText();
                                               }),
-                                              child: const HugeIcon(
+                                              child: HugeIcon(
                                                 icon: HugeIcons.strokeRoundedRemoveCircle,
                                                 size: 14,
-                                                color: Colors.white70,
+                                                color: isDark ? Colors.white70 : _accent,
                                               ),
                                             ),
                                           ],
@@ -2299,16 +2324,14 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                         height: 36,
                                         decoration: BoxDecoration(
                                           color: active
-                                              ? _accent.withValues(alpha: 0.22)
-                                              : Colors.white
-                                                  .withValues(alpha: 0.05),
+                                              ? _accent.withValues(alpha: isDark ? 0.22 : 0.14)
+                                              : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.045),
                                           borderRadius:
                                               BorderRadius.circular(11),
                                           border: Border.all(
                                             color: active
                                                 ? _accent
-                                                : Colors.white
-                                                    .withValues(alpha: 0.1),
+                                                : NgamSurfaceTokens.border(isDark),
                                           ),
                                         ),
                                         child: Center(
@@ -2316,8 +2339,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                             t,
                                             style: TextStyle(
                                               color: active
-                                                  ? _accentSoft
-                                                  : Colors.white70,
+                                                  ? _accentText(isDark)
+                                                  : NgamSurfaceTokens.textSecondary(isDark),
                                               fontSize: 12,
                                               fontWeight: FontWeight.w700,
                                             ),
@@ -2348,16 +2371,14 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                         height: 36,
                                         decoration: BoxDecoration(
                                           color: active
-                                              ? _accent.withValues(alpha: 0.22)
-                                              : Colors.white
-                                                  .withValues(alpha: 0.05),
+                                              ? _accent.withValues(alpha: isDark ? 0.22 : 0.14)
+                                              : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.045),
                                           borderRadius:
                                               BorderRadius.circular(11),
                                           border: Border.all(
                                             color: active
                                                 ? _accent
-                                                : Colors.white
-                                                    .withValues(alpha: 0.1),
+                                                : NgamSurfaceTokens.border(isDark),
                                           ),
                                         ),
                                         child: Center(
@@ -2365,8 +2386,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                             t,
                                             style: TextStyle(
                                               color: active
-                                                  ? _accentSoft
-                                                  : Colors.white70,
+                                                  ? _accentText(isDark)
+                                                  : NgamSurfaceTokens.textSecondary(isDark),
                                               fontSize: 12,
                                               fontWeight: FontWeight.w700,
                                             ),
@@ -2407,19 +2428,19 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                               alignment: Alignment.center,
                                               decoration: BoxDecoration(
                                                 color: isStudio == m.$1
-                                                    ? _accent.withValues(alpha: 0.22)
-                                                    : Colors.white.withValues(alpha: 0.05),
+                                                    ? _accent.withValues(alpha: isDark ? 0.22 : 0.14)
+                                                    : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.045),
                                                 borderRadius: BorderRadius.circular(12),
                                                 border: Border.all(
                                                   color: isStudio == m.$1
                                                       ? _accent
-                                                      : Colors.white.withValues(alpha: 0.10),
+                                                      : NgamSurfaceTokens.border(isDark),
                                                 ),
                                               ),
                                               child: Text(
                                                 m.$2,
                                                 style: TextStyle(
-                                                  color: isStudio == m.$1 ? Colors.white : Colors.white70,
+                                                  color: isStudio == m.$1 ? (isDark ? Colors.white : _accent) : NgamSurfaceTokens.textSecondary(isDark),
                                                   fontSize: 12,
                                                   fontWeight: FontWeight.w700,
                                                 ),
@@ -2435,7 +2456,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                   Container(
                                     padding: const EdgeInsets.all(12),
                                     decoration: BoxDecoration(
-                                      color: Colors.white.withValues(alpha: 0.04),
+                                      color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.04, lightAlpha: 0.04),
                                       borderRadius: BorderRadius.circular(14),
                                       border: Border.all(color: _accent.withValues(alpha: 0.25)),
                                     ),
@@ -2451,14 +2472,14 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                                   Text(
                                                     'stay_rooms.bedroom_layouts_title'.tr(),
                                                     style: TextStyle(
-                                                      color: _accentSoft,
+                                                      color: _accentText(isDark),
                                                       fontSize: 12.5,
                                                       fontWeight: FontWeight.w800,
                                                     ),
                                                   ),
                                                   Text(
                                                     'stay_rooms.bedroom_layouts_sub'.tr(),
-                                                    style: const TextStyle(color: Colors.white54, fontSize: 11),
+                                                    style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
                                                   ),
                                                 ],
                                               ),
@@ -2518,9 +2539,9 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                                 margin: const EdgeInsets.only(bottom: 8),
                                                 padding: const EdgeInsets.all(10),
                                                 decoration: BoxDecoration(
-                                                  color: Colors.white.withValues(alpha: 0.05),
+                                                  color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.045),
                                                   borderRadius: BorderRadius.circular(12),
-                                                  border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                                                  border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                                                 ),
                                                 child: Row(
                                                   children: [
@@ -2537,7 +2558,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                                               fit: BoxFit.cover,
                                                               cacheWidth: 140,
                                                             )
-                                                          : Center(child: HugeIcon(icon: HugeIcons.strokeRoundedBed, color: _accentSoft, size: 20)),
+                                                          : Center(child: HugeIcon(icon: HugeIcons.strokeRoundedBed, color: _accentText(isDark), size: 20)),
                                                     ),
                                                     const SizedBox(width: 10),
                                                     Expanded(
@@ -2548,8 +2569,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                                             (childRooms[ci]['name'] ?? 'Bilik ${ci + 1}').toString(),
                                                             maxLines: 1,
                                                             overflow: TextOverflow.ellipsis,
-                                                            style: const TextStyle(
-                                                              color: Colors.white,
+                                                            style: TextStyle(
+                                                              color: NgamSurfaceTokens.textPrimary(isDark),
                                                               fontSize: 13,
                                                               fontWeight: FontWeight.w700,
                                                             ),
@@ -2563,7 +2584,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                                             ].join(' • '),
                                                             maxLines: 1,
                                                             overflow: TextOverflow.ellipsis,
-                                                            style: const TextStyle(color: Colors.white60, fontSize: 11.5),
+                                                            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11.5),
                                                           ),
                                                         ],
                                                       ),
@@ -2643,23 +2664,21 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                     ),
                                     decoration: BoxDecoration(
                                       color: active
-                                          ? _accent.withValues(alpha: 0.18)
-                                          : Colors.white
-                                              .withValues(alpha: 0.05),
+                                          ? _accent.withValues(alpha: isDark ? 0.18 : 0.14)
+                                          : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.045),
                                       borderRadius: BorderRadius.circular(100),
                                       border: Border.all(
                                         color: active
                                             ? _accent
-                                            : Colors.white
-                                                .withValues(alpha: 0.1),
+                                            : NgamSurfaceTokens.border(isDark),
                                       ),
                                     ),
                                     child: Text(
                                       _profile.amenityLabelKey(ak).tr(),
                                       style: TextStyle(
                                         color: active
-                                            ? _accentSoft
-                                            : Colors.white70,
+                                            ? _accentText(isDark)
+                                            : NgamSurfaceTokens.textSecondary(isDark),
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.w700,
                                       ),
@@ -2673,12 +2692,10 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                             Container(
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF00E5FF)
-                                    .withValues(alpha: 0.06),
+                                color: cyanAccent.withValues(alpha: 0.06),
                                 borderRadius: BorderRadius.circular(16),
                                 border: Border.all(
-                                  color: const Color(0xFF00E5FF)
-                                      .withValues(alpha: 0.22),
+                                  color: cyanAccent.withValues(alpha: 0.22),
                                 ),
                               ),
                               child: Column(
@@ -2686,17 +2703,17 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                 children: [
                                   Row(
                                     children: [
-                                      const HugeIcon(
+                                      HugeIcon(
                                         icon: HugeIcons.strokeRoundedKey01,
                                         size: 16,
-                                        color: Color(0xFF00E5FF),
+                                        color: cyanAccent,
                                       ),
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
                                           'stay_rooms.unit_list_title'.tr(),
-                                          style: const TextStyle(
-                                            color: Color(0xFF00E5FF),
+                                          style: TextStyle(
+                                            color: cyanAccent,
                                             fontSize: 12.5,
                                             fontWeight: FontWeight.w800,
                                           ),
@@ -2707,8 +2724,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                   const SizedBox(height: 4),
                                   Text(
                                     'stay_rooms.unit_list_hint'.tr(),
-                                    style: const TextStyle(
-                                      color: Colors.white60,
+                                    style: TextStyle(
+                                      color: NgamSurfaceTokens.textSecondary(isDark),
                                       fontSize: 11,
                                       height: 1.35,
                                     ),
@@ -2744,12 +2761,10 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                       ),
                                       padding: const EdgeInsets.all(11),
                                       decoration: BoxDecoration(
-                                        color:
-                                            Colors.white.withValues(alpha: 0.04),
+                                        color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.04, lightAlpha: 0.04),
                                         borderRadius: BorderRadius.circular(14),
                                         border: Border.all(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.08),
+                                          color: NgamSurfaceTokens.border(isDark),
                                         ),
                                       ),
                                       child: Column(
@@ -2773,7 +2788,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                                 child: Text(
                                                   '#${uIdx + 1}',
                                                   style: TextStyle(
-                                                    color: _accentSoft,
+                                                    color: _accentText(isDark),
                                                     fontSize: 11,
                                                     fontWeight: FontWeight.w800,
                                                   ),
@@ -2804,22 +2819,16 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                                             BoxDecoration(
                                                           color: active
                                                               ? opt.$3.withValues(
-                                                                  alpha: 0.22,
+                                                                  alpha: isDark ? 0.22 : 0.14,
                                                                 )
-                                                              : Colors.white
-                                                                  .withValues(
-                                                                  alpha: 0.05,
-                                                                ),
+                                                              : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.045),
                                                           borderRadius:
                                                               BorderRadius
                                                                   .circular(8),
                                                           border: Border.all(
                                                             color: active
                                                                 ? opt.$3
-                                                                : Colors.white
-                                                                    .withValues(
-                                                                    alpha: 0.1,
-                                                                  ),
+                                                                : NgamSurfaceTokens.border(isDark),
                                                           ),
                                                         ),
                                                         child: Text(
@@ -2827,8 +2836,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                                           style: TextStyle(
                                                             color: active
                                                                 ? opt.$3
-                                                                : Colors
-                                                                    .white60,
+                                                                : NgamSurfaceTokens.textSecondary(isDark),
                                                             fontSize: 10.5,
                                                             fontWeight:
                                                                 FontWeight.w700,
@@ -2844,8 +2852,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                           const SizedBox(height: 10),
                                           Text(
                                             'stay_rooms.unit_no_label'.tr(),
-                                            style: const TextStyle(
-                                              color: Colors.white60,
+                                            style: TextStyle(
+                                              color: NgamSurfaceTokens.textSecondary(isDark),
                                               fontSize: 11,
                                               fontWeight: FontWeight.w700,
                                             ),
@@ -2861,8 +2869,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                             checkinMethod == 'lockbox'
                                                 ? 'stay_rooms.unit_lockbox_label'.tr()
                                                 : 'stay_rooms.unit_pin_label'.tr(),
-                                            style: const TextStyle(
-                                              color: Colors.white60,
+                                            style: TextStyle(
+                                              color: NgamSurfaceTokens.textSecondary(isDark),
                                               fontSize: 11,
                                               fontWeight: FontWeight.w700,
                                             ),
@@ -2873,8 +2881,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                                 ? draft['lockbox_ctrl']
                                                 : draft['pin_ctrl']) as TextEditingController,
                                             obscureText: !revealedUnitPins.contains(uIdx),
-                                            style: const TextStyle(
-                                              color: Colors.white,
+                                            style: TextStyle(
+                                              color: NgamSurfaceTokens.textPrimary(isDark),
                                               fontSize: 13.5,
                                               fontWeight: FontWeight.w600,
                                             ),
@@ -2883,11 +2891,11 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                                   ? 'stay_rooms.unit_lockbox_hint'.tr()
                                                   : 'stay_rooms.unit_pin_hint'.tr(),
                                               hintStyle: TextStyle(
-                                                color: Colors.white.withValues(alpha: 0.35),
+                                                color: NgamSurfaceTokens.textMuted(isDark),
                                                 fontSize: 13,
                                               ),
                                               filled: true,
-                                              fillColor: Colors.white.withValues(alpha: 0.05),
+                                              fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.045),
                                               contentPadding: const EdgeInsets.symmetric(
                                                 horizontal: 12,
                                                 vertical: 11,
@@ -2895,13 +2903,13 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                               border: OutlineInputBorder(
                                                 borderRadius: BorderRadius.circular(12),
                                                 borderSide: BorderSide(
-                                                  color: Colors.white.withValues(alpha: 0.10),
+                                                  color: NgamSurfaceTokens.border(isDark),
                                                 ),
                                               ),
                                               enabledBorder: OutlineInputBorder(
                                                 borderRadius: BorderRadius.circular(12),
                                                 borderSide: BorderSide(
-                                                  color: Colors.white.withValues(alpha: 0.10),
+                                                  color: NgamSurfaceTokens.border(isDark),
                                                 ),
                                               ),
                                               suffixIcon: IconButton(
@@ -2916,7 +2924,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                                   icon: revealedUnitPins.contains(uIdx)
                                                       ? HugeIcons.strokeRoundedViewOff
                                                       : HugeIcons.strokeRoundedView,
-                                                  color: Colors.white54,
+                                                  color: NgamSurfaceTokens.iconMuted(isDark),
                                                   size: 18,
                                                 ),
                                               ),
@@ -3171,26 +3179,27 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     required bool selected,
     required VoidCallback onTap,
   }) {
+    final isDark = context.isDarkMode;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(11),
         decoration: BoxDecoration(
           color: selected
-              ? _accent.withValues(alpha: 0.18)
-              : Colors.white.withValues(alpha: 0.04),
+              ? _accent.withValues(alpha: isDark ? 0.18 : 0.12)
+              : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.04, lightAlpha: 0.04),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: selected
                 ? _accent
-                : Colors.white.withValues(alpha: 0.1),
+                : NgamSurfaceTokens.border(isDark),
           ),
         ),
         child: Row(
           children: [
             HugeIcon(
               icon: icon,
-              color: selected ? _accent : Colors.white54,
+              color: selected ? _accent : NgamSurfaceTokens.iconMuted(isDark),
               size: 18,
             ),
             const SizedBox(width: 9),
@@ -3203,7 +3212,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: selected ? Colors.white : Colors.white70,
+                      color: selected ? (isDark ? Colors.white : _accent) : NgamSurfaceTokens.textPrimary(isDark),
                       fontSize: 12.5,
                       fontWeight: FontWeight.w800,
                     ),
@@ -3212,8 +3221,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                     subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white54,
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textSecondary(isDark),
                       fontSize: 10.5,
                     ),
                   ),
@@ -3233,20 +3242,21 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     required int max,
     required ValueChanged<int> onChanged,
   }) {
+    final isDark = context.isDarkMode;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
+        color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.04, lightAlpha: 0.04),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             label,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: NgamSurfaceTokens.textPrimary(isDark),
               fontSize: 13.5,
               fontWeight: FontWeight.w600,
             ),
@@ -3255,14 +3265,14 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
             children: [
               IconButton(
                 onPressed: value > min ? () => onChanged(value - 1) : null,
-                icon: const HugeIcon(icon: HugeIcons.strokeRoundedRemoveCircle,
-                  color: Colors.white70,
+                icon: HugeIcon(icon: HugeIcons.strokeRoundedRemoveCircle,
+                  color: NgamSurfaceTokens.iconMuted(isDark),
                 ),
               ),
               Text(
                 '$value',
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textPrimary(isDark),
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
                 ),
@@ -3278,14 +3288,17 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     );
   }
 
-  Widget _fieldLabel(String text) => Text(
-        text,
-        style: const TextStyle(
-          color: Colors.white70,
-          fontSize: 12.5,
-          fontWeight: FontWeight.w700,
-        ),
-      );
+  Widget _fieldLabel(String text) {
+    final isDark = context.isDarkMode;
+    return Text(
+      text,
+      style: TextStyle(
+        color: NgamSurfaceTokens.textSecondary(isDark),
+        fontSize: 12.5,
+        fontWeight: FontWeight.w700,
+      ),
+    );
+  }
 
   Widget _buildDarkInput({
     required TextEditingController controller,
@@ -3293,17 +3306,18 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     String? prefixText,
     TextInputType? keyboardType,
   }) {
+    final isDark = context.isDarkMode;
     return TextField(
       controller: controller,
       keyboardType: keyboardType,
-      style: const TextStyle(
-        color: Colors.white,
+      style: TextStyle(
+        color: NgamSurfaceTokens.textPrimary(isDark),
         fontSize: 14,
         fontWeight: FontWeight.w600,
       ),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(color: Colors.white30, fontSize: 13.5),
+        hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13.5),
         prefixText: prefixText,
         prefixStyle: TextStyle(
           color: _accent,
@@ -3311,18 +3325,18 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
           fontSize: 14,
         ),
         filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.05),
+        fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.045),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
           vertical: 13,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -3334,6 +3348,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDarkMode;
     if (_isLoading) {
       return Center(child: CircularProgressIndicator(color: _accent));
     }
@@ -3352,7 +3367,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
 
     return RefreshIndicator(
       color: _accent,
-      backgroundColor: _cardDark,
+      backgroundColor: NgamSurfaceTokens.cardBg(isDark),
       onRefresh: loadRooms,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(
@@ -3365,9 +3380,9 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
               decoration: BoxDecoration(
-                color: _cardDark,
+                color: NgamSurfaceTokens.cardBg(isDark),
                 borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                border: Border.all(color: NgamSurfaceTokens.border(isDark)),
               ),
               child: Column(
                 children: [
@@ -3390,8 +3405,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                   Text(
                     _profile.emptyTitleKey.tr(),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textPrimary(isDark),
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                     ),
@@ -3400,8 +3415,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                   Text(
                     _profile.emptyDescKey.tr(),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white54,
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textSecondary(isDark),
                       fontSize: 13,
                       height: 1.45,
                     ),
@@ -3512,13 +3527,14 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF11131F),
+      backgroundColor: NgamSurfaceTokens.dialogBg(context.isDarkMode),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) {
         return StatefulBuilder(
           builder: (modalCtx, setModal) {
+            final isDark = Theme.of(modalCtx).brightness == Brightness.dark;
             return Padding(
               padding: EdgeInsets.fromLTRB(
                 20,
@@ -3539,7 +3555,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                         width: 40,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.white24,
+                          color: NgamSurfaceTokens.handleColor(isDark),
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
@@ -3547,8 +3563,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                     const SizedBox(height: 14),
                     Text(
                       'stay_gallery.editor_title'.tr(),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
                         fontSize: 17,
                         fontWeight: FontWeight.w800,
                       ),
@@ -3556,8 +3572,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                     const SizedBox(height: 12),
                     Text(
                       'stay_gallery.category_label'.tr(),
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textSecondary(isDark),
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
@@ -3574,17 +3590,17 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                             decoration: BoxDecoration(
                               color: active
-                                  ? _accent.withValues(alpha: 0.24)
-                                  : Colors.white.withValues(alpha: 0.05),
+                                  ? _accent.withValues(alpha: isDark ? 0.24 : 0.14)
+                                  : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.045),
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
-                                color: active ? _accent : Colors.white12,
+                                color: active ? _accent : NgamSurfaceTokens.border(isDark),
                               ),
                             ),
                             child: Text(
                               'stay_gallery.cat_$c'.tr(),
                               style: TextStyle(
-                                color: active ? Colors.white : Colors.white70,
+                                color: active ? (isDark ? Colors.white : _accent) : NgamSurfaceTokens.textSecondary(isDark),
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -3707,8 +3723,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                 child: Text(
                                   'stay_gallery.empty_state'.tr(),
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: Colors.white54,
+                                  style: TextStyle(
+                                    color: NgamSurfaceTokens.textSecondary(isDark),
                                     fontSize: 12.5,
                                   ),
                                 ),
@@ -3819,13 +3835,14 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF11131F),
+      backgroundColor: NgamSurfaceTokens.dialogBg(context.isDarkMode),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) {
         return StatefulBuilder(
           builder: (modalCtx, setModal) {
+            final isDark = Theme.of(modalCtx).brightness == Brightness.dark;
             return Padding(
               padding: EdgeInsets.fromLTRB(
                 20,
@@ -3842,7 +3859,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.white24,
+                        color: NgamSurfaceTokens.handleColor(isDark),
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),
@@ -3850,8 +3867,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                   const SizedBox(height: 14),
                   Text(
                     'stay_policies.editor_title'.tr(),
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textPrimary(isDark),
                       fontSize: 17,
                       fontWeight: FontWeight.w800,
                     ),
@@ -3859,8 +3876,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                   const SizedBox(height: 14),
                   Text(
                     'stay_policies.cancel_policy_label'.tr(),
-                    style: const TextStyle(
-                      color: Colors.white70,
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textSecondary(isDark),
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
@@ -3879,17 +3896,17 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                         ),
                         decoration: BoxDecoration(
                           color: active
-                              ? _accent.withValues(alpha: 0.20)
-                              : Colors.white.withValues(alpha: 0.04),
+                              ? _accent.withValues(alpha: isDark ? 0.20 : 0.14)
+                              : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.04, lightAlpha: 0.04),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: active ? _accent : Colors.white12,
+                            color: active ? _accent : NgamSurfaceTokens.border(isDark),
                           ),
                         ),
                         child: Text(
                           'stay_policies.policy_$p'.tr(),
                           style: TextStyle(
-                            color: active ? Colors.white : Colors.white70,
+                            color: active ? (isDark ? Colors.white : _accent) : NgamSurfaceTokens.textSecondary(isDark),
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
                           ),
@@ -3948,6 +3965,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
   }
 
   Widget _buildRoomCard(int index) {
+    final isDark = context.isDarkMode;
     final r = _rooms[index];
     final modeOption = _profile.modeForId(r['unit_mode']?.toString());
     final String name = (r['name'] ?? '').toString();
@@ -3964,37 +3982,49 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
         ? (r['amenities'] as List).map((e) => e.toString()).toList()
         : const [];
 
-    Widget chip(String text, Color color) => Container(
+    Widget chip(String text, Color color) {
+      final effective = NgamSurfaceTokens.readableAccent(color, isDark);
+      return Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.14),
+            color: effective.withValues(alpha: isDark ? 0.14 : 0.12),
             borderRadius: BorderRadius.circular(100),
             border: Border.all(
-              color: color.withValues(alpha: 0.35),
+              color: effective.withValues(alpha: 0.35),
               width: 0.8,
             ),
           ),
           child: Text(
             text,
             style: TextStyle(
-              color: color,
+              color: effective,
               fontSize: 11,
               fontWeight: FontWeight.w700,
             ),
           ),
         );
+    }
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: _cardDark,
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isActive
               ? _accent.withValues(alpha: 0.28)
-              : Colors.white.withValues(alpha: 0.08),
+              : NgamSurfaceTokens.border(isDark),
         ),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 12,
+                  offset: const Offset(0, 3),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -4005,7 +4035,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                 width: 50,
                 height: 50,
                 decoration: BoxDecoration(
-                  color: (isActive ? _accent : Colors.white38)
+                  color: (isActive ? _accent : NgamSurfaceTokens.textMuted(isDark))
                       .withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(13),
                 ),
@@ -4020,7 +4050,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                         errorBuilder: (_) => Center(
                           child: HugeIcon(
                             icon: modeOption.icon,
-                            color: isActive ? _accent : Colors.white38,
+                            color: isActive ? _accent : NgamSurfaceTokens.textMuted(isDark),
                             size: 22,
                           ),
                         ),
@@ -4028,7 +4058,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                     : Center(
                         child: HugeIcon(
                           icon: modeOption.icon,
-                          color: isActive ? _accent : Colors.white38,
+                          color: isActive ? _accent : NgamSurfaceTokens.textMuted(isDark),
                           size: 22,
                         ),
                       ),
@@ -4043,7 +4073,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: isActive ? Colors.white : Colors.white54,
+                        color: isActive ? NgamSurfaceTokens.textPrimary(isDark) : NgamSurfaceTokens.textMuted(isDark),
                         fontSize: 15.5,
                         fontWeight: FontWeight.w800,
                       ),
@@ -4053,8 +4083,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                         bedType,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white54,
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textSecondary(isDark),
                           fontSize: 12,
                         ),
                       ),
@@ -4074,7 +4104,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
             spacing: 6,
             runSpacing: 6,
             children: [
-              chip(modeOption.labelKey.tr(), _accentSoft),
+              chip(modeOption.labelKey.tr(), _accentText(isDark)),
               chip(
                 'RM${_fmtMoney(nightRate)} ${'stay_rooms.per_night'.tr()}',
                 _accent,
@@ -4106,7 +4136,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                   const Color(0xFFF472B6),
                 ),
               for (final ak in amenities.take(3))
-                chip(_profile.amenityLabelKey(ak).tr(), Colors.white70),
+                chip(_profile.amenityLabelKey(ak).tr(), NgamSurfaceTokens.textSecondary(isDark)),
               if (r['unit_list'] is List) ...() {
                 final uList = (r['unit_list'] as List).whereType<Map>().toList();
                 final cleaningCnt = uList
@@ -4161,8 +4191,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
             const SizedBox(height: 10),
             Text(
               'stay_rooms.quick_status_hint'.tr(),
-              style: const TextStyle(
-                color: Colors.white54,
+              style: TextStyle(
+                color: NgamSurfaceTokens.textSecondary(isDark),
                 fontSize: 10.5,
                 fontWeight: FontWeight.w600,
               ),
@@ -4178,10 +4208,10 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                 final labelNo = uNo.isNotEmpty ? uNo : '#${uIdx + 1}';
                 final st = (u['status'] ?? 'available').toString();
                 final Color stColor = st == 'cleaning'
-                    ? const Color(0xFFF59E0B)
+                    ? (isDark ? const Color(0xFFF59E0B) : const Color(0xFFB45309))
                     : (st == 'maintenance'
                         ? const Color(0xFFEF4444)
-                        : const Color(0xFF22C55E));
+                        : (isDark ? const Color(0xFF22C55E) : const Color(0xFF059669)));
                 final String stText = st == 'cleaning'
                     ? 'stay_rooms.unit_status_cleaning'.tr()
                     : (st == 'maintenance'
@@ -4273,14 +4303,14 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                       children: [
                         HugeIcon(
                           icon: HugeIcons.strokeRoundedPencilEdit02,
-                          color: _accentSoft,
+                          color: _accentText(isDark),
                           size: 14,
                         ),
                         const SizedBox(width: 5),
                         Text(
                           'common.edit'.tr(),
                           style: TextStyle(
-                            color: _accentSoft,
+                            color: _accentText(isDark),
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
                           ),

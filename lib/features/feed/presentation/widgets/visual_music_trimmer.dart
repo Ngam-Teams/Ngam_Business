@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:video_player/video_player.dart';
+import '../../../../core/theme/ngam_surface_tokens.dart';
 
 /// TikTok-style Interactive Visual Audio Waveform Trimmer & Live Preview Player.
 /// Automatically detects the real MP3 duration, lets users drag/tap directly on
@@ -286,6 +287,7 @@ class _VisualMusicTrimmerState extends State<VisualMusicTrimmer>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final endSec = math.min(_totalSec, _startSec + _clipDurSec);
     final presets = <int>[
       if (_totalSec >= 15) 15,
@@ -299,9 +301,9 @@ class _VisualMusicTrimmerState extends State<VisualMusicTrimmer>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.045),
+        color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.045, lightAlpha: 0.04),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _accent.withValues(alpha: 0.35)),
+        border: Border.all(color: _accent.withValues(alpha: isDark ? 0.35 : 0.4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -352,8 +354,8 @@ class _VisualMusicTrimmerState extends State<VisualMusicTrimmer>
                   children: [
                     Text(
                       '${_fmt(_startSec)} – ${_fmt(endSec)}  (${_clipDurSec}s)',
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
                         fontSize: 13.5,
                         fontWeight: FontWeight.w800,
                       ),
@@ -367,8 +369,8 @@ class _VisualMusicTrimmerState extends State<VisualMusicTrimmer>
                             ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white54,
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textMuted(isDark),
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
                       ),
@@ -419,7 +421,7 @@ class _VisualMusicTrimmerState extends State<VisualMusicTrimmer>
                         bottom: 2,
                         child: Container(
                           decoration: BoxDecoration(
-                            color: _accent.withValues(alpha: 0.18),
+                            color: _accent.withValues(alpha: isDark ? 0.18 : 0.12),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
                               color: _accent.withValues(alpha: 0.85),
@@ -443,16 +445,21 @@ class _VisualMusicTrimmerState extends State<VisualMusicTrimmer>
                             decoration: BoxDecoration(
                               color: inWindow
                                   ? (barFrac <= playFrac
-                                      ? Colors.white
-                                      : const Color(0xFFF472B6))
-                                  : Colors.white.withValues(alpha: 0.22),
+                                      ? (isDark ? Colors.white : _accent)
+                                      : NgamSurfaceTokens.readableAccent(
+                                          const Color(0xFFF472B6),
+                                          isDark,
+                                        ))
+                                  : (isDark
+                                      ? Colors.white.withValues(alpha: 0.22)
+                                      : Colors.black.withValues(alpha: 0.18)),
                               borderRadius: BorderRadius.circular(99),
                             ),
                           );
                         }),
                       ),
 
-                      // Moving white playhead indicator
+                      // Moving playhead indicator
                       if (!_loading && !_hasError)
                         Positioned(
                           left: (width * playFrac).clamp(0.0, width - 2.5),
@@ -461,11 +468,14 @@ class _VisualMusicTrimmerState extends State<VisualMusicTrimmer>
                           child: Container(
                             width: 2.5,
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: isDark
+                                  ? Colors.white
+                                  : NgamSurfaceTokens.textPrimary(isDark),
                               borderRadius: BorderRadius.circular(2),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.white.withValues(alpha: 0.7),
+                                  color: (isDark ? Colors.white : _accent)
+                                      .withValues(alpha: 0.55),
                                   blurRadius: 6,
                                 ),
                               ],
@@ -486,8 +496,8 @@ class _VisualMusicTrimmerState extends State<VisualMusicTrimmer>
             children: [
               Text(
                 'feed_studio.music_trim_dur'.tr(),
-                style: const TextStyle(
-                  color: Colors.white60,
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textSecondary(isDark),
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,
                 ),
@@ -510,7 +520,11 @@ class _VisualMusicTrimmerState extends State<VisualMusicTrimmer>
                         decoration: BoxDecoration(
                           color: active
                               ? _accent
-                              : Colors.white.withValues(alpha: 0.08),
+                              : NgamSurfaceTokens.subtleFill(
+                                  isDark,
+                                  darkAlpha: 0.08,
+                                  lightAlpha: 0.07,
+                                ),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -518,7 +532,9 @@ class _VisualMusicTrimmerState extends State<VisualMusicTrimmer>
                               ? 'feed_studio.music_full'.tr()
                               : '${sec}s',
                           style: TextStyle(
-                            color: active ? Colors.white : Colors.white70,
+                            color: active
+                                ? Colors.white
+                                : NgamSurfaceTokens.textSecondary(isDark),
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
                           ),
@@ -533,13 +549,13 @@ class _VisualMusicTrimmerState extends State<VisualMusicTrimmer>
 
           if (widget.showMuteOriginalToggle) ...[
             const SizedBox(height: 10),
-            Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+            Divider(height: 1, color: NgamSurfaceTokens.divider(isDark)),
             const SizedBox(height: 8),
             Row(
               children: [
-                const HugeIcon(
+                HugeIcon(
                   icon: HugeIcons.strokeRoundedVolumeOff,
-                  color: Colors.white70,
+                  color: NgamSurfaceTokens.iconMuted(isDark),
                   size: 16,
                 ),
                 const SizedBox(width: 8),
@@ -547,7 +563,7 @@ class _VisualMusicTrimmerState extends State<VisualMusicTrimmer>
                   child: Text(
                     'feed_studio.mute_original_video'.tr(),
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.88),
+                      color: NgamSurfaceTokens.textPrimary(isDark),
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),

@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/services/audit_service.dart';
 import '../../../core/services/ngam_teams_service.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_toast.dart';
 import '../data/business_service.dart';
 import '../../../widgets/glass_nav_button.dart';
@@ -330,26 +331,29 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
 
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('staff.remove_staff'.tr(), style: const TextStyle(color: Colors.white)),
-        content: Text(
-          'staff.remove_confirm'.tr(),
-          style: const TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text('common.cancel'.tr(), style: const TextStyle(color: Colors.white54)),
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: Text('staff.remove_staff'.tr(), style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark))),
+          content: Text(
+            'staff.remove_confirm'.tr(),
+            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
           ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
-            child: Text('common.delete'.tr(), style: const TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text('common.cancel'.tr(), style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark))),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
+              child: Text('common.delete'.tr(), style: const TextStyle(color: Colors.white)),
+            ),
+          ],
+        );
+      },
     );
 
     if (confirm != true) return;
@@ -496,26 +500,29 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
   Future<void> _deleteAnnouncement(String id) async {
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('common.confirm'.tr(), style: const TextStyle(color: Colors.white)),
-        content: Text(
-          'staff.announcement_delete_confirm'.tr(),
-          style: const TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text('common.cancel'.tr(), style: const TextStyle(color: Colors.white54)),
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: Text('common.confirm'.tr(), style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark))),
+          content: Text(
+            'staff.announcement_delete_confirm'.tr(),
+            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
           ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
-            child: Text('common.delete'.tr(), style: const TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text('common.cancel'.tr(), style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark))),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
+              child: Text('common.delete'.tr(), style: const TextStyle(color: Colors.white)),
+            ),
+          ],
+        );
+      },
     );
 
     if (confirm != true) return;
@@ -580,11 +587,12 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isLandscape = MediaQuery.of(context).size.width > MediaQuery.of(context).size.height ||
         MediaQuery.of(context).size.width > 700;
 
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0C0C0C),
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       title: 'staff.title'.tr(),
       subtitle: _businessName.isNotEmpty ? _businessName : 'staff.subtitle'.tr(),
       actionItems: [
@@ -707,6 +715,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
   }
 
   Widget _buildLeaveTab(bool isLandscape) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     if (_isLoadingLeave) {
       return const Center(child: CircularProgressIndicator(color: Color(0xFF42A5F5)));
     }
@@ -725,11 +734,15 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          HugeIcon(icon: HugeIcons.strokeRoundedUmbrella, color: Colors.white.withValues(alpha: 0.3), size: 48),
+                          HugeIcon(
+                            icon: HugeIcons.strokeRoundedUmbrella,
+                            color: NgamSurfaceTokens.textMuted(isDark),
+                            size: 48,
+                          ),
                           const SizedBox(height: 16),
                           Text(
                             'staff.no_leave_requests'.tr(),
-                            style: const TextStyle(color: Colors.white54, fontSize: 14),
+                            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 14),
                           ),
                         ],
                       ),
@@ -750,10 +763,10 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                 final reason = leave['reason'] ?? '-';
                 final dates = '${leave['start_date'] ?? ''} - ${leave['end_date'] ?? ''}';
 
-                Color statusColor = const Color(0xFFF9C80E);
+                Color statusColor = NgamSurfaceTokens.readableAccent(const Color(0xFFF9C80E), isDark);
                 String statusLabel = 'staff.leave_pending'.tr();
                 if (status == 'approved') {
-                  statusColor = const Color(0xFF44CF6C);
+                  statusColor = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
                   statusLabel = 'staff.leave_approved'.tr();
                 } else if (status == 'rejected') {
                   statusColor = const Color(0xFFFF5252);
@@ -764,9 +777,18 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                   margin: const EdgeInsets.only(bottom: 12),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.04),
+                    color: NgamSurfaceTokens.cardBg(isDark),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                    border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+                    boxShadow: isDark
+                        ? null
+                        : [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.045),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -777,7 +799,11 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                           Expanded(
                             child: Text(
                               staffName,
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                              style: TextStyle(
+                                color: NgamSurfaceTokens.textPrimary(isDark),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                              ),
                             ),
                           ),
                           Container(
@@ -796,12 +822,12 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                       const SizedBox(height: 8),
                       Text(
                         '${'staff.leave_type'.tr()}: $leaveType  •  $dates',
-                        style: const TextStyle(color: Colors.white70, fontSize: 12.5),
+                        style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12.5),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         '${'staff.leave_reason'.tr()}: $reason',
-                        style: const TextStyle(color: Colors.white54, fontSize: 12),
+                        style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                       ),
                       if (status == 'pending') ...[
                         const SizedBox(height: 12),
@@ -846,6 +872,8 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
   }
 
   Widget _buildAttendanceTab(bool isLandscape) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final presentGreen = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
     if (_isLoadingAttendance) {
       return const Center(child: CircularProgressIndicator(color: Color(0xFF42A5F5)));
     }
@@ -864,11 +892,15 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          HugeIcon(icon: HugeIcons.strokeRoundedClock01, color: Colors.white.withValues(alpha: 0.3), size: 48),
+                          HugeIcon(
+                            icon: HugeIcons.strokeRoundedClock01,
+                            color: NgamSurfaceTokens.textMuted(isDark),
+                            size: 48,
+                          ),
                           const SizedBox(height: 16),
                           Text(
                             'staff.no_attendance_records'.tr(),
-                            style: const TextStyle(color: Colors.white54, fontSize: 14),
+                            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 14),
                           ),
                         ],
                       ),
@@ -909,9 +941,18 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                   margin: const EdgeInsets.only(bottom: 12),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.04),
+                    color: NgamSurfaceTokens.cardBg(isDark),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                    border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+                    boxShadow: isDark
+                        ? null
+                        : [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.045),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                   ),
                   child: Row(
                     children: [
@@ -927,12 +968,16 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                           children: [
                             Text(
                               staffName,
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                              style: TextStyle(
+                                color: NgamSurfaceTokens.textPrimary(isDark),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                              ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               '${'staff.attendance_in'.tr()}: $checkInFormatted  •  ${'staff.attendance_out'.tr()}: $checkOutFormatted',
-                              style: const TextStyle(color: Colors.white70, fontSize: 12),
+                              style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                             ),
                           ],
                         ),
@@ -940,12 +985,12 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF44CF6C).withValues(alpha: 0.15),
+                          color: presentGreen.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           (record['status'] as String? ?? 'Hadir').toUpperCase(),
-                          style: const TextStyle(color: Color(0xFF44CF6C), fontSize: 11, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: presentGreen, fontSize: 11, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ],
@@ -957,6 +1002,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
   }
 
   Widget _buildAnnouncementsTab(bool isLandscape) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     if (_isLoadingAnnouncements) {
       return const Center(child: CircularProgressIndicator(color: Color(0xFF42A5F5)));
     }
@@ -975,11 +1021,15 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          HugeIcon(icon: HugeIcons.strokeRoundedMegaphone01, color: Colors.white.withValues(alpha: 0.3), size: 48),
+                          HugeIcon(
+                            icon: HugeIcons.strokeRoundedMegaphone01,
+                            color: NgamSurfaceTokens.textMuted(isDark),
+                            size: 48,
+                          ),
                           const SizedBox(height: 16),
                           Text(
                             'staff.no_announcements'.tr(),
-                            style: const TextStyle(color: Colors.white54, fontSize: 14),
+                            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 14),
                           ),
                         ],
                       ),
@@ -1008,20 +1058,29 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
 
                 Color pColor = const Color(0xFF42A5F5);
                 if (priority == 'Important' || priority == 'high') pColor = const Color(0xFFFF5252);
-                if (priority == 'Reminder') pColor = const Color(0xFFF9C80E);
-                if (priority == 'Notice' || priority == 'low') pColor = Colors.white54;
+                if (priority == 'Reminder') pColor = NgamSurfaceTokens.readableAccent(const Color(0xFFF9C80E), isDark);
+                if (priority == 'Notice' || priority == 'low') pColor = NgamSurfaceTokens.textMuted(isDark);
 
                 return Container(
                   margin: const EdgeInsets.only(bottom: 12),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.04),
+                    color: NgamSurfaceTokens.cardBg(isDark),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                       color: isPinned
-                          ? const Color(0xFF42A5F5).withValues(alpha: 0.4)
-                          : Colors.white.withValues(alpha: 0.08),
+                          ? const Color(0xFF42A5F5).withValues(alpha: 0.45)
+                          : NgamSurfaceTokens.border(isDark),
                     ),
+                    boxShadow: isDark
+                        ? null
+                        : [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.045),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1035,7 +1094,11 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                           Expanded(
                             child: Text(
                               ann['title'] ?? '',
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                              style: TextStyle(
+                                color: NgamSurfaceTokens.textPrimary(isDark),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                              ),
                             ),
                           ),
                           Container(
@@ -1051,7 +1114,11 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                           ),
                           const SizedBox(width: 8),
                           IconButton(
-                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedDelete02, color: Colors.white38, size: 18),
+                            icon: HugeIcon(
+                              icon: HugeIcons.strokeRoundedDelete02,
+                              color: NgamSurfaceTokens.iconMuted(isDark),
+                              size: 18,
+                            ),
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(),
                             onPressed: () => _deleteAnnouncement(ann['id']),
@@ -1061,13 +1128,13 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                       const SizedBox(height: 8),
                       Text(
                         ann['body'] ?? ann['content'] ?? '',
-                        style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
+                        style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13, height: 1.4),
                       ),
                       if (dateStr.isNotEmpty) ...[
                         const SizedBox(height: 8),
                         Text(
                           dateStr,
-                          style: const TextStyle(color: Colors.white38, fontSize: 11),
+                          style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                         ),
                       ],
                     ],
@@ -1079,6 +1146,10 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
   }
 
   Widget _buildNgamTeamsBanner() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final violetAccent = NgamSurfaceTokens.readableAccent(const Color(0xFFA78BFA), isDark);
+    final waGreen = isDark ? const Color(0xFF25D366) : const Color(0xFF15803D);
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
@@ -1087,12 +1158,21 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            const Color(0xFF6C5CE7).withValues(alpha: 0.22),
-            const Color(0xFF3B82F6).withValues(alpha: 0.12),
+            const Color(0xFF6C5CE7).withValues(alpha: isDark ? 0.22 : 0.12),
+            isDark ? const Color(0xFF3B82F6).withValues(alpha: 0.12) : NgamSurfaceTokens.cardBg(isDark),
           ],
         ),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFF6C5CE7).withValues(alpha: 0.35)),
+        border: Border.all(color: const Color(0xFF6C5CE7).withValues(alpha: isDark ? 0.35 : 0.28)),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.045),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1102,32 +1182,36 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF6C5CE7).withValues(alpha: 0.25),
+                  color: const Color(0xFF6C5CE7).withValues(alpha: isDark ? 0.25 : 0.14),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const HugeIcon(
+                child: HugeIcon(
                   icon: HugeIcons.strokeRoundedUserGroup,
-                  color: Color(0xFFA78BFA),
+                  color: violetAccent,
                   size: 20,
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Aplikasi Operasi Krew Ngam Teams',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: NgamSurfaceTokens.textPrimary(isDark),
                         fontWeight: FontWeight.bold,
                         fontSize: 14.5,
                       ),
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
                       'Kakitangan anda menggunakan aplikasi Ngam Teams untuk tugasan harian, kehadiran & panggil giliran.',
-                      style: TextStyle(color: Colors.white70, fontSize: 11.5, height: 1.3),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textSecondary(isDark),
+                        fontSize: 11.5,
+                        height: 1.3,
+                      ),
                     ),
                   ],
                 ),
@@ -1163,14 +1247,14 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
               Expanded(
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: BorderSide(color: Colors.white.withValues(alpha: 0.25)),
+                    foregroundColor: NgamSurfaceTokens.textPrimary(isDark),
+                    side: BorderSide(color: NgamSurfaceTokens.borderStrong(isDark)),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
                   ),
-                  icon: const HugeIcon(
+                  icon: HugeIcon(
                     icon: HugeIcons.strokeRoundedDownload04,
-                    color: Colors.white70,
+                    color: NgamSurfaceTokens.iconMuted(isDark),
                     size: 15,
                   ),
                   label: const Text(
@@ -1184,14 +1268,14 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
               Expanded(
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF25D366),
-                    side: BorderSide(color: const Color(0xFF25D366).withValues(alpha: 0.4)),
+                    foregroundColor: waGreen,
+                    side: BorderSide(color: waGreen.withValues(alpha: 0.45)),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
                   ),
-                  icon: const HugeIcon(
+                  icon: HugeIcon(
                     icon: HugeIcons.strokeRoundedShare01,
-                    color: Color(0xFF25D366),
+                    color: waGreen,
                     size: 15,
                   ),
                   label: const Text(
@@ -1209,18 +1293,28 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
   }
 
   Widget _buildLinkingGuideBanner() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            const Color(0xFF42A5F5).withValues(alpha: 0.15),
-            const Color(0xFF2DD4BF).withValues(alpha: 0.08),
+            const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.15 : 0.10),
+            isDark ? const Color(0xFF2DD4BF).withValues(alpha: 0.08) : NgamSurfaceTokens.cardBg(isDark),
           ],
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.3)),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1238,23 +1332,23 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
             ),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Pautan Krew Selamat & Tepat',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: NgamSurfaceTokens.textPrimary(isDark),
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
                   ),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
                   'Staf dipautkan secara automatik apabila log masuk menggunakan e-mel yang didaftarkan, ATAU kongsikan Kod Staf unik untuk dimasukkan dalam aplikasi Ngam Teams.',
                   style: TextStyle(
-                    color: Colors.white70,
+                    color: NgamSurfaceTokens.textSecondary(isDark),
                     fontSize: 12,
                     height: 1.4,
                   ),
@@ -1268,6 +1362,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
   }
 
   Widget _buildEmptyState() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -1277,7 +1372,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: const Color(0xFF42A5F5).withValues(alpha: 0.1),
+                color: const Color(0xFF42A5F5).withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
               child: const HugeIcon(
@@ -1287,15 +1382,19 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
               ),
             ),
             const SizedBox(height: 20),
-            const Text(
+            Text(
               'Tiada Anggota Krew Lagi',
-              style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: NgamSurfaceTokens.textPrimary(isDark),
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Tambah anggota pasukan anda di sini. Apabila mereka log masuk ke aplikasi Ngam Teams menggunakan e-mel, akaun mereka akan dipautkan secara automatik ke perniagaan anda.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white54, fontSize: 13, height: 1.5),
+              style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13, height: 1.5),
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
@@ -1315,6 +1414,11 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
   }
 
   Widget _buildStaffCard(Map<String, dynamic> staff) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final linkedGreen = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
+    final pendingAmber = NgamSurfaceTokens.readableAccent(const Color(0xFFF9C80E), isDark);
+    final tealAccent = NgamSurfaceTokens.readableAccent(const Color(0xFF2DD4BF), isDark);
+
     final bool isLinked = staff['user_id'] != null;
     final String staffCode = staff['staff_code'] ?? 'STF';
     final String rawRole = (staff['role'] as String? ?? 'staff').toLowerCase();
@@ -1333,13 +1437,22 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: isLinked
-              ? const Color(0xFF42A5F5).withValues(alpha: 0.3)
-              : Colors.white.withValues(alpha: 0.08),
+              ? const Color(0xFF42A5F5).withValues(alpha: 0.35)
+              : NgamSurfaceTokens.border(isDark),
         ),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.045),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1357,11 +1470,11 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                   CircleAvatar(
                     radius: 22,
                     backgroundColor: isLinked
-                        ? const Color(0xFF44CF6C).withValues(alpha: 0.15)
+                        ? linkedGreen.withValues(alpha: 0.15)
                         : const Color(0xFF42A5F5).withValues(alpha: 0.15),
                     child: HugeIcon(
                       icon: HugeIcons.strokeRoundedUser,
-                      color: isLinked ? const Color(0xFF44CF6C) : const Color(0xFF42A5F5),
+                      color: isLinked ? linkedGreen : const Color(0xFF42A5F5),
                       size: 20,
                     ),
                   ),
@@ -1378,8 +1491,8 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                             Expanded(
                               child: Text(
                                 staff['name'] ?? 'Anggota Staf',
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textPrimary(isDark),
                                   fontWeight: FontWeight.bold,
                                   fontSize: 16,
                                 ),
@@ -1391,13 +1504,13 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.08),
+                                color: NgamSurfaceTokens.subCardBg(isDark),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
                                 staffCode,
-                                style: const TextStyle(
-                                  color: Colors.white70,
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textSecondary(isDark),
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -1408,7 +1521,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                         const SizedBox(height: 3),
                         Text(
                           '${staff['email'] ?? '-'} • $designation',
-                          style: const TextStyle(color: Colors.white54, fontSize: 13),
+                          style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -1440,9 +1553,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
-                                color: isLinked
-                                    ? const Color(0xFF44CF6C).withValues(alpha: 0.15)
-                                    : const Color(0xFFF9C80E).withValues(alpha: 0.15),
+                                color: (isLinked ? linkedGreen : pendingAmber).withValues(alpha: 0.15),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Row(
@@ -1453,14 +1564,14 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                                     height: 6,
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
-                                      color: isLinked ? const Color(0xFF44CF6C) : const Color(0xFFF9C80E),
+                                      color: isLinked ? linkedGreen : pendingAmber,
                                     ),
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
                                     isLinked ? 'Ngam Teams Dipautkan' : 'Menunggu Log Masuk Pertama',
                                     style: TextStyle(
-                                      color: isLinked ? const Color(0xFF44CF6C) : const Color(0xFFF9C80E),
+                                      color: isLinked ? linkedGreen : pendingAmber,
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -1481,7 +1592,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
           // Divider
           Container(
             height: 1,
-            color: Colors.white.withValues(alpha: 0.06),
+            color: NgamSurfaceTokens.divider(isDark),
           ),
 
           // 4 Action Buttons Bar
@@ -1491,9 +1602,9 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
               children: [
                 // 1. QR Code
                 _buildStaffActionBtn(
-                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedQrCode, color: Color(0xFFF9C80E), size: 15),
+                  icon: HugeIcon(icon: HugeIcons.strokeRoundedQrCode, color: pendingAmber, size: 15),
                   label: 'QR',
-                  color: const Color(0xFFF9C80E),
+                  color: pendingAmber,
                   tooltip: 'Kod QR & Pautan Pantas',
                   onTap: () => _showStaffQrModal(staff),
                 ),
@@ -1501,9 +1612,9 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
 
                 // 2. Share Invite
                 _buildStaffActionBtn(
-                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedShare01, color: Color(0xFF2DD4BF), size: 15),
+                  icon: HugeIcon(icon: HugeIcons.strokeRoundedShare01, color: tealAccent, size: 15),
                   label: 'Jemput',
-                  color: const Color(0xFF2DD4BF),
+                  color: tealAccent,
                   tooltip: 'Kongsi Jemputan & Kod Staf',
                   onTap: () => _copyStaffInvite(staff),
                 ),
@@ -1555,7 +1666,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: color.withValues(alpha: 0.2)),
+                border: Border.all(color: color.withValues(alpha: 0.22)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -1588,13 +1699,14 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
     showDialog(
       context: context,
       builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
         return BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
           child: Dialog(
-            backgroundColor: const Color(0xFF1E1E1E),
+            backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(24),
-              side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+              side: BorderSide(color: NgamSurfaceTokens.border(isDark)),
             ),
             child: Padding(
               padding: const EdgeInsets.all(24),
@@ -1624,22 +1736,25 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                             children: [
                               Text(
                                 name,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textPrimary(isDark),
                                   fontWeight: FontWeight.bold,
                                   fontSize: 16,
                                 ),
                               ),
                               Text(
                                 'Pautan Pantas Staf • $role',
-                                style: const TextStyle(color: Colors.white54, fontSize: 12),
+                                style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                               ),
                             ],
                           ),
                         ],
                       ),
                       IconButton(
-                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54),
+                        icon: HugeIcon(
+                          icon: HugeIcons.strokeRoundedCancel01,
+                          color: NgamSurfaceTokens.iconMuted(isDark),
+                        ),
                         onPressed: () => Navigator.pop(ctx),
                       ),
                     ],
@@ -1650,9 +1765,10 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
+                      border: isDark ? null : Border.all(color: NgamSurfaceTokens.border(isDark)),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF42A5F5).withValues(alpha: 0.2),
+                          color: const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.2 : 0.12),
                           blurRadius: 20,
                           offset: const Offset(0, 4),
                         ),
@@ -1667,10 +1783,10 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                     ),
                   ),
                   const SizedBox(height: 20),
-                  const Text(
+                  Text(
                     'KOD PANTAS STAF',
                     style: TextStyle(
-                      color: Colors.white54,
+                      color: NgamSurfaceTokens.textMuted(isDark),
                       fontSize: 11,
                       letterSpacing: 1.5,
                       fontWeight: FontWeight.w600,
@@ -1685,7 +1801,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.06),
+                        color: NgamSurfaceTokens.subCardBg(isDark),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.4)),
                       ),
@@ -1708,10 +1824,10 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                     ),
                   ),
                   const SizedBox(height: 14),
-                  const Text(
+                  Text(
                     'Buka Ngam Teams > Profil > Imbas QR atau masukkan kod di atas untuk pautkan akaun serta-merta.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white54, fontSize: 12, height: 1.4),
+                    style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12, height: 1.4),
                   ),
                   const SizedBox(height: 20),
                   SizedBox(
@@ -1825,6 +1941,7 @@ class _InviteStaffSheetState extends State<_InviteStaffSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDarkMode;
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -1834,9 +1951,9 @@ class _InviteStaffSheetState extends State<_InviteStaffSheet> {
         child: Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E1E1E).withValues(alpha: 0.95),
+              color: NgamSurfaceTokens.dialogBg(isDark).withValues(alpha: isDark ? 0.95 : 0.98),
               border: Border(
-                top: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+                top: BorderSide(color: NgamSurfaceTokens.border(isDark)),
               ),
             ),
             child: Form(
@@ -1851,21 +1968,21 @@ class _InviteStaffSheetState extends State<_InviteStaffSheet> {
                       children: [
                         Text(
                           'staff.add_staff'.tr(),
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         IconButton(
-                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54),
+                          icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: NgamSurfaceTokens.iconMuted(isDark)),
                           onPressed: () => Navigator.pop(context),
                         ),
                       ],
                     ),
-                    const Text(
+                    Text(
                       'Apabila anggota staf log masuk ke aplikasi Ngam Teams menggunakan e-mel ini, akaun akan dipautkan secara automatik ke perniagaan anda.',
-                      style: TextStyle(color: Colors.white54, fontSize: 12),
+                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                     ),
                     const SizedBox(height: 20),
 
@@ -1930,18 +2047,22 @@ class _InviteStaffSheetState extends State<_InviteStaffSheet> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Padding(
-                                padding: EdgeInsets.only(left: 4, bottom: 6),
-                                child: Text('Jabatan', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                              Padding(
+                                padding: const EdgeInsets.only(left: 4, bottom: 6),
+                                child: Text('Jabatan', style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13)),
                               ),
                               DropdownButtonFormField<String>(
                                 value: _selectedDepartment,
-                                dropdownColor: const Color(0xFF1E1E2C),
-                                style: const TextStyle(color: Colors.white, fontSize: 14),
+                                dropdownColor: NgamSurfaceTokens.elevatedBg(isDark),
+                                style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
                                 decoration: InputDecoration(
                                   filled: true,
-                                  fillColor: Colors.white.withValues(alpha: 0.05),
+                                  fillColor: NgamSurfaceTokens.subtleFill(isDark),
                                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                    borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                                  ),
                                 ),
                                 items: _departments.map((d) => DropdownMenuItem(value: d, child: Text(d))).toList(),
                                 onChanged: (val) {
@@ -1958,7 +2079,7 @@ class _InviteStaffSheetState extends State<_InviteStaffSheet> {
                     // Role
                     Padding(
                       padding: const EdgeInsets.only(left: 4, bottom: 6),
-                      child: Text('staff.role'.tr(), style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                      child: Text('staff.role'.tr(), style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13)),
                     ),
                     Row(
                       children: _roles.map((r) {
@@ -1971,18 +2092,20 @@ class _InviteStaffSheetState extends State<_InviteStaffSheet> {
                               padding: const EdgeInsets.symmetric(vertical: 10),
                               decoration: BoxDecoration(
                                 color: isSelected
-                                    ? const Color(0xFF42A5F5).withValues(alpha: 0.2)
-                                    : Colors.white.withValues(alpha: 0.04),
+                                    ? const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.2 : 0.14)
+                                    : NgamSurfaceTokens.subtleFill(isDark),
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: isSelected ? const Color(0xFF42A5F5) : Colors.white.withValues(alpha: 0.08),
+                                  color: isSelected ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark),
                                 ),
                               ),
                               child: Center(
                                 child: Text(
                                   r['label']!,
                                   style: TextStyle(
-                                    color: isSelected ? const Color(0xFF42A5F5) : Colors.white70,
+                                    color: isSelected
+                                        ? (isDark ? const Color(0xFF42A5F5) : const Color(0xFF1976D2))
+                                        : NgamSurfaceTokens.textSecondary(isDark),
                                     fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                                     fontSize: 12,
                                   ),
@@ -2027,27 +2150,28 @@ class _InviteStaffSheetState extends State<_InviteStaffSheet> {
     TextInputType? keyboardType,
     String? Function(String?)? validator,
   }) {
+    final isDark = context.isDarkMode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 6),
-          child: Text(label, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+          child: Text(label, style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13)),
         ),
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,
           validator: validator,
-          style: const TextStyle(color: Colors.white, fontSize: 14),
+          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.2)),
+            hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark)),
             filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.05),
+            fillColor: NgamSurfaceTokens.subtleFill(isDark),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+              borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -2124,6 +2248,7 @@ class _EditStaffSheetState extends State<_EditStaffSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDarkMode;
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -2133,9 +2258,9 @@ class _EditStaffSheetState extends State<_EditStaffSheet> {
         child: Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E1E1E).withValues(alpha: 0.95),
+              color: NgamSurfaceTokens.dialogBg(isDark).withValues(alpha: isDark ? 0.95 : 0.98),
               border: Border(
-                top: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+                top: BorderSide(color: NgamSurfaceTokens.border(isDark)),
               ),
             ),
             child: Form(
@@ -2150,21 +2275,21 @@ class _EditStaffSheetState extends State<_EditStaffSheet> {
                       children: [
                         Text(
                           'staff.edit_staff'.tr(),
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         IconButton(
-                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54),
+                          icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: NgamSurfaceTokens.iconMuted(isDark)),
                           onPressed: () => Navigator.pop(context),
                         ),
                       ],
                     ),
                     Text(
                       'Menyunting maklumat untuk ${widget.staff['email']}',
-                      style: const TextStyle(color: Colors.white54, fontSize: 12),
+                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                     ),
                     const SizedBox(height: 20),
 
@@ -2215,18 +2340,22 @@ class _EditStaffSheetState extends State<_EditStaffSheet> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Padding(
-                                padding: EdgeInsets.only(left: 4, bottom: 6),
-                                child: Text('Jabatan', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                              Padding(
+                                padding: const EdgeInsets.only(left: 4, bottom: 6),
+                                child: Text('Jabatan', style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13)),
                               ),
                               DropdownButtonFormField<String>(
                                 value: _selectedDepartment,
-                                dropdownColor: const Color(0xFF1E1E2C),
-                                style: const TextStyle(color: Colors.white, fontSize: 14),
+                                dropdownColor: NgamSurfaceTokens.dialogBg(isDark),
+                                style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
                                 decoration: InputDecoration(
                                   filled: true,
-                                  fillColor: Colors.white.withValues(alpha: 0.05),
+                                  fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.04),
                                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                    borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                                  ),
                                 ),
                                 items: _departments.map((d) => DropdownMenuItem(value: d, child: Text(d))).toList(),
                                 onChanged: (val) {
@@ -2243,7 +2372,7 @@ class _EditStaffSheetState extends State<_EditStaffSheet> {
                     // Role
                     Padding(
                       padding: const EdgeInsets.only(left: 4, bottom: 6),
-                      child: Text('staff.role'.tr(), style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                      child: Text('staff.role'.tr(), style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13)),
                     ),
                     Row(
                       children: _roles.map((r) {
@@ -2256,18 +2385,20 @@ class _EditStaffSheetState extends State<_EditStaffSheet> {
                               padding: const EdgeInsets.symmetric(vertical: 10),
                               decoration: BoxDecoration(
                                 color: isSelected
-                                    ? const Color(0xFF42A5F5).withValues(alpha: 0.2)
-                                    : Colors.white.withValues(alpha: 0.04),
+                                    ? const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.2 : 0.14)
+                                    : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.04, lightAlpha: 0.04),
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: isSelected ? const Color(0xFF42A5F5) : Colors.white.withValues(alpha: 0.08),
+                                  color: isSelected ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark),
                                 ),
                               ),
                               child: Center(
                                 child: Text(
                                   r['label']!,
                                   style: TextStyle(
-                                    color: isSelected ? const Color(0xFF42A5F5) : Colors.white70,
+                                    color: isSelected
+                                        ? (isDark ? const Color(0xFF42A5F5) : const Color(0xFF0284C7))
+                                        : NgamSurfaceTokens.textSecondary(isDark),
                                     fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                                     fontSize: 12,
                                   ),
@@ -2312,27 +2443,28 @@ class _EditStaffSheetState extends State<_EditStaffSheet> {
     TextInputType? keyboardType,
     String? Function(String?)? validator,
   }) {
+    final isDark = context.isDarkMode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 6),
-          child: Text(label, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+          child: Text(label, style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13)),
         ),
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,
           validator: validator,
-          style: const TextStyle(color: Colors.white, fontSize: 14),
+          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.2)),
+            hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark)),
             filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.05),
+            fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.04),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+              borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -2387,6 +2519,7 @@ class _AddAnnouncementSheetState extends State<_AddAnnouncementSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDarkMode;
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -2396,8 +2529,8 @@ class _AddAnnouncementSheetState extends State<_AddAnnouncementSheet> {
         child: Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E1E1E).withValues(alpha: 0.95),
-              border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.1))),
+              color: NgamSurfaceTokens.dialogBg(isDark).withValues(alpha: isDark ? 0.95 : 0.98),
+              border: Border(top: BorderSide(color: NgamSurfaceTokens.border(isDark))),
             ),
             child: Form(
               key: _formKey,
@@ -2411,10 +2544,10 @@ class _AddAnnouncementSheetState extends State<_AddAnnouncementSheet> {
                       children: [
                         Text(
                           'staff.add_announcement'.tr(),
-                          style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 18, fontWeight: FontWeight.bold),
                         ),
                         IconButton(
-                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54),
+                          icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: NgamSurfaceTokens.iconMuted(isDark)),
                           onPressed: () => Navigator.pop(context),
                         ),
                       ],
@@ -2422,13 +2555,17 @@ class _AddAnnouncementSheetState extends State<_AddAnnouncementSheet> {
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _titleController,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
                       decoration: InputDecoration(
                         labelText: 'staff.announcement_title'.tr(),
-                        labelStyle: const TextStyle(color: Colors.white54),
+                        labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.05),
+                        fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.04),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                        ),
                       ),
                       validator: (val) => val == null || val.trim().isEmpty ? 'Wajib diisi' : null,
                     ),
@@ -2436,13 +2573,17 @@ class _AddAnnouncementSheetState extends State<_AddAnnouncementSheet> {
                     TextFormField(
                       controller: _contentController,
                       maxLines: 4,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
                       decoration: InputDecoration(
                         labelText: 'staff.announcement_content'.tr(),
-                        labelStyle: const TextStyle(color: Colors.white54),
+                        labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.05),
+                        fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.04),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                        ),
                       ),
                       validator: (val) => val == null || val.trim().isEmpty ? 'Wajib diisi' : null,
                     ),
@@ -2452,14 +2593,18 @@ class _AddAnnouncementSheetState extends State<_AddAnnouncementSheet> {
                         Expanded(
                           child: DropdownButtonFormField<String>(
                             value: _priority,
-                            dropdownColor: const Color(0xFF1E1E2C),
-                            style: const TextStyle(color: Colors.white, fontSize: 14),
+                            dropdownColor: NgamSurfaceTokens.dialogBg(isDark),
+                            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
                             decoration: InputDecoration(
                               labelText: 'staff.announcement_priority'.tr(),
-                              labelStyle: const TextStyle(color: Colors.white54),
+                              labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
                               filled: true,
-                              fillColor: Colors.white.withValues(alpha: 0.05),
+                              fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.04),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                              ),
                             ),
                             items: const [
                               DropdownMenuItem(value: 'Info', child: Text('Maklumat (Info)')),
@@ -2475,7 +2620,7 @@ class _AddAnnouncementSheetState extends State<_AddAnnouncementSheet> {
                         const SizedBox(width: 14),
                         Row(
                           children: [
-                            const Text('Sematkan', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                            Text('Sematkan', style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13)),
                             Switch(
                               value: _isPinned,
                               activeColor: const Color(0xFF42A5F5),

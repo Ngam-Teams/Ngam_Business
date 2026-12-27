@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/theme/ngam_surface_tokens.dart';
 import '../../widgets/glass_toast.dart';
 import '../../widgets/glass_bottom_sheet.dart';
 
@@ -96,6 +97,13 @@ Langkah-langkah Mudah:
       context: context,
       isScrollControlled: true,
       builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        final primaryText = NgamSurfaceTokens.textPrimary(isDark);
+        final secondaryText = NgamSurfaceTokens.textSecondary(isDark);
+        final mutedText = NgamSurfaceTokens.textMuted(isDark);
+        final infoAccent = NgamSurfaceTokens.readableAccent(const Color(0xFF60A5FA), isDark);
+        final shareAccent = NgamSurfaceTokens.readableAccent(const Color(0xFF25D366), isDark);
+
         return Padding(
           padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.of(ctx).viewInsets.bottom + 28),
           child: Column(
@@ -109,7 +117,7 @@ Langkah-langkah Mudah:
                   height: 4,
                   margin: const EdgeInsets.only(bottom: 18),
                   decoration: BoxDecoration(
-                    color: Colors.white24,
+                    color: NgamSurfaceTokens.handleColor(isDark),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -137,10 +145,10 @@ Langkah-langkah Mudah:
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Hab Pasukan & Ngam Teams',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: primaryText,
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
                           ),
@@ -149,7 +157,7 @@ Langkah-langkah Mudah:
                         Text(
                           businessName != null ? 'Operasi Krew — $businessName' : 'Pusat Akses Aplikasi Krew Lapangan',
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.5),
+                            color: secondaryText,
                             fontSize: 12,
                           ),
                         ),
@@ -157,7 +165,7 @@ Langkah-langkah Mudah:
                     ),
                   ),
                   IconButton(
-                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 20),
+                    icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: secondaryText, size: 20),
                     onPressed: () => Navigator.pop(ctx),
                   ),
                 ],
@@ -167,15 +175,21 @@ Langkah-langkah Mudah:
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0C0C0C).withValues(alpha: 0.40),
+                  color: isDark
+                      ? const Color(0xFF0C0C0C).withValues(alpha: 0.40)
+                      : NgamSurfaceTokens.subCardBg(false),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
+                  border: Border.all(
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.20)
+                        : NgamSurfaceTokens.border(false),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    const HugeIcon(
+                    HugeIcon(
                       icon: HugeIcons.strokeRoundedInformationCircle,
-                      color: Color(0xFF60A5FA),
+                      color: infoAccent,
                       size: 18,
                     ),
                     const SizedBox(width: 10),
@@ -183,7 +197,7 @@ Langkah-langkah Mudah:
                       child: Text(
                         'Aplikasi Ngam Teams dikhaskan untuk krew (kaunter, dapur, servis) bagi tugasan harian, kehadiran & panggil giliran.',
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.75),
+                          color: secondaryText,
                           fontSize: 11.5,
                           height: 1.35,
                         ),
@@ -196,8 +210,8 @@ Langkah-langkah Mudah:
               const SizedBox(height: 18),
               Text(
                 'ngam_teams.quick_actions'.tr(),
-                style: const TextStyle(
-                  color: Colors.white38,
+                style: TextStyle(
+                  color: mutedText,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.8,
@@ -207,6 +221,7 @@ Langkah-langkah Mudah:
 
               // 3 Quick Action Cards
               _buildHubActionTile(
+                isDark: isDark,
                 icon: HugeIcons.strokeRoundedSmartPhone01,
                 iconColor: const Color(0xFF38BDF8),
                 title: 'ngam_teams.open_teams_app'.tr(),
@@ -219,6 +234,7 @@ Langkah-langkah Mudah:
               const SizedBox(height: 8),
 
               _buildHubActionTile(
+                isDark: isDark,
                 icon: HugeIcons.strokeRoundedUserAdd01,
                 iconColor: const Color(0xFFA78BFA),
                 title: 'Urus Akaun Staf & QR Kod Jemputan',
@@ -231,6 +247,7 @@ Langkah-langkah Mudah:
               const SizedBox(height: 8),
 
               _buildHubActionTile(
+                isDark: isDark,
                 icon: HugeIcons.strokeRoundedCoins01,
                 iconColor: const Color(0xFF34D399),
                 title: 'Kiraan Komisen & Payroll Pasukan',
@@ -242,7 +259,7 @@ Langkah-langkah Mudah:
               ),
 
               const SizedBox(height: 18),
-              const Divider(color: Colors.white12, height: 1),
+              Divider(color: NgamSurfaceTokens.divider(isDark), height: 1),
               const SizedBox(height: 14),
 
               // Bottom secondary buttons
@@ -251,13 +268,13 @@ Langkah-langkah Mudah:
                   Expanded(
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF25D366),
-                        side: BorderSide(color: const Color(0xFF25D366).withValues(alpha: 0.5)),
+                        foregroundColor: shareAccent,
+                        side: BorderSide(color: shareAccent.withValues(alpha: 0.5)),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
-                      icon: const HugeIcon(
+                      icon: HugeIcon(
                         icon: HugeIcons.strokeRoundedShare01,
-                        color: Color(0xFF25D366),
+                        color: shareAccent,
                         size: 16,
                       ),
                       label: const Text(
@@ -273,13 +290,13 @@ Langkah-langkah Mudah:
                   Expanded(
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white70,
-                        side: const BorderSide(color: Colors.white24),
+                        foregroundColor: primaryText,
+                        side: BorderSide(color: NgamSurfaceTokens.borderStrong(isDark)),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
-                      icon: const HugeIcon(
+                      icon: HugeIcon(
                         icon: HugeIcons.strokeRoundedDownload04,
-                        color: Colors.white70,
+                        color: primaryText,
                         size: 16,
                       ),
                       label: const Text(
@@ -301,31 +318,39 @@ Langkah-langkah Mudah:
   }
 
   static Widget _buildHubActionTile({
+    required bool isDark,
     required dynamic icon,
     required Color iconColor,
     required String title,
     required String subtitle,
     required VoidCallback onTap,
   }) {
+    final readableColor = NgamSurfaceTokens.readableAccent(iconColor, isDark);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFF0C0C0C).withValues(alpha: 0.40),
+          color: isDark
+              ? const Color(0xFF0C0C0C).withValues(alpha: 0.40)
+              : NgamSurfaceTokens.subCardBg(false),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.20)
+                : NgamSurfaceTokens.border(false),
+          ),
         ),
         child: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(9),
               decoration: BoxDecoration(
-                color: iconColor.withValues(alpha: 0.15),
+                color: readableColor.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: HugeIcon(icon: icon, color: iconColor, size: 20),
+              child: HugeIcon(icon: icon, color: readableColor, size: 20),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -334,8 +359,8 @@ Langkah-langkah Mudah:
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textPrimary(isDark),
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -344,14 +369,18 @@ Langkah-langkah Mudah:
                   Text(
                     subtitle,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.45),
+                      color: NgamSurfaceTokens.textSecondary(isDark),
                       fontSize: 11,
                     ),
                   ),
                 ],
               ),
             ),
-            const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, color: Colors.white24, size: 14),
+            HugeIcon(
+              icon: HugeIcons.strokeRoundedArrowRight01,
+              color: NgamSurfaceTokens.textMuted(isDark),
+              size: 14,
+            ),
           ],
         ),
       ),

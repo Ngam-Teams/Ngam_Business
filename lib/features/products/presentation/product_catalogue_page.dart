@@ -10,6 +10,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../pos/models/product_model.dart';
 import '../data/product_service.dart';
@@ -163,21 +164,30 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
   Future<void> _deleteProduct(ProductModel product) async {
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF303030),
-        title: Text('Delete ${product.isService ? 'Service' : 'Product'}', style: const TextStyle(color: Colors.white)),
-        content: Text('Are you sure you want to delete "${product.name}"?', style: const TextStyle(color: Colors.white70)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+          title: Text(
+            'Delete ${product.isService ? 'Service' : 'Product'}',
+            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete', style: TextStyle(color: Colors.redAccent)),
+          content: Text(
+            'Are you sure you want to delete "${product.name}"?',
+            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
           ),
-        ],
-      ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text('Cancel', style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark))),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Delete', style: TextStyle(color: Colors.redAccent)),
+            ),
+          ],
+        );
+      },
     );
 
     if (confirm == true) {
@@ -191,16 +201,28 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
     }
   }
 
-  Widget _buildLowStockRow(ProductModel item) {
+  Widget _buildLowStockRow(ProductModel item, bool isDark) {
     final bool isOut = item.stock <= 0;
     final Color badgeColor = isOut ? Colors.redAccent : const Color(0xFFF59E0B);
+    final Color badgeTextColor = isOut
+        ? Colors.redAccent
+        : (isDark ? const Color(0xFFF59E0B) : const Color(0xFFB45309));
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: badgeColor.withValues(alpha: 0.35)),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.045),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Row(
         children: [
@@ -208,7 +230,7 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.06),
+              color: NgamSurfaceTokens.subCardBg(isDark),
               borderRadius: BorderRadius.circular(12),
             ),
             clipBehavior: Clip.antiAlias,
@@ -220,9 +242,9 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                     cacheWidth: 160,
                     fit: BoxFit.cover,
                     preserveTransparentCutout: true,
-                    errorBuilder: (_) => HugeIcon(icon: HugeIcons.strokeRoundedPackage, color: badgeColor, size: 22),
+                    errorBuilder: (_) => HugeIcon(icon: HugeIcons.strokeRoundedPackage, color: badgeTextColor, size: 22),
                   )
-                : HugeIcon(icon: HugeIcons.strokeRoundedPackage, color: badgeColor, size: 22),
+                : HugeIcon(icon: HugeIcons.strokeRoundedPackage, color: badgeTextColor, size: 22),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -233,8 +255,8 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                   item.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
@@ -243,7 +265,7 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: badgeColor.withValues(alpha: 0.16),
+                    color: badgeColor.withValues(alpha: isDark ? 0.16 : 0.12),
                     borderRadius: BorderRadius.circular(100),
                   ),
                   child: Text(
@@ -251,7 +273,7 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                         ? 'products_stock.out_of_stock'.tr()
                         : 'products_stock.stock_left'.tr(args: ['${item.stock}']),
                     style: TextStyle(
-                      color: badgeColor,
+                      color: badgeTextColor,
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
                     ),
@@ -282,12 +304,13 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final productCount = _physicalProducts.length;
     final lowStockCount = _lowStockProducts.length;
     final filtered = _filteredProducts;
 
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0C0C0C),
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       title: 'products_stock.page_title'.tr(),
       subtitle: 'products_stock.page_subtitle'.tr(),
       actionItems: [
@@ -301,6 +324,7 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
           ? SkeletonBox.productGrid()
           : RefreshIndicator(
               color: const Color(0xFF42A5F5),
+              backgroundColor: NgamSurfaceTokens.cardBg(isDark),
               onRefresh: _loadProducts,
               child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
@@ -323,25 +347,37 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                             height: 48,
                             padding: const EdgeInsets.only(left: 16, right: 6),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.06),
+                              color: isDark
+                                  ? NgamSurfaceTokens.subtleFill(isDark)
+                                  : NgamSurfaceTokens.cardBg(isDark),
                               borderRadius: BorderRadius.circular(26),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.14),
+                                color: NgamSurfaceTokens.border(isDark),
                                 width: 1.0,
                               ),
                             ),
                             child: Row(
                               children: [
-                                const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.white54, size: 19),
+                                HugeIcon(
+                                  icon: HugeIcons.strokeRoundedSearch01,
+                                  color: NgamSurfaceTokens.iconMuted(isDark),
+                                  size: 19,
+                                ),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: TextField(
                                     controller: _searchController,
                                     onChanged: (val) => setState(() => _searchQuery = val.trim()),
-                                    style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                                    style: TextStyle(
+                                      color: NgamSurfaceTokens.textPrimary(isDark),
+                                      fontSize: 13.5,
+                                    ),
                                     decoration: InputDecoration(
                                       hintText: 'products_stock.search_hint'.tr(),
-                                      hintStyle: const TextStyle(color: Colors.white38, fontSize: 13.5),
+                                      hintStyle: TextStyle(
+                                        color: NgamSurfaceTokens.textMuted(isDark),
+                                        fontSize: 13.5,
+                                      ),
                                       filled: false,
                                       fillColor: Colors.transparent,
                                       isDense: true,
@@ -357,7 +393,11 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                                 ),
                                 if (_searchQuery.isNotEmpty)
                                   IconButton(
-                                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 18),
+                                    icon: HugeIcon(
+                                      icon: HugeIcons.strokeRoundedCancel01,
+                                      color: NgamSurfaceTokens.iconMuted(isDark),
+                                      size: 18,
+                                    ),
                                     onPressed: () {
                                       _searchController.clear();
                                       setState(() => _searchQuery = '');
@@ -374,11 +414,13 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                               _buildFilterChip(
                                 'all',
                                 'products_stock.tab_all'.tr(args: ['$productCount']),
+                                isDark,
                               ),
                               const SizedBox(width: 8),
                               _buildFilterChip(
                                 'low_stock',
                                 'products_stock.tab_low_stock'.tr(args: ['$lowStockCount']),
+                                isDark,
                               ),
                             ],
                           ),
@@ -404,8 +446,8 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                                 const SizedBox(height: 12),
                                 Text(
                                   'products_stock.low_stock_empty_title'.tr(),
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: NgamSurfaceTokens.textPrimary(isDark),
                                     fontSize: 16,
                                     fontWeight: FontWeight.w800,
                                   ),
@@ -414,7 +456,10 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                                 Text(
                                   'products_stock.low_stock_empty_desc'.tr(),
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(color: Colors.white54, fontSize: 13),
+                                  style: TextStyle(
+                                    color: NgamSurfaceTokens.textSecondary(isDark),
+                                    fontSize: 13,
+                                  ),
                                 ),
                               ],
                             ),
@@ -431,7 +476,7 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                         ),
                         sliver: SliverList(
                           delegate: SliverChildBuilderDelegate(
-                            (context, index) => _buildLowStockRow(filtered[index]),
+                            (context, index) => _buildLowStockRow(filtered[index], isDark),
                             childCount: filtered.length,
                           ),
                         ),
@@ -439,7 +484,7 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                   ] else if (filtered.isEmpty)
                     SliverFillRemaining(
                       hasScrollBody: false,
-                      child: _buildEmptyState(),
+                      child: _buildEmptyState(isDark),
                     )
                   else
                     SliverPadding(
@@ -457,7 +502,7 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                           childAspectRatio: 0.72,
                         ),
                         delegate: SliverChildBuilderDelegate(
-                          (context, index) => _buildProductCard(filtered[index]),
+                          (context, index) => _buildProductCard(filtered[index], isDark),
                           childCount: filtered.length,
                         ),
                       ),
@@ -468,7 +513,7 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
     );
   }
 
-  Widget _buildFilterChip(String type, String label) {
+  Widget _buildFilterChip(String type, String label, bool isDark) {
     final isSelected = _typeFilter == type;
     return Expanded(
       child: GestureDetector(
@@ -476,17 +521,23 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFF42A5F5) : Colors.white.withValues(alpha: 0.05),
+            color: isSelected
+                ? const Color(0xFF42A5F5)
+                : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.06),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: isSelected ? const Color(0xFF42A5F5) : Colors.white.withValues(alpha: 0.1),
+              color: isSelected
+                  ? const Color(0xFF42A5F5)
+                  : NgamSurfaceTokens.border(isDark),
             ),
           ),
           child: Text(
             label,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: isSelected ? Colors.white : Colors.white70,
+              color: isSelected
+                  ? Colors.white
+                  : NgamSurfaceTokens.textSecondary(isDark),
               fontSize: 12,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
             ),
@@ -496,21 +547,21 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(bool isDark) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           HugeIcon(
             icon: HugeIcons.strokeRoundedPackage,
-            color: Colors.white.withValues(alpha: 0.2),
+            color: NgamSurfaceTokens.iconMuted(isDark),
             size: 64,
           ),
           const SizedBox(height: 16),
           Text(
             _searchQuery.isNotEmpty ? 'No items match your search' : 'No products or services yet',
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.5),
+              color: NgamSurfaceTokens.textSecondary(isDark),
               fontSize: 15,
             ),
           ),
@@ -518,7 +569,7 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
           Text(
             'Tap "+ Add Item / Service" to build your catalogue',
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.3),
+              color: NgamSurfaceTokens.textMuted(isDark),
               fontSize: 13,
             ),
           ),
@@ -527,19 +578,28 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
     );
   }
 
-  Widget _buildProductCard(ProductModel item) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
-      child: GestureDetector(
-        onTap: () => _showAddProductModal(product: item),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.04),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.08),
-            ),
-          ),
+  Widget _buildProductCard(ProductModel item, bool isDark) {
+    final greenText = isDark ? const Color(0xFF10B981) : const Color(0xFF059669);
+    final amberText = isDark ? const Color(0xFFF59E0B) : const Color(0xFFB45309);
+    return Container(
+      decoration: BoxDecoration(
+        color: NgamSurfaceTokens.cardBg(isDark),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.045),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: GestureDetector(
+          onTap: () => _showAddProductModal(product: item),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -562,18 +622,21 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                                   icon: item.isService
                                       ? HugeIcons.strokeRoundedClock01
                                       : HugeIcons.strokeRoundedPackage,
-                                  color: Colors.white.withValues(alpha: 0.2),
+                                  color: NgamSurfaceTokens.iconMuted(isDark),
                                   size: 32,
                                 ),
                               ),
                             )
-                          : Center(
-                              child: HugeIcon(
-                                icon: item.isService
-                                    ? HugeIcons.strokeRoundedClock01
-                                    : HugeIcons.strokeRoundedPackage,
-                                color: Colors.white.withValues(alpha: 0.2),
-                                size: 32,
+                          : Container(
+                              color: NgamSurfaceTokens.subCardBg(isDark),
+                              child: Center(
+                                child: HugeIcon(
+                                  icon: item.isService
+                                      ? HugeIcons.strokeRoundedClock01
+                                      : HugeIcons.strokeRoundedPackage,
+                                  color: NgamSurfaceTokens.iconMuted(isDark),
+                                  size: 32,
+                                ),
                               ),
                             ),
                     ),
@@ -694,8 +757,8 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                       // Category
                       Text(
                         item.category?.toUpperCase() ?? 'GENERAL',
-                        style: const TextStyle(
-                          color: Colors.white38,
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textMuted(isDark),
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 0.5,
@@ -708,8 +771,8 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                       // Name
                       Text(
                         item.name,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textPrimary(isDark),
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
                         ),
@@ -731,7 +794,7 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                                 item.formattedMinPrice,
                                 maxLines: 1,
                                 style: const TextStyle(
-                                  color: Color(0xFF42A5F5),
+                                  color: Color(0xFF2196F3),
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,
                                 ),
@@ -742,8 +805,8 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                             const SizedBox(width: 4),
                             Text(
                               'RM ${item.compareAtPrice!.toStringAsFixed(2)}',
-                              style: const TextStyle(
-                                color: Colors.white38,
+                              style: TextStyle(
+                                color: NgamSurfaceTokens.textMuted(isDark),
                                 decoration: TextDecoration.lineThrough,
                                 fontSize: 10,
                               ),
@@ -758,11 +821,11 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                         if (item.isOutOfStock)
                           const Text('Out of Stock', style: TextStyle(color: Colors.redAccent, fontSize: 10, fontWeight: FontWeight.bold))
                         else if (item.isLowStock)
-                          Text('Low: ${item.effectiveTotalStock} ${item.unit}', style: const TextStyle(color: Color(0xFFF59E0B), fontSize: 10, fontWeight: FontWeight.w600))
+                          Text('Low: ${item.effectiveTotalStock} ${item.unit}', style: TextStyle(color: amberText, fontSize: 10, fontWeight: FontWeight.w600))
                         else if (item.trackInventory)
-                          Text('${item.effectiveTotalStock} ${item.unit} in stock', style: const TextStyle(color: Colors.white54, fontSize: 10))
+                          Text('${item.effectiveTotalStock} ${item.unit} in stock', style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 10))
                         else
-                          const Text('In Stock', style: TextStyle(color: Color(0xFF10B981), fontSize: 10, fontWeight: FontWeight.w600)),
+                          Text('In Stock', style: TextStyle(color: greenText, fontSize: 10, fontWeight: FontWeight.w600)),
                       ] else ...[
                         Text(
                           '${item.durationMinutes} mins • ${item.serviceLocation == 'in_store' ? 'In-Store' : 'Mobile'}',
@@ -786,7 +849,11 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                             ),
                           ),
                           IconButton(
-                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedDelete02, color: Colors.white38, size: 18),
+                            icon: HugeIcon(
+                              icon: HugeIcons.strokeRoundedDelete02,
+                              color: NgamSurfaceTokens.iconMuted(isDark),
+                              size: 18,
+                            ),
                             onPressed: () => _deleteProduct(item),
                             constraints: const BoxConstraints(),
                             padding: EdgeInsets.zero,
@@ -1429,6 +1496,9 @@ class _AddProductSheetState extends State<_AddProductSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final violetReadable = NgamSurfaceTokens.readableAccent(const Color(0xFFA78BFA), isDark);
+    final greenReadable = isDark ? const Color(0xFF10B981) : const Color(0xFF059669);
     final double? sellingPrice = double.tryParse(_priceController.text);
     final double? costPrice = double.tryParse(_costPriceController.text);
     double? margin;
@@ -1445,195 +1515,329 @@ class _AddProductSheetState extends State<_AddProductSheet> {
       child: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         child: Container(
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1E1E1E).withValues(alpha: 0.96),
-              border: Border(
-                top: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-              ),
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            color: NgamSurfaceTokens.cardBg(isDark),
+            border: Border(
+              top: BorderSide(color: NgamSurfaceTokens.border(isDark)),
             ),
-            child: Form(
-              key: _formKey,
-              child: SingleChildScrollView(
-                controller: _scrollController,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Header Bar
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          _itemType == 'service'
-                              ? (widget.existingProduct != null
-                                  ? 'services_hub.edit_service_title'.tr()
-                                  : 'services_hub.new_service_title'.tr())
-                              : (widget.existingProduct != null
-                                  ? 'services_hub.edit_product_title'.tr()
-                                  : 'services_hub.new_product_title'.tr()),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
+          ),
+          child: Form(
+            key: _formKey,
+            child: SingleChildScrollView(
+              controller: _scrollController,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Header Bar
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        _itemType == 'service'
+                            ? (widget.existingProduct != null
+                                ? 'services_hub.edit_service_title'.tr()
+                                : 'services_hub.new_service_title'.tr())
+                            : (widget.existingProduct != null
+                                ? 'services_hub.edit_product_title'.tr()
+                                : 'services_hub.new_product_title'.tr()),
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textPrimary(isDark),
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
                         ),
-                        IconButton(
-                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54),
-                          onPressed: () => Navigator.pop(context),
+                      ),
+                      IconButton(
+                        icon: HugeIcon(
+                          icon: HugeIcons.strokeRoundedCancel01,
+                          color: NgamSurfaceTokens.iconMuted(isDark),
+                        ),
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+
+                  // ─── Shopee-Style Multi-Image Gallery & Video Section ────
+                  _buildMediaGallerySection(isDark),
+                  const SizedBox(height: 14),
+                  _buildProductVideoSection(isDark),
+                  const SizedBox(height: 12),
+                  // ─── Aspect Ratio Recommendation Guide ───
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: NgamSurfaceTokens.subCardBg(isDark),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            HugeIcon(
+                              icon: HugeIcons.strokeRoundedInformationCircle,
+                              color: isDark ? Colors.blue.shade300 : const Color(0xFF2563EB),
+                              size: 16,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Nisbah Gambar Disyorkan (Pinterest Masonry)',
+                              style: TextStyle(
+                                color: NgamSurfaceTokens.textPrimary(isDark),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            _buildRatioBadge('1:1 Square', 'F&B, Gajet, Produk Am', isDark),
+                            _buildRatioBadge('3:4 Portrait', 'Fesyen, Servis, Kosmetik', isDark),
+                            _buildRatioBadge('2:3 Tall', 'Model Penuh, Lookbook', isDark),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Sistem memampatkan gambar secara automatik mengikut nisbah asal dengan kualiti HD tanpa herotan.',
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textMuted(isDark),
+                            fontSize: 10.5,
+                          ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                  ),
+                  const SizedBox(height: 20),
 
-                    // ─── Shopee-Style Multi-Image Gallery & Video Section ────
-                    _buildMediaGallerySection(),
-                    const SizedBox(height: 14),
-                    _buildProductVideoSection(),
-                    const SizedBox(height: 12),
-                    // ─── Aspect Ratio Recommendation Guide ───
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.03),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                  // ─── Basic Info ──────────────────────────────────────────
+                  _buildSectionHeader('Basic Information'),
+                  TextFormField(
+                    controller: _nameController,
+                    style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
+                    decoration: _inputDecoration(
+                      _itemType == 'service' ? 'Service Name (e.g. Signature Fade Cut)' : 'Product Name (e.g. Pisang Goreng Cheese)',
+                      HugeIcons.strokeRoundedPackage,
+                      isDark,
+                    ),
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Name is required' : null,
+                  ),
+                  const SizedBox(height: 12),
+
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: _categoryController,
+                          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
+                          decoration: _inputDecoration('Category (e.g. F&B, Barber)', HugeIcons.strokeRoundedTag01, isDark),
+                        ),
                       ),
-                      child: Column(
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextFormField(
+                          controller: _subCategoryController,
+                          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
+                          decoration: _inputDecoration('Sub-category', HugeIcons.strokeRoundedLayers01, isDark),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+
+                  TextFormField(
+                    controller: _descController,
+                    style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
+                    maxLines: 2,
+                    decoration: _inputDecoration('Description / Ingredients / Notes', HugeIcons.strokeRoundedNote01, isDark),
+                  ),
+                  const SizedBox(height: 20),
+
+                  // ─── Pricing & Costs ─────────────────────────────────────
+                  _buildSectionHeader('Pricing & Margins'),
+                  if (_variants.isNotEmpty) ...[
+                    Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.14 : 0.10),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: const Color(0xFF42A5F5).withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              HugeIcon(
-                                icon: HugeIcons.strokeRoundedInformationCircle,
-                                color: Colors.blue.shade300,
-                                size: 16,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                'Nisbah Gambar Disyorkan (Pinterest Masonry)',
-                                style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.9),
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
+                          const Padding(
+                            padding: EdgeInsets.only(top: 1),
+                            child: HugeIcon(
+                              icon: HugeIcons.strokeRoundedSparkles,
+                              color: Color(0xFF42A5F5),
+                              size: 16,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'products.variant_price_auto_banner'.tr(
+                                    args: [_variantPriceRangeText],
+                                  ),
+                                  style: TextStyle(
+                                    color: NgamSurfaceTokens.textPrimary(isDark),
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 6,
-                            children: [
-                              _buildRatioBadge('1:1 Square', 'F&B, Gajet, Produk Am'),
-                              _buildRatioBadge('3:4 Portrait', 'Fesyen, Servis, Kosmetik'),
-                              _buildRatioBadge('2:3 Tall', 'Model Penuh, Lookbook'),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Sistem memampatkan gambar secara automatik mengikut nisbah asal dengan kualiti HD tanpa herotan.',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.45),
-                              fontSize: 10.5,
+                                const SizedBox(height: 2),
+                                Text(
+                                  'products.variant_price_auto_hint'.tr(),
+                                  style: TextStyle(
+                                    color: NgamSurfaceTokens.textSecondary(isDark),
+                                    fontSize: 11,
+                                    height: 1.3,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 20),
-
-                    // ─── Basic Info ──────────────────────────────────────────
-                    _buildSectionHeader('Basic Information'),
-                    TextFormField(
-                      controller: _nameController,
-                      style: const TextStyle(color: Colors.white),
-                      decoration: _inputDecoration(
-                        _itemType == 'service' ? 'Service Name (e.g. Signature Fade Cut)' : 'Product Name (e.g. Pisang Goreng Cheese)',
-                        HugeIcons.strokeRoundedPackage,
+                  ],
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: _priceController,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
+                            fontWeight: FontWeight.bold,
+                          ),
+                          decoration: _inputDecoration(
+                            _variants.isNotEmpty
+                                ? 'products.selling_price_optional_variants'.tr()
+                                : 'products.selling_price_required'.tr(),
+                            HugeIcons.strokeRoundedMoney01,
+                            isDark,
+                          ),
+                          onChanged: (_) => setState(() {}),
+                          validator: (v) {
+                            if (_variants.isNotEmpty) return null;
+                            return (v == null || v.trim().isEmpty)
+                                ? 'products.field_required'.tr()
+                                : null;
+                          },
+                        ),
                       ),
-                      validator: (v) => v == null || v.trim().isEmpty ? 'Name is required' : null,
-                    ),
-                    const SizedBox(height: 12),
-
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextFormField(
-                            controller: _categoryController,
-                            style: const TextStyle(color: Colors.white),
-                            decoration: _inputDecoration('Category (e.g. F&B, Barber)', HugeIcons.strokeRoundedTag01),
-                          ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextFormField(
+                          controller: _compareAtPriceController,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
+                          decoration: _inputDecoration('Compare-at (RM)', HugeIcons.strokeRoundedDiscount01, isDark),
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: TextFormField(
-                            controller: _subCategoryController,
-                            style: const TextStyle(color: Colors.white),
-                            decoration: _inputDecoration('Sub-category', HugeIcons.strokeRoundedLayers01),
-                          ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: _costPriceController,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
+                          decoration: _inputDecoration('Cost Price (RM)', HugeIcons.strokeRoundedCoins01, isDark),
+                          onChanged: (_) => setState(() {}),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextFormField(
+                          controller: _taxRateController,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
+                          decoration: _inputDecoration('Tax/SST Rate (%)', HugeIcons.strokeRoundedPercent, isDark),
+                        ),
+                      ),
+                    ],
+                  ),
 
-                    TextFormField(
-                      controller: _descController,
-                      style: const TextStyle(color: Colors.white),
-                      maxLines: 2,
-                      decoration: _inputDecoration('Description / Ingredients / Notes', HugeIcons.strokeRoundedNote01),
+                  // Live Profit Margin Indicator
+                  if (margin != null && profit != null) ...[
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF10B981).withValues(alpha: isDark ? 0.15 : 0.12),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
+                      ),
+                      child: Row(
+                        children: [
+                          HugeIcon(icon: HugeIcons.strokeRoundedTradeUp, color: greenReadable, size: 16),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Profit: RM ${profit.toStringAsFixed(2)} per unit  •  Margin: ${margin.toStringAsFixed(1)}%',
+                              style: TextStyle(color: greenReadable, fontSize: 12, fontWeight: FontWeight.bold),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 20),
+                  ],
+                  const SizedBox(height: 20),
 
-                    // ─── Pricing & Costs ─────────────────────────────────────
-                    _buildSectionHeader('Pricing & Margins'),
-                    if (_variants.isNotEmpty) ...[
+                  // ─── Conditional: Product Inventory Section ──────────────
+                  if (_itemType == 'product') ...[
+                    _buildSectionHeader('Inventory & Stock'),
+                    if (_variants.isNotEmpty && _hasVariantStocks) ...[
                       Container(
                         width: double.infinity,
-                        margin: const EdgeInsets.only(bottom: 12),
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        margin: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF42A5F5).withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(12),
+                          color: const Color(0xFF10B981).withValues(alpha: isDark ? 0.13 : 0.10),
+                          borderRadius: BorderRadius.circular(11),
                           border: Border.all(
-                            color: const Color(0xFF42A5F5).withValues(alpha: 0.35),
+                            color: const Color(0xFF10B981).withValues(alpha: 0.35),
                           ),
                         ),
                         child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Padding(
-                              padding: EdgeInsets.only(top: 1),
-                              child: HugeIcon(icon: HugeIcons.strokeRoundedSparkles,
-                                color: Color(0xFF42A5F5),
-                                size: 16,
-                              ),
+                            HugeIcon(
+                              icon: HugeIcons.strokeRoundedPackage,
+                              color: greenReadable,
+                              size: 15,
                             ),
                             const SizedBox(width: 8),
                             Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'products.variant_price_auto_banner'.tr(
-                                      args: [_variantPriceRangeText],
-                                    ),
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    'products.variant_price_auto_hint'.tr(),
-                                    style: TextStyle(
-                                      color: Colors.white.withValues(alpha: 0.7),
-                                      fontSize: 11,
-                                      height: 1.3,
-                                    ),
-                                  ),
-                                ],
+                              child: Text(
+                                'products.variant_stock_auto_banner'.tr(
+                                  args: ['$_totalVariantStock', _selectedUnit],
+                                ),
+                                style: TextStyle(
+                                  color: greenReadable,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ],
@@ -1644,31 +1848,129 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                       children: [
                         Expanded(
                           child: TextFormField(
-                            controller: _priceController,
+                            controller: _stockController,
+                            keyboardType: TextInputType.number,
+                            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
+                            decoration: _inputDecoration('Stock Quantity', HugeIcons.strokeRoundedDashboardSquare02, isDark),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: DropdownButtonFormField<String>(
+                            value: _selectedUnit,
+                            dropdownColor: NgamSurfaceTokens.dialogBg(isDark),
+                            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
+                            decoration: _inputDecoration('Unit', HugeIcons.strokeRoundedWeightScale01, isDark),
+                            items: _unitOptions
+                                .map((u) => DropdownMenuItem(value: u, child: Text(u.toUpperCase())))
+                                .toList(),
+                            onChanged: (val) {
+                              if (val != null) setState(() => _selectedUnit = val);
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextFormField(
+                            controller: _lowStockController,
+                            keyboardType: TextInputType.number,
+                            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
+                            decoration: _inputDecoration('Low Stock Alert', HugeIcons.strokeRoundedAlertCircle, isDark),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextFormField(
+                            controller: _skuController,
+                            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
+                            decoration: _inputDecoration('SKU Code', HugeIcons.strokeRoundedQrCode, isDark),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextFormField(
+                            controller: _weightController,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
                             decoration: _inputDecoration(
-                              _variants.isNotEmpty
-                                  ? 'products.selling_price_optional_variants'.tr()
-                                  : 'products.selling_price_required'.tr(),
-                              HugeIcons.strokeRoundedMoney01,
+                              'easyparcel.product_weight_label'.tr(),
+                              HugeIcons.strokeRoundedWeightScale01,
+                              isDark,
                             ),
-                            onChanged: (_) => setState(() {}),
-                            validator: (v) {
-                              if (_variants.isNotEmpty) return null;
-                              return (v == null || v.trim().isEmpty)
-                                  ? 'products.field_required'.tr()
-                                  : null;
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextFormField(
+                            controller: _barcodeController,
+                            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
+                            decoration: _inputDecoration('Barcode / UPC', HugeIcons.strokeRoundedQrCode01, isDark),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+
+                    // Track Inventory Switch
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        'Track Inventory Stock',
+                        style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
+                      ),
+                      subtitle: Text(
+                        'Prevent ordering when item is out of stock',
+                        style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
+                      ),
+                      value: _trackInventory,
+                      activeColor: const Color(0xFF42A5F5),
+                      onChanged: (v) => setState(() => _trackInventory = v),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+
+                  // ─── Conditional: Service Details Section ────────────────
+                  if (_itemType == 'service') ...[
+                    _buildSectionHeader('Service & Appointment Setup'),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: DropdownButtonFormField<int>(
+                            value: _durationMinutes,
+                            dropdownColor: NgamSurfaceTokens.dialogBg(isDark),
+                            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
+                            decoration: _inputDecoration('Duration', HugeIcons.strokeRoundedClock01, isDark),
+                            items: _durationOptions
+                                .map((d) => DropdownMenuItem(value: d, child: Text('$d Mins')))
+                                .toList(),
+                            onChanged: (val) {
+                              if (val != null) setState(() => _durationMinutes = val);
                             },
                           ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: TextFormField(
-                            controller: _compareAtPriceController,
-                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            style: const TextStyle(color: Colors.white),
-                            decoration: _inputDecoration('Compare-at (RM)', HugeIcons.strokeRoundedDiscount01),
+                          child: DropdownButtonFormField<int>(
+                            value: _bufferMinutes,
+                            dropdownColor: NgamSurfaceTokens.dialogBg(isDark),
+                            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
+                            decoration: _inputDecoration('Buffer Time', HugeIcons.strokeRoundedHourglass, isDark),
+                            items: _bufferOptions
+                                .map((b) => DropdownMenuItem(value: b, child: Text('$b Mins')))
+                                .toList(),
+                            onChanged: (val) {
+                              if (val != null) setState(() => _bufferMinutes = val);
+                            },
                           ),
                         ),
                       ],
@@ -1679,455 +1981,266 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                       children: [
                         Expanded(
                           child: TextFormField(
-                            controller: _costPriceController,
+                            controller: _depositController,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            style: const TextStyle(color: Colors.white),
-                            decoration: _inputDecoration('Cost Price (RM)', HugeIcons.strokeRoundedCoins01),
-                            onChanged: (_) => setState(() {}),
+                            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
+                            decoration: _inputDecoration('Booking Deposit (RM)', HugeIcons.strokeRoundedShield01, isDark),
                           ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: TextFormField(
-                            controller: _taxRateController,
-                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            style: const TextStyle(color: Colors.white),
-                            decoration: _inputDecoration('Tax/SST Rate (%)', HugeIcons.strokeRoundedPercent),
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    // Live Profit Margin Indicator
-                    if (margin != null && profit != null) ...[
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF10B981).withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
-                        ),
-                        child: Row(
-                          children: [
-                            const HugeIcon(icon: HugeIcons.strokeRoundedTradeUp, color: Color(0xFF10B981), size: 16),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                'Profit: RM ${profit.toStringAsFixed(2)} per unit  •  Margin: ${margin.toStringAsFixed(1)}%',
-                                style: const TextStyle(color: Color(0xFF10B981), fontSize: 12, fontWeight: FontWeight.bold),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 20),
-
-                    // ─── Conditional: Product Inventory Section ──────────────
-                    if (_itemType == 'product') ...[
-                      _buildSectionHeader('Inventory & Stock'),
-                      if (_variants.isNotEmpty && _hasVariantStocks) ...[
-                        Container(
-                          width: double.infinity,
-                          margin: const EdgeInsets.only(bottom: 10),
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF10B981).withValues(alpha: 0.13),
-                            borderRadius: BorderRadius.circular(11),
-                            border: Border.all(
-                              color: const Color(0xFF10B981).withValues(alpha: 0.35),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              const HugeIcon(icon: HugeIcons.strokeRoundedPackage,
-                                color: Color(0xFF10B981),
-                                size: 15,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  'products.variant_stock_auto_banner'.tr(
-                                    args: ['$_totalVariantStock', _selectedUnit],
-                                  ),
-                                  style: const TextStyle(
-                                    color: Color(0xFF10B981),
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
+                          child: DropdownButtonFormField<String>(
+                            value: _serviceLocation,
+                            dropdownColor: NgamSurfaceTokens.dialogBg(isDark),
+                            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
+                            decoration: _inputDecoration('Location', HugeIcons.strokeRoundedLocation01, isDark),
+                            items: const [
+                              DropdownMenuItem(value: 'in_store', child: Text('In-Store')),
+                              DropdownMenuItem(value: 'mobile_service', child: Text('Mobile / Home')),
+                              DropdownMenuItem(value: 'online', child: Text('Online Call')),
                             ],
+                            onChanged: (val) {
+                              if (val != null) setState(() => _serviceLocation = val);
+                            },
                           ),
                         ),
                       ],
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextFormField(
-                              controller: _stockController,
-                              keyboardType: TextInputType.number,
-                              style: const TextStyle(color: Colors.white),
-                              decoration: _inputDecoration('Stock Quantity', HugeIcons.strokeRoundedDashboardSquare02),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: DropdownButtonFormField<String>(
-                              value: _selectedUnit,
-                              dropdownColor: const Color(0xFF1A1A28),
-                              style: const TextStyle(color: Colors.white, fontSize: 14),
-                              decoration: _inputDecoration('Unit', HugeIcons.strokeRoundedWeightScale01),
-                              items: _unitOptions
-                                  .map((u) => DropdownMenuItem(value: u, child: Text(u.toUpperCase())))
-                                  .toList(),
-                              onChanged: (val) {
-                                if (val != null) setState(() => _selectedUnit = val);
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextFormField(
-                              controller: _lowStockController,
-                              keyboardType: TextInputType.number,
-                              style: const TextStyle(color: Colors.white),
-                              decoration: _inputDecoration('Low Stock Alert', HugeIcons.strokeRoundedAlertCircle),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: TextFormField(
-                              controller: _skuController,
-                              style: const TextStyle(color: Colors.white),
-                              decoration: _inputDecoration('SKU Code', HugeIcons.strokeRoundedQrCode),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextFormField(
-                              controller: _weightController,
-                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                              style: const TextStyle(color: Colors.white),
-                              decoration: _inputDecoration(
-                                'easyparcel.product_weight_label'.tr(),
-                                HugeIcons.strokeRoundedWeightScale01,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: TextFormField(
-                              controller: _barcodeController,
-                              style: const TextStyle(color: Colors.white),
-                              decoration: _inputDecoration('Barcode / UPC', HugeIcons.strokeRoundedQrCode01),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-
-                      // Track Inventory Switch
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text('Track Inventory Stock', style: TextStyle(color: Colors.white, fontSize: 13)),
-                        subtitle: const Text('Prevent ordering when item is out of stock', style: TextStyle(color: Colors.white38, fontSize: 11)),
-                        value: _trackInventory,
-                        activeColor: const Color(0xFF42A5F5),
-                        onChanged: (v) => setState(() => _trackInventory = v),
-                      ),
-                      const SizedBox(height: 16),
-                    ],
-
-                    // ─── Conditional: Service Details Section ────────────────
-                    if (_itemType == 'service') ...[
-                      _buildSectionHeader('Service & Appointment Setup'),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: DropdownButtonFormField<int>(
-                              value: _durationMinutes,
-                              dropdownColor: const Color(0xFF1A1A28),
-                              style: const TextStyle(color: Colors.white, fontSize: 14),
-                              decoration: _inputDecoration('Duration', HugeIcons.strokeRoundedClock01),
-                              items: _durationOptions
-                                  .map((d) => DropdownMenuItem(value: d, child: Text('$d Mins')))
-                                  .toList(),
-                              onChanged: (val) {
-                                if (val != null) setState(() => _durationMinutes = val);
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: DropdownButtonFormField<int>(
-                              value: _bufferMinutes,
-                              dropdownColor: const Color(0xFF1A1A28),
-                              style: const TextStyle(color: Colors.white, fontSize: 14),
-                              decoration: _inputDecoration('Buffer Time', HugeIcons.strokeRoundedHourglass),
-                              items: _bufferOptions
-                                  .map((b) => DropdownMenuItem(value: b, child: Text('$b Mins')))
-                                  .toList(),
-                              onChanged: (val) {
-                                if (val != null) setState(() => _bufferMinutes = val);
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextFormField(
-                              controller: _depositController,
-                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                              style: const TextStyle(color: Colors.white),
-                              decoration: _inputDecoration('Booking Deposit (RM)', HugeIcons.strokeRoundedShield01),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: DropdownButtonFormField<String>(
-                              value: _serviceLocation,
-                              dropdownColor: const Color(0xFF1A1A28),
-                              style: const TextStyle(color: Colors.white, fontSize: 14),
-                              decoration: _inputDecoration('Location', HugeIcons.strokeRoundedLocation01),
-                              items: const [
-                                DropdownMenuItem(value: 'in_store', child: Text('In-Store')),
-                                DropdownMenuItem(value: 'mobile_service', child: Text('Mobile / Home')),
-                                DropdownMenuItem(value: 'online', child: Text('Online Call')),
-                              ],
-                              onChanged: (val) {
-                                if (val != null) setState(() => _serviceLocation = val);
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                    ],
-
-                    // ─── Badges & Flags ──────────────────────────────────────
-                    _buildSectionHeader('Badges & Visibility'),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Halal Certified (F&B / Salon)', style: TextStyle(color: Colors.white, fontSize: 13)),
-                      subtitle: const Text('Shows verified green Halal badge on store', style: TextStyle(color: Colors.white38, fontSize: 11)),
-                      value: _isHalal,
-                      activeColor: const Color(0xFF10B981),
-                      onChanged: (v) => setState(() => _isHalal = v),
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Featured / Best Seller', style: TextStyle(color: Colors.white, fontSize: 13)),
-                      subtitle: const Text('Pinned to top of menu for quick ordering', style: TextStyle(color: Colors.white38, fontSize: 11)),
-                      value: _isFeatured,
-                      activeColor: const Color(0xFFF59E0B),
-                      onChanged: (v) => setState(() => _isFeatured = v),
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Active / Available for Order', style: TextStyle(color: Colors.white, fontSize: 13)),
-                      value: _isAvailable,
-                      activeColor: const Color(0xFF42A5F5),
-                      onChanged: (v) => setState(() => _isAvailable = v),
                     ),
                     const SizedBox(height: 16),
+                  ],
 
-                    // ─── Variants (Size / Flavor / 2-Tier Matrix) ────────────
-                    _buildSectionHeader('Variants & Options (${_variants.length})'),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: [
+                  // ─── Badges & Flags ──────────────────────────────────────
+                  _buildSectionHeader('Badges & Visibility'),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      'Halal Certified (F&B / Salon)',
+                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
+                    ),
+                    subtitle: Text(
+                      'Shows verified green Halal badge on store',
+                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
+                    ),
+                    value: _isHalal,
+                    activeColor: const Color(0xFF10B981),
+                    onChanged: (v) => setState(() => _isHalal = v),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      'Featured / Best Seller',
+                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
+                    ),
+                    subtitle: Text(
+                      'Pinned to top of menu for quick ordering',
+                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
+                    ),
+                    value: _isFeatured,
+                    activeColor: const Color(0xFFF59E0B),
+                    onChanged: (v) => setState(() => _isFeatured = v),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      'Active / Available for Order',
+                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
+                    ),
+                    value: _isAvailable,
+                    activeColor: const Color(0xFF42A5F5),
+                    onChanged: (v) => setState(() => _isAvailable = v),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // ─── Variants (Size / Flavor / 2-Tier Matrix) ────────────
+                  _buildSectionHeader('Variants & Options (${_variants.length})'),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      TextButton.icon(
+                        onPressed: _addVariantDialog,
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          backgroundColor: const Color(0xFF42A5F5).withValues(alpha: 0.12),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Color(0xFF42A5F5), size: 15),
+                        label: Text(
+                          'products.add_variant'.tr(),
+                          style: const TextStyle(color: Color(0xFF42A5F5), fontSize: 12, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      if (_itemType == 'product')
                         TextButton.icon(
-                          onPressed: _addVariantDialog,
+                          onPressed: _openTwoTierMatrixDialog,
                           style: TextButton.styleFrom(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                            backgroundColor: const Color(0xFF42A5F5).withValues(alpha: 0.12),
+                            backgroundColor: const Color(0xFF8B5CF6).withValues(alpha: isDark ? 0.16 : 0.12),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                           ),
-                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Color(0xFF42A5F5), size: 15),
+                          icon: HugeIcon(icon: HugeIcons.strokeRoundedGridView, color: violetReadable, size: 15),
                           label: Text(
-                            'products.add_variant'.tr(),
-                            style: const TextStyle(color: Color(0xFF42A5F5), fontSize: 12, fontWeight: FontWeight.w600),
+                            'products.two_tier_matrix_btn'.tr(),
+                            style: TextStyle(color: violetReadable, fontSize: 12, fontWeight: FontWeight.w600),
                           ),
                         ),
-                        if (_itemType == 'product')
-                          TextButton.icon(
-                            onPressed: _openTwoTierMatrixDialog,
-                            style: TextButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                              backgroundColor: const Color(0xFF8B5CF6).withValues(alpha: 0.16),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                            ),
-                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedGridView, color: Color(0xFFA78BFA), size: 15),
-                            label: Text(
-                              'products.two_tier_matrix_btn'.tr(),
-                              style: const TextStyle(color: Color(0xFFA78BFA), fontSize: 12, fontWeight: FontWeight.w600),
-                            ),
-                          ),
-                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      'products.variants_section_hint'.tr(),
+                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11.5),
                     ),
-                    const SizedBox(height: 6),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Text(
-                        'products.variants_section_hint'.tr(),
-                        style: const TextStyle(color: Colors.white38, fontSize: 11.5),
-                      ),
+                  ),
+                  if (_variants.isEmpty)
+                    Text(
+                      'No variants added (e.g. Regular, Large)',
+                      style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
+                    )
+                  else
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: List.generate(_variants.length, (i) {
+                        final v = _variants[i];
+                        final vPrice = (v['price'] as num?)?.toDouble() ??
+                            double.tryParse(v['price']?.toString() ?? '') ??
+                            0.0;
+                        final vStockRaw = v['stock'];
+                        final vStock = vStockRaw is num
+                            ? vStockRaw.toInt()
+                            : int.tryParse(vStockRaw?.toString() ?? '');
+                        final vPackQty = (v['pack_qty'] as num?)?.toInt() ??
+                            int.tryParse(v['pack_qty']?.toString() ?? '') ??
+                            1;
+                        final vUseShared = v['use_shared_stock'] == true || vPackQty > 1;
+                        final vWeightRaw = v['weight_kg'];
+                        final vWeight = vWeightRaw is num
+                            ? vWeightRaw.toDouble()
+                            : double.tryParse(vWeightRaw?.toString() ?? '');
+                        final parts = <String>[
+                          '${v['name'] ?? ''}',
+                          'RM ${vPrice.toStringAsFixed(2)}',
+                          if (vUseShared && vPackQty > 1)
+                            'products.pack_qty_short'.tr(args: ['$vPackQty'])
+                          else if (vUseShared)
+                            'products.shared_stock_badge'.tr()
+                          else if (vStock != null)
+                            'products.variant_stock_short'.tr(args: ['$vStock']),
+                          if (vWeight != null && vWeight > 0)
+                            '${vWeight % 1 == 0 ? vWeight.toStringAsFixed(0) : vWeight.toString()}kg',
+                        ];
+                        return _buildEditableOptionChip(
+                          label: parts.join(' • '),
+                          onTap: () => _editVariantDialog(i),
+                          onDelete: () => setState(() => _variants.removeAt(i)),
+                          isDark: isDark,
+                        );
+                      }),
                     ),
-                    if (_variants.isEmpty)
-                      const Text('No variants added (e.g. Regular, Large)', style: TextStyle(color: Colors.white30, fontSize: 12))
-                    else
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: List.generate(_variants.length, (i) {
-                          final v = _variants[i];
-                          final vPrice = (v['price'] as num?)?.toDouble() ??
-                              double.tryParse(v['price']?.toString() ?? '') ??
-                              0.0;
-                          final vStockRaw = v['stock'];
-                          final vStock = vStockRaw is num
-                              ? vStockRaw.toInt()
-                              : int.tryParse(vStockRaw?.toString() ?? '');
-                          final vPackQty = (v['pack_qty'] as num?)?.toInt() ??
-                              int.tryParse(v['pack_qty']?.toString() ?? '') ??
-                              1;
-                          final vUseShared = v['use_shared_stock'] == true || vPackQty > 1;
-                          final vWeightRaw = v['weight_kg'];
-                          final vWeight = vWeightRaw is num
-                              ? vWeightRaw.toDouble()
-                              : double.tryParse(vWeightRaw?.toString() ?? '');
-                          final parts = <String>[
-                            '${v['name'] ?? ''}',
-                            'RM ${vPrice.toStringAsFixed(2)}',
-                            if (vUseShared && vPackQty > 1)
-                              'products.pack_qty_short'.tr(args: ['$vPackQty'])
-                            else if (vUseShared)
-                              'products.shared_stock_badge'.tr()
-                            else if (vStock != null)
-                              'products.variant_stock_short'.tr(args: ['$vStock']),
-                            if (vWeight != null && vWeight > 0)
-                              '${vWeight % 1 == 0 ? vWeight.toStringAsFixed(0) : vWeight.toString()}kg',
-                          ];
-                          return _buildEditableOptionChip(
-                            label: parts.join(' • '),
-                            onTap: () => _editVariantDialog(i),
-                            onDelete: () => setState(() => _variants.removeAt(i)),
-                          );
-                        }),
-                      ),
-                    const SizedBox(height: 16),
+                  const SizedBox(height: 16),
 
-                    // ─── Modifiers / Add-ons ─────────────────────────────────
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        _buildSectionHeader('Toppings & Add-ons (${_modifiers.length})'),
-                        TextButton.icon(
-                          onPressed: _addModifierDialog,
-                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Color(0xFF42A5F5), size: 16),
-                          label: const Text('Add Add-on', style: TextStyle(color: Color(0xFF42A5F5), fontSize: 12)),
-                        ),
-                      ],
+                  // ─── Modifiers / Add-ons ─────────────────────────────────
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _buildSectionHeader('Toppings & Add-ons (${_modifiers.length})'),
+                      TextButton.icon(
+                        onPressed: _addModifierDialog,
+                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Color(0xFF42A5F5), size: 16),
+                        label: const Text('Add Add-on', style: TextStyle(color: Color(0xFF42A5F5), fontSize: 12)),
+                      ),
+                    ],
+                  ),
+                  if (_modifiers.isEmpty)
+                    Text(
+                      'No add-ons added (e.g. Extra Cheese +RM2.00)',
+                      style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
+                    )
+                  else
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: List.generate(_modifiers.length, (i) {
+                        final m = _modifiers[i];
+                        return _buildEditableOptionChip(
+                          label: '${m['name']} (+RM ${(m['price'] as num).toStringAsFixed(2)})',
+                          onTap: () => _editModifierDialog(i),
+                          onDelete: () => setState(() => _modifiers.removeAt(i)),
+                          isDark: isDark,
+                        );
+                      }),
                     ),
-                    if (_modifiers.isEmpty)
-                      const Text('No add-ons added (e.g. Extra Cheese +RM2.00)', style: TextStyle(color: Colors.white30, fontSize: 12))
-                    else
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: List.generate(_modifiers.length, (i) {
-                          final m = _modifiers[i];
-                          return _buildEditableOptionChip(
-                            label: '${m['name']} (+RM ${(m['price'] as num).toStringAsFixed(2)})',
-                            onTap: () => _editModifierDialog(i),
-                            onDelete: () => setState(() => _modifiers.removeAt(i)),
-                          );
-                        }),
-                      ),
-                    const SizedBox(height: 20),
+                  const SizedBox(height: 20),
 
-                    if (_saveError != null) ...[
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: Colors.redAccent.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: Colors.redAccent.withValues(alpha: 0.45),
-                          ),
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const HugeIcon(icon: HugeIcons.strokeRoundedAlertCircle,
-                                color: Colors.redAccent, size: 17),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                _saveError!,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                  height: 1.35,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                    ] else
-                      const SizedBox(height: 8),
-
-                    // ─── Save Button ─────────────────────────────────────────
-                    SizedBox(
+                  if (_saveError != null) ...[
+                    Container(
                       width: double.infinity,
-                      height: 52,
-                      child: ElevatedButton(
-                        onPressed: _isSaving ? null : _save,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF42A5F5),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: Colors.redAccent.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: Colors.redAccent.withValues(alpha: 0.45),
                         ),
-                        child: _isSaving
-                            ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                              )
-                            : Text(
-                                widget.existingProduct != null
-                                    ? 'Save ${_itemType == 'service' ? 'Service' : 'Product'} Changes'
-                                    : 'Create ${_itemType == 'service' ? 'Service' : 'Product'}',
-                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const HugeIcon(
+                            icon: HugeIcons.strokeRoundedAlertCircle,
+                            color: Colors.redAccent,
+                            size: 17,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              _saveError!,
+                              style: TextStyle(
+                                color: NgamSurfaceTokens.textPrimary(isDark),
+                                fontSize: 12,
+                                height: 1.35,
                               ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                    const SizedBox(height: 14),
+                  ] else
+                    const SizedBox(height: 8),
+
+                  // ─── Save Button ─────────────────────────────────────────
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: ElevatedButton(
+                      onPressed: _isSaving ? null : _save,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF42A5F5),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      ),
+                      child: _isSaving
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                            )
+                          : Text(
+                              widget.existingProduct != null
+                                  ? 'Save ${_itemType == 'service' ? 'Service' : 'Product'} Changes'
+                                  : 'Create ${_itemType == 'service' ? 'Service' : 'Product'}',
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                            ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
+        ),
       ),
     );
   }
@@ -2137,18 +2250,18 @@ class _AddProductSheetState extends State<_AddProductSheet> {
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         title,
-        style: const TextStyle(color: Color(0xFF42A5F5), fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+        style: const TextStyle(color: Color(0xFF2196F3), fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5),
       ),
     );
   }
 
-  Widget _buildRatioBadge(String ratio, String desc) {
+  Widget _buildRatioBadge(String ratio, String desc, bool isDark) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -2156,13 +2269,13 @@ class _AddProductSheetState extends State<_AddProductSheet> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
             decoration: BoxDecoration(
-              color: const Color(0xFF6366F1).withValues(alpha: 0.25),
+              color: const Color(0xFF6366F1).withValues(alpha: isDark ? 0.25 : 0.14),
               borderRadius: BorderRadius.circular(4),
             ),
             child: Text(
               ratio,
-              style: const TextStyle(
-                color: Color(0xFF818CF8),
+              style: TextStyle(
+                color: isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5),
                 fontSize: 10.5,
                 fontWeight: FontWeight.w700,
               ),
@@ -2172,7 +2285,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
           Text(
             desc,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.7),
+              color: NgamSurfaceTokens.textSecondary(isDark),
               fontSize: 10.5,
             ),
           ),
@@ -2181,26 +2294,27 @@ class _AddProductSheetState extends State<_AddProductSheet> {
     );
   }
 
-  InputDecoration _inputDecoration(String label, dynamic icon) {
+  InputDecoration _inputDecoration(String label, dynamic icon, bool isDark) {
+    final muted = NgamSurfaceTokens.iconMuted(isDark);
     return InputDecoration(
       labelText: label,
-      labelStyle: const TextStyle(color: Colors.white54, fontSize: 12),
+      labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
       prefixIcon: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14),
         child: icon is IconData
-            ? Icon(icon, color: Colors.white54, size: 18)
-            : HugeIcon(icon: icon, color: Colors.white54, size: 18),
+            ? Icon(icon, color: muted, size: 18)
+            : HugeIcon(icon: icon, color: muted, size: 18),
       ),
       filled: true,
-      fillColor: Colors.white.withValues(alpha: 0.04),
+      fillColor: NgamSurfaceTokens.subCardBg(isDark),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+        borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+        borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
@@ -2208,10 +2322,12 @@ class _AddProductSheetState extends State<_AddProductSheet> {
       ),
     );
   }
+
   Widget _buildEditableOptionChip({
     required String label,
     required VoidCallback onTap,
     required VoidCallback onDelete,
+    required bool isDark,
   }) {
     return Material(
       color: Colors.transparent,
@@ -2221,10 +2337,10 @@ class _AddProductSheetState extends State<_AddProductSheet> {
         child: Container(
           padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
+            color: NgamSurfaceTokens.subCardBg(isDark),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.14),
+              color: NgamSurfaceTokens.border(isDark),
               width: 1.0,
             ),
           ),
@@ -2236,8 +2352,8 @@ class _AddProductSheetState extends State<_AddProductSheet> {
               Flexible(
                 child: Text(
                   label,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                   ),
@@ -2247,9 +2363,13 @@ class _AddProductSheetState extends State<_AddProductSheet> {
               GestureDetector(
                 onTap: onDelete,
                 behavior: HitTestBehavior.opaque,
-                child: const Padding(
-                  padding: EdgeInsets.all(2),
-                  child: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, size: 15, color: Colors.white54),
+                child: Padding(
+                  padding: const EdgeInsets.all(2),
+                  child: HugeIcon(
+                    icon: HugeIcons.strokeRoundedCancel01,
+                    size: 15,
+                    color: NgamSurfaceTokens.iconMuted(isDark),
+                  ),
                 ),
               ),
             ],
@@ -2259,27 +2379,30 @@ class _AddProductSheetState extends State<_AddProductSheet> {
     );
   }
 
-  Widget _buildMediaGallerySection() {
+  Widget _buildMediaGallerySection(bool isDark) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
+        color: NgamSurfaceTokens.subCardBg(isDark),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const HugeIcon(icon: HugeIcons.strokeRoundedImage02,
-                  color: Color(0xFF42A5F5), size: 17),
+              const HugeIcon(
+                icon: HugeIcons.strokeRoundedImage02,
+                color: Color(0xFF42A5F5),
+                size: 17,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'products.product_photos'.tr(args: ['${_galleryItems.length}']),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
@@ -2293,8 +2416,11 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedImageAdd01,
-                      color: Color(0xFF42A5F5), size: 16),
+                  icon: const HugeIcon(
+                    icon: HugeIcons.strokeRoundedImageAdd01,
+                    color: Color(0xFF42A5F5),
+                    size: 16,
+                  ),
                   label: Text(
                     'products.add_photos'.tr(),
                     style: const TextStyle(
@@ -2323,7 +2449,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                     child: Container(
                       width: 96,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.03),
+                        color: NgamSurfaceTokens.cardBg(isDark),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: const Color(0xFF42A5F5).withValues(alpha: 0.35),
@@ -2345,7 +2471,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.72),
+                              color: NgamSurfaceTokens.textSecondary(isDark),
                               fontSize: 10.5,
                               fontWeight: FontWeight.w600,
                             ),
@@ -2367,7 +2493,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                       border: Border.all(
                         color: isCover
                             ? const Color(0xFF42A5F5)
-                            : Colors.white.withValues(alpha: 0.14),
+                            : NgamSurfaceTokens.border(isDark),
                         width: isCover ? 1.8 : 1.0,
                       ),
                     ),
@@ -2381,10 +2507,15 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                           Image.network(
                             item.existingUrl!,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => const Center(
-                              child: HugeIcon(icon: HugeIcons.strokeRoundedImageNotFound01,
-                                  color: Colors.white38, size: 22),
-                            ), cacheWidth: 600, gaplessPlayback: true
+                            errorBuilder: (_, __, ___) => Center(
+                              child: HugeIcon(
+                                icon: HugeIcons.strokeRoundedImageNotFound01,
+                                color: NgamSurfaceTokens.iconMuted(isDark),
+                                size: 22,
+                              ),
+                            ),
+                            cacheWidth: 600,
+                            gaplessPlayback: true,
                           ),
                         // Top-right remove button
                         Positioned(
@@ -2398,7 +2529,8 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                                 color: Colors.black.withValues(alpha: 0.68),
                                 shape: BoxShape.circle,
                               ),
-                              child: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01,
+                              child: const HugeIcon(
+                                icon: HugeIcons.strokeRoundedCancel01,
                                 color: Colors.white,
                                 size: 13,
                               ),
@@ -2438,7 +2570,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
             Text(
               'products.tap_to_set_cover'.tr(),
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.45),
+                color: NgamSurfaceTokens.textMuted(isDark),
                 fontSize: 10.5,
               ),
             ),
@@ -2448,19 +2580,20 @@ class _AddProductSheetState extends State<_AddProductSheet> {
     );
   }
 
-  Widget _buildProductVideoSection() {
+  Widget _buildProductVideoSection(bool isDark) {
+    final violetReadable = NgamSurfaceTokens.readableAccent(const Color(0xFFA78BFA), isDark);
     final hasVideo = (_pickedVideoBytes != null) ||
         (_existingVideoUrl != null && _existingVideoUrl!.isNotEmpty);
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
+        color: NgamSurfaceTokens.subCardBg(isDark),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: hasVideo
               ? const Color(0xFF8B5CF6).withValues(alpha: 0.45)
-              : Colors.white.withValues(alpha: 0.1),
+              : NgamSurfaceTokens.border(isDark),
         ),
       ),
       child: Column(
@@ -2468,14 +2601,17 @@ class _AddProductSheetState extends State<_AddProductSheet> {
         children: [
           Row(
             children: [
-              const HugeIcon(icon: HugeIcons.strokeRoundedVideoReplay,
-                  color: Color(0xFFA78BFA), size: 17),
+              HugeIcon(
+                icon: HugeIcons.strokeRoundedVideoReplay,
+                color: violetReadable,
+                size: 17,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'products.product_video'.tr(),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
@@ -2527,7 +2663,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 14),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.03),
+                  color: NgamSurfaceTokens.cardBg(isDark),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: const Color(0xFF8B5CF6).withValues(alpha: 0.35),
@@ -2538,11 +2674,12 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF8B5CF6).withValues(alpha: 0.16),
+                        color: const Color(0xFF8B5CF6).withValues(alpha: isDark ? 0.16 : 0.12),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const HugeIcon(icon: HugeIcons.strokeRoundedVideo01,
-                        color: Color(0xFFA78BFA),
+                      child: HugeIcon(
+                        icon: HugeIcons.strokeRoundedVideo01,
+                        color: violetReadable,
                         size: 22,
                       ),
                     ),
@@ -2553,8 +2690,8 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                         children: [
                           Text(
                             'products.upload_product_video'.tr(),
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textPrimary(isDark),
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                             ),
@@ -2563,15 +2700,18 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                           Text(
                             'products.video_hint'.tr(),
                             style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.5),
+                              color: NgamSurfaceTokens.textSecondary(isDark),
                               fontSize: 11,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01,
-                        color: Colors.white38, size: 20),
+                    HugeIcon(
+                      icon: HugeIcons.strokeRoundedArrowRight01,
+                      color: NgamSurfaceTokens.iconMuted(isDark),
+                      size: 20,
+                    ),
                   ],
                 ),
               ),
@@ -3290,84 +3430,88 @@ class _TwoTierVariantMatrixDialogState
     final current = _tier1Images[t1Val];
     showDialog<void>(
       context: context,
-      builder: (pCtx) => Dialog(
-        backgroundColor: const Color(0xFF141826),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                t1Val,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  GestureDetector(
-                    onTap: () {
-                      setState(() => _tier1Images.remove(t1Val));
-                      Navigator.pop(pCtx);
-                    },
-                    child: Container(
-                      width: 60,
-                      height: 60,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.06),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: current == null
-                              ? const Color(0xFF42A5F5)
-                              : Colors.white12,
-                          width: current == null ? 2 : 1,
-                        ),
-                      ),
-                      child: const HugeIcon(icon: HugeIcons.strokeRoundedUnavailable,
-                        color: Colors.white54,
-                        size: 20,
-                      ),
-                    ),
+      builder: (pCtx) {
+        final isDark = Theme.of(pCtx).brightness == Brightness.dark;
+        return Dialog(
+          backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  t1Val,
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
                   ),
-                  ...widget.galleryUrls.map((url) {
-                    final sel = current == url;
-                    return GestureDetector(
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    GestureDetector(
                       onTap: () {
-                        setState(() => _tier1Images[t1Val] = url);
+                        setState(() => _tier1Images.remove(t1Val));
                         Navigator.pop(pCtx);
                       },
                       child: Container(
                         width: 60,
                         height: 60,
                         decoration: BoxDecoration(
+                          color: NgamSurfaceTokens.subCardBg(isDark),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: sel
+                            color: current == null
                                 ? const Color(0xFF42A5F5)
-                                : Colors.white12,
-                            width: sel ? 2 : 1,
+                                : NgamSurfaceTokens.border(isDark),
+                            width: current == null ? 2 : 1,
                           ),
                         ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(9),
-                          child: Image.network(url, fit: BoxFit.cover, cacheWidth: 600, gaplessPlayback: true),
+                        child: HugeIcon(
+                          icon: HugeIcons.strokeRoundedUnavailable,
+                          color: NgamSurfaceTokens.iconMuted(isDark),
+                          size: 20,
                         ),
                       ),
-                    );
-                  }),
-                ],
-              ),
-            ],
+                    ),
+                    ...widget.galleryUrls.map((url) {
+                      final sel = current == url;
+                      return GestureDetector(
+                        onTap: () {
+                          setState(() => _tier1Images[t1Val] = url);
+                          Navigator.pop(pCtx);
+                        },
+                        child: Container(
+                          width: 60,
+                          height: 60,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: sel
+                                  ? const Color(0xFF42A5F5)
+                                  : NgamSurfaceTokens.border(isDark),
+                              width: sel ? 2 : 1,
+                            ),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(9),
+                            child: Image.network(url, fit: BoxFit.cover, cacheWidth: 600, gaplessPlayback: true),
+                          ),
+                        ),
+                      );
+                    }),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -3415,21 +3559,21 @@ class _TwoTierVariantMatrixDialogState
     Navigator.pop(context);
   }
 
-  InputDecoration _miniField(String label) {
+  InputDecoration _miniField(String label, bool isDark) {
     return InputDecoration(
       labelText: label,
-      labelStyle: const TextStyle(color: Colors.white54, fontSize: 11),
+      labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
       isDense: true,
       filled: true,
-      fillColor: Colors.white.withValues(alpha: 0.05),
+      fillColor: NgamSurfaceTokens.subCardBg(isDark),
       contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+        borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+        borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
@@ -3440,6 +3584,8 @@ class _TwoTierVariantMatrixDialogState
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final violetReadable = NgamSurfaceTokens.readableAccent(const Color(0xFFA78BFA), isDark);
     final comboCount = _tier1Options.length * _tier2Options.length;
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -3453,529 +3599,530 @@ class _TwoTierVariantMatrixDialogState
         child: ClipRRect(
           borderRadius: BorderRadius.circular(24),
           child: Container(
-              decoration: BoxDecoration(
-                color: const Color(0xFF0C0C0C).withValues(alpha: 0.94),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Header
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 16, 10, 10),
-                    child: Row(
-                      children: [
-                        const HugeIcon(icon: HugeIcons.strokeRoundedGridView,
-                          color: Color(0xFFA78BFA),
-                          size: 20,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'products.two_tier_matrix_title'.tr(),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 15.5,
-                                  fontWeight: FontWeight.w800,
-                                ),
+            decoration: BoxDecoration(
+              color: NgamSurfaceTokens.dialogBg(isDark),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Header
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 16, 10, 10),
+                  child: Row(
+                    children: [
+                      HugeIcon(
+                        icon: HugeIcons.strokeRoundedGridView,
+                        color: violetReadable,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'products.two_tier_matrix_title'.tr(),
+                              style: TextStyle(
+                                color: NgamSurfaceTokens.textPrimary(isDark),
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w800,
                               ),
-                              Text(
-                                'products.two_tier_matrix_subtitle'.tr(),
-                                style: const TextStyle(
-                                  color: Colors.white54,
-                                  fontSize: 11,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: () => Navigator.pop(context),
-                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01,
-                            color: Colors.white54,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Divider(color: Colors.white12, height: 1),
-
-                  // Scrollable Body
-                  Flexible(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Tier 1 Setup
-                          TextField(
-                            controller: _t1LabelCtrl,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
                             ),
-                            decoration: _miniField('products.tier1_name_label'.tr()),
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: TextField(
-                                  controller: _t1InputCtrl,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 13,
-                                  ),
-                                  onSubmitted: (_) => _addTier1Option(),
-                                  decoration: _miniField('products.tier1_add_hint'.tr()),
-                                ),
+                            Text(
+                              'products.two_tier_matrix_subtitle'.tr(),
+                              style: TextStyle(
+                                color: NgamSurfaceTokens.textSecondary(isDark),
+                                fontSize: 11,
                               ),
-                              const SizedBox(width: 8),
-                              ElevatedButton(
-                                onPressed: _addTier1Option,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF42A5F5),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 11,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                ),
-                                child: Text(
-                                  'common.add'.tr(),
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          if (_tier1Options.isNotEmpty) ...[
-                            const SizedBox(height: 8),
-                            if (widget.galleryUrls.isNotEmpty)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 6),
-                                child: Text(
-                                  'products.matrix_tier1_photo_hint'.tr(),
-                                  style: const TextStyle(
-                                    color: Colors.white38,
-                                    fontSize: 10.5,
-                                  ),
-                                ),
-                              ),
-                            Wrap(
-                              spacing: 6,
-                              runSpacing: 6,
-                              children: _tier1Options.map((val) {
-                                final thumb = _tier1Images[val];
-                                return InputChip(
-                                  avatar: thumb != null
-                                      ? CircleAvatar(
-                                          backgroundImage: NetworkImage(thumb),
-                                        )
-                                      : (widget.galleryUrls.isNotEmpty
-                                          ? const HugeIcon(icon: HugeIcons.strokeRoundedImage01,
-                                              size: 14,
-                                              color: Color(0xFF42A5F5),
-                                            )
-                                          : null),
-                                  label: Text(
-                                    val,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                  backgroundColor:
-                                      Colors.white.withValues(alpha: 0.08),
-                                  deleteIconColor: Colors.white54,
-                                  onPressed: widget.galleryUrls.isNotEmpty
-                                      ? () => _pickTier1Photo(val)
-                                      : null,
-                                  onDeleted: () => setState(() {
-                                    _tier1Options.remove(val);
-                                    _tier1Images.remove(val);
-                                  }),
-                                );
-                              }).toList(),
                             ),
                           ],
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => Navigator.pop(context),
+                        icon: HugeIcon(
+                          icon: HugeIcons.strokeRoundedCancel01,
+                          color: NgamSurfaceTokens.iconMuted(isDark),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Divider(color: NgamSurfaceTokens.divider(isDark), height: 1),
 
-                          const SizedBox(height: 16),
-
-                          // Tier 2 Setup
-                          Row(
-                            children: [
-                              Expanded(
-                                child: TextField(
-                                  controller: _t2LabelCtrl,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 13,
-                                  ),
-                                  decoration: _miniField('products.tier2_name_label'.tr()),
+                // Scrollable Body
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Tier 1 Setup
+                        TextField(
+                          controller: _t1LabelCtrl,
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
+                            fontSize: 13,
+                          ),
+                          decoration: _miniField('products.tier1_name_label'.tr(), isDark),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: _t1InputCtrl,
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textPrimary(isDark),
+                                  fontSize: 13,
+                                ),
+                                onSubmitted: (_) => _addTier1Option(),
+                                decoration: _miniField('products.tier1_add_hint'.tr(), isDark),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            ElevatedButton(
+                              onPressed: _addTier1Option,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF42A5F5),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 11,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
                                 ),
                               ),
-                              const SizedBox(width: 8),
-                              TextButton.icon(
-                                onPressed: _applyClothingSizePreset,
-                                style: TextButton.styleFrom(
-                                  backgroundColor:
-                                      const Color(0xFF8B5CF6).withValues(alpha: 0.18),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 8,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
+                              child: Text(
+                                'common.add'.tr(),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
                                 ),
-                                icon: const HugeIcon(icon: HugeIcons.strokeRoundedHanger,
-                                  size: 14,
-                                  color: Color(0xFFA78BFA),
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (_tier1Options.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          if (widget.galleryUrls.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 6),
+                              child: Text(
+                                'products.matrix_tier1_photo_hint'.tr(),
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textMuted(isDark),
+                                  fontSize: 10.5,
                                 ),
+                              ),
+                            ),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: _tier1Options.map((val) {
+                              final thumb = _tier1Images[val];
+                              return InputChip(
+                                avatar: thumb != null
+                                    ? CircleAvatar(
+                                        backgroundImage: NetworkImage(thumb),
+                                      )
+                                    : (widget.galleryUrls.isNotEmpty
+                                        ? const HugeIcon(
+                                            icon: HugeIcons.strokeRoundedImage01,
+                                            size: 14,
+                                            color: Color(0xFF42A5F5),
+                                          )
+                                        : null),
                                 label: Text(
-                                  'products.preset_clothing_sizes'.tr(),
+                                  val,
+                                  style: TextStyle(
+                                    color: NgamSurfaceTokens.textPrimary(isDark),
+                                    fontSize: 12,
+                                  ),
+                                ),
+                                backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
+                                deleteIconColor: NgamSurfaceTokens.iconMuted(isDark),
+                                onPressed: widget.galleryUrls.isNotEmpty
+                                    ? () => _pickTier1Photo(val)
+                                    : null,
+                                onDeleted: () => setState(() {
+                                  _tier1Options.remove(val);
+                                  _tier1Images.remove(val);
+                                }),
+                              );
+                            }).toList(),
+                          ),
+                        ],
+
+                        const SizedBox(height: 16),
+
+                        // Tier 2 Setup
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: _t2LabelCtrl,
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textPrimary(isDark),
+                                  fontSize: 13,
+                                ),
+                                decoration: _miniField('products.tier2_name_label'.tr(), isDark),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            TextButton.icon(
+                              onPressed: _applyClothingSizePreset,
+                              style: TextButton.styleFrom(
+                                backgroundColor: const Color(0xFF8B5CF6).withValues(alpha: isDark ? 0.18 : 0.12),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 8,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                              icon: HugeIcon(
+                                icon: HugeIcons.strokeRoundedHanger,
+                                size: 14,
+                                color: violetReadable,
+                              ),
+                              label: Text(
+                                'products.preset_clothing_sizes'.tr(),
+                                style: TextStyle(
+                                  color: violetReadable,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: _t2InputCtrl,
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textPrimary(isDark),
+                                  fontSize: 13,
+                                ),
+                                onSubmitted: (_) => _addTier2Option(),
+                                decoration: _miniField('products.tier2_add_hint'.tr(), isDark),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            ElevatedButton(
+                              onPressed: _addTier2Option,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF42A5F5),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 11,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                              child: Text(
+                                'common.add'.tr(),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (_tier2Options.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: _tier2Options.map((val) {
+                              return InputChip(
+                                label: Text(
+                                  val,
+                                  style: TextStyle(
+                                    color: NgamSurfaceTokens.textPrimary(isDark),
+                                    fontSize: 12,
+                                  ),
+                                ),
+                                backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
+                                deleteIconColor: NgamSurfaceTokens.iconMuted(isDark),
+                                onDeleted: () => setState(() {
+                                  _tier2Options.remove(val);
+                                }),
+                              );
+                            }).toList(),
+                          ),
+                        ],
+
+                        const SizedBox(height: 16),
+
+                        // Quick Fill All Bar
+                        if (comboCount > 0) ...[
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF42A5F5).withValues(alpha: 0.10),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: const Color(0xFF42A5F5).withValues(alpha: 0.28),
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'products.apply_all_title'.tr(),
                                   style: const TextStyle(
-                                    color: Color(0xFFA78BFA),
-                                    fontSize: 11,
+                                    color: Color(0xFF2196F3),
+                                    fontSize: 11.5,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: TextField(
-                                  controller: _t2InputCtrl,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 13,
-                                  ),
-                                  onSubmitted: (_) => _addTier2Option(),
-                                  decoration: _miniField('products.tier2_add_hint'.tr()),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              ElevatedButton(
-                                onPressed: _addTier2Option,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF42A5F5),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 11,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                ),
-                                child: Text(
-                                  'common.add'.tr(),
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          if (_tier2Options.isNotEmpty) ...[
-                            const SizedBox(height: 8),
-                            Wrap(
-                              spacing: 6,
-                              runSpacing: 6,
-                              children: _tier2Options.map((val) {
-                                return InputChip(
-                                  label: Text(
-                                    val,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                  backgroundColor:
-                                      Colors.white.withValues(alpha: 0.08),
-                                  deleteIconColor: Colors.white54,
-                                  onDeleted: () => setState(() {
-                                    _tier2Options.remove(val);
-                                  }),
-                                );
-                              }).toList(),
-                            ),
-                          ],
-
-                          const SizedBox(height: 16),
-
-                          // Quick Fill All Bar
-                          if (comboCount > 0) ...[
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF42A5F5).withValues(alpha: 0.10),
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: const Color(0xFF42A5F5).withValues(alpha: 0.28),
-                                ),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'products.apply_all_title'.tr(),
-                                    style: const TextStyle(
-                                      color: Color(0xFF42A5F5),
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: TextField(
-                                          controller: _bulkPriceCtrl,
-                                          keyboardType: const TextInputType
-                                              .numberWithOptions(decimal: true),
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 12.5,
-                                          ),
-                                          decoration: _miniField(
-                                            'products.matrix_price_short'.tr(),
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Expanded(
-                                        child: TextField(
-                                          controller: _bulkStockCtrl,
-                                          keyboardType: TextInputType.number,
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 12.5,
-                                          ),
-                                          decoration: _miniField(
-                                            'products.matrix_stock_short'.tr(),
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Expanded(
-                                        child: TextField(
-                                          controller: _bulkWeightCtrl,
-                                          keyboardType: const TextInputType
-                                              .numberWithOptions(decimal: true),
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 12.5,
-                                          ),
-                                          decoration: _miniField(
-                                            'products.matrix_weight_short'.tr(),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Align(
-                                    alignment: Alignment.centerRight,
-                                    child: TextButton(
-                                      onPressed: _applyBulkToAll,
-                                      style: TextButton.styleFrom(
-                                        backgroundColor: const Color(0xFF42A5F5),
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 14,
-                                          vertical: 6,
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(10),
-                                        ),
-                                      ),
-                                      child: Text(
-                                        'products.apply_all_btn'.tr(),
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            Text(
-                              'products.combinations_title'
-                                  .tr(args: ['$comboCount']),
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            ..._tier1Options.expand(
-                              (t1) => _tier2Options.map((t2) {
-                                final key = _comboKey(t1, t2);
-                                return Container(
-                                  margin: const EdgeInsets.only(bottom: 8),
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.04),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: Colors.white.withValues(alpha: 0.08),
-                                    ),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        '$t1 / $t2',
-                                        style: const TextStyle(
-                                          color: Colors.white,
+                                const SizedBox(height: 8),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: TextField(
+                                        controller: _bulkPriceCtrl,
+                                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                        style: TextStyle(
+                                          color: NgamSurfaceTokens.textPrimary(isDark),
                                           fontSize: 12.5,
-                                          fontWeight: FontWeight.w700,
+                                        ),
+                                        decoration: _miniField(
+                                          'products.matrix_price_short'.tr(),
+                                          isDark,
                                         ),
                                       ),
-                                      const SizedBox(height: 6),
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                            flex: 3,
-                                            child: TextField(
-                                              controller: _priceCtrls[key],
-                                              keyboardType: const TextInputType
-                                                  .numberWithOptions(decimal: true),
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 12.5,
-                                              ),
-                                              decoration: _miniField(
-                                                'products.matrix_price_short'.tr(),
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Expanded(
-                                            flex: 2,
-                                            child: TextField(
-                                              controller: _stockCtrls[key],
-                                              keyboardType: TextInputType.number,
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 12.5,
-                                              ),
-                                              decoration: _miniField(
-                                                'products.matrix_stock_short'.tr(),
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Expanded(
-                                            flex: 2,
-                                            child: TextField(
-                                              controller: _weightCtrls[key],
-                                              keyboardType: const TextInputType
-                                                  .numberWithOptions(decimal: true),
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 12.5,
-                                              ),
-                                              decoration: _miniField(
-                                                'products.matrix_weight_short'.tr(),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: TextField(
+                                        controller: _bulkStockCtrl,
+                                        keyboardType: TextInputType.number,
+                                        style: TextStyle(
+                                          color: NgamSurfaceTokens.textPrimary(isDark),
+                                          fontSize: 12.5,
+                                        ),
+                                        decoration: _miniField(
+                                          'products.matrix_stock_short'.tr(),
+                                          isDark,
+                                        ),
                                       ),
-                                    ],
-                                  ),
-                                );
-                              }),
-                            ),
-                          ] else
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              child: Text(
-                                'products.matrix_empty_hint'.tr(),
-                                style: const TextStyle(
-                                  color: Colors.white38,
-                                  fontSize: 12,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: TextField(
+                                        controller: _bulkWeightCtrl,
+                                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                        style: TextStyle(
+                                          color: NgamSurfaceTokens.textPrimary(isDark),
+                                          fontSize: 12.5,
+                                        ),
+                                        decoration: _miniField(
+                                          'products.matrix_weight_short'.tr(),
+                                          isDark,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                            ),
-
-                          if (_errorText != null) ...[
-                            const SizedBox(height: 8),
-                            Text(
-                              _errorText!,
-                              style: const TextStyle(
-                                color: Colors.redAccent,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  const Divider(color: Colors.white12, height: 1),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(context),
-                          child: Text(
-                            'common.cancel'.tr(),
-                            style: const TextStyle(color: Colors.white60),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        ElevatedButton(
-                          onPressed: comboCount > 0 ? _handleSave : null,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF42A5F5),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 18,
-                              vertical: 11,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                                const SizedBox(height: 8),
+                                Align(
+                                  alignment: Alignment.centerRight,
+                                  child: TextButton(
+                                    onPressed: _applyBulkToAll,
+                                    style: TextButton.styleFrom(
+                                      backgroundColor: const Color(0xFF42A5F5),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 6,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      'products.apply_all_btn'.tr(),
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          child: Text(
-                            'products.matrix_save_btn'
-                                .tr(args: ['$comboCount']),
-                            style: const TextStyle(
-                              color: Colors.white,
+                          const SizedBox(height: 14),
+                          Text(
+                            'products.combinations_title'.tr(args: ['$comboCount']),
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textSecondary(isDark),
+                              fontSize: 12,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                        ),
+                          const SizedBox(height: 8),
+                          ..._tier1Options.expand(
+                            (t1) => _tier2Options.map((t2) {
+                              final key = _comboKey(t1, t2);
+                              return Container(
+                                margin: const EdgeInsets.only(bottom: 8),
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: NgamSurfaceTokens.subCardBg(isDark),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: NgamSurfaceTokens.border(isDark),
+                                  ),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '$t1 / $t2',
+                                      style: TextStyle(
+                                        color: NgamSurfaceTokens.textPrimary(isDark),
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          flex: 3,
+                                          child: TextField(
+                                            controller: _priceCtrls[key],
+                                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                            style: TextStyle(
+                                              color: NgamSurfaceTokens.textPrimary(isDark),
+                                              fontSize: 12.5,
+                                            ),
+                                            decoration: _miniField(
+                                              'products.matrix_price_short'.tr(),
+                                              isDark,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Expanded(
+                                          flex: 2,
+                                          child: TextField(
+                                            controller: _stockCtrls[key],
+                                            keyboardType: TextInputType.number,
+                                            style: TextStyle(
+                                              color: NgamSurfaceTokens.textPrimary(isDark),
+                                              fontSize: 12.5,
+                                            ),
+                                            decoration: _miniField(
+                                              'products.matrix_stock_short'.tr(),
+                                              isDark,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Expanded(
+                                          flex: 2,
+                                          child: TextField(
+                                            controller: _weightCtrls[key],
+                                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                            style: TextStyle(
+                                              color: NgamSurfaceTokens.textPrimary(isDark),
+                                              fontSize: 12.5,
+                                            ),
+                                            decoration: _miniField(
+                                              'products.matrix_weight_short'.tr(),
+                                              isDark,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }),
+                          ),
+                        ] else
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            child: Text(
+                              'products.matrix_empty_hint'.tr(),
+                              style: TextStyle(
+                                color: NgamSurfaceTokens.textMuted(isDark),
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+
+                        if (_errorText != null) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            _errorText!,
+                            style: const TextStyle(
+                              color: Colors.redAccent,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
-                ],
-              ),
+                ),
+
+                Divider(color: NgamSurfaceTokens.divider(isDark), height: 1),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: Text(
+                          'common.cancel'.tr(),
+                          style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      ElevatedButton(
+                        onPressed: comboCount > 0 ? _handleSave : null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF42A5F5),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 11,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: Text(
+                          'products.matrix_save_btn'.tr(args: ['$comboCount']),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
+          ),
         ),
       ),
     );

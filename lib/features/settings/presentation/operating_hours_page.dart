@@ -3,6 +3,7 @@ import '../../../widgets/glass_nav_button.dart';
 import 'package:hugeicons/hugeicons.dart';
 import '../../../widgets/glass_toast.dart';
 import '../data/business_service.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
 
 // ============================================================
@@ -244,6 +245,7 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
+            final isDark = Theme.of(ctx).brightness == Brightness.dark;
             return Container(
               padding: EdgeInsets.only(
                 left: 20,
@@ -251,10 +253,10 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                 top: 20,
                 bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
               ),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: Colors.transparent,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-                border: Border(top: BorderSide(color: Color(0x22FFFFFF))),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                border: Border(top: BorderSide(color: NgamSurfaceTokens.border(isDark))),
               ),
               child: SingleChildScrollView(
                 child: Column(
@@ -265,23 +267,37 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                       child: Container(
                         width: 40,
                         height: 4,
-                        decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)),
+                        decoration: BoxDecoration(
+                          color: NgamSurfaceTokens.handleColor(isDark),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       'Tambah Cuti Peristiwa / Perayaan',
-                      style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
+                    Text(
                       'Pelanggan akan nampak makluman cuti ini di Store Information.',
-                      style: TextStyle(color: Colors.white60, fontSize: 13),
+                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
                     ),
                     const SizedBox(height: 16),
 
                     // Quick Preset Chips
-                    const Text('Pilihan Cepat:', style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold)),
+                    Text(
+                      'Pilihan Cepat:',
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textSecondary(isDark),
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
@@ -296,11 +312,18 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.08),
+                              color: NgamSurfaceTokens.subCardBg(isDark),
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: Colors.white12),
+                              border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                             ),
-                            child: Text(preset, style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w500)),
+                            child: Text(
+                              preset,
+                              style: TextStyle(
+                                color: NgamSurfaceTokens.textSecondary(isDark),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
                           ),
                         );
                       }).toList(),
@@ -310,15 +333,22 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                     // Holiday Name Field
                     TextField(
                       controller: nameCtrl,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
                       decoration: InputDecoration(
                         labelText: 'Nama Perayaan / Cuti',
-                        labelStyle: const TextStyle(color: Colors.white60),
+                        labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
                         hintText: 'Cth: Hari Raya Aidilfitri',
-                        hintStyle: const TextStyle(color: Colors.white24),
+                        hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark)),
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.05),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.white12)),
+                        fillColor: NgamSurfaceTokens.subCardBg(isDark),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -339,18 +369,21 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.05),
+                          color: NgamSurfaceTokens.subCardBg(isDark),
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: Colors.white12),
+                          border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Row(
+                            Row(
                               children: [
-                                HugeIcon(icon: HugeIcons.strokeRoundedCalendar03, color: Colors.blueAccent, size: 20),
-                                SizedBox(width: 10),
-                                Text('Tarikh Cuti:', style: TextStyle(color: Colors.white70, fontSize: 14)),
+                                const HugeIcon(icon: HugeIcons.strokeRoundedCalendar03, color: Colors.blueAccent, size: 20),
+                                const SizedBox(width: 10),
+                                Text(
+                                  'Tarikh Cuti:',
+                                  style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 14),
+                                ),
                               ],
                             ),
                             Text(
@@ -367,14 +400,21 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.05),
+                        color: NgamSurfaceTokens.subCardBg(isDark),
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.white12),
+                        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Tutup Sepanjang Hari', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14)),
+                          Text(
+                            'Tutup Sepanjang Hari',
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textPrimary(isDark),
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                            ),
+                          ),
                           Switch(
                             value: isClosed,
                             activeColor: Colors.redAccent,
@@ -390,15 +430,22 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                     // Note field
                     TextField(
                       controller: noteCtrl,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
                       decoration: InputDecoration(
                         labelText: 'Catatan / Waktu Khas',
-                        labelStyle: const TextStyle(color: Colors.white60),
+                        labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
                         hintText: 'Cth: Tutup 2 hari sempena Aidilfitri',
-                        hintStyle: const TextStyle(color: Colors.white24),
+                        hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark)),
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.05),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.white12)),
+                        fillColor: NgamSurfaceTokens.subCardBg(isDark),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -447,8 +494,20 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final amberAccent = NgamSurfaceTokens.readableAccent(const Color(0xFFFBBF24), isDark);
+    final lightShadow = isDark
+        ? null
+        : [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.045),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ];
+
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0C0C0C),
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       title: 'Hours & Store Status',
       subtitle: 'Waktu operasi & status kedai',
       actionItems: [
@@ -471,14 +530,17 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
                         color: _isRushMode
-                            ? Colors.redAccent.withValues(alpha: 0.12)
-                            : const Color(0xFF42A5F5).withValues(alpha: 0.08),
+                            ? Colors.redAccent.withValues(alpha: isDark ? 0.12 : 0.08)
+                            : (isDark
+                                ? const Color(0xFF42A5F5).withValues(alpha: 0.08)
+                                : NgamSurfaceTokens.cardBg(isDark)),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                           color: _isRushMode
-                              ? Colors.redAccent.withValues(alpha: 0.4)
-                              : const Color(0xFF42A5F5).withValues(alpha: 0.2),
+                              ? Colors.redAccent.withValues(alpha: isDark ? 0.4 : 0.35)
+                              : const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.2 : 0.25),
                         ),
+                        boxShadow: _isRushMode ? null : lightShadow,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -488,7 +550,8 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                             children: [
                               Row(
                                 children: [
-                                  HugeIcon(icon: _isRushMode ? HugeIcons.strokeRoundedPauseCircle : HugeIcons.strokeRoundedFlash,
+                                  HugeIcon(
+                                    icon: _isRushMode ? HugeIcons.strokeRoundedPauseCircle : HugeIcons.strokeRoundedFlash,
                                     color: _isRushMode ? Colors.redAccent : const Color(0xFF42A5F5),
                                     size: 22,
                                   ),
@@ -496,7 +559,7 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                                   Text(
                                     _isRushMode ? 'Store Temporarily Paused' : 'Rush Hour / Pause Orders',
                                     style: TextStyle(
-                                      color: _isRushMode ? Colors.redAccent : Colors.white,
+                                      color: _isRushMode ? Colors.redAccent : NgamSurfaceTokens.textPrimary(isDark),
                                       fontSize: 15,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -515,7 +578,11 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                             _isRushMode
                                 ? 'Pesanan & tempahan baharu ditangguhkan. Pelanggan akan melihat status "Temporarily Busy".'
                                 : 'Terlalu sibuk di kedai fizikal? Hentikan sementara tempahan online untuk elak kesesakan.',
-                            style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12, height: 1.3),
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textSecondary(isDark),
+                              fontSize: 12,
+                              height: 1.3,
+                            ),
                           ),
                         ],
                       ),
@@ -524,11 +591,15 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                     const SizedBox(height: 16),
 
                     // 7-Day Schedule Header
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 8),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
                       child: Text(
                         'Jadual Mingguan Tetap 7 Hari',
-                        style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textPrimary(isDark),
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
 
@@ -541,9 +612,10 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                         margin: const EdgeInsets.only(bottom: 10),
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.04),
+                          color: NgamSurfaceTokens.cardBg(isDark),
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                          border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+                          boxShadow: lightShadow,
                         ),
                         child: Row(
                           children: [
@@ -551,7 +623,11 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                               width: 80,
                               child: Text(
                                 item['day'],
-                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textPrimary(isDark),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                ),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
@@ -566,7 +642,7 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                                             child: Container(
                                               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
                                               decoration: BoxDecoration(
-                                                color: Colors.white.withValues(alpha: 0.06),
+                                                color: NgamSurfaceTokens.subCardBg(isDark),
                                                 borderRadius: BorderRadius.circular(8),
                                               ),
                                               child: FittedBox(
@@ -579,9 +655,9 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                                             ),
                                           ),
                                         ),
-                                        const Padding(
-                                          padding: EdgeInsets.symmetric(horizontal: 4),
-                                          child: Text('–', style: TextStyle(color: Colors.white38)),
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                                          child: Text('–', style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark))),
                                         ),
                                         Flexible(
                                           child: GestureDetector(
@@ -589,7 +665,7 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                                             child: Container(
                                               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
                                               decoration: BoxDecoration(
-                                                color: Colors.white.withValues(alpha: 0.06),
+                                                color: NgamSurfaceTokens.subCardBg(isDark),
                                                 borderRadius: BorderRadius.circular(8),
                                               ),
                                               child: FittedBox(
@@ -633,9 +709,13 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
+                        Text(
                           'Cuti Peristiwa & Perayaan',
-                          style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         TextButton.icon(
                           onPressed: _showAddHolidayModal,
@@ -649,15 +729,20 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                       Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.03),
+                          color: NgamSurfaceTokens.cardBg(isDark),
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                          border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+                          boxShadow: lightShadow,
                         ),
-                        child: const Center(
+                        child: Center(
                           child: Text(
                             'Tiada cuti peristiwa atau perayaan ditambah.\nTekan "+ Tambah Cuti" untuk tetapkan cuti khas kedai.',
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: Colors.white38, fontSize: 12, height: 1.5),
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textMuted(isDark),
+                              fontSize: 12,
+                              height: 1.5,
+                            ),
                           ),
                         ),
                       )
@@ -670,19 +755,20 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                           margin: const EdgeInsets.only(bottom: 10),
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.04),
+                            color: NgamSurfaceTokens.cardBg(isDark),
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                            border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+                            boxShadow: lightShadow,
                           ),
                           child: Row(
                             children: [
                               Container(
                                 padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
-                                  color: Colors.amber.withValues(alpha: 0.15),
+                                  color: amberAccent.withValues(alpha: 0.15),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const HugeIcon(icon: HugeIcons.strokeRoundedCalendar03, color: Colors.amber, size: 18),
+                                child: HugeIcon(icon: HugeIcons.strokeRoundedCalendar03, color: amberAccent, size: 18),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
@@ -691,12 +777,16 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                                   children: [
                                     Text(
                                       holiday['name'] ?? 'Cuti Peristiwa',
-                                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                                      style: TextStyle(
+                                        color: NgamSurfaceTokens.textPrimary(isDark),
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14,
+                                      ),
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
                                       '${holiday['date']} • ${holiday['isClosed'] == false ? 'Waktu Terhad' : 'Tutup Penuh'}${holiday['note'] != null && holiday['note'].toString().isNotEmpty ? ' (${holiday['note']})' : ''}',
-                                      style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11),
+                                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
                                     ),
                                   ],
                                 ),
