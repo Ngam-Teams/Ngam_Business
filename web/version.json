@@ -1,6 +1,6 @@
 {
-  "version": "1.0.307",
-  "build_number": 287,
-  "released_at": "2026-12-27T13:53:41Z",
-  "changelog": "Pembaikan menyeluruh Light Mode di seluruh aplikasi Ngam Business: penyeragaman token permukaan cerah Apple/Graphite Neutral (sepadan aplikasi pelanggan Ngam 1:1), kontras teks & ikon mudah dibaca di semua skrin, kad, modal, dialog, dan panel tetapan tanpa menjejaskan Dark Mode."
+  "version": "1.0.308",
+  "build_number": 288,
+  "released_at": "2026-12-27T14:23:16Z",
+  "changelog": "Penambahbaikan menyeluruh pengurusan Hotel Kucing & Penginapan (Manusia & Haiwan) A-to-Z: editor Polisi & Syarat Hotel Haiwan (haiwan diterima, wajib vaksin/bebas kutu/mandul, polisi makanan, kecemasan vet), peraturan penginapan & waktu senyap untuk penginapan manusia, saiz kabin & kemudahan baharu 1:1, serta kad Profil & Penjagaan Haiwan lengkap (termasuk lihat kad vaksin & amaran ubat) pada butiran tempahan peniaga."
 }
