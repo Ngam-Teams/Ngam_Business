@@ -1,6 +1,6 @@
 {
-  "version": "1.0.305",
-  "build_number": 285,
-  "released_at": "2026-12-26T17:51:44Z",
-  "changelog": "Naik taraf halaman Ulasan Pelanggan & Tetamu (Ngam Business): paparan ulasan sah secara langsung daripada pangkalan data (buang ulasan contoh palsu), pecahan sub-penilaian Penginapan (Kebersihan, Lokasi, Ketepatan, Nilai, Layanan), galeri foto tetamu, dan balasan rasmi tuan rumah yang disimpan kekal melalui RPC."
+  "version": "1.0.306",
+  "build_number": 286,
+  "released_at": "2026-12-27T02:48:38Z",
+  "changelog": "Pengukuhan keselamatan penuh (Gelombang 2): Bearer JWT pada sesi pembayaran CHIP, aliran reset kata laluan telefon melalui Edge Function selamat (tanpa pendedahan emel), pengesahan skema URL sembang, AndroidManifest selamat (allowBackup=false, usesCleartextTraffic=false) & header keselamatan web."
 }

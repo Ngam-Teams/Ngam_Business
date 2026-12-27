@@ -2823,7 +2823,8 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                           GestureDetector(
                             onTap: () async {
                               final uri = Uri.tryParse(msg.imageUrl!);
-                              if (uri != null) {
+                              if (uri != null &&
+                                  (uri.scheme == 'https' || uri.scheme == 'http')) {
                                 await launchUrl(uri, mode: LaunchMode.externalApplication);
                               }
                             },
@@ -3035,7 +3036,12 @@ class _MerchantChatVideoPlayerState extends State<_MerchantChatVideoPlayer> {
   Widget build(BuildContext context) {
     if (_hasError) {
       return GestureDetector(
-        onTap: () => launchUrl(Uri.parse(widget.videoUrl), mode: LaunchMode.externalApplication),
+        onTap: () {
+          final uri = Uri.tryParse(widget.videoUrl);
+          if (uri != null && (uri.scheme == 'https' || uri.scheme == 'http')) {
+            launchUrl(uri, mode: LaunchMode.externalApplication);
+          }
+        },
         child: Container(
           width: 220,
           height: 140,

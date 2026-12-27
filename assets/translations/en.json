@@ -1790,7 +1790,8 @@
     "account_created_title": "Account Created!",
     "account_created_desc": "Your business account has been registered. Please check {} to verify your email.",
     "val_enter_email": "Please enter your email",
-    "val_valid_email": "Invalid email address"
+    "val_valid_email": "Invalid email address",
+    "no_account_phone_error": "No account found for this phone number."
   },
   "business_type": {
     "title": "Business Type & Category",

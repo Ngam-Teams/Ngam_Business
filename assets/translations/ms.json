@@ -1790,7 +1790,8 @@
     "account_created_title": "Akaun Berjaya Dicipta!",
     "account_created_desc": "Akaun perniagaan anda telah didaftarkan. Sila semak {} untuk mengesahkan e-mel anda.",
     "val_enter_email": "Sila masukkan e-mel",
-    "val_valid_email": "E-mel tidak sah"
+    "val_valid_email": "E-mel tidak sah",
+    "no_account_phone_error": "Tiada akaun dijumpai untuk nombor telefon ini."
   },
   "business_type": {
     "title": "Jenis & Kategori Perniagaan",
