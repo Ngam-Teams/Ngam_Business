@@ -7,6 +7,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../../core/services/r2_storage_service.dart';
 import '../../../core/services/video_compression_service.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
 import '../data/feed_service.dart';
@@ -735,6 +736,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
       context: context,
       isScrollControlled: true,
       builder: (sheetCtx) {
+        final isDark = Theme.of(sheetCtx).brightness == Brightness.dark;
         bool startedFetch = false;
         return StatefulBuilder(
           builder: (ctx, setSheet) {
@@ -771,7 +773,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                     height: 4,
                     margin: const EdgeInsets.only(top: 10, bottom: 10),
                     decoration: BoxDecoration(
-                      color: Colors.white24,
+                      color: NgamSurfaceTokens.handleColor(isDark),
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
@@ -784,11 +786,18 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                         Expanded(
                           child: Text(
                             'feed_studio.music_picker_title'.tr(),
-                            style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textPrimary(isDark),
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                         ),
                         IconButton(
-                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white60),
+                          icon: HugeIcon(
+                            icon: HugeIcons.strokeRoundedCancel01,
+                            color: NgamSurfaceTokens.iconMuted(isDark),
+                          ),
                           onPressed: () => Navigator.pop(sheetCtx),
                         ),
                       ],
@@ -798,13 +807,17 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
                     child: TextField(
                       onChanged: (v) => setSheet(() => query = v),
-                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                       decoration: InputDecoration(
                         hintText: 'feed_studio.music_search_hint'.tr(),
-                        hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
-                        prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.white54, size: 18),
+                        hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13),
+                        prefixIcon: HugeIcon(
+                          icon: HugeIcons.strokeRoundedSearch01,
+                          color: NgamSurfaceTokens.iconMuted(isDark),
+                          size: 18,
+                        ),
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.06),
+                        fillColor: NgamSurfaceTokens.subCardBg(isDark),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -823,7 +836,10 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                                   child: Text(
                                     'feed_studio.music_empty'.tr(),
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(color: Colors.white54, fontSize: 13),
+                                    style: TextStyle(
+                                      color: NgamSurfaceTokens.textMuted(isDark),
+                                      fontSize: 13,
+                                    ),
                                   ),
                                 ),
                               )
@@ -845,11 +861,13 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                                     padding: const EdgeInsets.all(10),
                                     decoration: BoxDecoration(
                                       color: isSel
-                                          ? const Color(0xFFED0058).withValues(alpha: 0.14)
-                                          : Colors.white.withValues(alpha: 0.04),
+                                          ? const Color(0xFFED0058).withValues(alpha: isDark ? 0.14 : 0.10)
+                                          : NgamSurfaceTokens.subCardBg(isDark),
                                       borderRadius: BorderRadius.circular(14),
                                       border: Border.all(
-                                        color: isSel ? const Color(0xFFED0058) : Colors.white.withValues(alpha: 0.08),
+                                        color: isSel
+                                            ? const Color(0xFFED0058)
+                                            : NgamSurfaceTokens.border(isDark),
                                       ),
                                     ),
                                     child: Row(
@@ -937,12 +955,19 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                                                 title,
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
-                                                style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w700),
+                                                style: TextStyle(
+                                                  color: NgamSurfaceTokens.textPrimary(isDark),
+                                                  fontSize: 13.5,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
                                               ),
                                               const SizedBox(height: 2),
                                               Text(
                                                 '$artist · ${dur}s',
-                                                style: const TextStyle(color: Colors.white54, fontSize: 11.5),
+                                                style: TextStyle(
+                                                  color: NgamSurfaceTokens.textSecondary(isDark),
+                                                  fontSize: 11.5,
+                                                ),
                                               ),
                                             ],
                                           ),
@@ -963,6 +988,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                                             Navigator.pop(sheetCtx);
                                           },
                                           style: ElevatedButton.styleFrom(
+                                            backgroundColor: const Color(0xFFED0058),
                                             foregroundColor: Colors.white,
                                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                                             minimumSize: Size.zero,
@@ -991,6 +1017,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final screenWidth = MediaQuery.sizeOf(context).width;
     final isDesktop = screenWidth >= 880;
     final isEdit = widget.existing != null;
@@ -998,7 +1025,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
     return PopScope(
       canPop: !_saving,
       child: GlassScaffold(
-        backgroundColor: const Color(0xFF0C0C0C),
+        backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
         title: isEdit ? 'Sunting Siaran' : 'Cipta Siaran Baru',
         subtitle: isDesktop ? 'TikTok Creator Studio' : (_mobileStep == 0 ? 'Langkah 1/2 • Pilih Media' : 'Langkah 2/2 • Butiran & Siar'),
         actionItems: [
@@ -1020,7 +1047,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                     // Kiri: 9:16 TikTok Media Preview Stage
                     SizedBox(
                       width: 340,
-                      child: _buildMediaStage(isDesktop: true),
+                      child: _buildMediaStage(isDesktop: true, isDark: isDark),
                     ),
                     const SizedBox(width: 24),
                     // Kanan: Borang Kapsyen, Hashtag, CTA Ngam & Butang Siar/Draf
@@ -1030,11 +1057,11 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                           Expanded(
                             child: SingleChildScrollView(
                               physics: const BouncingScrollPhysics(),
-                              child: _buildDetailsForm(),
+                              child: _buildDetailsForm(isDark),
                             ),
                           ),
                           const SizedBox(height: 12),
-                          _buildBottomActionBar(),
+                          _buildBottomActionBar(isDark),
                         ],
                       ),
                     ),
@@ -1048,27 +1075,27 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                     child: _mobileStep == 0
                         ? Padding(
                             padding: const EdgeInsets.fromLTRB(16, 68, 16, 12),
-                            child: _buildMediaStage(isDesktop: false),
+                            child: _buildMediaStage(isDesktop: false, isDark: isDark),
                           )
                         : SingleChildScrollView(
                             physics: const BouncingScrollPhysics(),
                             padding: const EdgeInsets.fromLTRB(16, 68, 16, 20),
-                            child: _buildDetailsForm(),
+                            child: _buildDetailsForm(isDark),
                           ),
                   ),
-                  _buildMobileFooter(),
+                  _buildMobileFooter(isDark),
                 ],
               ),
 
             // Overlay Kunci Muat Naik (Menghalang sebarang interaksi semasa muat naik)
-            if (_saving) _buildUploadOverlay(),
+            if (_saving) _buildUploadOverlay(isDark),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildMediaStage({required bool isDesktop}) {
+  Widget _buildMediaStage({required bool isDesktop, required bool isDark}) {
     return Column(
       mainAxisSize: isDesktop ? MainAxisSize.min : MainAxisSize.max,
       children: [
@@ -1079,22 +1106,24 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
             child: Container(
               width: double.infinity,
               decoration: BoxDecoration(
-                color: Colors.black,
+                color: _hasMedia ? Colors.black : NgamSurfaceTokens.cardBg(isDark),
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(
-                  color: _hasMedia ? const Color(0xFFEC4899).withValues(alpha: 0.5) : Colors.white.withValues(alpha: 0.12),
+                  color: _hasMedia
+                      ? const Color(0xFFEC4899).withValues(alpha: 0.5)
+                      : NgamSurfaceTokens.border(isDark),
                   width: 1.5,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.4),
+                    color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.08),
                     blurRadius: 20,
                     offset: const Offset(0, 8),
                   ),
                 ],
               ),
               clipBehavior: Clip.antiAlias,
-              child: _hasMedia ? _buildActiveMediaPreview() : _buildEmptyMediaPicker(),
+              child: _hasMedia ? _buildActiveMediaPreview() : _buildEmptyMediaPicker(isDark),
             ),
           ),
         ),
@@ -1108,11 +1137,19 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const HugeIcon(icon: HugeIcons.strokeRoundedDragDropVertical, color: Color(0xFF00E5FF), size: 13),
+                  HugeIcon(
+                    icon: HugeIcons.strokeRoundedDragDropVertical,
+                    color: NgamSurfaceTokens.readableAccent(const Color(0xFF00E5FF), isDark),
+                    size: 13,
+                  ),
                   const SizedBox(width: 4),
                   Text(
                     'feed_create.drag_reorder_hint'.tr(),
-                    style: const TextStyle(color: Colors.white54, fontSize: 10.5, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textMuted(isDark),
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ),
@@ -1161,10 +1198,12 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                                     width: 50,
                                     height: 54,
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF1E1E1E),
+                                      color: NgamSurfaceTokens.subCardBg(isDark),
                                       borderRadius: BorderRadius.circular(10),
                                       border: Border.all(
-                                        color: isSel ? const Color(0xFFEC4899) : Colors.white24,
+                                        color: isSel
+                                            ? const Color(0xFFEC4899)
+                                            : NgamSurfaceTokens.border(isDark),
                                         width: isSel ? 2 : 1,
                                       ),
                                     ),
@@ -1186,8 +1225,12 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                                                     child: IgnorePointer(child: VideoPlayer(item.videoController!)),
                                                   ),
                                                 )
-                                              : const Center(
-                                                  child: HugeIcon(icon: HugeIcons.strokeRoundedPlayCircle, color: Colors.white70, size: 22),
+                                              : Center(
+                                                  child: HugeIcon(
+                                                    icon: HugeIcons.strokeRoundedPlayCircle,
+                                                    color: NgamSurfaceTokens.iconMuted(isDark),
+                                                    size: 22,
+                                                  ),
                                                 ))
                                         else if (item.bytes != null)
                                           Image.memory(item.bytes!, fit: BoxFit.cover)
@@ -1259,7 +1302,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                         width: 48,
                         height: 54,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.06),
+                          color: NgamSurfaceTokens.subCardBg(isDark),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: const Color(0xFFEC4899).withValues(alpha: 0.45)),
                         ),
@@ -1269,7 +1312,11 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                             const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Color(0xFFEC4899), size: 18),
                             Text(
                               'feed_create.add_short'.tr(),
-                              style: const TextStyle(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.bold),
+                              style: TextStyle(
+                                color: NgamSurfaceTokens.textSecondary(isDark),
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ],
                         ),
@@ -1295,23 +1342,27 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                   ? 'feed_create.btn_pick_media'.tr()
                   : 'feed_create.btn_add_media'.tr(),
               onTap: () => _pickMixedMedia(append: _mediaItems.isNotEmpty),
+              isDark: isDark,
             ),
             if (!kIsWeb) ...[
               _buildMiniActionChip(
                 icon: HugeIcons.strokeRoundedCamera01,
                 label: 'feed_create.btn_camera_photo'.tr(),
                 onTap: () => _pickCameraCapture(isVideo: false, append: _mediaItems.isNotEmpty),
+                isDark: isDark,
               ),
               _buildMiniActionChip(
                 icon: HugeIcons.strokeRoundedVideo01,
                 label: 'feed_create.btn_record_video'.tr(),
                 onTap: () => _pickCameraCapture(isVideo: true, append: _mediaItems.isNotEmpty),
+                isDark: isDark,
               ),
             ],
             _buildMiniActionChip(
               icon: HugeIcons.strokeRoundedLink01,
               label: 'feed_create.btn_url'.tr(),
               onTap: () => setState(() => _showUrlInput = !_showUrlInput),
+              isDark: isDark,
             ),
           ],
         ),
@@ -1323,16 +1374,16 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
               Expanded(
                 child: TextField(
                   controller: _urlController,
-                  style: const TextStyle(color: Colors.white, fontSize: 12),
+                  style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 12),
                   decoration: InputDecoration(
                     hintText: 'https://.../media.mp4',
-                    hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
-                    filled: false,
-                    fillColor: Colors.transparent,
+                    hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
+                    filled: true,
+                    fillColor: NgamSurfaceTokens.cardBg(isDark),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.18)),
+                      borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -1359,7 +1410,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
     );
   }
 
-  Widget _buildEmptyMediaPicker() {
+  Widget _buildEmptyMediaPicker(bool isDark) {
     return InkWell(
       onTap: () => _pickMixedMedia(),
       child: Container(
@@ -1368,8 +1419,8 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              const Color(0xFFEC4899).withValues(alpha: 0.08),
-              const Color(0xFF8B5CF6).withValues(alpha: 0.06),
+              const Color(0xFFEC4899).withValues(alpha: isDark ? 0.08 : 0.06),
+              const Color(0xFF8B5CF6).withValues(alpha: isDark ? 0.06 : 0.04),
             ],
           ),
         ),
@@ -1400,7 +1451,11 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
               child: Text(
                 'feed_create.pick_media_title'.tr(),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textPrimary(isDark),
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
             const SizedBox(height: 6),
@@ -1409,7 +1464,11 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
               child: Text(
                 'feed_create.pick_media_subtitle'.tr(),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white54, fontSize: 11.5, height: 1.4),
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textSecondary(isDark),
+                  fontSize: 11.5,
+                  height: 1.4,
+                ),
               ),
             ),
           ],
@@ -1736,23 +1795,37 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
     );
   }
 
-  Widget _buildMiniActionChip({required List<List<dynamic>> icon, required String label, required VoidCallback onTap}) {
+  Widget _buildMiniActionChip({
+    required List<List<dynamic>> icon,
+    required String label,
+    required VoidCallback onTap,
+    required bool isDark,
+  }) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(100),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.08),
+          color: isDark
+              ? NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.08)
+              : NgamSurfaceTokens.cardBg(isDark),
           borderRadius: BorderRadius.circular(100),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+          border: Border.all(color: NgamSurfaceTokens.border(isDark)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            HugeIcon(icon: icon, color: Colors.white70, size: 14),
+            HugeIcon(icon: icon, color: NgamSurfaceTokens.iconMuted(isDark), size: 14),
             const SizedBox(width: 5),
-            Text(label, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600)),
+            Text(
+              label,
+              style: TextStyle(
+                color: NgamSurfaceTokens.textPrimary(isDark),
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ),
       ),
@@ -1760,7 +1833,8 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
   }
 
   /// Langkah 2: Borang Kapsyen + CTA Ngam ala TikTok
-  Widget _buildDetailsForm() {
+  Widget _buildDetailsForm(bool isDark) {
+    final cyanReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF00E5FF), isDark);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1768,9 +1842,18 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
+            color: NgamSurfaceTokens.cardBg(isDark),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+            border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+            boxShadow: isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.045),
+                      blurRadius: 14,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1781,11 +1864,19 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                   children: [
                     TextField(
                       controller: _titleController,
-                      style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
                       maxLength: 80,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: 'Tajuk menarik (cth: Promo Kopi RM5)...',
-                        hintStyle: TextStyle(color: Colors.white38, fontSize: 13.5, fontWeight: FontWeight.normal),
+                        hintStyle: TextStyle(
+                          color: NgamSurfaceTokens.textMuted(isDark),
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.normal,
+                        ),
                         filled: false,
                         fillColor: Colors.transparent,
                         border: InputBorder.none,
@@ -1793,25 +1884,32 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                         focusedBorder: InputBorder.none,
                         counterText: '',
                         isDense: true,
-                        contentPadding: EdgeInsets.only(bottom: 8),
+                        contentPadding: const EdgeInsets.only(bottom: 8),
                       ),
                     ),
-                    const Divider(color: Colors.white10, height: 10),
+                    Divider(color: NgamSurfaceTokens.divider(isDark), height: 10),
                     TextField(
                       controller: _captionController,
-                      style: const TextStyle(color: Colors.white, fontSize: 13.5, height: 1.4),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
+                        fontSize: 13.5,
+                        height: 1.4,
+                      ),
                       maxLines: 4,
                       minLines: 3,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: 'Tulis kapsyen, cerita & hashtag untuk tarik pelanggan...',
-                        hintStyle: TextStyle(color: Colors.white38, fontSize: 12.5),
+                        hintStyle: TextStyle(
+                          color: NgamSurfaceTokens.textMuted(isDark),
+                          fontSize: 12.5,
+                        ),
                         filled: false,
                         fillColor: Colors.transparent,
                         border: InputBorder.none,
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
                         isDense: true,
-                        contentPadding: EdgeInsets.only(top: 6),
+                        contentPadding: const EdgeInsets.only(top: 6),
                       ),
                     ),
                   ],
@@ -1829,9 +1927,9 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                   width: 78,
                   height: 112,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF181828),
+                    color: NgamSurfaceTokens.subCardBg(isDark),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white24),
+                    border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: Stack(
@@ -1851,7 +1949,13 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                           ),
                         )
                       else
-                        const Center(child: HugeIcon(icon: HugeIcons.strokeRoundedPlayCircle, color: Colors.white54, size: 28)),
+                        Center(
+                          child: HugeIcon(
+                            icon: HugeIcons.strokeRoundedPlayCircle,
+                            color: NgamSurfaceTokens.iconMuted(isDark),
+                            size: 28,
+                          ),
+                        ),
                       if (_mediaItems.length > 1)
                         Positioned(
                           top: 4,
@@ -1906,11 +2010,20 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: isDark
+                          ? NgamSurfaceTokens.subtleFill(isDark)
+                          : NgamSurfaceTokens.cardBg(isDark),
                       borderRadius: BorderRadius.circular(100),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                      border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                     ),
-                    child: Text(tag, style: const TextStyle(color: Color(0xFF00E5FF), fontSize: 11.5, fontWeight: FontWeight.w600)),
+                    child: Text(
+                      tag,
+                      style: TextStyle(
+                        color: cyanReadable,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
               );
@@ -1925,22 +2038,26 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
           children: [
             const HugeIcon(icon: HugeIcons.strokeRoundedFlash, color: Color(0xFFEC4899), size: 18),
             const SizedBox(width: 8),
-            const Expanded(
+            Expanded(
               child: Text(
                 'Butang Tindakan Pelanggan (CTA Ngam)',
-                style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textPrimary(isDark),
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
                 color: _selectedCtaKeys.isEmpty
-                    ? Colors.white.withValues(alpha: 0.08)
-                    : const Color(0xFFEC4899).withValues(alpha: 0.18),
+                    ? NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.08, lightAlpha: 0.06)
+                    : const Color(0xFFEC4899).withValues(alpha: isDark ? 0.18 : 0.12),
                 borderRadius: BorderRadius.circular(100),
                 border: Border.all(
                   color: _selectedCtaKeys.isEmpty
-                      ? Colors.white.withValues(alpha: 0.14)
+                      ? NgamSurfaceTokens.border(isDark)
                       : const Color(0xFFEC4899).withValues(alpha: 0.5),
                 ),
               ),
@@ -1949,7 +2066,9 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                     ? 'feed_create.cta_none_chip'.tr()
                     : 'feed_create.cta_selected_count'.tr(args: [_selectedCtaKeys.length.toString()]),
                 style: TextStyle(
-                  color: _selectedCtaKeys.isEmpty ? Colors.white60 : const Color(0xFFF9A8D4),
+                  color: _selectedCtaKeys.isEmpty
+                      ? NgamSurfaceTokens.textSecondary(isDark)
+                      : (isDark ? const Color(0xFFF9A8D4) : const Color(0xFFDB2777)),
                   fontSize: 10.5,
                   fontWeight: FontWeight.bold,
                 ),
@@ -1963,13 +2082,17 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.06),
+                    color: NgamSurfaceTokens.subtleFill(isDark),
                     borderRadius: BorderRadius.circular(100),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+                    border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                   ),
                   child: Text(
                     'feed_create.cta_clear_all'.tr(),
-                    style: const TextStyle(color: Colors.white70, fontSize: 10.5, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textSecondary(isDark),
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -1979,7 +2102,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
         const SizedBox(height: 4),
         Text(
           'feed_create.cta_multi_hint'.tr(),
-          style: const TextStyle(color: Colors.white54, fontSize: 11.5),
+          style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11.5),
         ),
         const SizedBox(height: 12),
 
@@ -1997,6 +2120,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
             final opt = _ngamCtaOptions[idx];
             final key = opt['key'] as String;
             final color = opt['color'] as Color;
+            final readableColor = NgamSurfaceTokens.readableAccent(color, isDark);
             final selectedIndex = _selectedCtaKeys.indexOf(key);
             final isSelected = selectedIndex != -1;
 
@@ -2017,10 +2141,12 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                     duration: const Duration(milliseconds: 160),
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     decoration: BoxDecoration(
-                      color: isSelected ? color.withValues(alpha: 0.16) : Colors.white.withValues(alpha: 0.04),
+                      color: isSelected
+                          ? color.withValues(alpha: isDark ? 0.16 : 0.11)
+                          : NgamSurfaceTokens.cardBg(isDark),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: isSelected ? color : Colors.white.withValues(alpha: 0.1),
+                        color: isSelected ? readableColor : NgamSurfaceTokens.border(isDark),
                         width: isSelected ? 1.5 : 1.0,
                       ),
                     ),
@@ -2029,10 +2155,10 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                         Container(
                           padding: const EdgeInsets.all(7),
                           decoration: BoxDecoration(
-                            color: color.withValues(alpha: 0.2),
+                            color: color.withValues(alpha: isDark ? 0.2 : 0.14),
                             shape: BoxShape.circle,
                           ),
-                          child: HugeIcon(icon: opt['icon'], color: color, size: 16),
+                          child: HugeIcon(icon: opt['icon'], color: readableColor, size: 16),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -2043,7 +2169,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                               Text(
                                 opt['label'] as String,
                                 style: TextStyle(
-                                  color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.85),
+                                  color: NgamSurfaceTokens.textPrimary(isDark),
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -2053,7 +2179,10 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                               const SizedBox(height: 2),
                               Text(
                                 opt['desc'] as String,
-                                style: const TextStyle(color: Colors.white54, fontSize: 9.5),
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textSecondary(isDark),
+                                  fontSize: 9.5,
+                                ),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -2072,13 +2201,13 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                         height: 18,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: color,
+                          color: readableColor,
                           shape: BoxShape.circle,
                         ),
                         child: Text(
                           '${selectedIndex + 1}',
-                          style: const TextStyle(
-                            color: Colors.black,
+                          style: TextStyle(
+                            color: isDark ? Colors.black : Colors.white,
                             fontSize: 10,
                             fontWeight: FontWeight.w900,
                           ),
@@ -2100,13 +2229,13 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
               color: _selectedMusicTitle != null
-                  ? const Color(0xFFED0058).withValues(alpha: 0.12)
-                  : Colors.white.withValues(alpha: 0.04),
+                  ? const Color(0xFFED0058).withValues(alpha: isDark ? 0.12 : 0.08)
+                  : NgamSurfaceTokens.cardBg(isDark),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: _selectedMusicTitle != null
                     ? const Color(0xFFED0058).withValues(alpha: 0.55)
-                    : Colors.white.withValues(alpha: 0.14),
+                    : NgamSurfaceTokens.border(isDark),
               ),
             ),
             child: Row(
@@ -2132,7 +2261,11 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                     children: [
                       Text(
                         'feed_studio.music_label'.tr(),
-                        style: const TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textMuted(isDark),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -2142,7 +2275,9 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: _selectedMusicTitle != null ? Colors.white : Colors.white70,
+                          color: _selectedMusicTitle != null
+                              ? NgamSurfaceTokens.textPrimary(isDark)
+                              : NgamSurfaceTokens.textSecondary(isDark),
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                         ),
@@ -2153,7 +2288,11 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                 if (_selectedMusicTitle != null)
                   IconButton(
                     tooltip: 'feed_studio.music_clear'.tr(),
-                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white60, size: 18),
+                    icon: HugeIcon(
+                      icon: HugeIcons.strokeRoundedCancel01,
+                      color: NgamSurfaceTokens.iconMuted(isDark),
+                      size: 18,
+                    ),
                     onPressed: () {
                       setState(() {
                         _selectedMusicTrackId = null;
@@ -2165,7 +2304,11 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                     },
                   )
                 else
-                  const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, color: Colors.white54, size: 20),
+                  HugeIcon(
+                    icon: HugeIcons.strokeRoundedArrowRight01,
+                    color: NgamSurfaceTokens.iconMuted(isDark),
+                    size: 20,
+                  ),
               ],
             ),
           ),
@@ -2214,22 +2357,22 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
         TextField(
           controller: _serviceTagController,
           onChanged: (_) => setState(() {}),
-          style: const TextStyle(color: Colors.white, fontSize: 13),
+          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
           decoration: InputDecoration(
             labelText: 'Tag Produk / Servis & Harga (Pilihan)',
-            labelStyle: const TextStyle(color: Colors.white54, fontSize: 12),
-           hintText:'Cth: Set Burger Special • RM14.90',
-            hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
-            prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedTag01, color: Color(0xFF00E5FF), size: 18),
-            filled: false,
-            fillColor: Colors.transparent,
+            labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
+            hintText: 'Cth: Set Burger Special • RM14.90',
+            hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
+            prefixIcon: HugeIcon(icon: HugeIcons.strokeRoundedTag01, color: cyanReadable, size: 18),
+            filled: true,
+            fillColor: NgamSurfaceTokens.cardBg(isDark),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+              borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+              borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
@@ -2244,22 +2387,35 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.04),
+            color: NgamSurfaceTokens.cardBg(isDark),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: NgamSurfaceTokens.border(isDark)),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
+              Row(
                 children: [
-                  HugeIcon(icon: HugeIcons.strokeRoundedPin, color: Color(0xFF8B5CF6), size: 18),
-                  SizedBox(width: 10),
+                  const HugeIcon(icon: HugeIcons.strokeRoundedPin, color: Color(0xFF8B5CF6), size: 18),
+                  const SizedBox(width: 10),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Sematkan ke Atas Profil (Pin)', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-                      Text('Video ini sentiasa muncul paling atas', style: TextStyle(color: Colors.white54, fontSize: 10.5)),
+                      Text(
+                        'Sematkan ke Atas Profil (Pin)',
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textPrimary(isDark),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        'Video ini sentiasa muncul paling atas',
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textSecondary(isDark),
+                          fontSize: 10.5,
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -2276,12 +2432,12 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
     );
   }
 
-  Widget _buildMobileFooter() {
+  Widget _buildMobileFooter(bool isDark) {
     return Container(
       padding: EdgeInsets.fromLTRB(16, 10, 16, MediaQuery.paddingOf(context).bottom + 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF10101D),
-        border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.1))),
+        color: NgamSurfaceTokens.cardBg(isDark),
+        border: Border(top: BorderSide(color: NgamSurfaceTokens.divider(isDark))),
       ),
       child: _mobileStep == 0
           ? SizedBox(
@@ -2290,7 +2446,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                 onPressed: _hasMedia ? () => setState(() => _mobileStep = 1) : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFFEC4899),
-                  disabledBackgroundColor: Colors.white12,
+                  disabledBackgroundColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.12, lightAlpha: 0.10),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -2305,11 +2461,11 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                 ),
               ),
             )
-          : _buildBottomActionBar(),
+          : _buildBottomActionBar(isDark),
     );
   }
 
-  Widget _buildBottomActionBar() {
+  Widget _buildBottomActionBar(bool isDark) {
     final isLocked = _saving || _isSubmittingLock;
     return Row(
       children: [
@@ -2318,11 +2474,11 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
           child: OutlinedButton.icon(
             onPressed: isLocked ? null : () => _submit('draft'),
             style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.white,
-              side: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
+              foregroundColor: NgamSurfaceTokens.textPrimary(isDark),
+              side: BorderSide(color: NgamSurfaceTokens.borderStrong(isDark)),
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              backgroundColor: Colors.white.withValues(alpha: 0.05),
+              backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
             ),
             icon: const HugeIcon(icon: HugeIcons.strokeRoundedPackage, size: 18),
             label: const Text('Simpan Draf', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold)),
@@ -2353,7 +2509,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
     );
   }
 
-  Widget _buildUploadOverlay() {
+  Widget _buildUploadOverlay(bool isDark) {
     final bool isComp = _isCompressing;
     final double progress = isComp ? _compressProgress : (_isUploadingToR2 ? _uploadProgress : 1.0);
     final String title = isComp
@@ -2370,9 +2526,9 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
             padding: const EdgeInsets.all(24),
             constraints: const BoxConstraints(maxWidth: 360),
             decoration: BoxDecoration(
-              color: const Color(0xFF161626),
+              color: NgamSurfaceTokens.dialogBg(isDark),
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+              border: Border.all(color: NgamSurfaceTokens.border(isDark)),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -2382,17 +2538,21 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                 Text(
                   title,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   '${(progress * 100).clamp(0, 100).toInt()}% • Jangan tutup halaman ini',
-                  style: const TextStyle(color: Colors.white60, fontSize: 12),
+                  style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                 ),
                 const SizedBox(height: 14),
                 LinearProgressIndicator(
                   value: progress > 0 ? progress : null,
-                  backgroundColor: Colors.white12,
+                  backgroundColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.12, lightAlpha: 0.10),
                   color: isComp ? const Color(0xFF8B5CF6) : const Color(0xFFEC4899),
                   borderRadius: BorderRadius.circular(8),
                   minHeight: 6,

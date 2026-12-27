@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/services/audit_service.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../../widgets/glass_nav_button.dart';
 
@@ -135,78 +136,96 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
     final codeCtrl = TextEditingController();
     final totpCode = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF161626),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Row(
-          children: [
-            HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: Colors.orangeAccent),
-            SizedBox(width: 10),
-            Text('Matikan 2FA?', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Untuk keselamatan, sila masukkan kod 6-digit semasa daripada aplikasi pengesah anda sebelum mematikan 2FA.',
-              style: TextStyle(color: Colors.white70, fontSize: 13.5, height: 1.4),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: codeCtrl,
-              keyboardType: TextInputType.number,
-              maxLength: 6,
-              autofocus: true,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 6,
-              ),
-              decoration: InputDecoration(
-                counterText: '',
-                hintText: '000000',
-                hintStyle: const TextStyle(color: Colors.white24, letterSpacing: 6),
-                filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.06),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Colors.white12),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Colors.redAccent),
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: Row(
+            children: [
+              const HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: Colors.orangeAccent),
+              const SizedBox(width: 10),
+              Text(
+                'Matikan 2FA?',
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textPrimary(isDark),
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Untuk keselamatan, sila masukkan kod 6-digit semasa daripada aplikasi pengesah anda sebelum mematikan 2FA.',
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textSecondary(isDark),
+                  fontSize: 13.5,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: codeCtrl,
+                keyboardType: TextInputType.number,
+                maxLength: 6,
+                autofocus: true,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textPrimary(isDark),
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 6,
+                ),
+                decoration: InputDecoration(
+                  counterText: '',
+                  hintText: '000000',
+                  hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), letterSpacing: 6),
+                  filled: true,
+                  fillColor: NgamSurfaceTokens.subCardBg(isDark),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: Colors.redAccent),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text('Batal', style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark))),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.redAccent,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              onPressed: () {
+                final code = codeCtrl.text.trim();
+                if (code.length != 6) {
+                  showGlassToast(context, 'Sila masukkan kod 6-digit yang sah.', isError: true);
+                  return;
+                }
+                Navigator.pop(ctx, code);
+              },
+              child: const Text('Sahkan & Matikan'),
             ),
           ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal', style: TextStyle(color: Colors.white54)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
-            onPressed: () {
-              final code = codeCtrl.text.trim();
-              if (code.length != 6) {
-                showGlassToast(context, 'Sila masukkan kod 6-digit yang sah.', isError: true);
-                return;
-              }
-              Navigator.pop(ctx, code);
-            },
-            child: const Text('Sahkan & Matikan'),
-          ),
-        ],
-      ),
+        );
+      },
     );
     codeCtrl.dispose();
 
@@ -253,8 +272,9 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0C0C0C),
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       title: 'Two-Factor Auth',
       subtitle: 'Pengesahan Dua Faktor TOTP',
       body: _loading
@@ -264,23 +284,26 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 580),
-                  child: _isMfaEnabled ? _buildEnabledView() : _buildSetupView(),
+                  child: _isMfaEnabled ? _buildEnabledView(isDark) : _buildSetupView(isDark),
                 ),
               ),
             ),
     );
   }
 
-  Widget _buildEnabledView() {
+  Widget _buildEnabledView(bool isDark) {
+    final okGreen = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFF44CF6C).withValues(alpha: 0.3), width: 1.2),
+        border: Border.all(color: okGreen.withValues(alpha: 0.35), width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF44CF6C).withValues(alpha: 0.08),
+            color: isDark
+                ? const Color(0xFF44CF6C).withValues(alpha: 0.08)
+                : Colors.black.withValues(alpha: 0.05),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -291,54 +314,62 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: const Color(0xFF44CF6C).withValues(alpha: 0.15),
+              color: okGreen.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
-            child: const HugeIcon(
+            child: HugeIcon(
               icon: HugeIcons.strokeRoundedShield02,
-              color: Color(0xFF44CF6C),
+              color: okGreen,
               size: 48,
               strokeWidth: 2.2,
             ),
           ),
           const SizedBox(height: 18),
-          const Text(
+          Text(
             'Akaun Anda Dilindungi 2FA',
-            style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: NgamSurfaceTokens.textPrimary(isDark),
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
             'Two-Factor Authentication TOTP aktif. Log masuk memerlukan kod masa nyata dari aplikasi pengesah anda.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 14, height: 1.4),
+            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 14, height: 1.4),
           ),
           const SizedBox(height: 24),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.04),
+              color: NgamSurfaceTokens.subCardBg(isDark),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+              border: Border.all(color: NgamSurfaceTokens.border(isDark)),
             ),
             child: Row(
               children: [
-                const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, color: Color(0xFF44CF6C), size: 20),
+                HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, color: okGreen, size: 20),
                 const SizedBox(width: 10),
-                const Expanded(
+                Expanded(
                   child: Text(
                     'Kaedah: Google Authenticator / TOTP App',
-                    style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textPrimary(isDark),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF44CF6C).withValues(alpha: 0.2),
+                    color: okGreen.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: const Text(
+                  child: Text(
                     'AKTIF',
-                    style: TextStyle(color: Color(0xFF44CF6C), fontSize: 11, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: okGreen, fontSize: 11, fontWeight: FontWeight.bold),
                   ),
                 ),
               ],
@@ -361,7 +392,8 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
     );
   }
 
-  Widget _buildSetupView() {
+  Widget _buildSetupView(bool isDark) {
+    final keyAccent = NgamSurfaceTokens.readableAccent(const Color(0xFFF9C80E), isDark);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -371,12 +403,21 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                const Color(0xFF42A5F5).withValues(alpha: 0.15),
-                Colors.white.withValues(alpha: 0.04),
+                const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.15 : 0.10),
+                NgamSurfaceTokens.cardBg(isDark),
               ],
             ),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.3)),
+            boxShadow: isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.045),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
           ),
           child: Row(
             children: [
@@ -397,14 +438,18 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Tingkatkan Keselamatan Kedai',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       'Lindungi pesanan, data jualan dan tetapan kedai daripada diceroboh menggunakan kod pengesah masa nyata TOTP.',
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12.5),
+                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12.5),
                     ),
                   ],
                 ),
@@ -416,6 +461,7 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
 
         // Step 1: Scan QR Code
         _buildStepHeader(
+          isDark: isDark,
           stepNumber: '1',
           title: 'Imbas Kod QR dengan Aplikasi Pengesah',
           subtitle: 'Gunakan Google Authenticator, Microsoft Authenticator, atau Apple Passwords.',
@@ -428,8 +474,13 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
+                border: isDark ? null : Border.all(color: NgamSurfaceTokens.border(isDark)),
                 boxShadow: [
-                  BoxShadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 16, offset: const Offset(0, 4)),
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.08),
+                    blurRadius: 16,
+                    offset: const Offset(0, 4),
+                  ),
                 ],
               ),
               child: QrImageView(
@@ -444,6 +495,7 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
 
         // Step 2: Or enter key manually
         _buildStepHeader(
+          isDark: isDark,
           stepNumber: '2',
           title: 'Atau Masukkan Kunci Rahsia Secara Manual',
           subtitle: 'Jika kamera peranti tidak dapat mengimbas, salin kunci ini ke dalam aplikasi anda.',
@@ -453,17 +505,26 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: NgamSurfaceTokens.cardBg(isDark),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+              border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+              boxShadow: isDark
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.04),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
             ),
             child: Row(
               children: [
                 Expanded(
                   child: Text(
                     _secretKey!,
-                    style: const TextStyle(
-                      color: Color(0xFFF9C80E),
+                    style: TextStyle(
+                      color: keyAccent,
                       fontFamily: 'monospace',
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
@@ -472,7 +533,11 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
                   ),
                 ),
                 IconButton(
-                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedCopy01, color: Colors.white70, size: 20),
+                  icon: HugeIcon(
+                    icon: HugeIcons.strokeRoundedCopy01,
+                    color: NgamSurfaceTokens.iconMuted(isDark),
+                    size: 20,
+                  ),
                   tooltip: 'Salin Kunci Rahsia',
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: _secretKey!));
@@ -486,6 +551,7 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
 
         // Step 3: Enter 6 digit code
         _buildStepHeader(
+          isDark: isDark,
           stepNumber: '3',
           title: 'Masukkan 6-Digit Kod Pengesahan',
           subtitle: 'Masukkan kod 6 digit yang dipaparkan dalam aplikasi authenticator anda.',
@@ -496,8 +562,8 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
           keyboardType: TextInputType.number,
           maxLength: 6,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: NgamSurfaceTokens.textPrimary(isDark),
             fontSize: 24,
             fontWeight: FontWeight.bold,
             letterSpacing: 8,
@@ -506,19 +572,19 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
             counterText: '',
             hintText: '000000',
             hintStyle: TextStyle(
-              color: Colors.white.withValues(alpha: 0.2),
+              color: NgamSurfaceTokens.textMuted(isDark),
               letterSpacing: 8,
             ),
             filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.05),
+            fillColor: NgamSurfaceTokens.cardBg(isDark),
             contentPadding: const EdgeInsets.symmetric(vertical: 16),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+              borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+              borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
@@ -565,6 +631,7 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
   }
 
   Widget _buildStepHeader({
+    required bool isDark,
     required String stepNumber,
     required String title,
     required String subtitle,
@@ -593,12 +660,16 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
             children: [
               Text(
                 title,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14.5),
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textPrimary(isDark),
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14.5,
+                ),
               ),
               const SizedBox(height: 2),
               Text(
                 subtitle,
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 12),
+                style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
               ),
             ],
           ),

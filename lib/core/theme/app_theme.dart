@@ -110,6 +110,42 @@ class AppTheme {
       type: BottomNavigationBarType.fixed,
       elevation: 0,
     ),
+    cardColor: NgamSurfaceTokens.lightCard,
+    dividerColor: Colors.black.withValues(alpha: 0.07),
+    dividerTheme: DividerThemeData(
+      color: Colors.black.withValues(alpha: 0.07),
+      thickness: 1,
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: NgamSurfaceTokens.lightCard,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      titleTextStyle: GoogleFonts.outfit(
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+        color: const Color(0xFF1C1C1E),
+      ),
+      contentTextStyle: GoogleFonts.inter(
+        fontSize: 14,
+        color: const Color(0xFF636366),
+      ),
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: NgamSurfaceTokens.lightCard,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: NgamSurfaceTokens.lightCard,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      textStyle: GoogleFonts.inter(
+        fontSize: 13.5,
+        color: const Color(0xFF1C1C1E),
+      ),
+    ),
     chipTheme: ChipThemeData(
       backgroundColor: NgamSurfaceTokens.lightSubCard,
       selectedColor: primary.withValues(alpha: 0.14),
@@ -142,6 +178,42 @@ class AppTheme {
       error: error,
     ),
     scaffoldBackgroundColor: NgamSurfaceTokens.darkScaffold,
+    cardColor: NgamSurfaceTokens.darkCard,
+    dividerColor: Colors.white.withValues(alpha: 0.08),
+    dividerTheme: DividerThemeData(
+      color: Colors.white.withValues(alpha: 0.08),
+      thickness: 1,
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: NgamSurfaceTokens.darkCard,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      titleTextStyle: GoogleFonts.outfit(
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+        color: Colors.white,
+      ),
+      contentTextStyle: GoogleFonts.inter(
+        fontSize: 14,
+        color: Colors.white70,
+      ),
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: NgamSurfaceTokens.darkCard,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: NgamSurfaceTokens.darkCard,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      textStyle: GoogleFonts.inter(
+        fontSize: 13.5,
+        color: Colors.white,
+      ),
+    ),
     appBarTheme: AppBarTheme(
       backgroundColor: NgamSurfaceTokens.darkScaffold,
       foregroundColor: Colors.white,

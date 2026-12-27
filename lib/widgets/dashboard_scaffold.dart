@@ -199,7 +199,7 @@ class DashboardScaffold extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(width: 10),
-                            const Expanded(
+                            Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 mainAxisSize: MainAxisSize.min,
@@ -207,7 +207,7 @@ class DashboardScaffold extends StatelessWidget {
                                   Text(
                                     'Ngam',
                                     style: TextStyle(
-                                      color: Colors.white,
+                                      color: NgamSurfaceTokens.textPrimary(isDark),
                                       fontSize: 16.5,
                                       fontWeight: FontWeight.w700,
                                       letterSpacing: -0.3,
@@ -215,10 +215,10 @@ class DashboardScaffold extends StatelessWidget {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
-                                  Text(
+                                  const Text(
                                     'Business',
                                     style: TextStyle(
-                                      color: Color(0xFF42A5F5),
+                                      color: Color(0xFF2196F3),
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
                                       letterSpacing: 1.2,
@@ -274,17 +274,17 @@ class DashboardScaffold extends StatelessWidget {
                               child: InkWell(
                                 onTap: () => context.push('/business-profile'),
                                 borderRadius: BorderRadius.circular(12),
-                                hoverColor: Colors.white.withValues(alpha: 0.08),
+                                hoverColor: NgamSurfaceTokens.subtleFill(isDark),
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 10,
                                     vertical: 8,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.05),
+                                    color: NgamSurfaceTokens.subtleFill(isDark),
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
-                                      color: Colors.white.withValues(alpha: 0.08),
+                                      color: NgamSurfaceTokens.border(isDark),
                                     ),
                                   ),
                                   child: Row(
@@ -305,8 +305,8 @@ class DashboardScaffold extends StatelessWidget {
                                               businessName.isEmpty
                                                   ? 'dashboard_scaffold.loading'.tr()
                                                   : businessName,
-                                              style: const TextStyle(
-                                                color: Colors.white,
+                                              style: TextStyle(
+                                                color: NgamSurfaceTokens.textPrimary(isDark),
                                                 fontSize: 12.5,
                                                 fontWeight: FontWeight.w700,
                                               ),
@@ -319,7 +319,7 @@ class DashboardScaffold extends StatelessWidget {
                                                   ? '@$handle'
                                                   : 'dashboard_scaffold.live_on_explore'.tr(),
                                               style: TextStyle(
-                                                color: Colors.white.withValues(alpha: 0.45),
+                                                color: NgamSurfaceTokens.textMuted(isDark),
                                                 fontSize: 10.5,
                                                 fontWeight: FontWeight.w500,
                                               ),
@@ -329,9 +329,10 @@ class DashboardScaffold extends StatelessWidget {
                                           ],
                                         ),
                                       ),
-                                      HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01,
+                                      HugeIcon(
+                                        icon: HugeIcons.strokeRoundedArrowRight01,
                                         size: 16,
-                                        color: Colors.white.withValues(alpha: 0.3),
+                                        color: NgamSurfaceTokens.textMuted(isDark),
                                       ),
                                     ],
                                   ),
@@ -387,7 +388,7 @@ class DashboardScaffold extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Divider(
-                        color: Colors.white.withValues(alpha: 0.08),
+                        color: NgamSurfaceTokens.divider(isDark),
                         height: 1,
                       ),
                     ),
@@ -419,7 +420,7 @@ class DashboardScaffold extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Divider(
-                        color: Colors.white.withValues(alpha: 0.08),
+                        color: NgamSurfaceTokens.divider(isDark),
                         height: 1,
                       ),
                     ),
@@ -435,61 +436,66 @@ class DashboardScaffold extends StatelessWidget {
                       onTap: () async {
                         final confirm = await showDialog<bool>(
                           context: context,
-                          builder: (ctx) => AlertDialog(
-                            backgroundColor: const Color(0xFF1E1E1E),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
-                              side: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.1),
-                              ),
-                            ),
-                            title: Row(
-                              children: [
-                                const HugeIcon(
-                                  icon: HugeIcons.strokeRoundedLogout02,
-                                  color: Colors.redAccent,
-                                  size: 22,
+                          builder: (ctx) {
+                            final dlgDark = Theme.of(ctx).brightness == Brightness.dark;
+                            return AlertDialog(
+                              backgroundColor: NgamSurfaceTokens.dialogBg(dlgDark),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                                side: BorderSide(
+                                  color: NgamSurfaceTokens.border(dlgDark),
                                 ),
-                                const SizedBox(width: 10),
-                                Text(
-                                  'settings.sign_out'.tr(),
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
+                              ),
+                              title: Row(
+                                children: [
+                                  const HugeIcon(
+                                    icon: HugeIcons.strokeRoundedLogout02,
+                                    color: Colors.redAccent,
+                                    size: 22,
                                   ),
+                                  const SizedBox(width: 10),
+                                  Text(
+                                    'settings.sign_out'.tr(),
+                                    style: TextStyle(
+                                      color: NgamSurfaceTokens.textPrimary(dlgDark),
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              content: Text(
+                                'settings.sign_out_confirm'.tr(),
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textSecondary(dlgDark),
+                                  fontSize: 14,
+                                ),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.of(ctx).pop(false),
+                                  child: Text(
+                                    'common.cancel'.tr(),
+                                    style: TextStyle(
+                                      color: NgamSurfaceTokens.textMuted(dlgDark),
+                                    ),
+                                  ),
+                                ),
+                                ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor:
+                                        Colors.redAccent.withValues(alpha: 0.88),
+                                    foregroundColor: Colors.white,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  onPressed: () => Navigator.of(ctx).pop(true),
+                                  child: Text('settings.sign_out'.tr()),
                                 ),
                               ],
-                            ),
-                            content: Text(
-                              'settings.sign_out_confirm'.tr(),
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 14,
-                              ),
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.of(ctx).pop(false),
-                                child: Text(
-                                  'common.cancel'.tr(),
-                                  style: const TextStyle(color: Colors.white54),
-                                ),
-                              ),
-                              ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor:
-                                      Colors.redAccent.withValues(alpha: 0.85),
-                                  foregroundColor: Colors.white,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                                onPressed: () => Navigator.of(ctx).pop(true),
-                                child: Text('settings.sign_out'.tr()),
-                              ),
-                            ],
-                          ),
+                            );
+                          },
                         );
 
                         if (confirm == true && context.mounted) {
@@ -967,6 +973,7 @@ class _StoreAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final initial = businessName.trim().isNotEmpty
         ? businessName.trim()[0].toUpperCase()
         : 'N';
@@ -981,9 +988,9 @@ class _StoreAvatar extends StatelessWidget {
               height: size,
               cacheWidth: 160,
               fit: BoxFit.cover,
-              errorBuilder: (_) => _buildFallback(initial),
+              errorBuilder: (_) => _buildFallback(initial, isDark),
             )
-          : _buildFallback(initial),
+          : _buildFallback(initial, isDark),
     );
 
     final avatarCircle = Container(
@@ -991,14 +998,14 @@ class _StoreAvatar extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: const Color(0xFF1E1E1E),
+        color: NgamSurfaceTokens.cardBg(isDark),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.16),
+          color: NgamSurfaceTokens.borderStrong(isDark),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.35),
+            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.10),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -1022,10 +1029,10 @@ class _StoreAvatar extends StatelessWidget {
               width: dotSize,
               height: dotSize,
               decoration: BoxDecoration(
-                color: const Color(0xFF00E676),
+                color: const Color(0xFF10B981),
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: const Color(0xFF0C0C0C),
+                  color: NgamSurfaceTokens.scaffoldBg(isDark),
                   width: 1.5,
                 ),
               ),
@@ -1049,19 +1056,18 @@ class _StoreAvatar extends StatelessWidget {
     return result;
   }
 
-  Widget _buildFallback(String initial) {
+  Widget _buildFallback(String initial, bool isDark) {
     return Container(
       width: size,
       height: size,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF2A2B3D),
-            Color(0xFF1E1E1E),
-          ],
+          colors: isDark
+              ? const [Color(0xFF2A2B3D), Color(0xFF1E1E1E)]
+              : const [Color(0xFF2196F3), Color(0xFF1976D2)],
         ),
       ),
       alignment: Alignment.center,

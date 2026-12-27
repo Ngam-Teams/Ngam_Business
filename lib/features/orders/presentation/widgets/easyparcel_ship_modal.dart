@@ -8,6 +8,7 @@ import '../../../../widgets/glass_toast.dart';
 import '../../../../widgets/liquid_glass_compat.dart';
 import '../../../integrations/data/easyparcel_service.dart';
 import '../../../settings/data/business_service.dart';
+import '../../../../core/theme/ngam_surface_tokens.dart';
 import '../../data/orders_service.dart';
 
 /// Glassmorphic modal for booking & tracking an EasyParcel shipment from an order.
@@ -469,20 +470,21 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
   }
 
   InputDecoration _fieldDecoration(String hint) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return InputDecoration(
       hintText: hint,
-      hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.35), fontSize: 12.5),
+      hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12.5),
       filled: true,
-      fillColor: Colors.black.withValues(alpha: 0.28),
+      fillColor: NgamSurfaceTokens.subCardBg(isDark),
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+        borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+        borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -492,20 +494,21 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
   }
 
   Widget _buildStateDropdown(String value, ValueChanged<String> onChanged) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.28),
+        color: NgamSurfaceTokens.subCardBg(isDark),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: kMalaysiaStates.any((s) => s['code'] == value) ? value : 'sgr',
           isExpanded: true,
-          dropdownColor: const Color(0xFF141827),
-          style: const TextStyle(color: Colors.white, fontSize: 12.5),
-          icon: HugeIcon(icon: HugeIcons.strokeRoundedArrowDown01, color: Colors.white.withValues(alpha: 0.6), size: 18),
+          dropdownColor: NgamSurfaceTokens.dialogBg(isDark),
+          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 12.5),
+          icon: HugeIcon(icon: HugeIcons.strokeRoundedArrowDown01, color: NgamSurfaceTokens.iconMuted(isDark), size: 18),
           items: kMalaysiaStates.map((s) {
             return DropdownMenuItem<String>(
               value: s['code'],
@@ -521,14 +524,15 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
   }
 
   Widget _buildSectionTitle(String title, List<List<dynamic>> icon) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Row(
       children: [
         HugeIcon(icon: icon, size: 15, color: _epPink),
         const SizedBox(width: 6),
         Text(
           title,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: NgamSurfaceTokens.textPrimary(isDark),
             fontSize: 13,
             fontWeight: FontWeight.w700,
           ),
@@ -538,6 +542,9 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
   }
 
   Widget _buildShipmentSummaryView(OrderShipmentModel s) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final emeraldReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF34D399), isDark);
+    final skyReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF38BDF8), isDark);
     final hasAwb = s.awbNumber != null && s.awbNumber!.isNotEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -546,7 +553,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
           width: double.infinity,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: _epPink.withValues(alpha: 0.10),
+            color: _epPink.withValues(alpha: isDark ? 0.10 : 0.08),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: _epPink.withValues(alpha: 0.35)),
           ),
@@ -558,14 +565,14 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.2),
+                      color: const Color(0xFF10B981).withValues(alpha: isDark ? 0.2 : 0.14),
                       borderRadius: BorderRadius.circular(100),
                       border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.5)),
                     ),
                     child: Text(
                       s.status.toUpperCase(),
-                      style: const TextStyle(
-                        color: Color(0xFF34D399),
+                      style: TextStyle(
+                        color: emeraldReadable,
                         fontSize: 10.5,
                         fontWeight: FontWeight.w800,
                       ),
@@ -581,7 +588,11 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                       ),
                       child: Text(
                         'easyparcel.env_demo'.tr(),
-                        style: const TextStyle(color: Colors.amber, fontSize: 10, fontWeight: FontWeight.w700),
+                        style: TextStyle(
+                          color: isDark ? Colors.amber : const Color(0xFFB45309),
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                 ],
@@ -589,13 +600,13 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
               const SizedBox(height: 12),
               Text(
                 s.courierName ?? s.serviceName ?? 'EasyParcel',
-                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
+                style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 16, fontWeight: FontWeight.w800),
               ),
               if (s.serviceName != null && s.serviceName!.isNotEmpty) ...[
                 const SizedBox(height: 2),
                 Text(
                   s.serviceName!,
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 12),
+                  style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                 ),
               ],
               const SizedBox(height: 12),
@@ -607,13 +618,13 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                       children: [
                         Text(
                           'easyparcel.awb_label'.tr(),
-                          style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 11),
+                          style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           hasAwb ? s.awbNumber! : (s.epOrderNo ?? '-'),
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.4,
@@ -628,7 +639,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                       Clipboard.setData(ClipboardData(text: hasAwb ? s.awbNumber! : (s.epOrderNo ?? '')));
                       showGlassToast(context, 'easyparcel.awb_copied'.tr());
                     },
-                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedCopy01, color: Colors.white70, size: 18),
+                    icon: HugeIcon(icon: HugeIcons.strokeRoundedCopy01, color: NgamSurfaceTokens.iconMuted(isDark), size: 18),
                   ),
                 ],
               ),
@@ -636,7 +647,11 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                 const SizedBox(height: 8),
                 Text(
                   '${'easyparcel.latest_status'.tr()}: ${s.latestTrackingStatus}',
-                  style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 12, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: isDark ? const Color(0xFF93C5FD) : const Color(0xFF0284C7),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
             ],
@@ -661,16 +676,16 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
             if (hasAwb)
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: BorderSide(color: Colors.white.withValues(alpha: 0.25)),
+                  foregroundColor: NgamSurfaceTokens.textPrimary(isDark),
+                  side: BorderSide(color: NgamSurfaceTokens.borderStrong(isDark)),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 onPressed: _tracking ? null : _refreshTracking,
                 icon: _tracking
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 14,
                         height: 14,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        child: CircularProgressIndicator(strokeWidth: 2, color: NgamSurfaceTokens.textPrimary(isDark)),
                       )
                     : const HugeIcon(icon: HugeIcons.strokeRoundedRefresh, size: 17),
                 label: Text('easyparcel.refresh_tracking'.tr()),
@@ -678,8 +693,8 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
             if (s.trackingUrl != null && s.trackingUrl!.isNotEmpty)
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF38BDF8),
-                  side: BorderSide(color: const Color(0xFF38BDF8).withValues(alpha: 0.45)),
+                  foregroundColor: skyReadable,
+                  side: BorderSide(color: skyReadable.withValues(alpha: 0.45)),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 onPressed: () => _openUrl(s.trackingUrl),
@@ -707,9 +722,9 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
+                color: NgamSurfaceTokens.subCardBg(isDark),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                border: Border.all(color: NgamSurfaceTokens.border(isDark)),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -725,12 +740,12 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                       children: [
                         Text(
                           ev['status']?.toString() ?? '-',
-                          style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
+                          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 12.5, fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           '${ev['event_date'] ?? ''} ${ev['event_time'] ?? ''} • ${ev['location'] ?? ''}',
-                          style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 11),
+                          style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                         ),
                       ],
                     ),
@@ -745,6 +760,10 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
   }
 
   Widget _buildBookingForm() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final emeraldReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF34D399), isDark);
+    final skyReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF38BDF8), isDark);
+    final amberReadable = NgamSurfaceTokens.readableAccent(const Color(0xFFFBBF24), isDark);
     final customerChoice = _extractCustomerChosenCourier();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -755,7 +774,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: _epPink.withValues(alpha: 0.14),
+              color: _epPink.withValues(alpha: isDark ? 0.14 : 0.08),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: _epPink.withValues(alpha: 0.45)),
             ),
@@ -772,8 +791,8 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                         : 'easyparcel.customer_selected_courier_only'.tr(
                             args: [customerChoice.courierName!],
                           ),
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textPrimary(isDark),
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -789,9 +808,9 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.04),
+              color: NgamSurfaceTokens.subCardBg(isDark),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+              border: Border.all(color: NgamSurfaceTokens.border(isDark)),
             ),
             child: Column(
               children: [
@@ -804,8 +823,8 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                 Text(
                   'easyparcel.preparing_express_awb'.tr(args: [customerChoice.courierName!]),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white70,
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textSecondary(isDark),
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                   ),
@@ -823,8 +842,8 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  const Color(0xFF10B981).withValues(alpha: 0.16),
-                  _epPink.withValues(alpha: 0.10),
+                  const Color(0xFF10B981).withValues(alpha: isDark ? 0.16 : 0.10),
+                  _epPink.withValues(alpha: isDark ? 0.10 : 0.06),
                 ],
               ),
               borderRadius: BorderRadius.circular(18),
@@ -863,8 +882,8 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                             _selectedRate!.courierName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textPrimary(isDark),
                               fontSize: 14,
                               fontWeight: FontWeight.w800,
                             ),
@@ -874,7 +893,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                             '${_selectedRate!.serviceDetail.toUpperCase()} • ${_selectedRate!.delivery} • ${_weightCtrl.text.trim()} kg',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: Colors.white.withValues(alpha: 0.68), fontSize: 11.5),
+                            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11.5),
                           ),
                         ],
                       ),
@@ -883,13 +902,13 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF10B981).withValues(alpha: 0.22),
+                        color: const Color(0xFF10B981).withValues(alpha: isDark ? 0.22 : 0.14),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
                         'RM ${_selectedRate!.price.toStringAsFixed(2)}',
-                        style: const TextStyle(
-                          color: Color(0xFF34D399),
+                        style: TextStyle(
+                          color: emeraldReadable,
                           fontSize: 13.5,
                           fontWeight: FontWeight.w800,
                         ),
@@ -902,7 +921,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.22),
+                    color: isDark ? Colors.black.withValues(alpha: 0.22) : NgamSurfaceTokens.cardBg(false),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Column(
@@ -910,14 +929,14 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                     children: [
                       Row(
                         children: [
-                          const HugeIcon(icon: HugeIcons.strokeRoundedStore01, size: 13, color: Color(0xFF38BDF8)),
+                          HugeIcon(icon: HugeIcons.strokeRoundedStore01, size: 13, color: skyReadable),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
                               '${_pickNameCtrl.text.trim()} (${_pickPostcodeCtrl.text.trim()})',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                              style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 12, fontWeight: FontWeight.w600),
                             ),
                           ),
                         ],
@@ -932,7 +951,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                               '${_sendNameCtrl.text.trim()} (${_sendPostcodeCtrl.text.trim()}) — ${_sendAddrCtrl.text.trim()}',
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: Colors.white.withValues(alpha: 0.78), fontSize: 11.5),
+                              style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11.5),
                             ),
                           ),
                         ],
@@ -944,8 +963,8 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                   const SizedBox(height: 12),
                   Text(
                     'easyparcel.missing_pickup_phone_hint'.tr(),
-                    style: const TextStyle(
-                      color: Color(0xFFFBBF24),
+                    style: TextStyle(
+                      color: amberReadable,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -954,7 +973,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                   TextField(
                     controller: _pickPhoneCtrl,
                     onChanged: (_) => setState(() {}),
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                    style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                     keyboardType: TextInputType.phone,
                     decoration: _fieldDecoration('easyparcel.pickup_phone_label'.tr()),
                   ),
@@ -992,10 +1011,10 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                 Center(
                   child: TextButton.icon(
                     onPressed: () => setState(() => _showFullForm = true),
-                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedPencilEdit02, size: 14, color: Colors.white70),
+                    icon: HugeIcon(icon: HugeIcons.strokeRoundedPencilEdit02, size: 14, color: NgamSurfaceTokens.textSecondary(isDark)),
                     label: Text(
                       'easyparcel.edit_details_btn'.tr(),
-                      style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
+                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12, fontWeight: FontWeight.w600),
                     ),
                   ),
                 ),
@@ -1015,13 +1034,13 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
             ),
             child: Row(
               children: [
-                const HugeIcon(icon: HugeIcons.strokeRoundedFlash, color: Color(0xFF34D399), size: 16),
+                HugeIcon(icon: HugeIcons.strokeRoundedFlash, color: emeraldReadable, size: 16),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'easyparcel.platform_banner_title'.tr(),
-                    style: const TextStyle(
-                      color: Color(0xFF34D399),
+                    style: TextStyle(
+                      color: emeraldReadable,
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
@@ -1039,7 +1058,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
             Expanded(
               child: TextField(
                 controller: _pickNameCtrl,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                 decoration: _fieldDecoration('easyparcel.sender_name_hint'.tr()),
               ),
             ),
@@ -1047,7 +1066,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
             Expanded(
               child: TextField(
                 controller: _pickPhoneCtrl,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                 keyboardType: TextInputType.phone,
                 decoration: _fieldDecoration('easyparcel.phone_hint'.tr()),
               ),
@@ -1057,7 +1076,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
         const SizedBox(height: 8),
         TextField(
           controller: _pickAddrCtrl,
-          style: const TextStyle(color: Colors.white, fontSize: 13),
+          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
           decoration: _fieldDecoration('easyparcel.address_hint'.tr()),
         ),
         const SizedBox(height: 8),
@@ -1067,7 +1086,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
               flex: 2,
               child: TextField(
                 controller: _pickPostcodeCtrl,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                 keyboardType: TextInputType.number,
                 decoration: _fieldDecoration('easyparcel.postcode_hint'.tr()),
               ),
@@ -1077,7 +1096,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
               flex: 3,
               child: TextField(
                 controller: _pickCityCtrl,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                 decoration: _fieldDecoration('easyparcel.city_hint'.tr()),
               ),
             ),
@@ -1099,7 +1118,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
             Expanded(
               child: TextField(
                 controller: _sendNameCtrl,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                 decoration: _fieldDecoration('easyparcel.receiver_name_hint'.tr()),
               ),
             ),
@@ -1107,7 +1126,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
             Expanded(
               child: TextField(
                 controller: _sendPhoneCtrl,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                 keyboardType: TextInputType.phone,
                 decoration: _fieldDecoration('easyparcel.phone_hint'.tr()),
               ),
@@ -1117,7 +1136,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
         const SizedBox(height: 8),
         TextField(
           controller: _sendAddrCtrl,
-          style: const TextStyle(color: Colors.white, fontSize: 13),
+          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
           decoration: _fieldDecoration('easyparcel.receiver_address_hint'.tr()),
         ),
         const SizedBox(height: 8),
@@ -1127,7 +1146,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
               flex: 2,
               child: TextField(
                 controller: _sendPostcodeCtrl,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                 keyboardType: TextInputType.number,
                 decoration: _fieldDecoration('easyparcel.postcode_hint'.tr()),
               ),
@@ -1137,7 +1156,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
               flex: 3,
               child: TextField(
                 controller: _sendCityCtrl,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                 decoration: _fieldDecoration('easyparcel.city_hint'.tr()),
               ),
             ),
@@ -1160,7 +1179,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
               flex: 2,
               child: TextField(
                 controller: _weightCtrl,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: _fieldDecoration('easyparcel.weight_hint'.tr()),
               ),
@@ -1170,7 +1189,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
               flex: 4,
               child: TextField(
                 controller: _contentCtrl,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                 decoration: _fieldDecoration('easyparcel.content_hint'.tr()),
               ),
             ),
@@ -1206,7 +1225,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
           const SizedBox(height: 10),
           Text(
             _rateError!,
-            style: const TextStyle(color: Color(0xFFFCA5A5), fontSize: 12.5),
+            style: TextStyle(color: isDark ? const Color(0xFFFCA5A5) : const Color(0xFFDC2626), fontSize: 12.5),
           ),
         ],
 
@@ -1227,11 +1246,11 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? _epPink.withValues(alpha: 0.18)
-                      : Colors.white.withValues(alpha: 0.05),
+                      ? _epPink.withValues(alpha: isDark ? 0.18 : 0.10)
+                      : NgamSurfaceTokens.subCardBg(isDark),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: isSelected ? _epPink : Colors.white.withValues(alpha: 0.12),
+                    color: isSelected ? _epPink : NgamSurfaceTokens.border(isDark),
                     width: isSelected ? 1.5 : 1.0,
                   ),
                 ),
@@ -1248,8 +1267,8 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                           errorBuilder: (_, __, ___) => Container(
                             width: 42,
                             height: 42,
-                            color: Colors.white10,
-                            child: const HugeIcon(icon: HugeIcons.strokeRoundedDeliveryTruck01, color: Colors.white70, size: 20),
+                            color: NgamSurfaceTokens.subtleFill(isDark),
+                            child: HugeIcon(icon: HugeIcons.strokeRoundedDeliveryTruck01, color: NgamSurfaceTokens.iconMuted(isDark), size: 20),
                           ), cacheWidth: 600, gaplessPlayback: true
                         ),
                       ),
@@ -1262,8 +1281,8 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                             rate.courierName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textPrimary(isDark),
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
                             ),
@@ -1271,7 +1290,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                           const SizedBox(height: 2),
                           Text(
                             '${rate.serviceDetail.toUpperCase()} • ${rate.delivery}',
-                            style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11),
+                            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
                           ),
                         ],
                       ),
@@ -1279,8 +1298,8 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                     const SizedBox(width: 8),
                     Text(
                       'RM ${rate.price.toStringAsFixed(2)}',
-                      style: const TextStyle(
-                        color: Color(0xFF34D399),
+                      style: TextStyle(
+                        color: emeraldReadable,
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
                       ),
@@ -1299,7 +1318,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
               _config.isPlatformMode
                   ? 'easyparcel.auto_pay_platform_label'.tr()
                   : 'easyparcel.auto_pay_label'.tr(),
-              style: const TextStyle(color: Colors.white, fontSize: 12.5),
+              style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 12.5),
             ),
             value: _autoPay,
             onChanged: (v) => setState(() => _autoPay = v),
@@ -1342,6 +1361,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
@@ -1354,12 +1374,12 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
           settings: LiquidGlassSettings(
             thickness: 0.1,
             blur: 24,
-            glassColor: const Color(0xFF0E1220).withValues(alpha: 0.92),
+            glassColor: NgamSurfaceTokens.dialogBg(isDark).withValues(alpha: isDark ? 0.94 : 0.96),
           ),
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+              border: Border.all(color: NgamSurfaceTokens.border(isDark)),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1373,7 +1393,7 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
-                          color: _epPink.withValues(alpha: 0.18),
+                          color: _epPink.withValues(alpha: isDark ? 0.18 : 0.12),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: _epPink.withValues(alpha: 0.45)),
                         ),
@@ -1386,27 +1406,27 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                           children: [
                             Text(
                               'easyparcel.ship_modal_title'.tr(),
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: NgamSurfaceTokens.textPrimary(isDark),
                                 fontSize: 16.5,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
                             Text(
                               widget.order.refCode,
-                              style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 12),
+                              style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                             ),
                           ],
                         ),
                       ),
                       IconButton(
                         onPressed: () => Navigator.pop(context, _shipment),
-                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white70),
+                        icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: NgamSurfaceTokens.iconMuted(isDark)),
                       ),
                     ],
                   ),
                 ),
-                Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
+                Divider(color: NgamSurfaceTokens.divider(isDark), height: 1),
                 Flexible(
                   child: _loadingConfig
                       ? const Padding(

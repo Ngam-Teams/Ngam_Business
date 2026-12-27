@@ -61,8 +61,9 @@ class _UnauthorizedScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: const Color(0xFF0C0C0C),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -76,8 +77,8 @@ class _UnauthorizedScreen extends StatelessWidget {
             const SizedBox(height: 20),
             Text(
               'auth.unauthorized_title'.tr(),
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: isDark ? Colors.white : const Color(0xFF111827),
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
               ),
@@ -86,7 +87,9 @@ class _UnauthorizedScreen extends StatelessWidget {
             Text(
               'auth.unauthorized_desc'.tr(),
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.5),
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.5)
+                    : const Color(0xFF6B7280),
               ),
             ),
             const SizedBox(height: 24),

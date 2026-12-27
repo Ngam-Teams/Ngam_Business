@@ -9,6 +9,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../core/utils/file_saver/file_saver.dart';
 import '../../../core/utils/thermal_printer/thermal_printer.dart';
 import '../../../widgets/glass_toast.dart';
@@ -559,11 +560,12 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
       context: context,
       isScrollControlled: true,
       builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
         return Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: Colors.transparent,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            border: Border(top: BorderSide(color: Colors.white12)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            border: Border(top: BorderSide(color: NgamSurfaceTokens.border(isDark))),
           ),
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -573,20 +575,20 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.white24,
+                  color: NgamSurfaceTokens.handleColor(isDark),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
               const SizedBox(height: 16),
               Text(
                 'receipt.digital_receipt_success'.tr(),
-                style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 18, fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 6),
               Text(
                 'receipt.digital_receipt_desc'.tr(),
-                style: const TextStyle(color: Colors.white54, fontSize: 12),
+                style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 18),
@@ -594,9 +596,9 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                 constraints: const BoxConstraints(maxHeight: 220),
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.black,
+                  color: isDark ? Colors.black : const Color(0xFFE5E7EB),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.white12),
+                  border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(12),
@@ -607,15 +609,15 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.04),
+                  color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.04, lightAlpha: 0.04),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white10),
+                  border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('receipt.file_size'.tr(), style: const TextStyle(color: Colors.white54, fontSize: 12)),
-                    Text(sizeStr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+                    Text('receipt.file_size'.tr(), style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12)),
+                    Text(sizeStr, style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontWeight: FontWeight.bold, fontSize: 12)),
                   ],
                 ),
               ),
@@ -700,72 +702,75 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
     final action = await showDialog<String>(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.55),
-      builder: (dialogCtx) => Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(28),
-          child: BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 380),
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.16), width: 1.2),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const HugeIcon(icon: HugeIcons.strokeRoundedFloppyDisk, color: Color(0xFF38BDF8), size: 32),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Simpan Perubahan?',
-                    style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Anda mempunyai perubahan tetapan resit yang belum disimpan. Simpan sebelum keluar?',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.white70,
-                            side: BorderSide(color: Colors.white.withValues(alpha: 0.18)),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      builder: (dialogCtx) {
+        final isDark = Theme.of(dialogCtx).brightness == Brightness.dark;
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: BackdropFilter(
+              filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+              child: Container(
+                constraints: const BoxConstraints(maxWidth: 380),
+                padding: const EdgeInsets.all(22),
+                decoration: BoxDecoration(
+                  color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.white.withValues(alpha: 0.94),
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(color: NgamSurfaceTokens.borderStrong(isDark), width: 1.2),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    HugeIcon(icon: HugeIcons.strokeRoundedFloppyDisk, color: NgamSurfaceTokens.readableAccent(const Color(0xFF38BDF8), isDark), size: 32),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Simpan Perubahan?',
+                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 17, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Anda mempunyai perubahan tetapan resit yang belum disimpan. Simpan sebelum keluar?',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13, height: 1.4),
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: NgamSurfaceTokens.textSecondary(isDark),
+                              side: BorderSide(color: NgamSurfaceTokens.borderStrong(isDark)),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            ),
+                            onPressed: () => Navigator.pop(dialogCtx, 'discard'),
+                            child: const Text('Keluar Sahaja', style: TextStyle(fontWeight: FontWeight.w600)),
                           ),
-                          onPressed: () => Navigator.pop(dialogCtx, 'discard'),
-                          child: const Text('Keluar Sahaja', style: TextStyle(fontWeight: FontWeight.w600)),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF0284C7),
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF0284C7),
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            ),
+                            onPressed: () => Navigator.pop(dialogCtx, 'save'),
+                            child: const Text('Simpan & Keluar', style: TextStyle(fontWeight: FontWeight.bold)),
                           ),
-                          onPressed: () => Navigator.pop(dialogCtx, 'save'),
-                          child: const Text('Simpan & Keluar', style: TextStyle(fontWeight: FontWeight.bold)),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
 
     if (!mounted) return;
@@ -841,6 +846,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDarkMode;
     return PopScope(
       canPop: _savedSignature.isEmpty || _currentSignature() == _savedSignature,
       onPopInvokedWithResult: (didPop, _) {
@@ -849,7 +855,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
         }
       },
       child: GlassScaffold(
-        backgroundColor: const Color(0xFF0C0C0C),
+        backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
         title: 'receipt.title'.tr(),
         subtitle: 'receipt.subtitle'.tr(),
         onBack: _handleBackPressed,
@@ -888,13 +894,13 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                 ),
 
                 // Vertical Divider
-                Container(width: 1, color: Colors.white.withValues(alpha: 0.08)),
+                Container(width: 1, color: NgamSurfaceTokens.divider(isDark)),
 
                 // Right Column: Interactive Live Receipt Preview (Flex 5, Sticky/Centered)
                 Expanded(
                   flex: 5,
                   child: Container(
-                    color: const Color(0xFF07070F),
+                    color: isDark ? const Color(0xFF07070F) : const Color(0xFFE5E7EB),
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(24, 76, 24, 40),
                       child: Column(
@@ -915,8 +921,8 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                               const SizedBox(width: 8),
                               Text(
                                 'Pratonton Resit Fizikal (${_paperWidth}mm)',
-                                style: const TextStyle(
-                                  color: Colors.white70,
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textSecondary(isDark),
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -928,7 +934,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                             _paperWidth == 58
                                 ? 'Mod 58mm: Garisan pemisah dinamik 32-kolum muat penuh tanpa turun line kedua.'
                                 : 'Mod 80mm: Garisan pemisah lebar 46-kolum standard F&B.',
-                            style: const TextStyle(color: Colors.white38, fontSize: 11),
+                            style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 20),
@@ -1090,14 +1096,15 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
   // SECTION HEADER WIDGET
   // ===========================================================================
   Widget _buildSectionHeader(String title, dynamic icon) {
+    final isDark = context.isDarkMode;
     return Row(
       children: [
         HugeIcon(icon: icon, color: const Color(0xFF42A5F5), size: 18),
         const SizedBox(width: 8),
         Text(
           title,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: NgamSurfaceTokens.textPrimary(isDark),
             fontSize: 14.5,
             fontWeight: FontWeight.w700,
           ),
@@ -1115,6 +1122,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
     required String desc,
     required List<List<dynamic>> icon,
   }) {
+    final isDark = context.isDarkMode;
     final isSelected = _paperWidth == width;
     return InkWell(
       borderRadius: BorderRadius.circular(16),
@@ -1123,10 +1131,10 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF2196F3).withValues(alpha: 0.15) : const Color(0xFF1E1E1E),
+          color: isSelected ? const Color(0xFF2196F3).withValues(alpha: isDark ? 0.15 : 0.10) : NgamSurfaceTokens.cardBg(isDark),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected ? const Color(0xFF2196F3) : Colors.white.withValues(alpha: 0.08),
+            color: isSelected ? const Color(0xFF2196F3) : NgamSurfaceTokens.border(isDark),
             width: isSelected ? 2 : 1,
           ),
         ),
@@ -1136,7 +1144,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                HugeIcon(icon: icon, color: isSelected ? const Color(0xFF2196F3) : Colors.white54, size: 22),
+                HugeIcon(icon: icon, color: isSelected ? const Color(0xFF2196F3) : NgamSurfaceTokens.iconMuted(isDark), size: 22),
                 if (isSelected)
                   const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, color: Color(0xFF2196F3), size: 18),
               ],
@@ -1145,7 +1153,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
             Text(
               title,
               style: TextStyle(
-                color: isSelected ? Colors.white : Colors.white70,
+                color: isSelected ? NgamSurfaceTokens.textPrimary(isDark) : NgamSurfaceTokens.textSecondary(isDark),
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
               ),
@@ -1154,7 +1162,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
             Text(
               desc,
               style: TextStyle(
-                color: isSelected ? Colors.white70 : Colors.white38,
+                color: isSelected ? NgamSurfaceTokens.textSecondary(isDark) : NgamSurfaceTokens.textMuted(isDark),
                 fontSize: 11,
                 height: 1.25,
               ),
@@ -1336,20 +1344,21 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
   }
 
   Widget _buildFontSelector() {
+    final isDark = context.isDarkMode;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
+        color: isDark ? Colors.white.withValues(alpha: 0.04) : NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'receipt.font_selector_title'.tr(),
-            style: const TextStyle(
-              color: Colors.white70,
+            style: TextStyle(
+              color: NgamSurfaceTokens.textSecondary(isDark),
               fontSize: 13,
               fontWeight: FontWeight.bold,
             ),
@@ -1360,7 +1369,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
+                color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.035),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: const Color(0xFF42A5F5).withValues(alpha: 0.35),
@@ -1383,8 +1392,8 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                           children: [
                             Text(
                               _selectedFont.name,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: NgamSurfaceTokens.textPrimary(isDark),
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
                               ),
@@ -1402,8 +1411,8 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                               ),
                               child: Text(
                                 _selectedFont.tagKey.tr(),
-                                style: const TextStyle(
-                                  color: Color(0xFF42A5F5),
+                                style: TextStyle(
+                                  color: isDark ? const Color(0xFF42A5F5) : const Color(0xFF0284C7),
                                   fontWeight: FontWeight.w600,
                                   fontSize: 9.5,
                                 ),
@@ -1416,7 +1425,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                           _selectedFont.previewText,
                           style: _getReceiptFont(
                             fontOverride: _selectedFont,
-                            color: Colors.white54,
+                            color: NgamSurfaceTokens.textSecondary(isDark),
                             fontSize: _selectedFont == ReceiptFont.vt323 ? 12 : 10.5,
                           ),
                           maxLines: 1,
@@ -1443,6 +1452,8 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.65),
       builder: (dialogCtx) {
+        final isDark = Theme.of(dialogCtx).brightness == Brightness.dark;
+        final selectedAccent = isDark ? const Color(0xFF7DD3FC) : const Color(0xFF0284C7);
         return Dialog(
           backgroundColor: Colors.transparent,
           insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
@@ -1453,15 +1464,15 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
               child: Container(
                 constraints: const BoxConstraints(maxWidth: 440, maxHeight: 540),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E1E1E).withValues(alpha: 0.82),
+                  color: isDark ? const Color(0xFF1E1E1E).withValues(alpha: 0.82) : Colors.white.withValues(alpha: 0.96),
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.14),
+                    color: NgamSurfaceTokens.borderStrong(isDark),
                     width: 1.2,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.45),
+                      color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.16),
                       blurRadius: 32,
                       offset: const Offset(0, 12),
                     ),
@@ -1482,8 +1493,8 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                           Expanded(
                             child: Text(
                               'receipt.font_selector_title'.tr(),
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: NgamSurfaceTokens.textPrimary(isDark),
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -1491,12 +1502,12 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                           ),
                           IconButton(
                             onPressed: () => Navigator.pop(dialogCtx),
-                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 20),
+                            icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: NgamSurfaceTokens.iconMuted(isDark), size: 20),
                           ),
                         ],
                       ),
                     ),
-                    Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
+                    Divider(color: NgamSurfaceTokens.divider(isDark), height: 1),
                     Flexible(
                       child: ListView.separated(
                         padding: const EdgeInsets.all(12),
@@ -1515,17 +1526,17 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                                 gradient: isSelected
                                     ? LinearGradient(
                                         colors: [
-                                          const Color(0xFF2196F3).withValues(alpha: 0.25),
-                                          const Color(0xFF0284C7).withValues(alpha: 0.14),
+                                          const Color(0xFF2196F3).withValues(alpha: isDark ? 0.25 : 0.14),
+                                          const Color(0xFF0284C7).withValues(alpha: isDark ? 0.14 : 0.08),
                                         ],
                                       )
                                     : null,
-                                color: isSelected ? null : Colors.white.withValues(alpha: 0.04),
+                                color: isSelected ? null : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.04, lightAlpha: 0.04),
                                 borderRadius: BorderRadius.circular(14),
                                 border: Border.all(
                                   color: isSelected
                                       ? const Color(0xFF38BDF8).withValues(alpha: 0.7)
-                                      : Colors.white.withValues(alpha: 0.06),
+                                      : NgamSurfaceTokens.border(isDark),
                                 ),
                               ),
                               child: Row(
@@ -1539,7 +1550,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                                             Text(
                                               font.name,
                                               style: TextStyle(
-                                                color: isSelected ? const Color(0xFF7DD3FC) : Colors.white,
+                                                color: isSelected ? selectedAccent : NgamSurfaceTokens.textPrimary(isDark),
                                                 fontWeight: FontWeight.bold,
                                                 fontSize: 13,
                                               ),
@@ -1553,8 +1564,8 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                                               ),
                                               child: Text(
                                                 font.tagKey.tr(),
-                                                style: const TextStyle(
-                                                  color: Color(0xFF42A5F5),
+                                                style: TextStyle(
+                                                  color: isDark ? const Color(0xFF42A5F5) : const Color(0xFF0284C7),
                                                   fontWeight: FontWeight.w600,
                                                   fontSize: 9.5,
                                                 ),
@@ -1567,7 +1578,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                                           font.previewText,
                                           style: _getReceiptFont(
                                             fontOverride: font,
-                                            color: isSelected ? const Color(0xFF7DD3FC) : Colors.white54,
+                                            color: isSelected ? selectedAccent : NgamSurfaceTokens.textSecondary(isDark),
                                             fontSize: font == ReceiptFont.vt323 ? 13 : 11,
                                           ),
                                           maxLines: 1,
@@ -1577,8 +1588,8 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                                     ),
                                   ),
                                   if (isSelected)
-                                    const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02,
-                                      color: Color(0xFF38BDF8),
+                                    HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02,
+                                      color: NgamSurfaceTokens.readableAccent(const Color(0xFF38BDF8), isDark),
                                       size: 18,
                                     ),
                                 ],
@@ -1603,19 +1614,20 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
   }
 
   Widget _buildDividerStyleSelector() {
+    final isDark = context.isDarkMode;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Pilih Corak Garisan Pemisah Seksyen:',
-            style: TextStyle(color: Colors.white70, fontSize: 12),
+            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
           ),
           const SizedBox(height: 10),
           Wrap(
@@ -1634,20 +1646,23 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
   }
 
   Widget _buildDividerOptionChip(DividerStyle style, String label) {
+    final isDark = context.isDarkMode;
     final isSelected = _dividerStyle == style;
     return ChoiceChip(
       label: Text(label),
       selected: isSelected,
       onSelected: (_) => setState(() => _dividerStyle = style),
-      selectedColor: const Color(0xFF2196F3).withValues(alpha: 0.25),
-      backgroundColor: const Color(0xFF0C0C0C),
+      selectedColor: const Color(0xFF2196F3).withValues(alpha: isDark ? 0.25 : 0.14),
+      backgroundColor: isDark ? const Color(0xFF0C0C0C) : NgamSurfaceTokens.subCardBg(isDark),
       labelStyle: TextStyle(
-        color: isSelected ? const Color(0xFF42A5F5) : Colors.white70,
+        color: isSelected
+            ? (isDark ? const Color(0xFF42A5F5) : const Color(0xFF0284C7))
+            : NgamSurfaceTokens.textSecondary(isDark),
         fontSize: 11.5,
         fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
       ),
       side: BorderSide(
-        color: isSelected ? const Color(0xFF42A5F5) : Colors.white12,
+        color: isSelected ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark),
       ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     );
@@ -1657,12 +1672,13 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
   // ALIGNMENT SELECTOR
   // ===========================================================================
   Widget _buildAlignmentSelector() {
+    final isDark = context.isDarkMode;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
       ),
       child: Row(
         children: [
@@ -1683,6 +1699,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
   }
 
   Widget _buildAlignButton(TextAlign align, String label, List<List<dynamic>> icon) {
+    final isDark = context.isDarkMode;
     final isSelected = _headerAlign == align;
     return InkWell(
       borderRadius: BorderRadius.circular(12),
@@ -1690,21 +1707,21 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF2196F3).withValues(alpha: 0.2) : Colors.transparent,
+          color: isSelected ? const Color(0xFF2196F3).withValues(alpha: isDark ? 0.2 : 0.12) : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? const Color(0xFF2196F3) : Colors.white12,
+            color: isSelected ? const Color(0xFF2196F3) : NgamSurfaceTokens.border(isDark),
           ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            HugeIcon(icon: icon, size: 16, color: isSelected ? const Color(0xFF42A5F5) : Colors.white54),
+            HugeIcon(icon: icon, size: 16, color: isSelected ? const Color(0xFF2196F3) : NgamSurfaceTokens.iconMuted(isDark)),
             const SizedBox(width: 8),
             Text(
               label,
               style: TextStyle(
-                color: isSelected ? Colors.white : Colors.white70,
+                color: isSelected ? (isDark ? Colors.white : const Color(0xFF0284C7)) : NgamSurfaceTokens.textSecondary(isDark),
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
               ),
@@ -1719,12 +1736,13 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
   // LOGO CUSTOMIZER CARD
   // ===========================================================================
   Widget _buildLogoCustomizerCard() {
+    final isDark = context.isDarkMode;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
       ),
       child: Column(
         children: [
@@ -1734,9 +1752,9 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.06),
+                  color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.06, lightAlpha: 0.05),
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white12),
+                  border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                 ),
                 child: ClipOval(
                   child: _customLogoBytes != null
@@ -1745,9 +1763,9 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                           ? Image.network(
                               _logoUrl,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => const HugeIcon(icon: HugeIcons.strokeRoundedStore01, color: Colors.white70, size: 24), cacheWidth: 600, gaplessPlayback: true
+                              errorBuilder: (_, __, ___) => HugeIcon(icon: HugeIcons.strokeRoundedStore01, color: NgamSurfaceTokens.iconMuted(isDark), size: 24), cacheWidth: 600, gaplessPlayback: true
                             )
-                          : const HugeIcon(icon: HugeIcons.strokeRoundedStore01, color: Colors.white70, size: 24),
+                          : HugeIcon(icon: HugeIcons.strokeRoundedStore01, color: NgamSurfaceTokens.iconMuted(isDark), size: 24),
                 ),
               ),
               const SizedBox(width: 14),
@@ -1755,14 +1773,14 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Sertakan Logo Kedai di Atas Resit',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13.5),
+                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontWeight: FontWeight.w600, fontSize: 13.5),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       _includeLogo ? 'Logo aktif pada kepala resit' : 'Logo disembunyikan',
-                      style: TextStyle(color: _includeLogo ? const Color(0xFF10B981) : Colors.white38, fontSize: 11),
+                      style: TextStyle(color: _includeLogo ? const Color(0xFF10B981) : NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                     ),
                   ],
                 ),
@@ -1775,18 +1793,23 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
             ],
           ),
           if (_includeLogo) ...[
-            const Divider(height: 20, color: Colors.white10),
+            Divider(height: 20, color: NgamSurfaceTokens.divider(isDark)),
             Row(
               children: [
-                Text('receipt.logo_size'.tr(), style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                Text('receipt.logo_size'.tr(), style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12)),
                 const SizedBox(width: 10),
                 ChoiceChip(
                   label: Text('receipt.logo_size_small'.tr()),
                   selected: _logoSize == LogoSize.small,
                   onSelected: (_) => setState(() => _logoSize = LogoSize.small),
-                  selectedColor: const Color(0xFF2196F3).withValues(alpha: 0.25),
-                  backgroundColor: const Color(0xFF0C0C0C),
-                  labelStyle: TextStyle(color: _logoSize == LogoSize.small ? const Color(0xFF42A5F5) : Colors.white60, fontSize: 10.5),
+                  selectedColor: const Color(0xFF2196F3).withValues(alpha: isDark ? 0.25 : 0.14),
+                  backgroundColor: isDark ? const Color(0xFF0C0C0C) : NgamSurfaceTokens.subCardBg(isDark),
+                  labelStyle: TextStyle(
+                    color: _logoSize == LogoSize.small
+                        ? (isDark ? const Color(0xFF42A5F5) : const Color(0xFF0284C7))
+                        : NgamSurfaceTokens.textSecondary(isDark),
+                    fontSize: 10.5,
+                  ),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
                 const SizedBox(width: 6),
@@ -1794,9 +1817,14 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                   label: Text('receipt.logo_size_medium'.tr()),
                   selected: _logoSize == LogoSize.medium,
                   onSelected: (_) => setState(() => _logoSize = LogoSize.medium),
-                  selectedColor: const Color(0xFF2196F3).withValues(alpha: 0.25),
-                  backgroundColor: const Color(0xFF0C0C0C),
-                  labelStyle: TextStyle(color: _logoSize == LogoSize.medium ? const Color(0xFF42A5F5) : Colors.white60, fontSize: 10.5),
+                  selectedColor: const Color(0xFF2196F3).withValues(alpha: isDark ? 0.25 : 0.14),
+                  backgroundColor: isDark ? const Color(0xFF0C0C0C) : NgamSurfaceTokens.subCardBg(isDark),
+                  labelStyle: TextStyle(
+                    color: _logoSize == LogoSize.medium
+                        ? (isDark ? const Color(0xFF42A5F5) : const Color(0xFF0284C7))
+                        : NgamSurfaceTokens.textSecondary(isDark),
+                    fontSize: 10.5,
+                  ),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
                 const SizedBox(width: 6),
@@ -1804,9 +1832,14 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                   label: Text('receipt.logo_size_large'.tr()),
                   selected: _logoSize == LogoSize.large,
                   onSelected: (_) => setState(() => _logoSize = LogoSize.large),
-                  selectedColor: const Color(0xFF2196F3).withValues(alpha: 0.25),
-                  backgroundColor: const Color(0xFF0C0C0C),
-                  labelStyle: TextStyle(color: _logoSize == LogoSize.large ? const Color(0xFF42A5F5) : Colors.white60, fontSize: 10.5),
+                  selectedColor: const Color(0xFF2196F3).withValues(alpha: isDark ? 0.25 : 0.14),
+                  backgroundColor: isDark ? const Color(0xFF0C0C0C) : NgamSurfaceTokens.subCardBg(isDark),
+                  labelStyle: TextStyle(
+                    color: _logoSize == LogoSize.large
+                        ? (isDark ? const Color(0xFF42A5F5) : const Color(0xFF0284C7))
+                        : NgamSurfaceTokens.textSecondary(isDark),
+                    fontSize: 10.5,
+                  ),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
               ],
@@ -1817,8 +1850,8 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                 Expanded(
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white70,
-                      side: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+                      foregroundColor: NgamSurfaceTokens.textSecondary(isDark),
+                      side: BorderSide(color: NgamSurfaceTokens.borderStrong(isDark)),
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
@@ -1850,27 +1883,29 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
   // TRANSACTION TOGGLES CARD
   // ===========================================================================
   Widget _buildTransactionTogglesCard() {
+    final isDark = context.isDarkMode;
+    final div = Divider(color: NgamSurfaceTokens.divider(isDark), height: 1);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
       ),
       child: Column(
         children: [
           _buildCompactSwitchTile('receipt.show_table_no'.tr(), _showTableNo, (v) => setState(() => _showTableNo = v)),
-          const Divider(color: Colors.white10, height: 1),
+          div,
           _buildCompactSwitchTile('receipt.show_cashier'.tr(), _showCashier, (v) => setState(() => _showCashier = v)),
-          const Divider(color: Colors.white10, height: 1),
+          div,
           _buildCompactSwitchTile('receipt.show_datetime'.tr(), _showDateTime, (v) => setState(() => _showDateTime = v)),
-          const Divider(color: Colors.white10, height: 1),
+          div,
           _buildCompactSwitchTile('receipt.show_sst_tax'.tr(), _showSstTax, (v) => setState(() => _showSstTax = v)),
-          const Divider(color: Colors.white10, height: 1),
+          div,
           _buildCompactSwitchTile('receipt.show_service_charge'.tr(), _showServiceCharge, (v) => setState(() => _showServiceCharge = v)),
-          const Divider(color: Colors.white10, height: 1),
+          div,
           _buildCompactSwitchTile('receipt.show_rounding'.tr(), _showRounding, (v) => setState(() => _showRounding = v)),
-          const Divider(color: Colors.white10, height: 1),
+          div,
           _buildCompactSwitchTile('receipt.show_payment_method'.tr(), _showPaymentMethod, (v) => setState(() => _showPaymentMethod = v)),
         ],
       ),
@@ -1878,12 +1913,13 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
   }
 
   Widget _buildCompactSwitchTile(String title, bool val, ValueChanged<bool> onChanged) {
+    final isDark = context.isDarkMode;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Expanded(child: Text(title, style: const TextStyle(color: Colors.white70, fontSize: 12.5))),
+          Expanded(child: Text(title, style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12.5))),
           Switch(
             value: val,
             activeColor: const Color(0xFF42A5F5),
@@ -1898,24 +1934,26 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
   // BOTTOM CODE SELECTOR
   // ===========================================================================
   Widget _buildBottomCodeSelector() {
+    final isDark = context.isDarkMode;
+    final div = Divider(color: NgamSurfaceTokens.divider(isDark), height: 14);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('receipt.bottom_code_title'.tr(), style: const TextStyle(color: Colors.white70, fontSize: 12)),
+          Text('receipt.bottom_code_title'.tr(), style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12)),
           const SizedBox(height: 10),
           _buildInlineBottomCodeToggle(
             type: BottomCodeType.qrReceipt,
             label: 'receipt.code_qr_receipt'.tr(),
             icon: HugeIcons.strokeRoundedQrCode,
           ),
-          const Divider(color: Colors.white10, height: 14),
+          div,
           _buildInlineBottomCodeToggle(
             type: BottomCodeType.qrWifi,
             label: 'receipt.code_qr_wifi'.tr(),
@@ -1935,13 +1973,13 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
               ],
             ),
           ),
-          const Divider(color: Colors.white10, height: 14),
+          div,
           _buildInlineBottomCodeToggle(
             type: BottomCodeType.barcode,
             label: 'receipt.code_barcode'.tr(),
             icon: HugeIcons.strokeRoundedInvoice,
           ),
-          const Divider(color: Colors.white10, height: 14),
+          div,
           _buildInlineBottomCodeToggle(
             type: BottomCodeType.qrPromo,
             label: 'receipt.code_qr_promo'.tr(),
@@ -1952,7 +1990,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
             ),
           ),
           const SizedBox(height: 12),
-          const Divider(color: Colors.white10, height: 1),
+          Divider(color: NgamSurfaceTokens.divider(isDark), height: 1),
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1961,8 +1999,8 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('receipt.whatsapp_receipt_title'.tr(), style: const TextStyle(color: Colors.white, fontSize: 13)),
-                    Text('receipt.whatsapp_receipt_desc'.tr(), style: const TextStyle(color: Colors.white38, fontSize: 11)),
+                    Text('receipt.whatsapp_receipt_title'.tr(), style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13)),
+                    Text('receipt.whatsapp_receipt_desc'.tr(), style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11)),
                   ],
                 ),
               ),
@@ -1979,6 +2017,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
   }
 
   Widget _buildCodeOptionChip(BottomCodeType type, String label, dynamic icon) {
+    final isDark = context.isDarkMode;
     final isSelected = _selectedBottomCodes.contains(type);
     return GestureDetector(
       onTap: () {
@@ -1997,17 +2036,17 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
           gradient: isSelected
               ? LinearGradient(
                   colors: [
-                    const Color(0xFF2196F3).withValues(alpha: 0.28),
-                    const Color(0xFF0284C7).withValues(alpha: 0.16),
+                    const Color(0xFF2196F3).withValues(alpha: isDark ? 0.28 : 0.16),
+                    const Color(0xFF0284C7).withValues(alpha: isDark ? 0.16 : 0.08),
                   ],
                 )
               : null,
-          color: isSelected ? null : const Color(0xFF0C0C0C),
+          color: isSelected ? null : (isDark ? const Color(0xFF0C0C0C) : NgamSurfaceTokens.subCardBg(isDark)),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected
                 ? const Color(0xFF38BDF8).withValues(alpha: 0.75)
-                : Colors.white.withValues(alpha: 0.12),
+                : NgamSurfaceTokens.border(isDark),
             width: isSelected ? 1.2 : 1.0,
           ),
         ),
@@ -2016,14 +2055,16 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
           children: [
             HugeIcon(
               icon: icon,
-              color: isSelected ? const Color(0xFF38BDF8) : Colors.white54,
+              color: isSelected ? NgamSurfaceTokens.readableAccent(const Color(0xFF38BDF8), isDark) : NgamSurfaceTokens.iconMuted(isDark),
               size: 14,
             ),
             const SizedBox(width: 6),
             Text(
               label,
               style: TextStyle(
-                color: isSelected ? const Color(0xFF7DD3FC) : Colors.white70,
+                color: isSelected
+                    ? (isDark ? const Color(0xFF7DD3FC) : const Color(0xFF0284C7))
+                    : NgamSurfaceTokens.textSecondary(isDark),
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
               ),
@@ -2038,10 +2079,12 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
   // PRINTER STATUS CARD
   // ===========================================================================
   Widget _buildPrinterStatusCard() {
+    final isDark = context.isDarkMode;
+    final chipAccent = isDark ? const Color(0xFF00B0FF) : const Color(0xFF0284C7);
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: _isConnected
@@ -2083,7 +2126,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                               : (_printerConnectionMode == 'rawbt'
                                   ? 'RawBT (Android Bluetooth)'
                                   : 'Cetakan Sistem / USB / WiFi'),
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontWeight: FontWeight.bold, fontSize: 14),
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -2099,8 +2142,8 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                                 : 'SEDIA',
                             style: TextStyle(
                               color: (_printerConnectionMode != 'ble' || _connectedBleName.isNotEmpty)
-                                  ? const Color(0xFF10B981)
-                                  : Colors.amberAccent,
+                                  ? NgamSurfaceTokens.readableAccent(const Color(0xFF10B981), isDark)
+                                  : (isDark ? Colors.amberAccent : const Color(0xFFB45309)),
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),
@@ -2115,7 +2158,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                           : (_printerConnectionMode == 'rawbt'
                               ? 'Pasang app percuma "RawBT" di Android & pair pencetak Bluetooth (Xprinter/Gprinter) anda.'
                               : 'Cetak terus melalui dialog pencetak peranti (USB, WiFi, Sunmi, iMin, AirPrint & PDF).'),
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 11, height: 1.3),
+                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11, height: 1.3),
                     ),
                   ],
                 ),
@@ -2130,26 +2173,26 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
               ChoiceChip(
                 label: const Text('Sistem / USB / WiFi', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
                 selected: _printerConnectionMode == 'system',
-                selectedColor: const Color(0xFF00B0FF).withValues(alpha: 0.22),
-                backgroundColor: Colors.white.withValues(alpha: 0.05),
+                selectedColor: const Color(0xFF00B0FF).withValues(alpha: isDark ? 0.22 : 0.14),
+                backgroundColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.05),
                 labelStyle: TextStyle(
-                  color: _printerConnectionMode == 'system' ? const Color(0xFF00B0FF) : Colors.white70,
+                  color: _printerConnectionMode == 'system' ? chipAccent : NgamSurfaceTokens.textSecondary(isDark),
                 ),
                 side: BorderSide(
-                  color: _printerConnectionMode == 'system' ? const Color(0xFF00B0FF) : Colors.white12,
+                  color: _printerConnectionMode == 'system' ? chipAccent : NgamSurfaceTokens.border(isDark),
                 ),
                 onSelected: (_) => setState(() => _printerConnectionMode = 'system'),
               ),
               ChoiceChip(
                 label: const Text('Bluetooth BLE', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
                 selected: _printerConnectionMode == 'ble',
-                selectedColor: const Color(0xFF00B0FF).withValues(alpha: 0.22),
-                backgroundColor: Colors.white.withValues(alpha: 0.05),
+                selectedColor: const Color(0xFF00B0FF).withValues(alpha: isDark ? 0.22 : 0.14),
+                backgroundColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.05),
                 labelStyle: TextStyle(
-                  color: _printerConnectionMode == 'ble' ? const Color(0xFF00B0FF) : Colors.white70,
+                  color: _printerConnectionMode == 'ble' ? chipAccent : NgamSurfaceTokens.textSecondary(isDark),
                 ),
                 side: BorderSide(
-                  color: _printerConnectionMode == 'ble' ? const Color(0xFF00B0FF) : Colors.white12,
+                  color: _printerConnectionMode == 'ble' ? chipAccent : NgamSurfaceTokens.border(isDark),
                 ),
                 onSelected: (_) => setState(() {
                   _printerConnectionMode = 'ble';
@@ -2159,13 +2202,13 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
               ChoiceChip(
                 label: const Text('RawBT (Android)', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
                 selected: _printerConnectionMode == 'rawbt',
-                selectedColor: const Color(0xFF00B0FF).withValues(alpha: 0.22),
-                backgroundColor: Colors.white.withValues(alpha: 0.05),
+                selectedColor: const Color(0xFF00B0FF).withValues(alpha: isDark ? 0.22 : 0.14),
+                backgroundColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.05),
                 labelStyle: TextStyle(
-                  color: _printerConnectionMode == 'rawbt' ? const Color(0xFF00B0FF) : Colors.white70,
+                  color: _printerConnectionMode == 'rawbt' ? chipAccent : NgamSurfaceTokens.textSecondary(isDark),
                 ),
                 side: BorderSide(
-                  color: _printerConnectionMode == 'rawbt' ? const Color(0xFF00B0FF) : Colors.white12,
+                  color: _printerConnectionMode == 'rawbt' ? chipAccent : NgamSurfaceTokens.border(isDark),
                 ),
                 onSelected: (_) => setState(() => _printerConnectionMode = 'rawbt'),
               ),
@@ -2179,18 +2222,18 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                   child: OutlinedButton.icon(
                     onPressed: _isConnectingPrinter ? null : _connectBlePrinter,
                     icon: _isConnectingPrinter
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 14,
                             height: 14,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF00B0FF)),
+                            child: CircularProgressIndicator(strokeWidth: 2, color: chipAccent),
                           )
-                        : const HugeIcon(icon: HugeIcons.strokeRoundedBluetooth, size: 16, color: Color(0xFF00B0FF)),
+                        : HugeIcon(icon: HugeIcons.strokeRoundedBluetooth, size: 16, color: chipAccent),
                     label: Text(
                       _connectedBleName.isNotEmpty ? 'Tukar Pencetak' : 'Imbas & Sambung',
-                      style: const TextStyle(color: Color(0xFF00B0FF), fontSize: 12, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: chipAccent, fontSize: 12, fontWeight: FontWeight.bold),
                     ),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFF00B0FF)),
+                      side: BorderSide(color: chipAccent),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       padding: const EdgeInsets.symmetric(vertical: 10),
                     ),
@@ -2222,12 +2265,12 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
               ),
             ],
           ),
-          const Divider(height: 22, color: Colors.white10),
+          Divider(height: 22, color: NgamSurfaceTokens.divider(isDark)),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text('receipt.auto_print_on_order'.tr(), style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
+                child: Text('receipt.auto_print_on_order'.tr(), style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12.5)),
               ),
               Switch(
                 value: _autoPrintOnOrder,
@@ -2240,7 +2283,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text('receipt.auto_cut_paper'.tr(), style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
+                child: Text('receipt.auto_cut_paper'.tr(), style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12.5)),
               ),
               Switch(
                 value: _autoCutPaper,
@@ -2684,7 +2727,9 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
     required dynamic icon,
     Widget? expandedChild,
   }) {
+    final isDark = context.isDarkMode;
     final isSelected = _selectedBottomCodes.contains(type);
+    final activeColor = isDark ? const Color(0xFF00B0FF) : const Color(0xFF0284C7);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -2692,7 +2737,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
           children: [
             HugeIcon(
               icon: icon,
-              color: isSelected ? const Color(0xFF00B0FF) : Colors.white54,
+              color: isSelected ? activeColor : NgamSurfaceTokens.iconMuted(isDark),
               size: 18,
             ),
             const SizedBox(width: 10),
@@ -2700,7 +2745,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
               child: Text(
                 label,
                 style: TextStyle(
-                  color: isSelected ? Colors.white : Colors.white70,
+                  color: isSelected ? NgamSurfaceTokens.textPrimary(isDark) : NgamSurfaceTokens.textSecondary(isDark),
                   fontSize: 13,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 ),
@@ -2727,18 +2772,19 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
   }
 
   Widget _buildPromoVoucherSelector() {
+    final isDark = context.isDarkMode;
     if (_loadingVouchers) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 8),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           children: [
-            SizedBox(
+            const SizedBox(
               width: 14,
               height: 14,
               child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF00B0FF)),
             ),
-            SizedBox(width: 8),
-            Text('Memuatkan baucar aktif dari Promosi...', style: TextStyle(color: Colors.white54, fontSize: 12)),
+            const SizedBox(width: 8),
+            Text('Memuatkan baucar aktif dari Promosi...', style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12)),
           ],
         ),
       );
@@ -2753,9 +2799,9 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: Colors.amber.withValues(alpha: 0.28)),
         ),
-        child: const Text(
+        child: Text(
           'Tiada baucar aktif dalam modul Promosi. Sila cipta baucar di bahagian Promosi terlebih dahulu untuk dipaparkan pada resit.',
-          style: TextStyle(color: Colors.amberAccent, fontSize: 11.5, height: 1.35),
+          style: TextStyle(color: isDark ? Colors.amberAccent : const Color(0xFFB45309), fontSize: 11.5, height: 1.35),
         ),
       );
     }
@@ -2766,22 +2812,22 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
       children: [
         DropdownButtonFormField<String>(
           initialValue: selected?.code.trim().toUpperCase(),
-          hint: const Text(
+          hint: Text(
             'Pilih baucar...',
-            style: TextStyle(color: Colors.white38, fontSize: 12.5),
+            style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12.5),
           ),
-          dropdownColor: const Color(0xFF141829),
+          dropdownColor: NgamSurfaceTokens.dialogBg(isDark),
           isExpanded: true,
-          style: const TextStyle(color: Colors.white, fontSize: 12.5),
+          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 12.5),
           decoration: InputDecoration(
             labelText: 'Pilih Baucar Aktif (Promosi)',
-            labelStyle: const TextStyle(color: Colors.white60, fontSize: 12),
+            labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
             filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.05),
+            fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.04),
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Colors.white12),
+              borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -2796,7 +2842,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
               child: Text(
                 '$code · $disc',
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
+                style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 12.5, fontWeight: FontWeight.w600),
               ),
             );
           }).toList(),
@@ -2811,7 +2857,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
           const SizedBox(height: 6),
           Text(
             '${_formatVoucherDiscount(selected)} • ${_formatVoucherExpiry(selected)}${selected.minSpend > 0 ? ' • Min. RM ${selected.minSpend.toStringAsFixed(2)}' : ''}',
-            style: const TextStyle(color: Colors.white54, fontSize: 11),
+            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
           ),
         ],
       ],
@@ -3050,18 +3096,19 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
   // TEXT FIELD HELPERS
   // ===========================================================================
   Widget _buildTextField({required TextEditingController controller, required String label}) {
+    final isDark = context.isDarkMode;
     return TextField(
       controller: controller,
       onChanged: (_) => setState(() {}),
-      style: const TextStyle(color: Colors.white, fontSize: 13.0),
+      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13.0),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 12.0),
+        labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12.0),
         filled: true,
-        fillColor: const Color(0xFF1E1E1E),
+        fillColor: NgamSurfaceTokens.cardBg(isDark),
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.white12)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.white12)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark))),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark))),
         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF42A5F5))),
       ),
     );

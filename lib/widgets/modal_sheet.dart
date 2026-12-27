@@ -81,7 +81,9 @@ class ModalSheet {
                         width: 44,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.32),
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.32)
+                              : Colors.black.withValues(alpha: 0.20),
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),

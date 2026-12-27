@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_toast.dart';
 
 /// Halaman pengesahan identiti (KYC) peniaga: Individu (IC) atau Berdaftar SSM.
@@ -42,8 +43,6 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
   final _icBack = _KycDoc();
   final _ssmCert = _KycDoc();
 
-  static const _bg = Color(0xFF0B0B14);
-  static const _surface = Color(0xFF141526);
   static const _accent = Color(0xFF8B5CF6);
   static const _gold = Color(0xFFFFC400);
 
@@ -175,18 +174,27 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.of(context).maybePop(),
-          icon: const HugeIcon(icon: HugeIcons.strokeRoundedArrowLeft01, color: Colors.white, size: 22),
+          icon: HugeIcon(
+            icon: HugeIcons.strokeRoundedArrowLeft01,
+            color: NgamSurfaceTokens.textPrimary(isDark),
+            size: 22,
+          ),
         ),
         title: Text(
           'kyc.title'.tr(),
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18),
+          style: TextStyle(
+            color: NgamSurfaceTokens.textPrimary(isDark),
+            fontWeight: FontWeight.w800,
+            fontSize: 18,
+          ),
         ),
       ),
       body: _loading
@@ -199,18 +207,19 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (_status != 'none') ...[
-                      _statusBanner(),
+                      _statusBanner(isDark),
                       const SizedBox(height: 16),
                     ],
-                    _privacyBanner(),
+                    _privacyBanner(isDark),
                     const SizedBox(height: 18),
-                    _entitySelector(),
+                    _entitySelector(isDark),
                     const SizedBox(height: 18),
                     _field(
                       _nameCtrl,
                       'kyc.full_name'.tr(),
                       'kyc.full_name_hint'.tr(),
                       icon: HugeIcons.strokeRoundedUser,
+                      isDark: isDark,
                     ),
                     const SizedBox(height: 14),
                     _field(
@@ -218,6 +227,7 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
                       'kyc.ic_number'.tr(),
                       '900101-10-1234',
                       icon: HugeIcons.strokeRoundedIdentityCard,
+                      isDark: isDark,
                       keyboard: TextInputType.number,
                       validator: (v) {
                         final t = (v ?? '').replaceAll('-', '').trim();
@@ -232,6 +242,7 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
                         'kyc.ssm_number'.tr(),
                         'kyc.ssm_hint'.tr(),
                         icon: HugeIcons.strokeRoundedBuilding03,
+                        isDark: isDark,
                       ),
                       const SizedBox(height: 18),
                       _docFrameCard(
@@ -239,6 +250,7 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
                         doc: _ssmCert,
                         icon: HugeIcons.strokeRoundedFile02,
                         aspectRatio: 1.45,
+                        isDark: isDark,
                       ),
                       const SizedBox(height: 14),
                       _docFrameCard(
@@ -246,6 +258,7 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
                         doc: _icFront,
                         icon: HugeIcons.strokeRoundedIdentityCard,
                         aspectRatio: 1.586,
+                        isDark: isDark,
                       ),
                     ] else ...[
                       const SizedBox(height: 18),
@@ -254,6 +267,7 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
                         doc: _icFront,
                         icon: HugeIcons.strokeRoundedIdentityCard,
                         aspectRatio: 1.586,
+                        isDark: isDark,
                       ),
                       const SizedBox(height: 14),
                       _docFrameCard(
@@ -261,31 +275,36 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
                         doc: _icBack,
                         icon: HugeIcons.strokeRoundedCreditCard,
                         aspectRatio: 1.586,
+                        isDark: isDark,
                       ),
                     ],
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _licenceCtrl,
                       enabled: !_locked,
-                      style: const TextStyle(color: Colors.white, fontSize: 14),
+                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
                       decoration: InputDecoration(
                         labelText: 'kyc.licence_no'.tr(),
-                        labelStyle: const TextStyle(color: Colors.white60, fontSize: 13),
+                        labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
                         hintText: 'kyc.licence_hint'.tr(),
-                        hintStyle: const TextStyle(color: Colors.white30, fontSize: 13),
-                        prefixIcon: const Padding(
-                          padding: EdgeInsets.all(13),
-                          child: HugeIcon(icon: HugeIcons.strokeRoundedCertificate01, color: Colors.white54, size: 19),
+                        hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13),
+                        prefixIcon: Padding(
+                          padding: const EdgeInsets.all(13),
+                          child: HugeIcon(
+                            icon: HugeIcons.strokeRoundedCertificate01,
+                            color: NgamSurfaceTokens.iconMuted(isDark),
+                            size: 19,
+                          ),
                         ),
                         filled: true,
-                        fillColor: _surface,
+                        fillColor: NgamSurfaceTokens.cardBg(isDark),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+                          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+                          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -300,13 +319,22 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
                       child: Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: _surface,
+                          color: NgamSurfaceTokens.cardBg(isDark),
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: _consent
                                 ? _accent.withValues(alpha: 0.5)
-                                : Colors.white.withValues(alpha: 0.08),
+                                : NgamSurfaceTokens.border(isDark),
                           ),
+                          boxShadow: isDark
+                              ? null
+                              : [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.04),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
                         ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -319,7 +347,7 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
                                 color: _consent ? _accent : Colors.transparent,
                                 borderRadius: BorderRadius.circular(6),
                                 border: Border.all(
-                                  color: _consent ? _accent : Colors.white38,
+                                  color: _consent ? _accent : NgamSurfaceTokens.borderStrong(isDark),
                                   width: 1.5,
                                 ),
                               ),
@@ -332,7 +360,11 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
                             Expanded(
                               child: Text(
                                 'kyc.consent'.tr(),
-                                style: const TextStyle(color: Colors.white70, fontSize: 12.5, height: 1.45),
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textSecondary(isDark),
+                                  fontSize: 12.5,
+                                  height: 1.45,
+                                ),
                               ),
                             ),
                           ],
@@ -347,7 +379,7 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
                         onPressed: (_saving || _locked) ? null : _submit,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: _gold,
-                          disabledBackgroundColor: Colors.white12,
+                          disabledBackgroundColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.12, lightAlpha: 0.08),
                           foregroundColor: Colors.black,
                           elevation: 0,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -378,10 +410,12 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
     );
   }
 
-  Widget _statusBanner() {
+  Widget _statusBanner(bool isDark) {
+    final pendingColor = NgamSurfaceTokens.readableAccent(const Color(0xFFFBBF24), isDark);
+    final verifiedColor = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
     final map = {
-      'pending': (Colors.amber, HugeIcons.strokeRoundedClock01, 'kyc.status_pending'.tr()),
-      'verified': (Colors.greenAccent, HugeIcons.strokeRoundedCheckmarkBadge01, 'kyc.status_verified'.tr()),
+      'pending': (pendingColor, HugeIcons.strokeRoundedClock01, 'kyc.status_pending'.tr()),
+      'verified': (verifiedColor, HugeIcons.strokeRoundedCheckmarkBadge01, 'kyc.status_verified'.tr()),
       'rejected': (Colors.redAccent, HugeIcons.strokeRoundedAlert02, 'kyc.status_rejected'.tr()),
     };
     final s = map[_status] ?? map['pending']!;
@@ -389,9 +423,9 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: s.$1.withValues(alpha: 0.12),
+        color: s.$1.withValues(alpha: isDark ? 0.12 : 0.08),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: s.$1.withValues(alpha: 0.45)),
+        border: Border.all(color: s.$1.withValues(alpha: isDark ? 0.45 : 0.35)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -406,7 +440,10 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
                 if (_status == 'rejected' && (_rejectReason ?? '').isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Text(_rejectReason!, style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
+                    child: Text(
+                      _rejectReason!,
+                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12.5),
+                    ),
                   ),
               ],
             ),
@@ -416,17 +453,17 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
     );
   }
 
-  Widget _privacyBanner() => Container(
+  Widget _privacyBanner(bool isDark) => Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              _accent.withValues(alpha: 0.16),
-              const Color(0xFF10B981).withValues(alpha: 0.08),
+              _accent.withValues(alpha: isDark ? 0.16 : 0.10),
+              const Color(0xFF10B981).withValues(alpha: isDark ? 0.08 : 0.06),
             ],
           ),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: _accent.withValues(alpha: 0.28)),
+          border: Border.all(color: _accent.withValues(alpha: isDark ? 0.28 : 0.22)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -434,23 +471,31 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: _accent.withValues(alpha: 0.2),
+                color: _accent.withValues(alpha: isDark ? 0.2 : 0.14),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const HugeIcon(icon: HugeIcons.strokeRoundedShieldKey, color: Color(0xFFC4B5FD), size: 20),
+              child: HugeIcon(
+                icon: HugeIcons.strokeRoundedShieldKey,
+                color: isDark ? const Color(0xFFC4B5FD) : const Color(0xFF7C3AED),
+                size: 20,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 'kyc.privacy_note'.tr(),
-                style: const TextStyle(color: Colors.white70, fontSize: 12.2, height: 1.45),
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textSecondary(isDark),
+                  fontSize: 12.2,
+                  height: 1.45,
+                ),
               ),
             ),
           ],
         ),
       );
 
-  Widget _entitySelector() => Row(
+  Widget _entitySelector(bool isDark) => Row(
         children: [
           for (final entry in [
             ('individual', 'kyc.entity_individual'.tr(), HugeIcons.strokeRoundedUser),
@@ -466,10 +511,12 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
                     duration: const Duration(milliseconds: 180),
                     padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 10),
                     decoration: BoxDecoration(
-                      color: _entity == entry.$1 ? _accent.withValues(alpha: 0.2) : _surface,
+                      color: _entity == entry.$1
+                          ? _accent.withValues(alpha: isDark ? 0.2 : 0.12)
+                          : NgamSurfaceTokens.cardBg(isDark),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: _entity == entry.$1 ? _accent : Colors.white.withValues(alpha: 0.08),
+                        color: _entity == entry.$1 ? _accent : NgamSurfaceTokens.border(isDark),
                         width: _entity == entry.$1 ? 1.5 : 1,
                       ),
                     ),
@@ -478,7 +525,9 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
                       children: [
                         HugeIcon(
                           icon: entry.$3,
-                          color: _entity == entry.$1 ? const Color(0xFFC4B5FD) : Colors.white54,
+                          color: _entity == entry.$1
+                              ? (isDark ? const Color(0xFFC4B5FD) : const Color(0xFF7C3AED))
+                              : NgamSurfaceTokens.iconMuted(isDark),
                           size: 18,
                         ),
                         const SizedBox(width: 8),
@@ -488,7 +537,9 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              color: _entity == entry.$1 ? Colors.white : Colors.white60,
+                              color: _entity == entry.$1
+                                  ? (isDark ? Colors.white : const Color(0xFF7C3AED))
+                                  : NgamSurfaceTokens.textSecondary(isDark),
                               fontWeight: FontWeight.w700,
                               fontSize: 13,
                             ),
@@ -508,6 +559,7 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
     String label,
     String hint, {
     required List<List<dynamic>> icon,
+    required bool isDark,
     TextInputType? keyboard,
     String? Function(String?)? validator,
   }) {
@@ -515,25 +567,25 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
       controller: c,
       enabled: !_locked,
       keyboardType: keyboard,
-      style: const TextStyle(color: Colors.white, fontSize: 14),
+      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
       decoration: InputDecoration(
         labelText: '$label *',
-        labelStyle: const TextStyle(color: Colors.white60, fontSize: 13),
+        labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
         hintText: hint,
-        hintStyle: const TextStyle(color: Colors.white30, fontSize: 13),
+        hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13),
         prefixIcon: Padding(
           padding: const EdgeInsets.all(13),
-          child: HugeIcon(icon: icon, color: Colors.white54, size: 19),
+          child: HugeIcon(icon: icon, color: NgamSurfaceTokens.iconMuted(isDark), size: 19),
         ),
         filled: true,
-        fillColor: _surface,
+        fillColor: NgamSurfaceTokens.cardBg(isDark),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -549,16 +601,28 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
     required _KycDoc doc,
     required List<List<dynamic>> icon,
     required double aspectRatio,
+    required bool isDark,
   }) {
     final has = _hasDoc(doc);
+    final okColor = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
+    final accentTint = isDark ? const Color(0xFFC4B5FD) : const Color(0xFF7C3AED);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: _surface,
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: has ? Colors.greenAccent.withValues(alpha: 0.45) : Colors.white.withValues(alpha: 0.09),
+          color: has ? okColor.withValues(alpha: 0.45) : NgamSurfaceTokens.border(isDark),
         ),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.045),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -567,26 +631,30 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
             children: [
               HugeIcon(
                 icon: has ? HugeIcons.strokeRoundedCheckmarkCircle02 : icon,
-                color: has ? Colors.greenAccent : const Color(0xFFC4B5FD),
+                color: has ? okColor : accentTint,
                 size: 18,
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   '$label *',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13.5),
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13.5,
+                  ),
                 ),
               ),
               if (has)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: Colors.greenAccent.withValues(alpha: 0.14),
+                    color: okColor.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     'kyc.uploaded'.tr(),
-                    style: const TextStyle(color: Colors.greenAccent, fontSize: 10.5, fontWeight: FontWeight.w700),
+                    style: TextStyle(color: okColor, fontSize: 10.5, fontWeight: FontWeight.w700),
                   ),
                 ),
             ],
@@ -602,7 +670,9 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Container(color: const Color(0xFF0E0F1D)),
+                    Container(
+                      color: isDark ? const Color(0xFF0E0F1D) : NgamSurfaceTokens.subCardBg(isDark),
+                    ),
                     if (doc.bytes != null)
                       Image.memory(doc.bytes!, fit: BoxFit.cover, cacheWidth: 720)
                     else
@@ -611,7 +681,7 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
                         children: [
                           HugeIcon(
                             icon: has ? HugeIcons.strokeRoundedCheckmarkBadge01 : icon,
-                            color: has ? Colors.greenAccent : Colors.white24,
+                            color: has ? okColor : NgamSurfaceTokens.textMuted(isDark),
                             size: 38,
                           ),
                           const SizedBox(height: 8),
@@ -621,7 +691,7 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
                               has ? 'kyc.uploaded'.tr() : 'kyc.frame_guide_hint'.tr(),
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                color: has ? Colors.greenAccent : Colors.white54,
+                                color: has ? okColor : NgamSurfaceTokens.textSecondary(isDark),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -634,7 +704,7 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
                       child: CustomPaint(
                         painter: _KycFramePainter(
                           color: has
-                              ? Colors.greenAccent.withValues(alpha: 0.85)
+                              ? okColor.withValues(alpha: 0.85)
                               : _accent.withValues(alpha: 0.75),
                         ),
                       ),
@@ -652,13 +722,13 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
                   child: OutlinedButton.icon(
                     onPressed: () => _pick(doc, camera: true),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
+                      foregroundColor: isDark ? Colors.white : const Color(0xFF7C3AED),
                       side: BorderSide(color: _accent.withValues(alpha: 0.45)),
-                      backgroundColor: _accent.withValues(alpha: 0.12),
+                      backgroundColor: _accent.withValues(alpha: isDark ? 0.12 : 0.08),
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
-                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedCamera01, color: Color(0xFFC4B5FD), size: 17),
+                    icon: HugeIcon(icon: HugeIcons.strokeRoundedCamera01, color: accentTint, size: 17),
                     label: Text('kyc.pick_camera'.tr(), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
                   ),
                 ),
@@ -667,13 +737,17 @@ class _BusinessKycPageState extends State<BusinessKycPage> {
                   child: OutlinedButton.icon(
                     onPressed: () => _pick(doc, camera: false),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white70,
-                      side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
-                      backgroundColor: Colors.white.withValues(alpha: 0.04),
+                      foregroundColor: NgamSurfaceTokens.textPrimary(isDark),
+                      side: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                      backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
-                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedImage02, color: Colors.white70, size: 17),
+                    icon: HugeIcon(
+                      icon: HugeIcons.strokeRoundedImage02,
+                      color: NgamSurfaceTokens.iconMuted(isDark),
+                      size: 17,
+                    ),
                     label: Text('kyc.pick_gallery'.tr(), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
                   ),
                 ),

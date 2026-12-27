@@ -6,6 +6,7 @@ import '../../../../widgets/glass_toast.dart';
 import '../../../settings/data/business_service.dart';
 import '../../data/queue_service.dart';
 import '../../models/queue_ticket_model.dart';
+import '../../../../core/theme/ngam_surface_tokens.dart';
 import '../../../../widgets/glass_bottom_sheet.dart';
 
 class IssueTicketModal extends StatefulWidget {
@@ -164,6 +165,7 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final isLandscape = MediaQuery.of(context).size.width > MediaQuery.of(context).size.height;
 
@@ -175,11 +177,20 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
         ),
         margin: EdgeInsets.only(bottom: bottomInset),
         decoration: BoxDecoration(
-          color: const Color(0xFF10101E),
+          color: NgamSurfaceTokens.cardBg(isDark),
           borderRadius: isLandscape
               ? BorderRadius.circular(24)
               : const BorderRadius.vertical(top: Radius.circular(28)),
-          border: Border.all(color: const Color(0x33FFFFFF)),
+          border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+          boxShadow: isDark
+              ? null
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.08),
+                    blurRadius: 20,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -191,7 +202,7 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
                 width: 44,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.white24,
+                  color: NgamSurfaceTokens.handleColor(isDark),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -207,27 +218,27 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
                     children: [
                       Text(
                         'queue.register_walkin_title'.tr(),
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textPrimary(isDark),
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       Text(
                         'queue.register_walkin_sub'.tr(),
-                        style: const TextStyle(color: Colors.white54, fontSize: 12),
+                        style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                       ),
                     ],
                   ),
                   IconButton(
-                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white70),
+                    icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: NgamSurfaceTokens.iconMuted(isDark)),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
               ),
             ),
 
-            const Divider(height: 1, color: Colors.white12),
+            Divider(height: 1, color: NgamSurfaceTokens.divider(isDark)),
 
             Expanded(
               child: SingleChildScrollView(
@@ -260,7 +271,7 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
                       if (_staffMembers.isNotEmpty) ...[
                         Text(
                           'queue.assigned_staff'.tr(),
-                          style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13, fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 8),
                         Wrap(
@@ -268,11 +279,17 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
                           runSpacing: 8,
                           children: [
                             ChoiceChip(
-                              label: const Text('Mana-mana Krew', style: TextStyle(fontSize: 12)),
+                              label: Text(
+                                'Mana-mana Krew',
+                                style: TextStyle(
+                                  color: _selectedStaffId == null ? Colors.white : NgamSurfaceTokens.textSecondary(isDark),
+                                  fontSize: 12,
+                                ),
+                              ),
                               selected: _selectedStaffId == null,
                               selectedColor: const Color(0xFF42A5F5),
-                              backgroundColor: const Color(0xFF1E1E1E),
-                              side: BorderSide(color: _selectedStaffId == null ? const Color(0xFF42A5F5) : Colors.white12),
+                              backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
+                              side: BorderSide(color: _selectedStaffId == null ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark)),
                               onSelected: (val) {
                                 if (val) {
                                   setState(() {
@@ -287,11 +304,11 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
                               final staffName = sm['name']?.toString() ?? 'Krew';
                               final isSel = _selectedStaffId == staffId;
                               return ChoiceChip(
-                                label: Text(staffName, style: TextStyle(color: isSel ? Colors.white : Colors.white70, fontSize: 12)),
+                                label: Text(staffName, style: TextStyle(color: isSel ? Colors.white : NgamSurfaceTokens.textSecondary(isDark), fontSize: 12)),
                                 selected: isSel,
                                 selectedColor: const Color(0xFF42A5F5),
-                                backgroundColor: const Color(0xFF1E1E1E),
-                                side: BorderSide(color: isSel ? const Color(0xFF42A5F5) : Colors.white12),
+                                backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
+                                side: BorderSide(color: isSel ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark)),
                                 onSelected: (val) {
                                   if (val) {
                                     setState(() {
@@ -310,7 +327,7 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
                       // Service selector
                       Text(
                         'queue.service_requested'.tr(),
-                        style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 8),
                       Wrap(
@@ -319,11 +336,11 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
                         children: _popularServices.map((srv) {
                           final isSel = _serviceCtrl.text == srv;
                           return ChoiceChip(
-                            label: Text(srv, style: TextStyle(color: isSel ? Colors.white : Colors.white70, fontSize: 12)),
+                            label: Text(srv, style: TextStyle(color: isSel ? Colors.white : NgamSurfaceTokens.textSecondary(isDark), fontSize: 12)),
                             selected: isSel,
                             selectedColor: const Color(0xFF42A5F5),
-                            backgroundColor: const Color(0xFF1E1E1E),
-                            side: BorderSide(color: isSel ? const Color(0xFF42A5F5) : Colors.white12),
+                            backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
+                            side: BorderSide(color: isSel ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark)),
                             onSelected: (val) {
                               if (val) setState(() => _serviceCtrl.text = srv);
                             },
@@ -333,13 +350,13 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
                       const SizedBox(height: 10),
                       TextFormField(
                         controller: _serviceCtrl,
-                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                        style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                         onChanged: (_) => setState(() {}),
                         decoration: InputDecoration(
                           hintText: 'queue.custom_service_hint'.tr(),
-                          hintStyle: const TextStyle(color: Colors.white30, fontSize: 12),
+                          hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                           filled: true,
-                          fillColor: const Color(0xFF1E1E1E),
+                          fillColor: NgamSurfaceTokens.subCardBg(isDark),
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                         ),
@@ -349,7 +366,7 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
                       // Target station / chair
                       Text(
                         'queue.station_chair_choice'.tr(),
-                        style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 8),
                       Wrap(
@@ -358,11 +375,11 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
                         children: _stationOptions.map((st) {
                           final isSel = _chairCtrl.text == st;
                           return ChoiceChip(
-                            label: Text(st, style: TextStyle(color: isSel ? Colors.white : Colors.white70, fontSize: 12)),
+                            label: Text(st, style: TextStyle(color: isSel ? Colors.white : NgamSurfaceTokens.textSecondary(isDark), fontSize: 12)),
                             selected: isSel,
                             selectedColor: const Color(0xFF10B981),
-                            backgroundColor: const Color(0xFF1E1E1E),
-                            side: BorderSide(color: isSel ? const Color(0xFF10B981) : Colors.white12),
+                            backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
+                            side: BorderSide(color: isSel ? const Color(0xFF10B981) : NgamSurfaceTokens.border(isDark)),
                             onSelected: (val) {
                               if (val) setState(() => _chairCtrl.text = st);
                             },
@@ -387,9 +404,9 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
             // Submit button
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-              decoration: const BoxDecoration(
-                color: Color(0xFF0D0D1A),
-                border: Border(top: BorderSide(color: Colors.white12)),
+              decoration: BoxDecoration(
+                color: NgamSurfaceTokens.cardBg(isDark),
+                border: Border(top: BorderSide(color: NgamSurfaceTokens.divider(isDark))),
               ),
               child: SafeArea(
                 child: SizedBox(
@@ -432,25 +449,26 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
     int maxLines = 1,
     String? Function(String?)? validator,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+          style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 6),
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,
           maxLines: maxLines,
-          style: const TextStyle(color: Colors.white, fontSize: 14),
+          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
           validator: validator,
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(color: Colors.white30, fontSize: 13),
+            hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13),
             filled: true,
-            fillColor: const Color(0xFF1E1E1E),
+            fillColor: NgamSurfaceTokens.subCardBg(isDark),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           ),

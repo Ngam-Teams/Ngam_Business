@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/services/chip_payment_service.dart';
 import '../../../../core/services/sound_service.dart';
+import '../../../../core/theme/ngam_surface_tokens.dart';
 
 class DynamicQrModal extends StatefulWidget {
   final double amount;
@@ -137,6 +138,7 @@ class _DynamicQrModalState extends State<DynamicQrModal> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final fmt = NumberFormat.currency(locale: 'ms_MY', symbol: 'RM ');
 
     return Dialog(
@@ -147,30 +149,32 @@ class _DynamicQrModalState extends State<DynamicQrModal> with SingleTickerProvid
         width: 440,
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: const Color(0xFF131324),
+          color: NgamSurfaceTokens.cardBg(isDark),
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
             color: _isSuccess
                 ? const Color(0xFF10B981)
-                : const Color(0xFFE91E63).withValues(alpha: 0.3),
+                : const Color(0xFFE91E63).withValues(alpha: isDark ? 0.3 : 0.25),
             width: _isSuccess ? 2 : 1.2,
           ),
           boxShadow: [
             BoxShadow(
               color: _isSuccess
-                  ? const Color(0xFF10B981).withValues(alpha: 0.35)
-                  : const Color(0xFFE91E63).withValues(alpha: 0.15),
+                  ? const Color(0xFF10B981).withValues(alpha: isDark ? 0.35 : 0.18)
+                  : isDark
+                      ? const Color(0xFFE91E63).withValues(alpha: 0.15)
+                      : Colors.black.withValues(alpha: 0.10),
               blurRadius: 30,
               offset: const Offset(0, 10),
             ),
           ],
         ),
-        child: _isSuccess ? _buildSuccessView(fmt) : _buildActiveView(fmt),
+        child: _isSuccess ? _buildSuccessView(fmt, isDark) : _buildActiveView(fmt, isDark),
       ),
     );
   }
 
-  Widget _buildSuccessView(NumberFormat fmt) {
+  Widget _buildSuccessView(NumberFormat fmt, bool isDark) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -191,10 +195,10 @@ class _DynamicQrModalState extends State<DynamicQrModal> with SingleTickerProvid
           ),
         ),
         const SizedBox(height: 20),
-        const Text(
+        Text(
           'Bayaran Berjaya Disahkan!',
           style: TextStyle(
-            color: Colors.white,
+            color: NgamSurfaceTokens.textPrimary(isDark),
             fontSize: 20,
             fontWeight: FontWeight.bold,
           ),
@@ -204,20 +208,21 @@ class _DynamicQrModalState extends State<DynamicQrModal> with SingleTickerProvid
           '${fmt.format(widget.amount)} telah diterima melalui DuitNow QR (CHIP)',
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.6),
+            color: NgamSurfaceTokens.textSecondary(isDark),
             fontSize: 13,
           ),
         ),
         const SizedBox(height: 20),
-        const LinearProgressIndicator(
-          backgroundColor: Colors.white12,
-          valueColor: AlwaysStoppedAnimation(Color(0xFF10B981)),
+        LinearProgressIndicator(
+          backgroundColor: NgamSurfaceTokens.divider(isDark),
+          valueColor: const AlwaysStoppedAnimation(Color(0xFF10B981)),
         ),
       ],
     );
   }
 
-  Widget _buildActiveView(NumberFormat fmt) {
+  Widget _buildActiveView(NumberFormat fmt, bool isDark) {
+    final sandboxAccent = NgamSurfaceTokens.readableAccent(const Color(0xFFF9C80E), isDark);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -257,14 +262,14 @@ class _DynamicQrModalState extends State<DynamicQrModal> with SingleTickerProvid
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF9C80E).withValues(alpha: 0.15),
+                  color: sandboxAccent.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFFF9C80E).withValues(alpha: 0.3)),
+                  border: Border.all(color: sandboxAccent.withValues(alpha: 0.3)),
                 ),
-                child: const Text(
+                child: Text(
                   'Web Sandbox',
                   style: TextStyle(
-                    color: Color(0xFFF9C80E),
+                    color: sandboxAccent,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                   ),
@@ -274,7 +279,11 @@ class _DynamicQrModalState extends State<DynamicQrModal> with SingleTickerProvid
             const Spacer(),
             IconButton(
               onPressed: () => Navigator.of(context).pop(false),
-              icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 20),
+              icon: HugeIcon(
+                icon: HugeIcons.strokeRoundedCancel01,
+                color: NgamSurfaceTokens.iconMuted(isDark),
+                size: 20,
+              ),
               tooltip: 'Batal',
             ),
           ],
@@ -284,8 +293,8 @@ class _DynamicQrModalState extends State<DynamicQrModal> with SingleTickerProvid
         // Amount Display
         Text(
           fmt.format(widget.amount),
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: NgamSurfaceTokens.textPrimary(isDark),
             fontSize: 32,
             fontWeight: FontWeight.w900,
             letterSpacing: -0.5,
@@ -295,7 +304,7 @@ class _DynamicQrModalState extends State<DynamicQrModal> with SingleTickerProvid
         Text(
           widget.orderTitle,
           style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.5),
+            color: NgamSurfaceTokens.textMuted(isDark),
             fontSize: 12,
           ),
         ),
@@ -306,16 +315,16 @@ class _DynamicQrModalState extends State<DynamicQrModal> with SingleTickerProvid
           Container(
             height: 220,
             alignment: Alignment.center,
-            child: const Column(
+            child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                CircularProgressIndicator(
+                const CircularProgressIndicator(
                   valueColor: AlwaysStoppedAnimation(Color(0xFFED1164)),
                 ),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
                 Text(
                   'Menjana Kod QR Dinamik dari CHIP...',
-                  style: TextStyle(color: Colors.white70, fontSize: 13),
+                  style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
                 ),
               ],
             ),
@@ -351,9 +360,10 @@ class _DynamicQrModalState extends State<DynamicQrModal> with SingleTickerProvid
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(18),
+              border: isDark ? null : Border.all(color: NgamSurfaceTokens.border(false)),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.3),
+                  color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.08),
                   blurRadius: 16,
                   offset: const Offset(0, 4),
                 ),
@@ -405,10 +415,10 @@ class _DynamicQrModalState extends State<DynamicQrModal> with SingleTickerProvid
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Text(
+                    Text(
                       'Menunggu bayaran disahkan...',
                       style: TextStyle(
-                        color: Colors.white70,
+                        color: NgamSurfaceTokens.textSecondary(isDark),
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                       ),
@@ -427,9 +437,10 @@ class _DynamicQrModalState extends State<DynamicQrModal> with SingleTickerProvid
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
+              border: isDark ? null : Border.all(color: NgamSurfaceTokens.border(false)),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.2),
+                  color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.06),
                   blurRadius: 10,
                   offset: const Offset(0, 3),
                 ),
@@ -453,8 +464,8 @@ class _DynamicQrModalState extends State<DynamicQrModal> with SingleTickerProvid
               child: OutlinedButton.icon(
                 onPressed: _openCheckoutPage,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white70,
-                  side: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+                  foregroundColor: NgamSurfaceTokens.textSecondary(isDark),
+                  side: BorderSide(color: NgamSurfaceTokens.borderStrong(isDark)),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),

@@ -7,6 +7,7 @@ import '../../../../widgets/glass_toast.dart';
 import 'dynamic_qr_modal.dart';
 import '../../../promotions/data/voucher_service.dart';
 import '../../../../widgets/glass_bottom_sheet.dart';
+import '../../../../core/theme/ngam_surface_tokens.dart';
 
 class SplitPaymentResult {
   final List<PaymentSplit> splits;
@@ -303,6 +304,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final isFullyPaid = _remainingDue <= 0.001;
 
@@ -311,10 +313,10 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
         maxHeight: MediaQuery.of(context).size.height * 0.92,
       ),
       margin: EdgeInsets.only(bottom: bottomInset),
-      decoration: const BoxDecoration(
-        color: Color(0xFF10101E),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        border: Border(top: BorderSide(color: Color(0x33FFFFFF))),
+      decoration: BoxDecoration(
+        color: NgamSurfaceTokens.cardBg(isDark),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        border: Border(top: BorderSide(color: NgamSurfaceTokens.border(isDark))),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -326,7 +328,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
               width: 44,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white24,
+                color: NgamSurfaceTokens.handleColor(isDark),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -341,10 +343,10 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Bayaran & Checkout POS',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: NgamSurfaceTokens.textPrimary(isDark),
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -354,21 +356,24 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
                           ? '${widget.itemCount} item • ${fmt.format(_netTotal)} (Jimat ${fmt.format(_discountAmount)})'
                           : '${widget.itemCount} item • Jumlah: ${fmt.format(widget.totalAmount)}',
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.6),
+                        color: NgamSurfaceTokens.textSecondary(isDark),
                         fontSize: 13,
                       ),
                     ),
                   ],
                 ),
                 IconButton(
-                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white70),
+                  icon: HugeIcon(
+                    icon: HugeIcons.strokeRoundedCancel01,
+                    color: NgamSurfaceTokens.iconMuted(isDark),
+                  ),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
             ),
           ),
 
-          const Divider(height: 1, color: Colors.white12),
+          Divider(height: 1, color: NgamSurfaceTokens.divider(isDark)),
 
           Expanded(
             child: SingleChildScrollView(
@@ -377,43 +382,48 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Status Banner (Remaining & Change)
-                  _buildStatusBanner(),
+                  _buildStatusBanner(isDark),
                   const SizedBox(height: 14),
 
                   // Voucher / Promo Code Section
-                  _buildVoucherSection(),
+                  _buildVoucherSection(isDark),
                   const SizedBox(height: 16),
 
                   // Recorded Splits (if any)
                   if (_recordedSplits.isNotEmpty) ...[
-                    _buildRecordedSplitsSection(),
+                    _buildRecordedSplitsSection(isDark),
                     const SizedBox(height: 16),
                   ],
 
                   // If still need payment, show tender inputs
                   if (!isFullyPaid) ...[
-                    _buildPaymentMethodPicker(),
+                    _buildPaymentMethodPicker(isDark),
                     const SizedBox(height: 16),
-                    _buildTenderInputs(),
+                    _buildTenderInputs(isDark),
                     const SizedBox(height: 16),
                   ],
 
                   // Customer name & Notes
-                  _buildCustomerDetails(),
+                  _buildCustomerDetails(isDark),
                 ],
               ),
             ),
           ),
 
           // Footer Confirmation Bar
-          _buildFooterBar(isFullyPaid),
+          _buildFooterBar(isFullyPaid, isDark),
         ],
       ),
     );
   }
 
-  Widget _buildStatusBanner() {
+  Widget _buildStatusBanner(bool isDark) {
     final isFullyPaid = _remainingDue <= 0.001;
+    final greenAccent = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
+    final emeraldAccent = NgamSurfaceTokens.readableAccent(const Color(0xFF34D399), isDark);
+    final statusAccent = isFullyPaid
+        ? (isDark ? const Color(0xFF10B981) : const Color(0xFF059669))
+        : (isDark ? const Color(0xFFF59E0B) : const Color(0xFFB45309));
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -435,8 +445,11 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
             children: [
               Row(
                 children: [
-                  HugeIcon(icon: isFullyPaid ? HugeIcons.strokeRoundedCheckmarkCircle02 : HugeIcons.strokeRoundedClock01,
-                    color: isFullyPaid ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
+                  HugeIcon(
+                    icon: isFullyPaid
+                        ? HugeIcons.strokeRoundedCheckmarkCircle02
+                        : HugeIcons.strokeRoundedClock01,
+                    color: statusAccent,
                     size: 26,
                   ),
                   const SizedBox(width: 12),
@@ -446,15 +459,15 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
                       Text(
                         isFullyPaid ? 'Bayaran Lengkap' : 'Baki Kena Bayar',
                         style: TextStyle(
-                          color: isFullyPaid ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
+                          color: statusAccent,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                       Text(
                         fmt.format(_remainingDue),
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textPrimary(isDark),
                           fontSize: 22,
                           fontWeight: FontWeight.w900,
                         ),
@@ -468,18 +481,18 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    const Text(
+                    Text(
                       'Baki Pulangan',
                       style: TextStyle(
-                        color: Color(0xFF34D399),
+                        color: emeraldAccent,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     Text(
                       fmt.format(_totalChange),
-                      style: const TextStyle(
-                        color: Color(0xFF34D399),
+                      style: TextStyle(
+                        color: emeraldAccent,
                         fontSize: 20,
                         fontWeight: FontWeight.w900,
                       ),
@@ -493,7 +506,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
+                color: NgamSurfaceTokens.subtleFill(isDark),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
@@ -501,11 +514,11 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
                 children: [
                   Text(
                     'Asal: ${fmt.format(widget.totalAmount)}  •  Diskaun: -${fmt.format(_discountAmount)}',
-                    style: const TextStyle(color: Colors.white70, fontSize: 11),
+                    style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
                   ),
                   Text(
                     'Jumlah Bersih: ${fmt.format(_netTotal)}',
-                    style: const TextStyle(color: Color(0xFF44CF6C), fontSize: 11, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: greenAccent, fontSize: 11, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
@@ -516,7 +529,8 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
     );
   }
 
-  Widget _buildVoucherSection() {
+  Widget _buildVoucherSection(bool isDark) {
+    final greenAccent = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
     if (_appliedVoucher != null) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -533,7 +547,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
                 color: const Color(0xFF44CF6C).withValues(alpha: 0.2),
                 shape: BoxShape.circle,
               ),
-              child: const HugeIcon(icon: HugeIcons.strokeRoundedTicket01, color: Color(0xFF44CF6C), size: 16),
+              child: HugeIcon(icon: HugeIcons.strokeRoundedTicket01, color: greenAccent, size: 16),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -544,8 +558,8 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
                     children: [
                       Text(
                         _appliedVoucher!.code ?? 'BAUCAR',
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textPrimary(isDark),
                           fontWeight: FontWeight.w900,
                           fontSize: 13,
                           letterSpacing: 0.5,
@@ -560,8 +574,8 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
                         ),
                         child: Text(
                           '-${fmt.format(_discountAmount)}',
-                          style: const TextStyle(
-                            color: Color(0xFF44CF6C),
+                          style: TextStyle(
+                            color: greenAccent,
                             fontWeight: FontWeight.bold,
                             fontSize: 11,
                           ),
@@ -573,13 +587,17 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
                     _appliedVoucher!.message,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white70, fontSize: 11),
+                    style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
                   ),
                 ],
               ),
             ),
             IconButton(
-              icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancelCircle, color: Colors.white54, size: 20),
+              icon: HugeIcon(
+                icon: HugeIcons.strokeRoundedCancelCircle,
+                color: NgamSurfaceTokens.iconMuted(isDark),
+                size: 20,
+              ),
               tooltip: 'Buang Baucar',
               onPressed: () {
                 setState(() {
@@ -601,9 +619,9 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
+        color: NgamSurfaceTokens.subCardBg(isDark),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
       ),
       child: Row(
         children: [
@@ -613,10 +631,14 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
             child: TextField(
               controller: _voucherCtrl,
               textCapitalization: TextCapitalization.characters,
-              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
-              decoration: const InputDecoration(
+              style: TextStyle(
+                color: NgamSurfaceTokens.textPrimary(isDark),
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+              ),
+              decoration: InputDecoration(
                 hintText: 'Masukkan kod baucar...',
-                hintStyle: TextStyle(color: Colors.white38, fontSize: 12),
+                hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: EdgeInsets.zero,
@@ -633,8 +655,8 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
                 )
               : ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF42A5F5).withValues(alpha: 0.2),
-                    foregroundColor: const Color(0xFF42A5F5),
+                    backgroundColor: const Color(0xFF42A5F5).withValues(alpha: 0.16),
+                    foregroundColor: isDark ? const Color(0xFF42A5F5) : const Color(0xFF1565C0),
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     shape: RoundedRectangleBorder(
@@ -650,13 +672,18 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
     );
   }
 
-  Widget _buildRecordedSplitsSection() {
+  Widget _buildRecordedSplitsSection(bool isDark) {
+    final greenAccent = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Pecahan Bayaran Telah Direkod (Split)',
-          style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: NgamSurfaceTokens.textSecondary(isDark),
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         const SizedBox(height: 8),
         ..._recordedSplits.asMap().entries.map((entry) {
@@ -667,28 +694,32 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E1E1E),
+              color: NgamSurfaceTokens.subCardBg(isDark),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white12),
+              border: Border.all(color: NgamSurfaceTokens.border(isDark)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Row(
                   children: [
-                    _getMethodIcon(split.method),
+                    _getMethodIcon(split.method, isDark),
                     const SizedBox(width: 10),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           split.displayName,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
                         ),
                         if (split.method == 'cash' && split.tenderedAmount != null && split.tenderedAmount! > split.amount)
                           Text(
                             'Diterima: ${fmt.format(split.tenderedAmount)} • Baki: ${fmt.format(split.changeAmount ?? 0)}',
-                            style: const TextStyle(color: Colors.white54, fontSize: 11),
+                            style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                           ),
                       ],
                     ),
@@ -698,8 +729,8 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
                   children: [
                     Text(
                       fmt.format(split.amount),
-                      style: const TextStyle(
-                        color: Color(0xFF44CF6C),
+                      style: TextStyle(
+                        color: greenAccent,
                         fontWeight: FontWeight.w800,
                         fontSize: 15,
                       ),
@@ -720,42 +751,49 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
     );
   }
 
-  Widget _buildPaymentMethodPicker() {
+  Widget _buildPaymentMethodPicker(bool isDark) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Pilih Kaedah Bayaran',
-          style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: NgamSurfaceTokens.textSecondary(isDark),
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         const SizedBox(height: 8),
         Row(
           children: [
-            Expanded(child: _buildMethodButton('cash', 'Tunai', HugeIcons.strokeRoundedMoney01)),
+            Expanded(child: _buildMethodButton('cash', 'Tunai', HugeIcons.strokeRoundedMoney01, isDark)),
             const SizedBox(width: 8),
-            Expanded(child: _buildMethodButton('duitnow', 'DuitNow', HugeIcons.strokeRoundedQrCode)),
+            Expanded(child: _buildMethodButton('duitnow', 'DuitNow', HugeIcons.strokeRoundedQrCode, isDark)),
             const SizedBox(width: 8),
-            Expanded(child: _buildMethodButton('card', 'Kad', HugeIcons.strokeRoundedCreditCard)),
+            Expanded(child: _buildMethodButton('card', 'Kad', HugeIcons.strokeRoundedCreditCard, isDark)),
             const SizedBox(width: 8),
-            Expanded(child: _buildMethodButton('ewallet', 'E-Wallet', HugeIcons.strokeRoundedWallet01)),
+            Expanded(child: _buildMethodButton('ewallet', 'E-Wallet', HugeIcons.strokeRoundedWallet01, isDark)),
           ],
         ),
       ],
     );
   }
 
-  Widget _buildMethodButton(String method, String label, dynamic iconData) {
+  Widget _buildMethodButton(String method, String label, dynamic iconData, bool isDark) {
     final isSelected = _selectedMethod == method;
+    final selectedTextColor = isDark ? Colors.white : const Color(0xFF1565C0);
     return GestureDetector(
       onTap: () => _onMethodSelected(method),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF42A5F5).withValues(alpha: 0.2) : const Color(0xFF1E1E1E),
+          color: isSelected
+              ? const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.2 : 0.14)
+              : NgamSurfaceTokens.subCardBg(isDark),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isSelected ? const Color(0xFF42A5F5) : Colors.white12,
+            color: isSelected ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark),
             width: isSelected ? 1.5 : 1,
           ),
         ),
@@ -763,14 +801,14 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
           children: [
             HugeIcon(
               icon: iconData,
-              color: isSelected ? const Color(0xFF42A5F5) : Colors.white70,
+              color: isSelected ? const Color(0xFF42A5F5) : NgamSurfaceTokens.iconMuted(isDark),
               size: 22,
             ),
             const SizedBox(height: 4),
             Text(
               label,
               style: TextStyle(
-                color: isSelected ? Colors.white : Colors.white70,
+                color: isSelected ? selectedTextColor : NgamSurfaceTokens.textSecondary(isDark),
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
               ),
@@ -781,13 +819,14 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
     );
   }
 
-  Widget _buildTenderInputs() {
+  Widget _buildTenderInputs(bool isDark) {
+    final emeraldAccent = NgamSurfaceTokens.readableAccent(const Color(0xFF34D399), isDark);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: NgamSurfaceTokens.subCardBg(isDark),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -797,19 +836,27 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
             children: [
               Text(
                 'Amaun Dibayar (${_getMethodName(_selectedMethod)})',
-                style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textSecondary(isDark),
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               GestureDetector(
                 onTap: () => _setAmount(_remainingDue),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF42A5F5).withValues(alpha: 0.2),
+                    color: const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.2 : 0.14),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Bayar Semua Baki',
-                    style: TextStyle(color: Color(0xFF42A5F5), fontSize: 11, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: isDark ? const Color(0xFF42A5F5) : const Color(0xFF1565C0),
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ),
@@ -821,12 +868,16 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
           TextField(
             controller: _amountCtrl,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: NgamSurfaceTokens.textPrimary(isDark),
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
             decoration: InputDecoration(
               prefixText: 'RM ',
               prefixStyle: const TextStyle(color: Color(0xFF42A5F5), fontSize: 18, fontWeight: FontWeight.bold),
               filled: true,
-              fillColor: const Color(0xFF1E1E1E),
+              fillColor: NgamSurfaceTokens.cardBg(isDark),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             ),
@@ -845,34 +896,38 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                _buildQuickAmountChip('RM 10', 10.0),
+                _buildQuickAmountChip('RM 10', 10.0, isDark),
                 const SizedBox(width: 6),
-                _buildQuickAmountChip('RM 20', 20.0),
+                _buildQuickAmountChip('RM 20', 20.0, isDark),
                 const SizedBox(width: 6),
-                _buildQuickAmountChip('RM 50', 50.0),
+                _buildQuickAmountChip('RM 50', 50.0, isDark),
                 const SizedBox(width: 6),
-                _buildQuickAmountChip('RM 100', 100.0),
+                _buildQuickAmountChip('RM 100', 100.0, isDark),
               ],
             ),
           ),
 
           // Cash change calculator section
           if (_selectedMethod == 'cash') ...[
-            const Divider(height: 24, color: Colors.white12),
-            const Text(
+            Divider(height: 24, color: NgamSurfaceTokens.divider(isDark)),
+            Text(
               'Duit Tunai Diterima Dari Pelanggan',
-              style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: NgamSurfaceTokens.textSecondary(isDark),
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: _cashTenderedCtrl,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              style: const TextStyle(color: Color(0xFF34D399), fontSize: 18, fontWeight: FontWeight.bold),
+              style: TextStyle(color: emeraldAccent, fontSize: 18, fontWeight: FontWeight.bold),
               decoration: InputDecoration(
                 prefixText: 'RM ',
-                prefixStyle: const TextStyle(color: Color(0xFF34D399), fontSize: 16, fontWeight: FontWeight.bold),
+                prefixStyle: TextStyle(color: emeraldAccent, fontSize: 16, fontWeight: FontWeight.bold),
                 filled: true,
-                fillColor: const Color(0xFF1E1E1E),
+                fillColor: NgamSurfaceTokens.cardBg(isDark),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               ),
@@ -883,13 +938,13 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  _buildQuickCashTenderChip('+RM 5', 5.0),
+                  _buildQuickCashTenderChip('+RM 5', 5.0, isDark),
                   const SizedBox(width: 6),
-                  _buildQuickCashTenderChip('+RM 10', 10.0),
+                  _buildQuickCashTenderChip('+RM 10', 10.0, isDark),
                   const SizedBox(width: 6),
-                  _buildQuickCashTenderChip('+RM 20', 20.0),
+                  _buildQuickCashTenderChip('+RM 20', 20.0, isDark),
                   const SizedBox(width: 6),
-                  _buildQuickCashTenderChip('+RM 50', 50.0),
+                  _buildQuickCashTenderChip('+RM 50', 50.0, isDark),
                 ],
               ),
             ),
@@ -927,7 +982,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
                   size: 18,
                 ),
                 label: const Text(
-                'Jana DuitNow QR Dinamik (CHIP)',
+                  'Jana DuitNow QR Dinamik (CHIP)',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                 ),
               ),
@@ -946,7 +1001,7 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
               ),
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF42A5F5),
+                foregroundColor: isDark ? const Color(0xFF42A5F5) : const Color(0xFF1565C0),
                 side: const BorderSide(color: Color(0xFF42A5F5)),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
@@ -957,48 +1012,53 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
     );
   }
 
-  Widget _buildQuickAmountChip(String label, double val) {
+  Widget _buildQuickAmountChip(String label, double val, bool isDark) {
     return ActionChip(
-      label: Text(label, style: const TextStyle(color: Colors.white, fontSize: 12)),
-      backgroundColor: const Color(0xFF1E1E1E),
-      side: const BorderSide(color: Colors.white12),
+      label: Text(label, style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 12)),
+      backgroundColor: NgamSurfaceTokens.cardBg(isDark),
+      side: BorderSide(color: NgamSurfaceTokens.border(isDark)),
       onPressed: () => _setAmount(val),
     );
   }
 
-  Widget _buildQuickCashTenderChip(String label, double extra) {
+  Widget _buildQuickCashTenderChip(String label, double extra, bool isDark) {
+    final emeraldAccent = NgamSurfaceTokens.readableAccent(const Color(0xFF34D399), isDark);
     return ActionChip(
-      label: Text(label, style: const TextStyle(color: Color(0xFF34D399), fontSize: 12)),
+      label: Text(label, style: TextStyle(color: emeraldAccent, fontSize: 12)),
       backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.15),
       side: const BorderSide(color: Color(0x3310B981)),
       onPressed: () => _addQuickCash(extra),
     );
   }
 
-  Widget _buildCustomerDetails() {
+  Widget _buildCustomerDetails(bool isDark) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: NgamSurfaceTokens.subCardBg(isDark),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Maklumat Tambahan (Pilihan)',
-            style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: NgamSurfaceTokens.textSecondary(isDark),
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 10),
           TextField(
             controller: _customerCtrl,
-            style: const TextStyle(color: Colors.white, fontSize: 14),
+            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
             decoration: InputDecoration(
               labelText: 'Nama Pelanggan',
-              labelStyle: const TextStyle(color: Colors.white54, fontSize: 13),
+              labelStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13),
               filled: true,
-              fillColor: const Color(0xFF1E1E1E),
+              fillColor: NgamSurfaceTokens.cardBg(isDark),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             ),
@@ -1006,12 +1066,12 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
           const SizedBox(height: 10),
           TextField(
             controller: _notesCtrl,
-            style: const TextStyle(color: Colors.white, fontSize: 14),
+            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
             decoration: InputDecoration(
               labelText: 'Nota / Rujukan Meja / Resit',
-              labelStyle: const TextStyle(color: Colors.white54, fontSize: 13),
+              labelStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13),
               filled: true,
-              fillColor: const Color(0xFF1E1E1E),
+              fillColor: NgamSurfaceTokens.cardBg(isDark),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             ),
@@ -1021,12 +1081,12 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
     );
   }
 
-  Widget _buildFooterBar(bool isFullyPaid) {
+  Widget _buildFooterBar(bool isFullyPaid, bool isDark) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      decoration: const BoxDecoration(
-        color: Color(0xFF0D0D1A),
-        border: Border(top: BorderSide(color: Colors.white12)),
+      decoration: BoxDecoration(
+        color: NgamSurfaceTokens.cardBg(isDark),
+        border: Border(top: BorderSide(color: NgamSurfaceTokens.divider(isDark))),
       ),
       child: SafeArea(
         child: Row(
@@ -1035,8 +1095,8 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
               child: OutlinedButton(
                 onPressed: () => Navigator.pop(context),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white70,
-                  side: const BorderSide(color: Colors.white24),
+                  foregroundColor: NgamSurfaceTokens.textSecondary(isDark),
+                  side: BorderSide(color: NgamSurfaceTokens.borderStrong(isDark)),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
@@ -1070,18 +1130,30 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
     );
   }
 
-  Widget _getMethodIcon(String method) {
+  Widget _getMethodIcon(String method, bool isDark) {
     switch (method.toLowerCase()) {
       case 'cash':
-        return const HugeIcon(icon: HugeIcons.strokeRoundedMoney01, color: Color(0xFF44CF6C), size: 20);
+        return HugeIcon(
+          icon: HugeIcons.strokeRoundedMoney01,
+          color: NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark),
+          size: 20,
+        );
       case 'duitnow':
         return const HugeIcon(icon: HugeIcons.strokeRoundedQrCode, color: Color(0xFF42A5F5), size: 20);
       case 'card':
-        return const HugeIcon(icon: HugeIcons.strokeRoundedCreditCard, color: Color(0xFFA78BFA), size: 20);
+        return HugeIcon(
+          icon: HugeIcons.strokeRoundedCreditCard,
+          color: NgamSurfaceTokens.readableAccent(const Color(0xFFA78BFA), isDark),
+          size: 20,
+        );
       case 'ewallet':
         return const HugeIcon(icon: HugeIcons.strokeRoundedWallet01, color: Color(0xFFF59E0B), size: 20);
       default:
-        return const HugeIcon(icon: HugeIcons.strokeRoundedCreditCard, color: Colors.white70, size: 20);
+        return HugeIcon(
+          icon: HugeIcons.strokeRoundedCreditCard,
+          color: NgamSurfaceTokens.iconMuted(isDark),
+          size: 20,
+        );
     }
   }
 

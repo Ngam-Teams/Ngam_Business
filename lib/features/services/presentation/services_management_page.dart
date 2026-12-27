@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../pos/models/product_model.dart';
@@ -29,8 +30,6 @@ class ServicesManagementPage extends StatefulWidget {
 }
 
 class _ServicesManagementPageState extends State<ServicesManagementPage> {
-  static const Color _bgDark = Color(0xFF0C0C0C);
-  static const Color _cardDark = Color(0xFF1E1E1E);
   static const Color _emerald = Color(0xFF10B981);
   static const Color _blue = Color(0xFF42A5F5);
 
@@ -206,31 +205,40 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
   Future<void> _deleteService(ProductModel service) async {
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: _cardDark,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-        ),
-        title: Text(
-          'services_hub.delete_title'.tr(),
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
-        ),
-        content: Text(
-          'services_hub.delete_confirm'.tr(args: [service.name]),
-          style: const TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text('common.cancel'.tr(), style: const TextStyle(color: Colors.white54)),
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: NgamSurfaceTokens.border(isDark)),
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text('courts.delete_btn'.tr(), style: const TextStyle(color: Colors.redAccent)),
+          title: Text(
+            'services_hub.delete_title'.tr(),
+            style: TextStyle(
+              color: NgamSurfaceTokens.textPrimary(isDark),
+              fontWeight: FontWeight.w800,
+            ),
           ),
-        ],
-      ),
+          content: Text(
+            'services_hub.delete_confirm'.tr(args: [service.name]),
+            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(
+                'common.cancel'.tr(),
+                style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark)),
+              ),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text('courts.delete_btn'.tr(), style: const TextStyle(color: Colors.redAccent)),
+            ),
+          ],
+        );
+      },
     );
     if (confirm != true) return;
     final ok = await _productService.deleteProduct(service.id);
@@ -245,19 +253,30 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
   String _fmtMoney(double v) =>
       v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(2);
 
-  Widget _buildServiceCard(ProductModel s) {
+  Widget _buildServiceCard(ProductModel s, bool isDark) {
     final active = s.isAvailable;
+    final readableBlue = isDark ? const Color(0xFF93C5FD) : const Color(0xFF2563EB);
+    final readableGreen = isDark ? _emerald : const Color(0xFF059669);
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: _cardDark,
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: active
               ? _blue.withValues(alpha: 0.25)
-              : Colors.white.withValues(alpha: 0.08),
+              : NgamSurfaceTokens.border(isDark),
         ),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.045),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -292,7 +311,9 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: active ? Colors.white : Colors.white54,
+                        color: active
+                            ? NgamSurfaceTokens.textPrimary(isDark)
+                            : NgamSurfaceTokens.textMuted(isDark),
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                       ),
@@ -302,8 +323,8 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                       children: [
                         Text(
                           'RM${_fmtMoney(s.price)}',
-                          style: const TextStyle(
-                            color: _emerald,
+                          style: TextStyle(
+                            color: readableGreen,
                             fontSize: 13.5,
                             fontWeight: FontWeight.w800,
                           ),
@@ -312,13 +333,13 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                           decoration: BoxDecoration(
-                            color: _blue.withValues(alpha: 0.16),
+                            color: _blue.withValues(alpha: isDark ? 0.16 : 0.12),
                             borderRadius: BorderRadius.circular(100),
                           ),
                           child: Text(
                             'services_hub.duration_mins'.tr(args: ['${s.durationMinutes}']),
-                            style: const TextStyle(
-                              color: Color(0xFF93C5FD),
+                            style: TextStyle(
+                              color: readableBlue,
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                             ),
@@ -345,7 +366,7 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                 onPressed: () => _openAddOrEditService(service: s),
                 icon: const HugeIcon(icon: HugeIcons.strokeRoundedPencilEdit02, size: 16),
                 label: Text('courts.edit_btn'.tr()),
-                style: TextButton.styleFrom(foregroundColor: const Color(0xFF93C5FD)),
+                style: TextButton.styleFrom(foregroundColor: readableBlue),
               ),
               const SizedBox(width: 4),
               TextButton.icon(
@@ -553,17 +574,19 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
   }
 
   Widget _buildAddOptionTile(BuildContext ctx, _AddOption opt) {
+    final isDark = Theme.of(ctx).brightness == Brightness.dark;
+    final accentColor = NgamSurfaceTokens.readableAccent(opt.color, isDark);
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: opt.isPrimary
             ? opt.color.withValues(alpha: 0.1)
-            : Colors.white.withValues(alpha: 0.04),
+            : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.04, lightAlpha: 0.04),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: opt.isPrimary
               ? opt.color.withValues(alpha: 0.38)
-              : Colors.white.withValues(alpha: 0.08),
+              : NgamSurfaceTokens.border(isDark),
         ),
       ),
       child: Material(
@@ -588,7 +611,7 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                   child: Center(
                     child: HugeIcon(
                       icon: opt.icon,
-                      color: opt.color,
+                      color: accentColor,
                       size: 22,
                     ),
                   ),
@@ -605,8 +628,8 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                               opt.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: NgamSurfaceTokens.textPrimary(isDark),
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -626,7 +649,7 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                               child: Text(
                                 'services_hub.primary_badge'.tr(),
                                 style: TextStyle(
-                                  color: opt.color,
+                                  color: accentColor,
                                   fontSize: 10,
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -640,8 +663,8 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                         opt.subtitle,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white54,
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textSecondary(isDark),
                           fontSize: 12,
                           height: 1.3,
                         ),
@@ -650,8 +673,9 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01,
-                  color: opt.isPrimary ? opt.color : Colors.white38,
+                HugeIcon(
+                  icon: HugeIcons.strokeRoundedArrowRight01,
+                  color: opt.isPrimary ? accentColor : NgamSurfaceTokens.iconMuted(isDark),
                   size: 22,
                 ),
               ],
@@ -672,14 +696,15 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
       context: context,
       isScrollControlled: true,
       builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
         final maxH = MediaQuery.of(ctx).size.height * 0.78;
         return ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxH),
           child: Container(
             decoration: BoxDecoration(
-              color: _cardDark,
+              color: NgamSurfaceTokens.cardBg(isDark),
               borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+              border: Border.all(color: NgamSurfaceTokens.border(isDark)),
             ),
             padding: EdgeInsets.fromLTRB(
               20,
@@ -696,7 +721,7 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white24,
+                      color: NgamSurfaceTokens.handleColor(isDark),
                       borderRadius: BorderRadius.circular(100),
                     ),
                   ),
@@ -704,8 +729,8 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                 const SizedBox(height: 16),
                 Text(
                   'services_hub.picker_title'.tr(),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
                   ),
@@ -713,7 +738,10 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                 const SizedBox(height: 4),
                 Text(
                   'services_hub.picker_subtitle'.tr(),
-                  style: const TextStyle(color: Colors.white54, fontSize: 12.5),
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textSecondary(isDark),
+                    fontSize: 12.5,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 Flexible(
@@ -739,6 +767,7 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                       itemCount: allOpts.length,
                       itemBuilder: (_, idx) {
                         final opt = allOpts[idx];
+                        final accentColor = NgamSurfaceTokens.readableAccent(opt.color, isDark);
                         return GestureDetector(
                           onTap: () {
                             Navigator.of(ctx).pop();
@@ -747,12 +776,12 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                           child: Container(
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.06),
+                              color: NgamSurfaceTokens.subCardBg(isDark),
                               borderRadius: BorderRadius.circular(18),
                               border: Border.all(
                                 color: opt.isPrimary
                                     ? opt.color.withValues(alpha: 0.45)
-                                    : Colors.white.withValues(alpha: 0.12),
+                                    : NgamSurfaceTokens.border(isDark),
                               ),
                             ),
                             child: Column(
@@ -771,7 +800,7 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                                       child: Center(
                                         child: HugeIcon(
                                           icon: opt.icon,
-                                          color: opt.color,
+                                          color: accentColor,
                                           size: 18,
                                         ),
                                       ),
@@ -779,7 +808,7 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                                     const Spacer(),
                                     HugeIcon(
                                       icon: HugeIcons.strokeRoundedArrowRight01,
-                                      color: Colors.white.withValues(alpha: 0.45),
+                                      color: NgamSurfaceTokens.iconMuted(isDark),
                                       size: 18,
                                     ),
                                   ],
@@ -788,8 +817,8 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                                   cleanLabel(opt.title),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: NgamSurfaceTokens.textPrimary(isDark),
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w700,
                                     height: 1.2,
@@ -811,7 +840,7 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
     );
   }
 
-  Widget? _buildOtherServicesFooter() {
+  Widget? _buildOtherServicesFooter(bool isDark) {
     if (_services.isEmpty) return null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -821,21 +850,22 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
           padding: const EdgeInsets.only(left: 4, bottom: 10),
           child: Text(
             'services_hub.other_services_section'.tr(args: ['${_services.length}']),
-            style: const TextStyle(
-              color: Colors.white70,
+            style: TextStyle(
+              color: NgamSurfaceTokens.textSecondary(isDark),
               fontSize: 13.5,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.2,
             ),
           ),
         ),
-        ..._services.map(_buildServiceCard),
+        ..._services.map((s) => _buildServiceCard(s, isDark)),
       ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final stayProfile = _stayProfile;
     final accent = _isSportsCourtBusiness
         ? _emerald
@@ -843,7 +873,7 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
     final filtered = _filteredServices;
 
     return GlassScaffold(
-      backgroundColor: _bgDark,
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       title: 'services_hub.page_title'.tr(),
       subtitle: 'services_hub.page_subtitle'.tr(),
       actionItems: [
@@ -863,7 +893,7 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
               ? CourtsManagementBody(
                   key: _courtsBodyKey,
                   padding: const EdgeInsets.fromLTRB(16, 76, 16, 48),
-                  footer: _buildOtherServicesFooter(),
+                  footer: _buildOtherServicesFooter(isDark),
                 )
               : stayProfile != null
                   ? StayRoomsManagementBody(
@@ -875,13 +905,13 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                         }
                       },
                       padding: const EdgeInsets.fromLTRB(16, 76, 16, 48),
-                      footer: _buildOtherServicesFooter(),
+                      footer: _buildOtherServicesFooter(isDark),
                     )
                   : _isLoadingServices
                   ? Center(child: CircularProgressIndicator(color: accent))
                   : RefreshIndicator(
                       color: accent,
-                      backgroundColor: _cardDark,
+                      backgroundColor: NgamSurfaceTokens.cardBg(isDark),
                       onRefresh: _reloadServices,
                       child: ListView(
                         physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
@@ -891,22 +921,34 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                             height: 48,
                             padding: const EdgeInsets.only(left: 16, right: 6),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.06),
+                              color: isDark
+                                  ? NgamSurfaceTokens.subtleFill(isDark)
+                                  : NgamSurfaceTokens.cardBg(isDark),
                               borderRadius: BorderRadius.circular(26),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+                              border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                             ),
                             child: Row(
                               children: [
-                                const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.white54, size: 19),
+                                HugeIcon(
+                                  icon: HugeIcons.strokeRoundedSearch01,
+                                  color: NgamSurfaceTokens.iconMuted(isDark),
+                                  size: 19,
+                                ),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: TextField(
                                     controller: _searchController,
                                     onChanged: (val) => setState(() => _searchQuery = val.trim()),
-                                    style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                                    style: TextStyle(
+                                      color: NgamSurfaceTokens.textPrimary(isDark),
+                                      fontSize: 13.5,
+                                    ),
                                     decoration: InputDecoration(
                                       hintText: 'services_hub.search_hint'.tr(),
-                                      hintStyle: const TextStyle(color: Colors.white38, fontSize: 13.5),
+                                      hintStyle: TextStyle(
+                                        color: NgamSurfaceTokens.textMuted(isDark),
+                                        fontSize: 13.5,
+                                      ),
                                       isDense: true,
                                       contentPadding: EdgeInsets.zero,
                                       border: InputBorder.none,
@@ -915,7 +957,11 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                                 ),
                                 if (_searchQuery.isNotEmpty)
                                   IconButton(
-                                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 18),
+                                    icon: HugeIcon(
+                                      icon: HugeIcons.strokeRoundedCancel01,
+                                      color: NgamSurfaceTokens.iconMuted(isDark),
+                                      size: 18,
+                                    ),
                                     onPressed: () {
                                       _searchController.clear();
                                       setState(() => _searchQuery = '');
@@ -929,9 +975,18 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 44),
                               decoration: BoxDecoration(
-                                color: _cardDark,
+                                color: NgamSurfaceTokens.cardBg(isDark),
                                 borderRadius: BorderRadius.circular(22),
-                                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                                border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+                                boxShadow: isDark
+                                    ? null
+                                    : [
+                                        BoxShadow(
+                                          color: Colors.black.withValues(alpha: 0.045),
+                                          blurRadius: 14,
+                                          offset: const Offset(0, 4),
+                                        ),
+                                      ],
                               ),
                               child: Column(
                                 children: [
@@ -954,8 +1009,8 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                                   Text(
                                     'services_hub.empty_title'.tr(),
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: TextStyle(
+                                      color: NgamSurfaceTokens.textPrimary(isDark),
                                       fontSize: 16,
                                       fontWeight: FontWeight.w800,
                                     ),
@@ -964,8 +1019,8 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                                   Text(
                                     'services_hub.empty_desc'.tr(),
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      color: Colors.white54,
+                                    style: TextStyle(
+                                      color: NgamSurfaceTokens.textSecondary(isDark),
                                       fontSize: 13,
                                       height: 1.45,
                                     ),
@@ -974,7 +1029,7 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                               ),
                             )
                           else
-                            ...filtered.map(_buildServiceCard),
+                            ...filtered.map((s) => _buildServiceCard(s, isDark)),
                         ],
                       ),
                     ),

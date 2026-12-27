@@ -139,10 +139,18 @@ class _GlassNotificationBannerWidgetState
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final mediaQuery = MediaQuery.of(context);
     final topPadding = mediaQuery.padding.top > 0 ? mediaQuery.padding.top + 8 : 16.0;
     final catColor = _getCategoryColor();
     final dynamic iconData = _getCategoryIcon();
+    final titleColor = isDark ? Colors.white : const Color(0xFF1C1C1E);
+    final bodyColor = isDark
+        ? Colors.white.withValues(alpha: 0.82)
+        : const Color(0xFF3A3A3C);
+    final mutedColor = isDark
+        ? Colors.white.withValues(alpha: 0.45)
+        : const Color(0xFF8E8E93);
 
     return Positioned(
       top: topPadding,
@@ -180,20 +188,22 @@ class _GlassNotificationBannerWidgetState
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0F172A).withValues(alpha: 0.88),
+                          color: isDark
+                              ? const Color(0xFF18181B).withValues(alpha: 0.92)
+                              : Colors.white.withValues(alpha: 0.94),
                           borderRadius: BorderRadius.circular(22),
                           border: Border.all(
-                            color: catColor.withValues(alpha: 0.35),
+                            color: catColor.withValues(alpha: isDark ? 0.35 : 0.28),
                             width: 1.2,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: catColor.withValues(alpha: 0.15),
+                              color: catColor.withValues(alpha: isDark ? 0.15 : 0.10),
                               blurRadius: 24,
                               offset: const Offset(0, 8),
                             ),
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.6),
+                              color: Colors.black.withValues(alpha: isDark ? 0.50 : 0.12),
                               blurRadius: 18,
                               offset: const Offset(0, 4),
                             ),
@@ -206,10 +216,10 @@ class _GlassNotificationBannerWidgetState
                               width: 42,
                               height: 42,
                               decoration: BoxDecoration(
-                                color: catColor.withValues(alpha: 0.16),
+                                color: catColor.withValues(alpha: isDark ? 0.16 : 0.12),
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: catColor.withValues(alpha: 0.4),
+                                  color: catColor.withValues(alpha: 0.35),
                                   width: 1,
                                 ),
                               ),
@@ -234,8 +244,8 @@ class _GlassNotificationBannerWidgetState
                                       Expanded(
                                         child: Text(
                                           widget.title,
-                                          style: const TextStyle(
-                                            color: Colors.white,
+                                          style: TextStyle(
+                                            color: titleColor,
                                             fontWeight: FontWeight.w700,
                                             fontSize: 13.5,
                                             letterSpacing: -0.2,
@@ -247,7 +257,7 @@ class _GlassNotificationBannerWidgetState
                                       Text(
                                         'Sekarang',
                                         style: TextStyle(
-                                          color: Colors.white.withValues(alpha: 0.45),
+                                          color: mutedColor,
                                           fontSize: 10.5,
                                           fontWeight: FontWeight.w500,
                                         ),
@@ -258,7 +268,7 @@ class _GlassNotificationBannerWidgetState
                                   Text(
                                     widget.body,
                                     style: TextStyle(
-                                      color: Colors.white.withValues(alpha: 0.82),
+                                      color: bodyColor,
                                       fontSize: 12.5,
                                       height: 1.25,
                                     ),
@@ -277,8 +287,9 @@ class _GlassNotificationBannerWidgetState
                               behavior: HitTestBehavior.opaque,
                               child: Padding(
                                 padding: const EdgeInsets.all(4.0),
-                                child: HugeIcon(icon: HugeIcons.strokeRoundedCancel01,
-                                  color: Colors.white.withValues(alpha: 0.5),
+                                child: HugeIcon(
+                                  icon: HugeIcons.strokeRoundedCancel01,
+                                  color: mutedColor,
                                   size: 18,
                                 ),
                               ),

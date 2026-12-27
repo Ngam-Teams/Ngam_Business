@@ -11,6 +11,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../../widgets/map_picker_screen.dart';
 import '../data/business_service.dart';
@@ -511,10 +512,12 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isNewBusiness = _businessId == null;
+    final kycGold = NgamSurfaceTokens.readableAccent(const Color(0xFFFBBF24), isDark);
 
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0C0C0C),
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       title: isNewBusiness
           ? 'business_profile.add_business_title'.tr()
           : 'business_profile.title'.tr(),
@@ -583,12 +586,12 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                             child: ExpansionTile(
                               tilePadding: EdgeInsets.zero,
                               childrenPadding: const EdgeInsets.only(top: 10),
-                              iconColor: Colors.white54,
-                              collapsedIconColor: Colors.white54,
+                              iconColor: NgamSurfaceTokens.iconMuted(isDark),
+                              collapsedIconColor: NgamSurfaceTokens.iconMuted(isDark),
                               title: Text(
                                 'business_profile.optional_details_title'.tr(),
-                                style: const TextStyle(
-                                  color: Colors.white70,
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textSecondary(isDark),
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -619,23 +622,30 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                                 width: 40,
                                 height: 40,
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFFFC400).withValues(alpha: 0.14),
+                                  color: kycGold.withValues(alpha: 0.14),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 alignment: Alignment.center,
-                                child: const HugeIcon(
+                                child: HugeIcon(
                                   icon: HugeIcons.strokeRoundedSecurityCheck,
-                                  color: Color(0xFFFFC400),
+                                  color: kycGold,
                                   size: 20,
                                 ),
                               ),
-                              title: Text('kyc.entry_title'.tr(),
-                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                              subtitle: Text('kyc.entry_sub'.tr(),
-                                  style: const TextStyle(color: Colors.white54, fontSize: 12)),
-                              trailing: const HugeIcon(
+                              title: Text(
+                                'kyc.entry_title'.tr(),
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textPrimary(isDark),
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              subtitle: Text(
+                                'kyc.entry_sub'.tr(),
+                                style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
+                              ),
+                              trailing: HugeIcon(
                                 icon: HugeIcons.strokeRoundedArrowRight01,
-                                color: Colors.white54,
+                                color: NgamSurfaceTokens.iconMuted(isDark),
                                 size: 18,
                               ),
                               onTap: () => Navigator.of(context).push(MaterialPageRoute(
@@ -737,7 +747,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                           const SizedBox(height: 16),
                           _buildStateDropdown(),
                           const SizedBox(height: 20),
-                          const Divider(color: Color(0x1AFFFFFF), height: 1),
+                          Divider(color: NgamSurfaceTokens.divider(isDark), height: 1),
                           const SizedBox(height: 16),
                           // Map Picker
                           _buildMapSection(),
@@ -767,12 +777,12 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                           // Halal Toggle
                           _buildHalalSwitch(),
                           const SizedBox(height: 20),
-                          const Divider(color: Color(0x1AFFFFFF), height: 1),
+                          Divider(color: NgamSurfaceTokens.divider(isDark), height: 1),
                           const SizedBox(height: 20),
 
                           // Operating Hours & Rush Hour link (single source of truth)
                           Material(
-                            color: Colors.white.withValues(alpha: 0.05),
+                            color: NgamSurfaceTokens.subCardBg(isDark),
                             borderRadius: BorderRadius.circular(16),
                             child: InkWell(
                               borderRadius: BorderRadius.circular(16),
@@ -798,8 +808,8 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                                           Text(
                                             'store_readiness.manage_hours_title'
                                                 .tr(),
-                                            style: const TextStyle(
-                                              color: Colors.white,
+                                            style: TextStyle(
+                                              color: NgamSurfaceTokens.textPrimary(isDark),
                                               fontSize: 14,
                                               fontWeight: FontWeight.w700,
                                             ),
@@ -808,17 +818,17 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                                           Text(
                                             'store_readiness.manage_hours_sub'
                                                 .tr(),
-                                            style: const TextStyle(
-                                              color: Colors.white54,
+                                            style: TextStyle(
+                                              color: NgamSurfaceTokens.textSecondary(isDark),
                                               fontSize: 12,
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
-                                    const HugeIcon(
+                                    HugeIcon(
                                       icon: HugeIcons.strokeRoundedArrowRight01,
-                                      color: Colors.white38,
+                                      color: NgamSurfaceTokens.iconMuted(isDark),
                                       size: 18,
                                     ),
                                   ],
@@ -909,6 +919,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
     required String subtitle,
     required dynamic icon,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -931,8 +942,8 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
             children: [
               Text(
                 title,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textPrimary(isDark),
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
@@ -941,7 +952,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
               Text(
                 subtitle,
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.45),
+                  color: NgamSurfaceTokens.textSecondary(isDark),
                   fontSize: 12,
                 ),
               ),
@@ -953,12 +964,22 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
   }
 
   Widget _buildCardContainer(List<Widget> children) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.045),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -968,6 +989,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
   }
 
   Widget _buildImagesSection() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -979,9 +1001,18 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
             width: double.infinity,
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: NgamSurfaceTokens.cardBg(isDark),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+              border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+              boxShadow: isDark
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.045),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
             ),
             child: Stack(
               fit: StackFit.expand,
@@ -997,15 +1028,15 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                   Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const HugeIcon(
+                      HugeIcon(
                         icon: HugeIcons.strokeRoundedCamera01,
-                        color: Colors.white54,
+                        color: NgamSurfaceTokens.iconMuted(isDark),
                         size: 32,
                       ),
                       const SizedBox(height: 8),
                       Text(
                         'business_profile.upload_cover_hint'.tr(),
-                        style: const TextStyle(color: Colors.white54, fontSize: 13),
+                        style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
                       ),
                     ],
                   )
@@ -1049,9 +1080,18 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
               height: 90,
               width: 90,
               decoration: BoxDecoration(
-                color: const Color(0xFF1E1E1E),
+                color: NgamSurfaceTokens.cardBg(isDark),
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFF0C0C0C), width: 4),
+                border: Border.all(color: NgamSurfaceTokens.scaffoldBg(isDark), width: 4),
+                boxShadow: isDark
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.08),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
               ),
               child: Stack(
                 children: [
@@ -1062,10 +1102,10 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                           imageUrl: _logoUrl!,
                           cacheWidth: 240,
                           fit: BoxFit.cover,
-                          errorBuilder: (_) => const Center(
+                          errorBuilder: (_) => Center(
                             child: HugeIcon(
                               icon: HugeIcons.strokeRoundedStore01,
-                              color: Colors.white54,
+                              color: NgamSurfaceTokens.iconMuted(isDark),
                               size: 30,
                             ),
                           ),
@@ -1073,10 +1113,10 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                       ),
                     )
                   else
-                    const Center(
+                    Center(
                       child: HugeIcon(
                         icon: HugeIcons.strokeRoundedStore01,
-                        color: Colors.white54,
+                        color: NgamSurfaceTokens.iconMuted(isDark),
                         size: 30,
                       ),
                     ),
@@ -1087,7 +1127,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                       decoration: BoxDecoration(
                         color: const Color(0xFF42A5F5),
                         shape: BoxShape.circle,
-                        border: Border.all(color: const Color(0xFF0C0C0C), width: 2),
+                        border: Border.all(color: NgamSurfaceTokens.scaffoldBg(isDark), width: 2),
                       ),
                       child: const HugeIcon(
                         icon: HugeIcons.strokeRoundedCamera01,
@@ -1107,10 +1147,13 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
   }
 
   Widget _buildHandleField() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final rawHandle = _handleController.text.trim().replaceAll('@', '').toLowerCase();
     final isValidLength = rawHandle.length >= 3 && rawHandle.length <= 30;
     final isValidFormat = RegExp(r'^[a-z0-9_-]+$').hasMatch(rawHandle);
     final isValid = isValidLength && isValidFormat;
+    final validColor = NgamSurfaceTokens.readableAccent(const Color(0xFF10B981), isDark);
+    final warnColor = NgamSurfaceTokens.readableAccent(const Color(0xFFFBBF24), isDark);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1122,8 +1165,8 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
               padding: const EdgeInsets.only(left: 4, bottom: 8),
               child: Text(
                 'business_profile.handle_label'.tr(),
-                style: const TextStyle(
-                  color: Colors.white70,
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textSecondary(isDark),
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -1134,22 +1177,19 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: isValid
-                      ? const Color(0xFF10B981).withValues(alpha: 0.15)
-                      : const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                  color: (isValid ? validColor : warnColor).withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: isValid
-                        ? const Color(0xFF10B981).withValues(alpha: 0.3)
-                        : const Color(0xFFF59E0B).withValues(alpha: 0.3),
+                    color: (isValid ? validColor : warnColor).withValues(alpha: 0.3),
                   ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    HugeIcon(icon: isValid ? HugeIcons.strokeRoundedCheckmarkCircle02 : HugeIcons.strokeRoundedInformationCircle,
+                    HugeIcon(
+                      icon: isValid ? HugeIcons.strokeRoundedCheckmarkCircle02 : HugeIcons.strokeRoundedInformationCircle,
                       size: 12,
-                      color: isValid ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
+                      color: isValid ? validColor : warnColor,
                     ),
                     const SizedBox(width: 4),
                     Text(
@@ -1159,7 +1199,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                               ? 'business_profile.handle_length_rule'.tr()
                               : 'business_profile.handle_chars_rule'.tr()),
                       style: TextStyle(
-                        color: isValid ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
+                        color: isValid ? validColor : warnColor,
                         fontSize: 10.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -1171,7 +1211,11 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
         ),
         TextFormField(
           controller: _handleController,
-          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: NgamSurfaceTokens.textPrimary(isDark),
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+          ),
           onChanged: (val) {
             _isHandleCustomized = true;
             setState(() {});
@@ -1189,13 +1233,14 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             hintText: 'business_profile.handle_hint'.tr(),
-            hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.2), fontSize: 13),
+            hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13),
             prefixIcon: Container(
               padding: const EdgeInsets.only(left: 12, right: 8),
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  HugeIcon(icon: HugeIcons.strokeRoundedAt,
+                  HugeIcon(
+                    icon: HugeIcons.strokeRoundedAt,
                     color: Color(0xFF42A5F5),
                     size: 18,
                   ),
@@ -1206,7 +1251,11 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
             prefixIconConstraints: const BoxConstraints(minWidth: 38),
             suffixIcon: rawHandle.isNotEmpty
                 ? IconButton(
-                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedMagicWand01, color: Colors.white38, size: 16),
+                    icon: HugeIcon(
+                      icon: HugeIcons.strokeRoundedMagicWand01,
+                      color: NgamSurfaceTokens.iconMuted(isDark),
+                      size: 16,
+                    ),
                     tooltip: 'business_profile.handle_regen_tooltip'.tr(),
                     onPressed: () {
                       if (_nameController.text.trim().isNotEmpty) {
@@ -1219,14 +1268,14 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                   )
                 : null,
             filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.05),
+            fillColor: NgamSurfaceTokens.subCardBg(isDark),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+              borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+              borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
@@ -1245,7 +1294,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
           decoration: BoxDecoration(
             color: const Color(0xFF42A5F5).withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.2)),
+            border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.22)),
           ),
           child: Row(
             children: [
@@ -1256,21 +1305,21 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                   TextSpan(
                     text: 'business_profile.store_link_prefix'.tr(),
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.6),
+                      color: NgamSurfaceTokens.textSecondary(isDark),
                       fontSize: 12,
                     ),
                     children: [
-                      const TextSpan(
+                      TextSpan(
                         text: 'ngam.dev/@',
                         style: TextStyle(
-                          color: Color(0xFF90CAF9),
+                          color: isDark ? const Color(0xFF90CAF9) : const Color(0xFF1D4ED8),
                           fontWeight: FontWeight.w500,
                         ),
                       ),
                       TextSpan(
                         text: rawHandle.isEmpty ? 'handle' : rawHandle,
                         style: TextStyle(
-                          color: rawHandle.isEmpty ? Colors.white30 : const Color(0xFF42A5F5),
+                          color: rawHandle.isEmpty ? NgamSurfaceTokens.textMuted(isDark) : const Color(0xFF42A5F5),
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -1289,10 +1338,14 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                   child: Container(
                     padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.08),
+                      color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.08, lightAlpha: 0.07),
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const HugeIcon(icon: HugeIcons.strokeRoundedCopy01, color: Colors.white70, size: 14),
+                    child: HugeIcon(
+                      icon: HugeIcons.strokeRoundedCopy01,
+                      color: NgamSurfaceTokens.iconMuted(isDark),
+                      size: 14,
+                    ),
                   ),
                 ),
             ],
@@ -1307,17 +1360,15 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
         ? BusinessTypeCatalog.findById(_selectedIndustry)
         : null;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    const brandGreen = Color(0xFF44CF6C);
-    const amberAccent = Color(0xFFF59E0B);
+    final brandGreen = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
+    final amberAccent = NgamSurfaceTokens.readableAccent(const Color(0xFFFBBF24), isDark);
     final accent = active != null ? brandGreen : amberAccent;
 
-    final labelColor = isDark ? Colors.white70 : const Color(0xFF475569);
-    final cardBg = isDark ? Colors.white.withValues(alpha: 0.04) : Colors.white;
-    final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
-    final descColor = isDark ? Colors.white.withValues(alpha: 0.65) : const Color(0xFF64748B);
-    final dividerColor = isDark
-        ? Colors.white.withValues(alpha: 0.08)
-        : const Color(0xFFE2E8F0);
+    final labelColor = NgamSurfaceTokens.textSecondary(isDark);
+    final cardBg = NgamSurfaceTokens.subCardBg(isDark);
+    final titleColor = NgamSurfaceTokens.textPrimary(isDark);
+    final descColor = NgamSurfaceTokens.textSecondary(isDark);
+    final dividerColor = NgamSurfaceTokens.divider(isDark);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1356,7 +1407,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
               color: cardBg,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: accent.withValues(alpha: isDark ? 0.38 : 0.48),
+                color: accent.withValues(alpha: isDark ? 0.38 : 0.45),
                 width: 1.2,
               ),
             ),
@@ -1439,7 +1490,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                           ),
                           child: Text(
                             'business_type.categories.${active.categoryGroup}'.tr(),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w700,
                               color: brandGreen,
@@ -1455,7 +1506,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                           ),
                           child: Text(
                             'business_type.not_selected_badge'.tr(),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w700,
                               color: amberAccent,
@@ -1483,7 +1534,8 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                               ),
                             ),
                             const SizedBox(width: 4),
-                            HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01,
+                            HugeIcon(
+                              icon: HugeIcons.strokeRoundedArrowRight01,
                               size: 11,
                               color: accent,
                             ),
@@ -1502,6 +1554,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
   }
 
   Widget _buildStateDropdown() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1509,8 +1562,8 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
           padding: const EdgeInsets.only(left: 4, bottom: 8),
           child: Text(
             'business_profile.state_label'.tr(),
-            style: const TextStyle(
-              color: Colors.white70,
+            style: TextStyle(
+              color: NgamSurfaceTokens.textSecondary(isDark),
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
@@ -1521,31 +1574,31 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
           value: _selectedState != null && _malaysianStates.contains(_selectedState)
               ? _selectedState
               : null,
-          dropdownColor: const Color(0xFF303030),
-          style: const TextStyle(color: Colors.white, fontSize: 13),
+          dropdownColor: NgamSurfaceTokens.cardBg(isDark),
+          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
           decoration: InputDecoration(
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
             hintText: 'business_profile.state_select'.tr(),
-            hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.2), fontSize: 13),
+            hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13),
             prefixIcon: Padding(
               padding: const EdgeInsets.only(left: 10, right: 6),
               child: HugeIcon(
                 icon: HugeIcons.strokeRoundedMapPin,
-                color: Colors.white.withValues(alpha: 0.5),
+                color: NgamSurfaceTokens.iconMuted(isDark),
                 size: 18,
               ),
             ),
             prefixIconConstraints: const BoxConstraints(minWidth: 34),
             filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.05),
+            fillColor: NgamSurfaceTokens.subCardBg(isDark),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+              borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+              borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
@@ -1565,6 +1618,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
   }
 
   Widget _buildServiceModesSection() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isWalkInOnly = _enableWalkIn && !_enableBooking && !_enableOrder;
     final isWalkInBooking = _enableWalkIn && _enableBooking && !_enableOrder;
     final isOrderOnly = !_enableWalkIn && !_enableBooking && _enableOrder;
@@ -1573,8 +1627,8 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
     return _buildCardContainer([
       Text(
         'business_profile.quick_preset_label'.tr(),
-        style: const TextStyle(
-          color: Colors.white70,
+        style: TextStyle(
+          color: NgamSurfaceTokens.textSecondary(isDark),
           fontSize: 12,
           fontWeight: FontWeight.w600,
         ),
@@ -1675,9 +1729,9 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.03),
+          color: NgamSurfaceTokens.subCardBg(isDark),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+          border: Border.all(color: NgamSurfaceTokens.border(isDark)),
         ),
         child: Row(
           children: [
@@ -1687,7 +1741,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
               child: Text(
                 'business_profile.reserved_settings_note'.tr(),
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.55),
+                  color: NgamSurfaceTokens.textSecondary(isDark),
                   fontSize: 11.5,
                   height: 1.3,
                 ),
@@ -1705,6 +1759,8 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
     required Color color,
     required VoidCallback onTap,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final readableColor = NgamSurfaceTokens.readableAccent(color, isDark);
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -1712,17 +1768,17 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
           color: isSelected
-              ? color.withValues(alpha: 0.18)
-              : Colors.white.withValues(alpha: 0.04),
+              ? readableColor.withValues(alpha: isDark ? 0.18 : 0.12)
+              : NgamSurfaceTokens.subCardBg(isDark),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? color : Colors.white.withValues(alpha: 0.10),
+            color: isSelected ? readableColor : NgamSurfaceTokens.border(isDark),
             width: isSelected ? 1.5 : 1.0,
           ),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: color.withValues(alpha: 0.20),
+                    color: readableColor.withValues(alpha: isDark ? 0.20 : 0.12),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -1732,15 +1788,18 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            HugeIcon(icon: isSelected ? HugeIcons.strokeRoundedCheckmarkCircle02 : HugeIcons.strokeRoundedCircle,
+            HugeIcon(
+              icon: isSelected ? HugeIcons.strokeRoundedCheckmarkCircle02 : HugeIcons.strokeRoundedCircle,
               size: 15,
-              color: isSelected ? color : Colors.white38,
+              color: isSelected ? readableColor : NgamSurfaceTokens.iconMuted(isDark),
             ),
             const SizedBox(width: 8),
             Text(
               label,
               style: TextStyle(
-                color: isSelected ? Colors.white : Colors.white70,
+                color: isSelected
+                    ? (isDark ? Colors.white : readableColor)
+                    : NgamSurfaceTokens.textSecondary(isDark),
                 fontSize: 12.5,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
               ),
@@ -1759,6 +1818,8 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
     required bool isEnabled,
     required ValueChanged<bool> onToggle,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final readableAccent = NgamSurfaceTokens.readableAccent(accentColor, isDark);
     return GestureDetector(
       onTap: () => onToggle(!isEnabled),
       child: AnimatedContainer(
@@ -1766,13 +1827,13 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: isEnabled
-              ? accentColor.withValues(alpha: 0.12)
-              : Colors.white.withValues(alpha: 0.03),
+              ? accentColor.withValues(alpha: isDark ? 0.12 : 0.08)
+              : NgamSurfaceTokens.subCardBg(isDark),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isEnabled
-                ? accentColor.withValues(alpha: 0.55)
-                : Colors.white.withValues(alpha: 0.08),
+                ? readableAccent.withValues(alpha: 0.55)
+                : NgamSurfaceTokens.border(isDark),
             width: isEnabled ? 1.4 : 1.0,
           ),
         ),
@@ -1782,13 +1843,13 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: isEnabled
-                    ? accentColor.withValues(alpha: 0.22)
-                    : Colors.white.withValues(alpha: 0.06),
+                    ? accentColor.withValues(alpha: isDark ? 0.22 : 0.15)
+                    : NgamSurfaceTokens.subtleFill(isDark),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: HugeIcon(
                 icon: icon,
-                color: isEnabled ? accentColor : Colors.white54,
+                color: isEnabled ? readableAccent : NgamSurfaceTokens.iconMuted(isDark),
                 size: 22,
               ),
             ),
@@ -1805,7 +1866,9 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                       Text(
                         title,
                         style: TextStyle(
-                          color: isEnabled ? Colors.white : Colors.white70,
+                          color: isEnabled
+                              ? NgamSurfaceTokens.textPrimary(isDark)
+                              : NgamSurfaceTokens.textSecondary(isDark),
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
                         ),
@@ -1814,8 +1877,8 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                         decoration: BoxDecoration(
                           color: isEnabled
-                              ? accentColor.withValues(alpha: 0.25)
-                              : Colors.white.withValues(alpha: 0.08),
+                              ? accentColor.withValues(alpha: isDark ? 0.25 : 0.15)
+                              : NgamSurfaceTokens.subtleFill(isDark),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -1823,7 +1886,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                               ? 'business_profile.mode_active_badge'.tr()
                               : 'business_profile.mode_reserved_badge'.tr(),
                           style: TextStyle(
-                            color: isEnabled ? accentColor : Colors.white38,
+                            color: isEnabled ? readableAccent : NgamSurfaceTokens.textMuted(isDark),
                             fontSize: 9.5,
                             fontWeight: FontWeight.w800,
                           ),
@@ -1835,7 +1898,9 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                   Text(
                     subtitle,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: isEnabled ? 0.65 : 0.38),
+                      color: isEnabled
+                          ? NgamSurfaceTokens.textSecondary(isDark)
+                          : NgamSurfaceTokens.textMuted(isDark),
                       fontSize: 12,
                       height: 1.3,
                     ),
@@ -1856,17 +1921,19 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
   }
 
   Widget _buildHalalSwitch() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final halalGreen = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: _isHalal
-            ? const Color(0xFF44CF6C).withValues(alpha: 0.12)
-            : Colors.white.withValues(alpha: 0.03),
+            ? const Color(0xFF44CF6C).withValues(alpha: isDark ? 0.12 : 0.09)
+            : NgamSurfaceTokens.subCardBg(isDark),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: _isHalal
-              ? const Color(0xFF44CF6C).withValues(alpha: 0.4)
-              : Colors.white.withValues(alpha: 0.06),
+              ? halalGreen.withValues(alpha: 0.45)
+              : NgamSurfaceTokens.border(isDark),
         ),
       ),
       child: Row(
@@ -1876,12 +1943,12 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
             decoration: BoxDecoration(
               color: _isHalal
                   ? const Color(0xFF44CF6C).withValues(alpha: 0.2)
-                  : Colors.white.withValues(alpha: 0.08),
+                  : NgamSurfaceTokens.subtleFill(isDark),
               shape: BoxShape.circle,
             ),
             child: HugeIcon(
               icon: HugeIcons.strokeRoundedCheckmarkBadge01,
-              color: _isHalal ? const Color(0xFF44CF6C) : Colors.white54,
+              color: _isHalal ? halalGreen : NgamSurfaceTokens.iconMuted(isDark),
               size: 22,
             ),
           ),
@@ -1897,8 +1964,8 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                   children: [
                     Text(
                       'business_profile.halal_title'.tr(),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
                       ),
@@ -1925,7 +1992,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                 Text(
                   'business_profile.halal_desc'.tr(),
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.45),
+                    color: NgamSurfaceTokens.textSecondary(isDark),
                     fontSize: 12,
                   ),
                 ),
@@ -1950,6 +2017,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
     TextInputType? keyboardType,
     String? Function(String?)? validator,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1957,8 +2025,8 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
           padding: const EdgeInsets.only(left: 4, bottom: 8),
           child: Text(
             label,
-            style: const TextStyle(
-              color: Colors.white70,
+            style: TextStyle(
+              color: NgamSurfaceTokens.textSecondary(isDark),
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
@@ -1968,30 +2036,30 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
           controller: controller,
           keyboardType: keyboardType,
           validator: validator,
-          style: const TextStyle(color: Colors.white, fontSize: 13),
+          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
           decoration: InputDecoration(
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
             hintText: hint,
-            hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.2), fontSize: 13),
+            hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13),
             prefixIcon: Padding(
               padding: const EdgeInsets.only(left: 10, right: 6),
               child: HugeIcon(
                 icon: icon,
-                color: Colors.white.withValues(alpha: 0.5),
+                color: NgamSurfaceTokens.iconMuted(isDark),
                 size: 18,
               ),
             ),
             prefixIconConstraints: const BoxConstraints(minWidth: 34),
             filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.05),
+            fillColor: NgamSurfaceTokens.subCardBg(isDark),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+              borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+              borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
@@ -2119,10 +2187,11 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
   }
 
   Widget _buildGoogleMapsImportBox() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF3B82F6).withValues(alpha: 0.08),
+        color: const Color(0xFF3B82F6).withValues(alpha: isDark ? 0.08 : 0.06),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: const Color(0xFF3B82F6).withValues(alpha: 0.28),
@@ -2135,15 +2204,15 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
             children: [
               const HugeIcon(
                 icon: HugeIcons.strokeRoundedLocation01,
-                color: Color(0xFF60A5FA),
+                color: Color(0xFF3B82F6),
                 size: 16,
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'business_profile.gmaps_import_title'.tr(),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
@@ -2157,29 +2226,29 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
               Expanded(
                 child: TextField(
                   controller: _gmapsLinkController,
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                  style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                   textInputAction: TextInputAction.done,
                   onSubmitted: (_) => _importingGps ? null : _importFromGoogleMapsLink(),
                   decoration: InputDecoration(
                     hintText: 'business_profile.gmaps_import_hint'.tr(),
                     hintStyle: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.35),
+                      color: NgamSurfaceTokens.textMuted(isDark),
                       fontSize: 12,
                     ),
                     filled: true,
-                    fillColor: Colors.black.withValues(alpha: 0.25),
+                    fillColor: isDark ? Colors.black.withValues(alpha: 0.25) : NgamSurfaceTokens.cardBg(isDark),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+                      borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+                      borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFF60A5FA)),
+                      borderSide: const BorderSide(color: Color(0xFF3B82F6)),
                     ),
                     isDense: true,
                   ),
@@ -2427,6 +2496,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
   }
 
   Widget _buildMapSection() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final bool hasLocation = _latitude != null && _longitude != null;
 
     return Column(
@@ -2436,8 +2506,8 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
           padding: const EdgeInsets.only(left: 4, bottom: 8),
           child: Text(
             'business_profile.gps_coordinates_label'.tr(),
-            style: const TextStyle(
-              color: Colors.white70,
+            style: TextStyle(
+              color: NgamSurfaceTokens.textSecondary(isDark),
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
@@ -2474,10 +2544,10 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
+                color: NgamSurfaceTokens.subCardBg(isDark),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: hasLocation ? const Color(0xFF42A5F5) : Colors.white.withValues(alpha: 0.1),
+                  color: hasLocation ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark),
                 ),
               ),
               child: Row(
@@ -2487,12 +2557,12 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                     decoration: BoxDecoration(
                       color: hasLocation
                           ? const Color(0xFF42A5F5).withValues(alpha: 0.2)
-                          : Colors.white.withValues(alpha: 0.1),
+                          : NgamSurfaceTokens.subtleFill(isDark),
                       shape: BoxShape.circle,
                     ),
                     child: HugeIcon(
                       icon: HugeIcons.strokeRoundedLocation01,
-                      color: hasLocation ? const Color(0xFF42A5F5) : Colors.white54,
+                      color: hasLocation ? const Color(0xFF42A5F5) : NgamSurfaceTokens.iconMuted(isDark),
                       size: 24,
                     ),
                   ),
@@ -2506,7 +2576,9 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                               ? 'business_profile.location_pinned'.tr()
                               : 'business_profile.pin_location'.tr(),
                           style: TextStyle(
-                            color: hasLocation ? Colors.white : Colors.white70,
+                            color: hasLocation
+                                ? NgamSurfaceTokens.textPrimary(isDark)
+                                : NgamSurfaceTokens.textSecondary(isDark),
                             fontWeight: FontWeight.bold,
                             fontSize: 15,
                           ),
@@ -2517,7 +2589,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                               ? 'Lat: ${_latitude!.toStringAsFixed(5)}, Lng: ${_longitude!.toStringAsFixed(5)}'
                               : 'business_profile.pin_location_hint'.tr(),
                           style: TextStyle(
-                            color: hasLocation ? const Color(0xFF42A5F5) : Colors.white38,
+                            color: hasLocation ? const Color(0xFF42A5F5) : NgamSurfaceTokens.textMuted(isDark),
                             fontSize: 12,
                           ),
                         ),
@@ -2527,7 +2599,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                   const SizedBox(width: 8),
                   HugeIcon(
                     icon: HugeIcons.strokeRoundedArrowRight01,
-                    color: hasLocation ? const Color(0xFF42A5F5) : Colors.white38,
+                    color: hasLocation ? const Color(0xFF42A5F5) : NgamSurfaceTokens.iconMuted(isDark),
                     size: 20,
                   ),
                 ],

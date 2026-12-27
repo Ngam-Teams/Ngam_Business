@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../core/services/r2_storage_service.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/ngam_network_image.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -25,8 +26,9 @@ class _CourtsManagementPageState extends State<CourtsManagementPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: const Color(0xFF0C0C0C),
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: const Color(0xFF10B981),
         foregroundColor: Colors.white,
@@ -57,8 +59,8 @@ class _CourtsManagementPageState extends State<CourtsManagementPage> {
                           'courts.page_title'.tr(),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
                             fontSize: 19,
                             fontWeight: FontWeight.w800,
                           ),
@@ -67,7 +69,10 @@ class _CourtsManagementPageState extends State<CourtsManagementPage> {
                           'courts.page_subtitle'.tr(),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white54, fontSize: 12),
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textSecondary(isDark),
+                            fontSize: 12,
+                          ),
                         ),
                       ],
                     ),
@@ -104,7 +109,6 @@ class CourtsManagementBody extends StatefulWidget {
 }
 
 class CourtsManagementBodyState extends State<CourtsManagementBody> {
-  static const Color _cardDark = Color(0xFF1E1E1E);
   static const Color _emerald = Color(0xFF10B981);
   static const Color _emeraldDark = Color(0xFF059669);
 
@@ -229,36 +233,48 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
     final courtName = (_courts[index]['name'] ?? '').toString();
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: _cardDark,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-        ),
-        title: Text(
-          'courts.delete_title'.tr(),
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
-        ),
-        content: Text(
-          'courts.delete_confirm'.tr(args: [courtName]),
-          style: const TextStyle(color: Colors.white70, fontSize: 14),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text('common.cancel'.tr(), style: const TextStyle(color: Colors.white54)),
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: NgamSurfaceTokens.border(isDark)),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          title: Text(
+            'courts.delete_title'.tr(),
+            style: TextStyle(
+              color: NgamSurfaceTokens.textPrimary(isDark),
+              fontWeight: FontWeight.w800,
             ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text('courts.delete_btn'.tr()),
           ),
-        ],
-      ),
+          content: Text(
+            'courts.delete_confirm'.tr(args: [courtName]),
+            style: TextStyle(
+              color: NgamSurfaceTokens.textSecondary(isDark),
+              fontSize: 14,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(
+                'common.cancel'.tr(),
+                style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark)),
+              ),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.redAccent,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text('courts.delete_btn'.tr()),
+            ),
+          ],
+        );
+      },
     );
     if (confirm != true) return;
     final updated = _courts.map((c) => Map<String, dynamic>.from(c)).toList()
@@ -426,6 +442,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
         return StatefulBuilder(
           builder: (ctx, setModalState) {
             return Padding(
@@ -435,9 +452,9 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                   maxHeight: MediaQuery.of(ctx).size.height * 0.9,
                 ),
                 decoration: BoxDecoration(
-                  color: _cardDark,
+                  color: NgamSurfaceTokens.cardBg(isDark),
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                  border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -447,7 +464,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.white24,
+                        color: NgamSurfaceTokens.handleColor(isDark),
                         borderRadius: BorderRadius.circular(100),
                       ),
                     ),
@@ -471,8 +488,8 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                           Expanded(
                             child: Text(
                               modalTitle,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: NgamSurfaceTokens.textPrimary(isDark),
                                 fontSize: 17,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -480,19 +497,22 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                           ),
                           IconButton(
                             onPressed: () => Navigator.pop(ctx),
-                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54),
+                            icon: HugeIcon(
+                              icon: HugeIcons.strokeRoundedCancel01,
+                              color: NgamSurfaceTokens.iconMuted(isDark),
+                            ),
                           ),
                         ],
                       ),
                     ),
-                    const Divider(height: 1, color: Color(0x18FFFFFF)),
+                    Divider(height: 1, color: NgamSurfaceTokens.divider(isDark)),
                     Flexible(
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _fieldLabel('courts.photo_label'.tr()),
+                            _fieldLabel('courts.photo_label'.tr(), isDark),
                             const SizedBox(height: 8),
                             GestureDetector(
                               onTap: isUploadingImg
@@ -528,12 +548,12 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                                 width: double.infinity,
                                 height: 140,
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.04),
+                                  color: NgamSurfaceTokens.subCardBg(isDark),
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
                                     color: imageUrl.isNotEmpty
                                         ? _emerald.withValues(alpha: 0.5)
-                                        : Colors.white.withValues(alpha: 0.12),
+                                        : NgamSurfaceTokens.border(isDark),
                                   ),
                                 ),
                                 clipBehavior: Clip.antiAlias,
@@ -558,8 +578,8 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                                           const SizedBox(height: 8),
                                           Text(
                                             'courts.photo_upload_btn'.tr(),
-                                            style: const TextStyle(
-                                              color: Colors.white70,
+                                            style: TextStyle(
+                                              color: NgamSurfaceTokens.textSecondary(isDark),
                                               fontSize: 12.5,
                                               fontWeight: FontWeight.w700,
                                             ),
@@ -611,19 +631,21 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                               ),
                             ),
                             const SizedBox(height: 16),
-                            _fieldLabel('courts.field_name'.tr()),
+                            _fieldLabel('courts.field_name'.tr(), isDark),
                             const SizedBox(height: 6),
                             _buildDarkInput(
                               controller: nameCtrl,
                               hint: 'courts.field_name_hint'.tr(),
+                              isDark: isDark,
                             ),
                             const SizedBox(height: 16),
 
-                            _fieldLabel('courts.field_surface'.tr()),
+                            _fieldLabel('courts.field_surface'.tr(), isDark),
                             const SizedBox(height: 6),
                             _buildDarkInput(
                               controller: surfaceCtrl,
                               hint: 'courts.field_surface_hint'.tr(),
+                              isDark: isDark,
                             ),
                             const SizedBox(height: 8),
                             Wrap(
@@ -637,19 +659,21 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                     decoration: BoxDecoration(
                                       color: selected
-                                          ? _emerald.withValues(alpha: 0.2)
-                                          : Colors.white.withValues(alpha: 0.05),
+                                          ? _emerald.withValues(alpha: isDark ? 0.2 : 0.14)
+                                          : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.05),
                                       borderRadius: BorderRadius.circular(100),
                                       border: Border.all(
                                         color: selected
                                             ? _emerald
-                                            : Colors.white.withValues(alpha: 0.12),
+                                            : NgamSurfaceTokens.border(isDark),
                                       ),
                                     ),
                                     child: Text(
                                       preset,
                                       style: TextStyle(
-                                        color: selected ? const Color(0xFF6EE7B7) : Colors.white70,
+                                        color: selected
+                                            ? (isDark ? const Color(0xFF6EE7B7) : _emeraldDark)
+                                            : NgamSurfaceTokens.textSecondary(isDark),
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -666,13 +690,14 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      _fieldLabel('courts.field_day_rate'.tr()),
+                                      _fieldLabel('courts.field_day_rate'.tr(), isDark),
                                       const SizedBox(height: 6),
                                       _buildDarkInput(
                                         controller: dayRateCtrl,
                                         hint: '80',
                                         prefixText: 'RM ',
                                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                        isDark: isDark,
                                       ),
                                     ],
                                   ),
@@ -682,13 +707,14 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      _fieldLabel('courts.field_night_rate'.tr()),
+                                      _fieldLabel('courts.field_night_rate'.tr(), isDark),
                                       const SizedBox(height: 6),
                                       _buildDarkInput(
                                         controller: nightRateCtrl,
                                         hint: 'courts.optional_hint'.tr(),
                                         prefixText: 'RM ',
                                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                        isDark: isDark,
                                       ),
                                     ],
                                   ),
@@ -697,7 +723,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                             ),
                             const SizedBox(height: 14),
 
-                            _fieldLabel('courts.field_night_start'.tr()),
+                            _fieldLabel('courts.field_night_start'.tr(), isDark),
                             const SizedBox(height: 8),
                             Row(
                               children: [18, 19, 20, 21].map((hr) {
@@ -711,20 +737,22 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                                         height: 38,
                                         decoration: BoxDecoration(
                                           color: active
-                                              ? const Color(0xFFF59E0B).withValues(alpha: 0.2)
-                                              : Colors.white.withValues(alpha: 0.05),
+                                              ? const Color(0xFFF59E0B).withValues(alpha: isDark ? 0.2 : 0.14)
+                                              : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.05),
                                           borderRadius: BorderRadius.circular(12),
                                           border: Border.all(
                                             color: active
                                                 ? const Color(0xFFF59E0B)
-                                                : Colors.white.withValues(alpha: 0.1),
+                                                : NgamSurfaceTokens.border(isDark),
                                           ),
                                         ),
                                         child: Center(
                                           child: Text(
                                             '$hr:00',
                                             style: TextStyle(
-                                              color: active ? const Color(0xFFFDE68A) : Colors.white70,
+                                              color: active
+                                                  ? (isDark ? const Color(0xFFFDE68A) : const Color(0xFFB45309))
+                                                  : NgamSurfaceTokens.textSecondary(isDark),
                                               fontSize: 12.5,
                                               fontWeight: FontWeight.w700,
                                             ),
@@ -741,17 +769,17 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.04),
+                                color: NgamSurfaceTokens.subCardBg(isDark),
                                 borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                                border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                               ),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
                                     'courts.field_max_players'.tr(),
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: TextStyle(
+                                      color: NgamSurfaceTokens.textPrimary(isDark),
                                       fontSize: 13.5,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -762,12 +790,15 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                                         onPressed: maxPlayers > 2
                                             ? () => setModalState(() => maxPlayers--)
                                             : null,
-                                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedRemoveCircle, color: Colors.white70),
+                                        icon: HugeIcon(
+                                          icon: HugeIcons.strokeRoundedRemoveCircle,
+                                          color: NgamSurfaceTokens.iconMuted(isDark),
+                                        ),
                                       ),
                                       Text(
                                         '$maxPlayers',
-                                        style: const TextStyle(
-                                          color: Colors.white,
+                                        style: TextStyle(
+                                          color: NgamSurfaceTokens.textPrimary(isDark),
                                           fontSize: 15,
                                           fontWeight: FontWeight.w800,
                                         ),
@@ -789,16 +820,18 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                               title: 'courts.toggle_indoor'.tr(),
                               value: isIndoor,
                               onChanged: (v) => setModalState(() => isIndoor = v),
+                              isDark: isDark,
                             ),
                             const SizedBox(height: 8),
                             _buildToggleTile(
                               title: 'courts.toggle_led'.tr(),
                               value: hasLed,
                               onChanged: (v) => setModalState(() => hasLed = v),
+                              isDark: isDark,
                             ),
                             const SizedBox(height: 22),
 
-                            _fieldLabel('courts.features_label'.tr()),
+                            _fieldLabel('courts.features_label'.tr(), isDark),
                             const SizedBox(height: 8),
                             Wrap(
                               spacing: 8,
@@ -819,17 +852,19 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                                     decoration: BoxDecoration(
                                       color: active
-                                          ? _emerald.withValues(alpha: 0.18)
-                                          : Colors.white.withValues(alpha: 0.05),
+                                          ? _emerald.withValues(alpha: isDark ? 0.18 : 0.14)
+                                          : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.05),
                                       borderRadius: BorderRadius.circular(10),
                                       border: Border.all(
-                                        color: active ? _emerald : Colors.white.withValues(alpha: 0.12),
+                                        color: active ? _emerald : NgamSurfaceTokens.border(isDark),
                                       ),
                                     ),
                                     child: Text(
                                       'courts.$fk'.tr(),
                                       style: TextStyle(
-                                        color: active ? _emerald : Colors.white70,
+                                        color: active
+                                            ? (isDark ? _emerald : _emeraldDark)
+                                            : NgamSurfaceTokens.textSecondary(isDark),
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.w700,
                                       ),
@@ -839,11 +874,12 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                               }).toList(),
                             ),
                             const SizedBox(height: 14),
-                            _fieldLabel('courts.desc_label'.tr()),
+                            _fieldLabel('courts.desc_label'.tr(), isDark),
                             const SizedBox(height: 6),
                             _buildDarkInput(
                               controller: descCtrl,
                               hint: 'courts.desc_hint'.tr(),
+                              isDark: isDark,
                             ),
                             const SizedBox(height: 18),
                             SizedBox(
@@ -926,10 +962,10 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
     }
   }
 
-  Widget _fieldLabel(String text) => Text(
+  Widget _fieldLabel(String text, bool isDark) => Text(
         text,
-        style: const TextStyle(
-          color: Colors.white70,
+        style: TextStyle(
+          color: NgamSurfaceTokens.textSecondary(isDark),
           fontSize: 12.5,
           fontWeight: FontWeight.w700,
         ),
@@ -940,26 +976,38 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
     required String hint,
     String? prefixText,
     TextInputType? keyboardType,
+    required bool isDark,
   }) {
     return TextField(
       controller: controller,
       keyboardType: keyboardType,
-      style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
+      style: TextStyle(
+        color: NgamSurfaceTokens.textPrimary(isDark),
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+      ),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(color: Colors.white30, fontSize: 13.5),
+        hintStyle: TextStyle(
+          color: NgamSurfaceTokens.textMuted(isDark),
+          fontSize: 13.5,
+        ),
         prefixText: prefixText,
-        prefixStyle: const TextStyle(color: _emerald, fontWeight: FontWeight.w800, fontSize: 14),
+        prefixStyle: TextStyle(
+          color: isDark ? _emerald : _emeraldDark,
+          fontWeight: FontWeight.w800,
+          fontSize: 14,
+        ),
         filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.05),
+        fillColor: NgamSurfaceTokens.subCardBg(isDark),
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -973,13 +1021,14 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
     required String title,
     required bool value,
     required ValueChanged<bool> onChanged,
+    required bool isDark,
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
+        color: NgamSurfaceTokens.subCardBg(isDark),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -987,8 +1036,8 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: NgamSurfaceTokens.textPrimary(isDark),
                 fontSize: 13.5,
                 fontWeight: FontWeight.w600,
               ),
@@ -1007,6 +1056,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final activeCount = _courts.where((c) => c['is_active'] != false).length;
     final openStr = _operatingHours['open_time']?.toString() ?? '09:00';
     final closeStr = _operatingHours['close_time']?.toString() ?? '23:00';
@@ -1017,7 +1067,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
 
     return RefreshIndicator(
       color: _emerald,
-      backgroundColor: _cardDark,
+      backgroundColor: NgamSurfaceTokens.cardBg(isDark),
       onRefresh: loadCourts,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
@@ -1028,8 +1078,8 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  _emerald.withValues(alpha: 0.16),
-                  _emeraldDark.withValues(alpha: 0.06),
+                  _emerald.withValues(alpha: isDark ? 0.16 : 0.12),
+                  _emeraldDark.withValues(alpha: isDark ? 0.06 : 0.04),
                 ],
               ),
               borderRadius: BorderRadius.circular(18),
@@ -1056,8 +1106,8 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                     children: [
                       Text(
                         'courts.active_summary'.tr(args: ['$activeCount', '${_courts.length}']),
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textPrimary(isDark),
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
                         ),
@@ -1065,7 +1115,10 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                       const SizedBox(height: 2),
                       Text(
                         'courts.slot_hours_summary'.tr(args: [openStr, closeStr]),
-                        style: const TextStyle(color: Colors.white70, fontSize: 12),
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textSecondary(isDark),
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ),
@@ -1083,7 +1136,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                       loadCourts();
                     },
                     style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFF6EE7B7),
+                      foregroundColor: isDark ? const Color(0xFF6EE7B7) : _emeraldDark,
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     ),
                     child: Text(
@@ -1099,9 +1152,18 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
               decoration: BoxDecoration(
-                color: _cardDark,
+                color: NgamSurfaceTokens.cardBg(isDark),
                 borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+                boxShadow: isDark
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.045),
+                          blurRadius: 14,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
               ),
               child: Column(
                 children: [
@@ -1124,8 +1186,8 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                   Text(
                     'courts.empty_title'.tr(),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textPrimary(isDark),
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                     ),
@@ -1134,8 +1196,8 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                   Text(
                     'courts.empty_desc'.tr(),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white54,
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textSecondary(isDark),
                       fontSize: 13,
                       height: 1.45,
                     ),
@@ -1144,14 +1206,14 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
               ),
             )
           else
-            ...List.generate(_courts.length, (i) => _buildCourtCard(i)),
+            ...List.generate(_courts.length, (i) => _buildCourtCard(i, isDark)),
           if (widget.footer != null) widget.footer!,
         ],
       ),
     );
   }
 
-  Widget _buildCourtCard(int index) {
+  Widget _buildCourtCard(int index, bool isDark) {
     final c = _courts[index];
     final String facilityType = (c['facility_type'] ?? 'court').toString();
     final String name = (c['name'] ?? 'Court ${index + 1}').toString();
@@ -1164,30 +1226,44 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
     final bool isIndoor = c['is_indoor'] == true;
     final bool hasLed = c['has_led'] == true;
 
-    Widget chip(String text, Color color) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(100),
-            border: Border.all(color: color.withValues(alpha: 0.35), width: 0.8),
-          ),
-          child: Text(
-            text,
-            style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700),
-          ),
-        );
+    Widget chip(String text, Color color) {
+      final readable = color == _emerald
+          ? (isDark ? _emerald : _emeraldDark)
+          : NgamSurfaceTokens.readableAccent(color, isDark);
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: isDark ? 0.14 : 0.11),
+          borderRadius: BorderRadius.circular(100),
+          border: Border.all(color: color.withValues(alpha: 0.35), width: 0.8),
+        ),
+        child: Text(
+          text,
+          style: TextStyle(color: readable, fontSize: 11, fontWeight: FontWeight.w700),
+        ),
+      );
+    }
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: _cardDark,
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isActive
               ? _emerald.withValues(alpha: 0.28)
-              : Colors.white.withValues(alpha: 0.08),
+              : NgamSurfaceTokens.border(isDark),
         ),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.045),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1198,13 +1274,13 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: (isActive ? _emerald : Colors.white38).withValues(alpha: 0.14),
+                  color: (isActive ? _emerald : NgamSurfaceTokens.iconMuted(isDark)).withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(13),
                 ),
                 child: Center(
                   child: HugeIcon(
                     icon: HugeIcons.strokeRoundedFootballPitch,
-                    color: isActive ? _emerald : Colors.white38,
+                    color: isActive ? _emerald : NgamSurfaceTokens.iconMuted(isDark),
                     size: 22,
                   ),
                 ),
@@ -1219,7 +1295,9 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: isActive ? Colors.white : Colors.white54,
+                        color: isActive
+                            ? NgamSurfaceTokens.textPrimary(isDark)
+                            : NgamSurfaceTokens.textMuted(isDark),
                         fontSize: 15.5,
                         fontWeight: FontWeight.w800,
                       ),
@@ -1229,7 +1307,10 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                         surface,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white54, fontSize: 12),
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textSecondary(isDark),
+                          fontSize: 12,
+                        ),
                       ),
                   ],
                 ),
@@ -1271,7 +1352,9 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                 onPressed: () => openCourtEditor(editIndex: index),
                 icon: const HugeIcon(icon: HugeIcons.strokeRoundedPencilEdit02, size: 16),
                 label: Text('courts.edit_btn'.tr()),
-                style: TextButton.styleFrom(foregroundColor: const Color(0xFF6EE7B7)),
+                style: TextButton.styleFrom(
+                  foregroundColor: isDark ? const Color(0xFF6EE7B7) : _emeraldDark,
+                ),
               ),
               const SizedBox(width: 4),
               TextButton.icon(

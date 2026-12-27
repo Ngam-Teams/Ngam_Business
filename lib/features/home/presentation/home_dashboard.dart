@@ -412,8 +412,10 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                   _loadBusinessProfile(forceRefresh: true),
                 ]);
               },
-              color: const Color(0xFF42A5F5),
-              backgroundColor: const Color(0xFF1E1E1E),
+              color: const Color(0xFF2196F3),
+              backgroundColor: NgamSurfaceTokens.cardBg(
+                Theme.of(context).brightness == Brightness.dark,
+              ),
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(0, 0, 0, 100),
                 physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
@@ -674,19 +676,18 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
   }
 
   Widget _buildProfileIncompleteBanner(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final amber = NgamSurfaceTokens.readableAccent(const Color(0xFFF9C80E), isDark);
     return Container(
       margin: const EdgeInsets.only(bottom: 24),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            const Color(0xFFF9C80E).withValues(alpha: 0.15),
-            Colors.white.withValues(alpha: 0.04),
-          ],
-        ),
+        color: isDark
+            ? const Color(0xFFF9C80E).withValues(alpha: 0.12)
+            : const Color(0xFFFFFBEB),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: const Color(0xFFF9C80E).withValues(alpha: 0.4),
+          color: amber.withValues(alpha: isDark ? 0.35 : 0.30),
         ),
       ),
       child: LayoutBuilder(
@@ -701,12 +702,12 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF9C80E).withValues(alpha: 0.2),
+                        color: amber.withValues(alpha: 0.16),
                         shape: BoxShape.circle,
                       ),
-                      child: const HugeIcon(
+                      child: HugeIcon(
                         icon: HugeIcons.strokeRoundedStore01,
-                        color: Color(0xFFF9C80E),
+                        color: amber,
                         size: 20,
                       ),
                     ),
@@ -714,8 +715,8 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                     Expanded(
                       child: Text(
                         'dashboard.location_banner_title'.tr(),
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textPrimary(isDark),
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
                         ),
@@ -726,8 +727,8 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                 const SizedBox(height: 8),
                 Text(
                   'dashboard.location_banner_sub'.tr(),
-                  style: const TextStyle(
-                    color: Colors.white70,
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textSecondary(isDark),
                     fontSize: 12,
                   ),
                 ),
@@ -740,8 +741,8 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                       _loadBusinessProfile();
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFF9C80E),
-                      foregroundColor: Colors.black,
+                      backgroundColor: const Color(0xFFF59E0B),
+                      foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     ),
@@ -759,12 +760,12 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF9C80E).withValues(alpha: 0.2),
+                  color: amber.withValues(alpha: 0.16),
                   shape: BoxShape.circle,
                 ),
-                child: const HugeIcon(
+                child: HugeIcon(
                   icon: HugeIcons.strokeRoundedStore01,
-                  color: Color(0xFFF9C80E),
+                  color: amber,
                   size: 22,
                 ),
               ),
@@ -775,8 +776,8 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                   children: [
                     Text(
                       'dashboard.location_banner_title'.tr(),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
                       ),
@@ -784,8 +785,8 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                     const SizedBox(height: 2),
                     Text(
                       'dashboard.location_banner_sub'.tr(),
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textSecondary(isDark),
                         fontSize: 12,
                       ),
                     ),
@@ -799,8 +800,8 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                   _loadBusinessProfile();
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFF9C80E),
-                  foregroundColor: Colors.black,
+                  backgroundColor: const Color(0xFFF59E0B),
+                  foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 ),
@@ -903,6 +904,8 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
   }
 
   Widget _buildRecentActivity({bool isDesktop = false, List<dynamic>? liveRaw}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final liveGreen = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
     final List<({Color color, String event, dynamic icon, String time, VoidCallback? onTap})> displayActivities;
     if (liveRaw != null && liveRaw.isNotEmpty) {
       displayActivities = liveRaw.take(isDesktop ? 5 : 3).map((item) {
@@ -940,10 +943,10 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
       trailing: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
-          color: const Color(0xFF44CF6C).withValues(alpha: 0.12),
+          color: liveGreen.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: const Color(0xFF44CF6C).withValues(alpha: 0.3),
+            color: liveGreen.withValues(alpha: 0.3),
           ),
         ),
         child: Row(
@@ -952,16 +955,16 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
             Container(
               width: 6,
               height: 6,
-              decoration: const BoxDecoration(
-                color: Color(0xFF44CF6C),
+              decoration: BoxDecoration(
+                color: liveGreen,
                 shape: BoxShape.circle,
               ),
             ),
             const SizedBox(width: 5),
             Text(
               'dashboard.live_feed'.tr(),
-              style: const TextStyle(
-                color: Color(0xFF44CF6C),
+              style: TextStyle(
+                color: liveGreen,
                 fontSize: 10.5,
                 fontWeight: FontWeight.w700,
               ),
@@ -976,11 +979,18 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const HugeIcon(icon: HugeIcons.strokeRoundedClock01, size: 36, color: Colors.white24),
+                    HugeIcon(
+                      icon: HugeIcons.strokeRoundedClock01,
+                      size: 36,
+                      color: NgamSurfaceTokens.textMuted(isDark),
+                    ),
                     const SizedBox(height: 8),
                     Text(
                       'dashboard.no_activity'.tr(),
-                      style: const TextStyle(color: Colors.white38, fontSize: 12),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textMuted(isDark),
+                        fontSize: 12,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -1012,6 +1022,8 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
   }
 
   Widget _buildActivityItem(({Color color, String event, dynamic icon, String time, VoidCallback? onTap}) act) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final effColor = NgamSurfaceTokens.readableAccent(act.color, isDark);
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -1024,12 +1036,12 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: act.color.withValues(alpha: 0.15),
+                  color: effColor.withValues(alpha: isDark ? 0.15 : 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: HugeIcon(
                   icon: act.icon,
-                  color: act.color,
+                  color: effColor,
                   size: 16,
                 ),
               ),
@@ -1040,8 +1052,8 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                   children: [
                     Text(
                       act.event,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
                       ),
@@ -1052,7 +1064,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                     Text(
                       act.time,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.35),
+                        color: NgamSurfaceTokens.textMuted(isDark),
                         fontSize: 11,
                       ),
                     ),
@@ -1060,9 +1072,10 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                 ),
               ),
               if (act.onTap != null)
-                HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01,
+                HugeIcon(
+                  icon: HugeIcons.strokeRoundedArrowRight01,
                   size: 12,
-                  color: Colors.white.withValues(alpha: 0.25),
+                  color: NgamSurfaceTokens.textMuted(isDark),
                 ),
             ],
           ),
@@ -1072,6 +1085,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
   }
 
   Widget _buildQuickActions(BuildContext context, {bool isDesktop = false}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final actions = [
       (
         label: 'Smart Queue\n& TV Display',
@@ -1228,7 +1242,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
       (
         label: 'dashboard.action_reserved'.tr(),
         icon: HugeIcons.strokeRoundedSparkles,
-        color: Colors.white54,
+        color: NgamSurfaceTokens.iconMuted(isDark),
         onTap: () => showGlassToast(context, 'dashboard.reserved_coming_soon'.tr()),
       ),
     ];
@@ -1240,16 +1254,16 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
       trailing: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.06),
+          color: NgamSurfaceTokens.subtleFill(isDark),
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: Colors.white.withValues(alpha: 0.1),
+            color: NgamSurfaceTokens.border(isDark),
           ),
         ),
         child: Text(
           'dashboard.tools_count'.tr(args: [actions.length.toString()]),
-          style: const TextStyle(
-            color: Colors.white60,
+          style: TextStyle(
+            color: NgamSurfaceTokens.textSecondary(isDark),
             fontSize: 10.5,
             fontWeight: FontWeight.w600,
           ),
@@ -1447,6 +1461,7 @@ class _QuickActionButtonState extends State<_QuickActionButton> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final effColor = NgamSurfaceTokens.readableAccent(widget.color, isDark);
     final isSpacious = widget.cardHeight >= 92;
     final iconBoxSize = isSpacious ? 32.0 : 26.0;
     final iconSize = isSpacious ? 17.0 : 14.0;
@@ -1471,14 +1486,14 @@ class _QuickActionButtonState extends State<_QuickActionButton> {
               color: baseTileColor,
               border: _isHovered
                   ? Border.all(
-                      color: widget.color.withValues(alpha: 0.45),
+                      color: effColor.withValues(alpha: 0.45),
                       width: 1,
                     )
                   : null,
               boxShadow: _isHovered
                   ? [
                       BoxShadow(
-                        color: widget.color.withValues(alpha: 0.10),
+                        color: effColor.withValues(alpha: 0.10),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -1492,19 +1507,19 @@ class _QuickActionButtonState extends State<_QuickActionButton> {
                   width: iconBoxSize,
                   height: iconBoxSize,
                   decoration: BoxDecoration(
-                    color: widget.color.withValues(alpha: 0.15),
+                    color: effColor.withValues(alpha: isDark ? 0.15 : 0.12),
                     borderRadius: BorderRadius.circular(isSpacious ? 9 : 7),
                   ),
                   child: Center(
                     child: widget.icon is IconData
                         ? Icon(
                             widget.icon as IconData,
-                            color: widget.color,
+                            color: effColor,
                             size: iconSize,
                           )
                         : HugeIcon(
                             icon: widget.icon,
-                            color: widget.color,
+                            color: effColor,
                             size: iconSize,
                             strokeWidth: 2.1,
                           ),
@@ -1570,7 +1585,7 @@ class _WhatsAppBroadcastSheetState extends State<_WhatsAppBroadcastSheet> {
     super.dispose();
   }
 
-  Widget _buildChip(String label, int idx) {
+  Widget _buildChip(String label, int idx, bool isDark) {
     final isSel = _selectedIdx == idx;
     return GestureDetector(
       onTap: () {
@@ -1582,16 +1597,20 @@ class _WhatsAppBroadcastSheetState extends State<_WhatsAppBroadcastSheet> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
-          color: isSel ? const Color(0xFF25D366).withValues(alpha: 0.22) : const Color(0xFF0C0C0C).withValues(alpha: 0.40),
+          color: isSel
+              ? const Color(0xFF25D366).withValues(alpha: isDark ? 0.22 : 0.14)
+              : NgamSurfaceTokens.subCardBg(isDark),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSel ? const Color(0xFF25D366) : Colors.white.withValues(alpha: 0.20),
+            color: isSel ? const Color(0xFF25D366) : NgamSurfaceTokens.border(isDark),
           ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: isSel ? const Color(0xFF25D366) : Colors.white70,
+            color: isSel
+                ? (isDark ? const Color(0xFF25D366) : const Color(0xFF15803D))
+                : NgamSurfaceTokens.textSecondary(isDark),
             fontSize: 12,
             fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
           ),
@@ -1602,6 +1621,7 @@ class _WhatsAppBroadcastSheetState extends State<_WhatsAppBroadcastSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 24),
       child: Column(
@@ -1629,11 +1649,18 @@ class _WhatsAppBroadcastSheetState extends State<_WhatsAppBroadcastSheet> {
                   children: [
                     Text(
                       'dashboard.quick_broadcast'.tr(),
-                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     Text(
                       'dashboard.quick_broadcast_desc'.tr(),
-                      style: const TextStyle(color: Colors.white54, fontSize: 12),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textSecondary(isDark),
+                        fontSize: 12,
+                      ),
                     ),
                   ],
                 ),
@@ -1641,28 +1668,47 @@ class _WhatsAppBroadcastSheetState extends State<_WhatsAppBroadcastSheet> {
             ],
           ),
           const SizedBox(height: 16),
-          const Text('Pilih Templat Promosi:', style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+          Text(
+            'Pilih Templat Promosi:',
+            style: TextStyle(
+              color: NgamSurfaceTokens.textSecondary(isDark),
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           const SizedBox(height: 8),
           Row(
             children: [
-              _buildChip('Promosi', 0),
+              _buildChip('Promosi', 0, isDark),
               const SizedBox(width: 8),
-              _buildChip('Menu Baru', 1),
+              _buildChip('Menu Baru', 1, isDark),
               const SizedBox(width: 8),
-              _buildChip('Ganjaran Cop', 2),
+              _buildChip('Ganjaran Cop', 2, isDark),
             ],
           ),
           const SizedBox(height: 14),
           TextField(
             controller: _textCtrl,
             maxLines: 4,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
+            style: TextStyle(
+              color: NgamSurfaceTokens.textPrimary(isDark),
+              fontSize: 13,
+            ),
             decoration: InputDecoration(
               filled: true,
-              fillColor: const Color(0xFF0C0C0C).withValues(alpha: 0.40),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.20))),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.20))),
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF25D366))),
+              fillColor: NgamSurfaceTokens.subCardBg(isDark),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: Color(0xFF25D366)),
+              ),
             ),
           ),
           const SizedBox(height: 18),
@@ -1671,8 +1717,8 @@ class _WhatsAppBroadcastSheetState extends State<_WhatsAppBroadcastSheet> {
               Expanded(
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white70,
-                    side: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
+                    foregroundColor: NgamSurfaceTokens.textSecondary(isDark),
+                    side: BorderSide(color: NgamSurfaceTokens.borderStrong(isDark)),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
                   icon: const HugeIcon(icon: HugeIcons.strokeRoundedCopy01, size: 18),
@@ -1689,10 +1735,11 @@ class _WhatsAppBroadcastSheetState extends State<_WhatsAppBroadcastSheet> {
                 flex: 2,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    foregroundColor: Colors.black,
+                    backgroundColor: const Color(0xFF25D366),
+                    foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
-                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedWhatsapp, color: Colors.black, size: 18),
+                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedWhatsapp, color: Colors.white, size: 18),
                   label: Text('dashboard.open_whatsapp'.tr(), style: const TextStyle(fontWeight: FontWeight.bold)),
                   onPressed: () async {
                     final text = Uri.encodeComponent(_textCtrl.text);

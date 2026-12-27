@@ -63,6 +63,22 @@ class _OfflineBannerState extends State<OfflineBanner> {
           return const SizedBox.shrink();
         }
 
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        final accentColor = showOffline
+            ? (isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309))
+            : (isDark ? const Color(0xFF34D399) : const Color(0xFF059669));
+        final bgColor = showOffline
+            ? (isDark
+                ? const Color(0xFF1E1500).withValues(alpha: 0.95)
+                : const Color(0xFFFFFBEB).withValues(alpha: 0.97))
+            : (isDark
+                ? const Color(0xFF0D2818).withValues(alpha: 0.95)
+                : const Color(0xFFECFDF5).withValues(alpha: 0.97));
+        final bodyColor = isDark
+            ? Colors.white.withValues(alpha: 0.68)
+            : const Color(0xFF475569);
+        final btnFg = isDark ? Colors.white : const Color(0xFF1C1C1E);
+
         return SafeArea(
           bottom: false,
           child: Material(
@@ -74,19 +90,15 @@ class _OfflineBannerState extends State<OfflineBanner> {
               margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: showOffline
-                    ? const Color(0xFF1E1500).withValues(alpha: 0.95)
-                    : const Color(0xFF0D2818).withValues(alpha: 0.95),
+                color: bgColor,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: showOffline
-                      ? const Color(0xFFF59E0B).withValues(alpha: 0.5)
-                      : const Color(0xFF10B981).withValues(alpha: 0.5),
+                  color: accentColor.withValues(alpha: isDark ? 0.5 : 0.32),
                   width: 1.2,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.4),
+                    color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.10),
                     blurRadius: 16,
                     offset: const Offset(0, 4),
                   ),
@@ -97,18 +109,14 @@ class _OfflineBannerState extends State<OfflineBanner> {
                   Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: showOffline
-                          ? const Color(0xFFF59E0B).withValues(alpha: 0.15)
-                          : const Color(0xFF10B981).withValues(alpha: 0.15),
+                      color: accentColor.withValues(alpha: 0.14),
                       shape: BoxShape.circle,
                     ),
                     child: HugeIcon(
                       icon: showOffline
                           ? HugeIcons.strokeRoundedWifiDisconnected01
                           : HugeIcons.strokeRoundedWifi01,
-                      color: showOffline
-                          ? const Color(0xFFF59E0B)
-                          : const Color(0xFF10B981),
+                      color: accentColor,
                       size: 16,
                       strokeWidth: 2.2,
                     ),
@@ -124,9 +132,7 @@ class _OfflineBannerState extends State<OfflineBanner> {
                               ? 'Tiada Sambungan Internet'
                               : 'Sambungan Internet Pulih',
                           style: TextStyle(
-                            color: showOffline
-                                ? const Color(0xFFFBBF24)
-                                : const Color(0xFF34D399),
+                            color: accentColor,
                             fontWeight: FontWeight.w700,
                             fontSize: 13,
                           ),
@@ -136,7 +142,7 @@ class _OfflineBannerState extends State<OfflineBanner> {
                           Text(
                             'Sesetengah fungsi termasuk pesanan masa nyata dan pembayaran memerlukan talian.',
                             style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.65),
+                              color: bodyColor,
                               fontSize: 11,
                             ),
                           ),
@@ -151,24 +157,24 @@ class _OfflineBannerState extends State<OfflineBanner> {
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 10, vertical: 6),
-                        backgroundColor:
-                            Colors.white.withValues(alpha: 0.08),
+                        backgroundColor: (isDark ? Colors.white : Colors.black)
+                            .withValues(alpha: 0.08),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      icon: const HugeIcon(
+                      icon: HugeIcon(
                         icon: HugeIcons.strokeRoundedRefresh,
-                        color: Colors.white,
+                        color: btnFg,
                         size: 13,
                         strokeWidth: 2.2,
                       ),
-                      label: const Text(
+                      label: Text(
                         'Semak',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: btnFg,
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                         ),

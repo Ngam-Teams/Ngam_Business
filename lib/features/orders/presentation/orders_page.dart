@@ -26,6 +26,7 @@ import 'widgets/easyparcel_ship_modal.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../../widgets/glass_pill_tab_bar.dart';
 import '../../inbox/data/merchant_dispute_service.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../inbox/presentation/merchant_dispute_room_page.dart';
 
 class OrdersPage extends StatefulWidget {
@@ -54,7 +55,6 @@ class _OrdersPageState extends State<OrdersPage> {
   // Finalized Order Details sheet glassmorphism preset
   static const double _glassBlur = 2.0;
   static const double _glassTintAlpha = 0.24;
-  static const double _glassSheenAlpha = 0.06;
   static const double _glassBorderAlpha = 0.14;
   static const double _glassCardAlpha = 0.40;
   static const double _glassCardBorderAlpha = 0.20;
@@ -164,70 +164,74 @@ class _OrdersPageState extends State<OrdersPage> {
         showModalBottomSheet(
           context: context,
           backgroundColor: Colors.transparent,
-          builder: (ctx) => Container(
-            padding: const EdgeInsets.all(24),
-            decoration: const BoxDecoration(
-              color: Color(0xFF1E1E1E),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-              border: Border(top: BorderSide(color: Color(0xFF00E676), width: 1.5)),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: Colors.green.withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Center(
-                    child: HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, color: Color(0xFF00E676), size: 36),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Pengambilan Pesanan Disahkan!',
-                  style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Pesanan $shortId (${order.customerName ?? "Pelanggan"}) telah berjaya diambil dan ditandakan SELESAI.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 13, height: 1.4),
-                ),
-                const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('orders.payment_amount'.tr(), style: const TextStyle(color: Colors.white60, fontSize: 13)),
-                      Text(fmt.format(order.total), style: const TextStyle(color: Color(0xFF00E676), fontWeight: FontWeight.w900, fontSize: 15)),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 20),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF00E676),
-                      foregroundColor: Colors.black,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          builder: (ctx) {
+            final isDark = Theme.of(ctx).brightness == Brightness.dark;
+            final emeraldReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF00E676), isDark);
+            return Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: NgamSurfaceTokens.cardBg(isDark),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                border: const Border(top: BorderSide(color: Color(0xFF00E676), width: 1.5)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: Colors.green.withValues(alpha: 0.15),
+                      shape: BoxShape.circle,
                     ),
-                    onPressed: () => Navigator.pop(ctx),
-                    child: Text('orders.action_done'.tr(), style: const TextStyle(fontWeight: FontWeight.w900)),
+                    child: Center(
+                      child: HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, color: emeraldReadable, size: 36),
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Pengambilan Pesanan Disahkan!',
+                    style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Pesanan $shortId (${order.customerName ?? "Pelanggan"}) telah berjaya diambil dan ditandakan SELESAI.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13, height: 1.4),
+                  ),
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: NgamSurfaceTokens.subCardBg(isDark),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('orders.payment_amount'.tr(), style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13)),
+                        Text(fmt.format(order.total), style: TextStyle(color: emeraldReadable, fontWeight: FontWeight.w900, fontSize: 15)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF00E676),
+                        foregroundColor: Colors.black,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      ),
+                      onPressed: () => Navigator.pop(ctx),
+                      child: Text('orders.action_done'.tr(), style: const TextStyle(fontWeight: FontWeight.w900)),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
         );
       } else {
         showGlassToast(context, 'orders.verify_pickup_failed'.tr(), isError: true);
@@ -244,77 +248,80 @@ class _OrdersPageState extends State<OrdersPage> {
       showModalBottomSheet(
         context: context,
         backgroundColor: Colors.transparent,
-        builder: (ctx) => Container(
-          padding: const EdgeInsets.all(24),
-          decoration: const BoxDecoration(
-            color: Color(0xFF1E1E1E),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-            border: Border(top: BorderSide(color: Colors.amber, width: 1.5)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: Colors.amber.withValues(alpha: 0.15),
-                  shape: BoxShape.circle,
-                ),
-                child: const Center(
-                  child: HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: Colors.amber, size: 32),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                'orders.not_ready_title'.tr(),
-                style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'orders.not_ready_desc'.tr(args: [shortId, statusLabel]),
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 13, height: 1.4),
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white70,
-                        side: const BorderSide(color: Colors.white24),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                      ),
-                      onPressed: () => Navigator.pop(ctx),
-                      child: Text('common.cancel'.tr(), style: const TextStyle(fontWeight: FontWeight.bold)),
-                    ),
+        builder: (ctx) {
+          final isDark = Theme.of(ctx).brightness == Brightness.dark;
+          return Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: NgamSurfaceTokens.cardBg(isDark),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+              border: const Border(top: BorderSide(color: Colors.amber, width: 1.5)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: Colors.amber.withValues(alpha: 0.15),
+                    shape: BoxShape.circle,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF00E5FF),
-                        foregroundColor: Colors.black,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                      ),
-                      onPressed: () async {
-                        Navigator.pop(ctx);
-                        await _updateStatus(order, 'completed', paymentStatus: 'paid');
-                        if (mounted) {
-                          showGlassToast(context, 'orders.order_pickup_confirmed'.tr(args: [shortId]), type: GlassToastType.success);
-                        }
-                      },
-                      child: Text('orders.order_pickup_verified'.tr(), style: const TextStyle(fontWeight: FontWeight.w900)),
-                    ),
+                  child: const Center(
+                    child: HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: Colors.amber, size: 32),
                   ),
-                ],
-              ),
-            ],
-          ),
-        ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  'orders.not_ready_title'.tr(),
+                  style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 17, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'orders.not_ready_desc'.tr(args: [shortId, statusLabel]),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13, height: 1.4),
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: NgamSurfaceTokens.textSecondary(isDark),
+                          side: BorderSide(color: NgamSurfaceTokens.borderStrong(isDark)),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                        onPressed: () => Navigator.pop(ctx),
+                        child: Text('common.cancel'.tr(), style: const TextStyle(fontWeight: FontWeight.bold)),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF00E5FF),
+                          foregroundColor: Colors.black,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                        onPressed: () async {
+                          Navigator.pop(ctx);
+                          await _updateStatus(order, 'completed', paymentStatus: 'paid');
+                          if (mounted) {
+                            showGlassToast(context, 'orders.order_pickup_confirmed'.tr(args: [shortId]), type: GlassToastType.success);
+                          }
+                        },
+                        child: Text('orders.order_pickup_verified'.tr(), style: const TextStyle(fontWeight: FontWeight.w900)),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
       );
       return;
     }
@@ -535,14 +542,25 @@ class _OrdersPageState extends State<OrdersPage> {
 
     return StatefulBuilder(
       builder: (ctx, setModalState) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        final readableStatusColor = NgamSurfaceTokens.readableAccent(statusColor, isDark);
+        final cyanReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF00E5FF), isDark);
+        final blueReadable = isDark ? const Color(0xFF00B0FF) : const Color(0xFF0284C7);
+        final greenReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF00E676), isDark);
+        final emeraldReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF34D399), isDark);
+        final pinkReadable = NgamSurfaceTokens.readableAccent(const Color(0xFFF472B6), isDark);
         final cachedItems = _orderItemsCache[order.id];
 
         final borderRadius = isDialog
             ? BorderRadius.circular(_glassRadius)
             : BorderRadius.vertical(top: Radius.circular(_glassRadius));
-        final innerCardColor = const Color(0xFF0C0C0C).withValues(alpha: _glassCardAlpha);
+        final innerCardColor = isDark
+            ? const Color(0xFF0C0C0C).withValues(alpha: _glassCardAlpha)
+            : NgamSurfaceTokens.subCardBg(false);
         final innerCardBorder = Border.all(
-          color: Colors.white.withValues(alpha: _glassCardBorderAlpha),
+          color: isDark
+              ? Colors.white.withValues(alpha: _glassCardBorderAlpha)
+              : NgamSurfaceTokens.border(false),
         );
 
         return ClipRRect(
@@ -551,15 +569,19 @@ class _OrdersPageState extends State<OrdersPage> {
             filter: ui.ImageFilter.blur(sigmaX: _glassBlur, sigmaY: _glassBlur),
             child: Container(
               decoration: BoxDecoration(
-                color: const Color(0xFF0C0C0C).withValues(alpha: _glassTintAlpha),
+                color: isDark
+                    ? const Color(0xFF0C0C0C).withValues(alpha: _glassTintAlpha)
+                    : NgamSurfaceTokens.cardBg(false).withValues(alpha: 0.95),
                 borderRadius: borderRadius,
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: _glassBorderAlpha),
+                  color: isDark
+                      ? Colors.white.withValues(alpha: _glassBorderAlpha)
+                      : NgamSurfaceTokens.border(false),
                   width: 1.0,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: _glassShadowAlpha),
+                    color: Colors.black.withValues(alpha: isDark ? _glassShadowAlpha : 0.12),
                     blurRadius: isDialog ? 28 : 20,
                     offset: Offset(0, isDialog ? 12 : -4),
                   ),
@@ -581,7 +603,7 @@ class _OrdersPageState extends State<OrdersPage> {
                           height: 4,
                           margin: const EdgeInsets.only(bottom: 12),
                           decoration: BoxDecoration(
-                            color: Colors.white24,
+                            color: NgamSurfaceTokens.handleColor(isDark),
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
@@ -597,10 +619,10 @@ class _OrdersPageState extends State<OrdersPage> {
                             children: [
                               Text(
                                 'orders.order_details'.tr(),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.white,
+                                  color: NgamSurfaceTokens.textPrimary(isDark),
                                   letterSpacing: -0.3,
                                 ),
                               ),
@@ -615,14 +637,14 @@ class _OrdersPageState extends State<OrdersPage> {
                                   children: [
                                     Text(
                                       shortId,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
-                                        color: Color(0xFF00B0FF),
+                                        color: blueReadable,
                                       ),
                                     ),
                                     const SizedBox(width: 6),
-                                    const HugeIcon(icon: HugeIcons.strokeRoundedCopy01, size: 14, color: Color(0xFF00B0FF)),
+                                    HugeIcon(icon: HugeIcons.strokeRoundedCopy01, size: 14, color: blueReadable),
                                   ],
                                 ),
                               ),
@@ -634,12 +656,12 @@ class _OrdersPageState extends State<OrdersPage> {
                           decoration: BoxDecoration(
                             color: statusBgColor,
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: statusColor.withValues(alpha: 0.4)),
+                            border: Border.all(color: readableStatusColor.withValues(alpha: 0.4)),
                           ),
                           child: Text(
                             order.status.toUpperCase(),
                             style: TextStyle(
-                              color: statusColor,
+                              color: readableStatusColor,
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
                             ),
@@ -647,7 +669,7 @@ class _OrdersPageState extends State<OrdersPage> {
                         ),
                         const SizedBox(width: 4),
                         IconButton(
-                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white70, size: 22),
+                          icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: NgamSurfaceTokens.iconMuted(isDark), size: 22),
                           onPressed: () => Navigator.pop(modalCtx),
                           tooltip: 'common.close'.tr(),
                           visualDensity: VisualDensity.compact,
@@ -658,7 +680,7 @@ class _OrdersPageState extends State<OrdersPage> {
                 ),
               ),
 
-              Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
+              Divider(color: NgamSurfaceTokens.divider(isDark), height: 1),
 
               // 2. SCROLLABLE BODY
               Flexible(
@@ -684,8 +706,8 @@ class _OrdersPageState extends State<OrdersPage> {
                                 color: const Color(0xFF00B0FF).withValues(alpha: 0.15),
                                 shape: BoxShape.circle,
                               ),
-                              child: const Center(
-                                child: HugeIcon(icon: HugeIcons.strokeRoundedUser, color: Color(0xFF00B0FF), size: 22),
+                              child: Center(
+                                child: HugeIcon(icon: HugeIcons.strokeRoundedUser, color: blueReadable, size: 22),
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -695,8 +717,8 @@ class _OrdersPageState extends State<OrdersPage> {
                                 children: [
                                   Text(
                                     order.customerName?.isNotEmpty == true ? order.customerName! : 'orders.counter_customer'.tr(),
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: TextStyle(
+                                      color: NgamSurfaceTokens.textPrimary(isDark),
                                       fontSize: 15,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -704,8 +726,8 @@ class _OrdersPageState extends State<OrdersPage> {
                                   const SizedBox(height: 2),
                                   Text(
                                     DateFormat('MMM d, yyyy • h:mm a').format(order.createdAt.toLocal()),
-                                    style: const TextStyle(
-                                      color: Colors.white54,
+                                    style: TextStyle(
+                                      color: NgamSurfaceTokens.textMuted(isDark),
                                       fontSize: 12,
                                     ),
                                   ),
@@ -792,17 +814,17 @@ class _OrdersPageState extends State<OrdersPage> {
                               children: [
                                 Row(
                                   children: [
-                                    const HugeIcon(icon: HugeIcons.strokeRoundedClock01, size: 15, color: Colors.white54),
+                                    HugeIcon(icon: HugeIcons.strokeRoundedClock01, size: 15, color: NgamSurfaceTokens.iconMuted(isDark)),
                                     const SizedBox(width: 6),
                                     Text(
                                       'orders.date_and_time'.tr(),
-                                      style: const TextStyle(color: Colors.white54, fontSize: 12),
+                                      style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                                     ),
                                   ],
                                 ),
                                 Text(
                                   DateFormat('dd/MM/yyyy • hh:mm a').format(order.createdAt.toLocal()),
-                                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                                  style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 12, fontWeight: FontWeight.w600),
                                 ),
                               ],
                             ),
@@ -812,11 +834,11 @@ class _OrdersPageState extends State<OrdersPage> {
                               children: [
                                 Row(
                                   children: [
-                                    const HugeIcon(icon: HugeIcons.strokeRoundedStore01, size: 15, color: Colors.white54),
+                                    HugeIcon(icon: HugeIcons.strokeRoundedStore01, size: 15, color: NgamSurfaceTokens.iconMuted(isDark)),
                                     const SizedBox(width: 6),
                                     Text(
                                       'orders.order_source'.tr(),
-                                      style: const TextStyle(color: Colors.white54, fontSize: 12),
+                                      style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                                     ),
                                   ],
                                 ),
@@ -824,12 +846,12 @@ class _OrdersPageState extends State<OrdersPage> {
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
                                   decoration: BoxDecoration(
                                     color: order.source == 'online'
-                                        ? const Color(0xFF00B0FF).withValues(alpha: 0.2)
+                                        ? const Color(0xFF00B0FF).withValues(alpha: isDark ? 0.2 : 0.14)
                                         : (order.source == 'table'
-                                            ? const Color(0xFF00E676).withValues(alpha: 0.2)
+                                            ? const Color(0xFF00E676).withValues(alpha: isDark ? 0.2 : 0.14)
                                             : (order.source == 'pre_order'
-                                                ? Colors.purpleAccent.withValues(alpha: 0.2)
-                                                : Colors.white.withValues(alpha: 0.1))),
+                                                ? Colors.purpleAccent.withValues(alpha: isDark ? 0.2 : 0.14)
+                                                : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.10, lightAlpha: 0.06))),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
@@ -840,10 +862,12 @@ class _OrdersPageState extends State<OrdersPage> {
                                             : (order.source == 'pre_order' ? 'Pre-Order' : 'orders.counter_order'.tr())),
                                     style: TextStyle(
                                       color: order.source == 'online'
-                                          ? const Color(0xFF00B0FF)
+                                          ? blueReadable
                                           : (order.source == 'table'
-                                              ? const Color(0xFF00E676)
-                                              : (order.source == 'pre_order' ? Colors.purpleAccent : Colors.white70)),
+                                              ? greenReadable
+                                              : (order.source == 'pre_order'
+                                                  ? (isDark ? Colors.purpleAccent : const Color(0xFF7C3AED))
+                                                  : NgamSurfaceTokens.textSecondary(isDark))),
                                       fontSize: 10.5,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -858,11 +882,11 @@ class _OrdersPageState extends State<OrdersPage> {
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const HugeIcon(icon: HugeIcons.strokeRoundedCreditCard, size: 15, color: Colors.white54),
+                                    HugeIcon(icon: HugeIcons.strokeRoundedCreditCard, size: 15, color: NgamSurfaceTokens.iconMuted(isDark)),
                                     const SizedBox(width: 6),
                                     Text(
                                       'orders.payment_method'.tr(),
-                                      style: const TextStyle(color: Colors.white54, fontSize: 12),
+                                      style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                                     ),
                                   ],
                                 ),
@@ -873,8 +897,8 @@ class _OrdersPageState extends State<OrdersPage> {
                                     textAlign: TextAlign.right,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: TextStyle(
+                                      color: NgamSurfaceTokens.textPrimary(isDark),
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -889,11 +913,11 @@ class _OrdersPageState extends State<OrdersPage> {
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkBadge01, size: 15, color: Colors.white54),
+                                    HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkBadge01, size: 15, color: NgamSurfaceTokens.iconMuted(isDark)),
                                     const SizedBox(width: 6),
                                     Text(
                                       'orders.payment_status'.tr(),
-                                      style: const TextStyle(color: Colors.white54, fontSize: 12),
+                                      style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                                     ),
                                   ],
                                 ),
@@ -901,8 +925,8 @@ class _OrdersPageState extends State<OrdersPage> {
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
                                   decoration: BoxDecoration(
                                     color: order.paymentStatus.toLowerCase() == 'paid'
-                                        ? Colors.green.withValues(alpha: 0.2)
-                                        : Colors.orangeAccent.withValues(alpha: 0.2),
+                                        ? Colors.green.withValues(alpha: isDark ? 0.2 : 0.14)
+                                        : Colors.orangeAccent.withValues(alpha: isDark ? 0.2 : 0.14),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
@@ -913,8 +937,8 @@ class _OrdersPageState extends State<OrdersPage> {
                                             : 'orders.unpaid'.tr()),
                                     style: TextStyle(
                                       color: order.paymentStatus.toLowerCase() == 'paid'
-                                          ? Colors.greenAccent
-                                          : Colors.orangeAccent,
+                                          ? (isDark ? Colors.greenAccent : const Color(0xFF059669))
+                                          : (isDark ? Colors.orangeAccent : const Color(0xFFD97706)),
                                       fontSize: 10.5,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -934,8 +958,8 @@ class _OrdersPageState extends State<OrdersPage> {
                         children: [
                           Text(
                             'orders.ordered_items_title'.tr(),
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textPrimary(isDark),
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
                             ),
@@ -966,13 +990,13 @@ class _OrdersPageState extends State<OrdersPage> {
                                         Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                           decoration: BoxDecoration(
-                                            color: Colors.white.withValues(alpha: 0.08),
+                                            color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.08, lightAlpha: 0.06),
                                             borderRadius: BorderRadius.circular(6),
                                           ),
                                           child: Text(
                                             '${qty}x',
-                                            style: const TextStyle(
-                                              color: Color(0xFF00B0FF),
+                                            style: TextStyle(
+                                              color: blueReadable,
                                               fontSize: 12,
                                               fontWeight: FontWeight.bold,
                                             ),
@@ -982,12 +1006,12 @@ class _OrdersPageState extends State<OrdersPage> {
                                         Expanded(
                                           child: Text(
                                             name,
-                                            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                                            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13, fontWeight: FontWeight.w600),
                                           ),
                                         ),
                                         Text(
                                           fmt.format(subtotal),
-                                          style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+                                          style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13, fontWeight: FontWeight.bold),
                                         ),
                                       ],
                                     ),
@@ -1038,13 +1062,13 @@ class _OrdersPageState extends State<OrdersPage> {
                                                 Container(
                                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                                   decoration: BoxDecoration(
-                                                    color: Colors.white.withValues(alpha: 0.08),
+                                                    color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.08, lightAlpha: 0.06),
                                                     borderRadius: BorderRadius.circular(6),
                                                   ),
                                                   child: Text(
                                                     '${qty}x',
-                                                    style: const TextStyle(
-                                                      color: Color(0xFF00B0FF),
+                                                    style: TextStyle(
+                                                      color: blueReadable,
                                                       fontSize: 12,
                                                       fontWeight: FontWeight.bold,
                                                     ),
@@ -1054,12 +1078,12 @@ class _OrdersPageState extends State<OrdersPage> {
                                                 Expanded(
                                                   child: Text(
                                                     name,
-                                                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                                                    style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13, fontWeight: FontWeight.w600),
                                                   ),
                                                 ),
                                                 Text(
                                                   fmt.format(subtotal),
-                                                  style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+                                                  style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13, fontWeight: FontWeight.bold),
                                                 ),
                                               ],
                                             ),
@@ -1094,7 +1118,7 @@ class _OrdersPageState extends State<OrdersPage> {
                               width: double.infinity,
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFEC008C).withValues(alpha: 0.10),
+                                color: const Color(0xFFEC008C).withValues(alpha: isDark ? 0.10 : 0.08),
                                 borderRadius: BorderRadius.circular(14),
                                 border: Border.all(
                                   color: const Color(0xFFEC008C).withValues(alpha: 0.38),
@@ -1110,8 +1134,8 @@ class _OrdersPageState extends State<OrdersPage> {
                                       Expanded(
                                         child: Text(
                                           'easyparcel.order_shipping_title'.tr(),
-                                          style: const TextStyle(
-                                            color: Colors.white,
+                                          style: TextStyle(
+                                            color: NgamSurfaceTokens.textPrimary(isDark),
                                             fontSize: 12.5,
                                             fontWeight: FontWeight.w800,
                                           ),
@@ -1121,8 +1145,8 @@ class _OrdersPageState extends State<OrdersPage> {
                                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                         decoration: BoxDecoration(
                                           color: hasTracking
-                                              ? const Color(0xFF10B981).withValues(alpha: 0.2)
-                                              : Colors.amber.withValues(alpha: 0.2),
+                                              ? const Color(0xFF10B981).withValues(alpha: isDark ? 0.2 : 0.14)
+                                              : Colors.amber.withValues(alpha: isDark ? 0.2 : 0.16),
                                           borderRadius: BorderRadius.circular(100),
                                         ),
                                         child: Text(
@@ -1130,7 +1154,7 @@ class _OrdersPageState extends State<OrdersPage> {
                                               ? 'easyparcel.status_awb_ready'.tr()
                                               : 'easyparcel.status_pending_ship'.tr(),
                                           style: TextStyle(
-                                            color: hasTracking ? const Color(0xFF34D399) : Colors.amber,
+                                            color: hasTracking ? emeraldReadable : (isDark ? Colors.amber : const Color(0xFFB45309)),
                                             fontSize: 10,
                                             fontWeight: FontWeight.w800,
                                           ),
@@ -1144,8 +1168,8 @@ class _OrdersPageState extends State<OrdersPage> {
                                       paidPostage != null
                                           ? 'easyparcel.customer_selected_courier'.tr(args: [chosenCourier, paidPostage])
                                           : chosenCourier,
-                                      style: const TextStyle(
-                                        color: Colors.white,
+                                      style: TextStyle(
+                                        color: NgamSurfaceTokens.textPrimary(isDark),
                                         fontSize: 13,
                                         fontWeight: FontWeight.w700,
                                       ),
@@ -1158,8 +1182,8 @@ class _OrdersPageState extends State<OrdersPage> {
                                         Expanded(
                                           child: Text(
                                             '${'easyparcel.awb_label'.tr()}: ${order.trackingNumber!}',
-                                            style: const TextStyle(
-                                              color: Color(0xFF93C5FD),
+                                            style: TextStyle(
+                                              color: isDark ? const Color(0xFF93C5FD) : const Color(0xFF0284C7),
                                               fontSize: 12.5,
                                               fontWeight: FontWeight.w700,
                                             ),
@@ -1170,9 +1194,9 @@ class _OrdersPageState extends State<OrdersPage> {
                                             Clipboard.setData(ClipboardData(text: order.trackingNumber!));
                                             showGlassToast(context, 'easyparcel.awb_copied'.tr());
                                           },
-                                          child: const Padding(
-                                            padding: EdgeInsets.all(4),
-                                            child: HugeIcon(icon: HugeIcons.strokeRoundedCopy01, size: 15, color: Colors.white70),
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(4),
+                                            child: HugeIcon(icon: HugeIcons.strokeRoundedCopy01, size: 15, color: NgamSurfaceTokens.iconMuted(isDark)),
                                           ),
                                         ),
                                       ],
@@ -1200,12 +1224,12 @@ class _OrdersPageState extends State<OrdersPage> {
                             children: [
                               Row(
                                 children: [
-                                  const HugeIcon(icon: HugeIcons.strokeRoundedNote, size: 16, color: Colors.white54),
+                                  HugeIcon(icon: HugeIcons.strokeRoundedNote, size: 16, color: NgamSurfaceTokens.iconMuted(isDark)),
                                   const SizedBox(width: 6),
                                   Text(
                                     'orders.notes_title'.tr(),
-                                    style: const TextStyle(
-                                      color: Colors.white70,
+                                    style: TextStyle(
+                                      color: NgamSurfaceTokens.textSecondary(isDark),
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -1215,7 +1239,7 @@ class _OrdersPageState extends State<OrdersPage> {
                               const SizedBox(height: 6),
                                 Text(
                                   _normalizeOrderNotes(order.notes!),
-                                  style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
+                                  style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13, height: 1.4),
                                 ),
                             ],
                           ),
@@ -1230,24 +1254,24 @@ class _OrdersPageState extends State<OrdersPage> {
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              const Color(0xFF00E5FF).withValues(alpha: 0.08),
-                              const Color(0xFF0072FF).withValues(alpha: 0.03),
+                              const Color(0xFF00E5FF).withValues(alpha: isDark ? 0.08 : 0.12),
+                              const Color(0xFF0072FF).withValues(alpha: isDark ? 0.03 : 0.06),
                             ],
                           ),
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0xFF00E5FF).withValues(alpha: 0.2)),
+                          border: Border.all(color: cyanReadable.withValues(alpha: 0.25)),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
                               'orders.total'.tr(),
-                              style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14, fontWeight: FontWeight.bold),
                             ),
                             Text(
                               fmt.format(order.total),
-                              style: const TextStyle(
-                                color: Color(0xFF00E5FF),
+                              style: TextStyle(
+                                color: cyanReadable,
                                 fontSize: 20,
                                 fontWeight: FontWeight.w900,
                               ),
@@ -1260,7 +1284,7 @@ class _OrdersPageState extends State<OrdersPage> {
                 ),
               ),
 
-              Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
+              Divider(color: NgamSurfaceTokens.divider(isDark), height: 1),
 
               // 3. PINNED BOTTOM ACTION BAR (Always visible, fully padded, never cut off)
               Padding(
@@ -1277,9 +1301,9 @@ class _OrdersPageState extends State<OrdersPage> {
                     Container(
                       width: double.infinity,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF00E5FF).withValues(alpha: 0.08),
+                        color: const Color(0xFF00E5FF).withValues(alpha: isDark ? 0.08 : 0.10),
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: const Color(0xFF00E5FF).withValues(alpha: 0.35)),
+                        border: Border.all(color: cyanReadable.withValues(alpha: 0.35)),
                       ),
                       child: Material(
                         color: Colors.transparent,
@@ -1291,12 +1315,12 @@ class _OrdersPageState extends State<OrdersPage> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const HugeIcon(icon: HugeIcons.strokeRoundedPdf01, size: 18, color: Color(0xFF00E5FF)),
+                                HugeIcon(icon: HugeIcons.strokeRoundedPdf01, size: 18, color: cyanReadable),
                                 const SizedBox(width: 8),
                                 Text(
                                   '${'export.download_receipt'.tr()} (PDF)',
-                                  style: const TextStyle(
-                                    color: Color(0xFF00E5FF),
+                                  style: TextStyle(
+                                    color: cyanReadable,
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -1314,9 +1338,9 @@ class _OrdersPageState extends State<OrdersPage> {
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.04),
+                          color: NgamSurfaceTokens.subCardBg(isDark),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
+                          border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                         ),
                         child: Column(
                           children: [
@@ -1328,13 +1352,13 @@ class _OrdersPageState extends State<OrdersPage> {
                                     'easyparcel.merchant_net_sales'.tr(),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 12),
+                                    style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
                                   'RM ${order.netProductTotal.toStringAsFixed(2)}',
-                                  style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700),
+                                  style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 12.5, fontWeight: FontWeight.w700),
                                 ),
                               ],
                             ),
@@ -1347,13 +1371,13 @@ class _OrdersPageState extends State<OrdersPage> {
                                     'easyparcel.shipping_fee_label'.tr(),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 12),
+                                    style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
                                   'RM ${order.shippingFee.toStringAsFixed(2)}',
-                                  style: const TextStyle(color: Color(0xFFF472B6), fontSize: 12.5, fontWeight: FontWeight.w700),
+                                  style: TextStyle(color: pinkReadable, fontSize: 12.5, fontWeight: FontWeight.w700),
                                 ),
                               ],
                             ),
@@ -1379,7 +1403,7 @@ class _OrdersPageState extends State<OrdersPage> {
                           final hasAwb = order.trackingNumber != null && order.trackingNumber!.isNotEmpty;
                           final isQuickReady = !hasAwb && order.hasCustomerChosenCourier;
                           final accent = isQuickReady ? const Color(0xFF10B981) : const Color(0xFFEC008C);
-                          final textColor = isQuickReady ? const Color(0xFF34D399) : const Color(0xFFF472B6);
+                          final textColor = isQuickReady ? emeraldReadable : pinkReadable;
                           return Container(
                             width: double.infinity,
                             decoration: BoxDecoration(
@@ -1567,44 +1591,47 @@ class _OrdersPageState extends State<OrdersPage> {
                                 final shortId = order.refCode;
                                 final confirmed = await showDialog<bool>(
                                   context: modalCtx,
-                                  builder: (dlgCtx) => AlertDialog(
-                                    backgroundColor: const Color(0xFF161626),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(18),
-                                      side: BorderSide(color: Colors.amber.withValues(alpha: 0.4)),
-                                    ),
-                                    title: Row(
-                                      children: [
-                                        const HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: Colors.amber, size: 24),
-                                        const SizedBox(width: 8),
-                                        Expanded(
-                                          child: Text(
-                                            'orders.unpaid_confirm_title'.tr(),
-                                            style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                                  builder: (dlgCtx) {
+                                    final dlgDark = Theme.of(dlgCtx).brightness == Brightness.dark;
+                                    return AlertDialog(
+                                      backgroundColor: NgamSurfaceTokens.dialogBg(dlgDark),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(18),
+                                        side: BorderSide(color: Colors.amber.withValues(alpha: 0.4)),
+                                      ),
+                                      title: Row(
+                                        children: [
+                                          const HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: Colors.amber, size: 24),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Text(
+                                              'orders.unpaid_confirm_title'.tr(),
+                                              style: TextStyle(color: NgamSurfaceTokens.textPrimary(dlgDark), fontSize: 16, fontWeight: FontWeight.bold),
+                                            ),
                                           ),
+                                        ],
+                                      ),
+                                      content: Text(
+                                        'orders.unpaid_confirm_desc'.tr(args: [shortId, totalFormatted]),
+                                        style: TextStyle(color: NgamSurfaceTokens.textSecondary(dlgDark), fontSize: 13.5, height: 1.4),
+                                      ),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () => Navigator.pop(dlgCtx, false),
+                                          child: Text('common.cancel'.tr(), style: TextStyle(color: NgamSurfaceTokens.textMuted(dlgDark))),
+                                        ),
+                                        ElevatedButton(
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: const Color(0xFFF59E0B),
+                                            foregroundColor: Colors.black,
+                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                          ),
+                                          onPressed: () => Navigator.pop(dlgCtx, true),
+                                          child: Text('orders.unpaid_confirm_btn'.tr(), style: const TextStyle(fontWeight: FontWeight.bold)),
                                         ),
                                       ],
-                                    ),
-                                    content: Text(
-                                      'orders.unpaid_confirm_desc'.tr(args: [shortId, totalFormatted]),
-                                      style: const TextStyle(color: Colors.white70, fontSize: 13.5, height: 1.4),
-                                    ),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () => Navigator.pop(dlgCtx, false),
-                                        child: Text('common.cancel'.tr(), style: const TextStyle(color: Colors.white54)),
-                                      ),
-                                      ElevatedButton(
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: const Color(0xFFF59E0B),
-                                          foregroundColor: Colors.black,
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                        ),
-                                        onPressed: () => Navigator.pop(dlgCtx, true),
-                                        child: Text('orders.unpaid_confirm_btn'.tr(), style: const TextStyle(fontWeight: FontWeight.bold)),
-                                      ),
-                                    ],
-                                  ),
+                                    );
+                                  },
                                 );
                                 if (confirmed == true && modalCtx.mounted) {
                                   Navigator.pop(modalCtx);
@@ -1651,8 +1678,8 @@ class _OrdersPageState extends State<OrdersPage> {
                                     Expanded(
                                       child: Text(
                                         'orders.return_awaiting_title'.tr(),
-                                        style: const TextStyle(
-                                          color: Color(0xFFF59E0B),
+                                        style: TextStyle(
+                                          color: isDark ? const Color(0xFFF59E0B) : const Color(0xFFB45309),
                                           fontWeight: FontWeight.w800,
                                           fontSize: 12.5,
                                         ),
@@ -1663,8 +1690,8 @@ class _OrdersPageState extends State<OrdersPage> {
                                 const SizedBox(height: 4),
                                 Text(
                                   'orders.return_awaiting_desc'.tr(),
-                                  style: const TextStyle(
-                                    color: Colors.white70,
+                                  style: TextStyle(
+                                    color: NgamSurfaceTokens.textSecondary(isDark),
                                     fontSize: 11.5,
                                     height: 1.35,
                                   ),
@@ -1780,12 +1807,13 @@ class _OrdersPageState extends State<OrdersPage> {
                         width: double.infinity,
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white.withValues(alpha: 0.08),
-                            foregroundColor: Colors.white,
+                            backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
+                            foregroundColor: NgamSurfaceTokens.textPrimary(isDark),
+                            elevation: 0,
                             padding: const EdgeInsets.symmetric(vertical: 13),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
-                              side: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+                              side: BorderSide(color: NgamSurfaceTokens.border(isDark)),
                             ),
                           ),
                           onPressed: () => Navigator.pop(modalCtx),
@@ -1808,36 +1836,39 @@ class _OrdersPageState extends State<OrdersPage> {
   Future<void> _handleConfirmReturnRestock(OrderModel order, BuildContext modalCtx) async {
     final confirm = await showDialog<bool>(
       context: modalCtx,
-      builder: (dlgCtx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-        ),
-        title: Text(
-          'orders.confirm_return_dialog_title'.tr(),
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
-        ),
-        content: Text(
-          'orders.confirm_return_dialog_desc'.tr(),
-          style: const TextStyle(color: Colors.white70, fontSize: 13.5, height: 1.4),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dlgCtx, false),
-            child: Text('common.cancel'.tr(), style: const TextStyle(color: Colors.white54)),
+      builder: (dlgCtx) {
+        final isDark = Theme.of(dlgCtx).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: NgamSurfaceTokens.border(isDark)),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF10B981),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          title: Text(
+            'orders.confirm_return_dialog_title'.tr(),
+            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontWeight: FontWeight.w800),
+          ),
+          content: Text(
+            'orders.confirm_return_dialog_desc'.tr(),
+            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13.5, height: 1.4),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dlgCtx, false),
+              child: Text('common.cancel'.tr(), style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark))),
             ),
-            onPressed: () => Navigator.pop(dlgCtx, true),
-            child: Text('orders.confirm_return_restock_btn'.tr()),
-          ),
-        ],
-      ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF10B981),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              onPressed: () => Navigator.pop(dlgCtx, true),
+              child: Text('orders.confirm_return_restock_btn'.tr()),
+            ),
+          ],
+        );
+      },
     );
     if (confirm != true) return;
 
@@ -1861,6 +1892,7 @@ class _OrdersPageState extends State<OrdersPage> {
   }
 
   Widget _buildFallbackOrderItemRow(OrderModel order, NumberFormat fmt) {
+    final isDark = context.isDarkMode;
     final fallbackName = order.notes != null && order.notes!.isNotEmpty
         ? (order.notes!.replaceAll(RegExp(r'\[.*?\]'), '').trim().isNotEmpty
             ? order.notes!.replaceAll(RegExp(r'\[.*?\]'), '').trim()
@@ -1874,13 +1906,13 @@ class _OrdersPageState extends State<OrdersPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.08, lightAlpha: 0.06),
               borderRadius: BorderRadius.circular(6),
             ),
-            child: const Text(
+            child: Text(
               '1x',
               style: TextStyle(
-                color: Color(0xFF00B0FF),
+                color: isDark ? const Color(0xFF00B0FF) : const Color(0xFF0284C7),
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
               ),
@@ -1890,12 +1922,12 @@ class _OrdersPageState extends State<OrdersPage> {
           Expanded(
             child: Text(
               fallbackName,
-              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+              style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13, fontWeight: FontWeight.w600),
             ),
           ),
           Text(
             fmt.format(order.total),
-            style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13, fontWeight: FontWeight.bold),
           ),
         ],
       ),
@@ -1903,6 +1935,7 @@ class _OrdersPageState extends State<OrdersPage> {
   }
 
   Widget _buildCardItemsPreview(OrderModel order, NumberFormat fmt) {
+    final isDark = context.isDarkMode;
     final cached = _orderItemsCache[order.id];
     if (cached != null) {
       if (cached.isEmpty) {
@@ -1922,7 +1955,7 @@ class _OrdersPageState extends State<OrdersPage> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.08),
+                      color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.08, lightAlpha: 0.06),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
@@ -1938,14 +1971,14 @@ class _OrdersPageState extends State<OrdersPage> {
                   Expanded(
                     child: Text(
                       name,
-                      style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w500),
+                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 12.5, fontWeight: FontWeight.w500),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   Text(
                     fmt.format(subtotal),
-                    style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
@@ -1956,7 +1989,7 @@ class _OrdersPageState extends State<OrdersPage> {
               padding: const EdgeInsets.only(top: 4),
               child: Text(
                 'orders.more_items'.tr(args: [(cached.length - 3).toString()]),
-                style: const TextStyle(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w600),
+                style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11, fontWeight: FontWeight.w600),
               ),
             ),
         ],
@@ -1977,7 +2010,7 @@ class _OrdersPageState extends State<OrdersPage> {
                   child: CircularProgressIndicator(strokeWidth: 1.5, color: Color(0xFF42A5F5)),
                 ),
                 const SizedBox(width: 8),
-                Text('orders.loading_items'.tr(), style: const TextStyle(color: Colors.white38, fontSize: 11)),
+                Text('orders.loading_items'.tr(), style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11)),
               ],
             ),
           );
@@ -2012,7 +2045,7 @@ class _OrdersPageState extends State<OrdersPage> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.08),
+                        color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.08, lightAlpha: 0.06),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
@@ -2028,14 +2061,14 @@ class _OrdersPageState extends State<OrdersPage> {
                     Expanded(
                       child: Text(
                         name,
-                        style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w500),
+                        style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 12.5, fontWeight: FontWeight.w500),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     Text(
                       fmt.format(subtotal),
-                      style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
@@ -2046,7 +2079,7 @@ class _OrdersPageState extends State<OrdersPage> {
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
                   'orders.more_items'.tr(args: [(items.length - 3).toString()]),
-                  style: const TextStyle(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w600),
+                  style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11, fontWeight: FontWeight.w600),
                 ),
               ),
           ],
@@ -2099,6 +2132,7 @@ class _OrdersPageState extends State<OrdersPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDarkMode;
     return Column(
       children: [
         // Top Sliding Pill Tab Switcher: Pesanan (Orders) vs Tempahan (Bookings)
@@ -2214,8 +2248,8 @@ class _OrdersPageState extends State<OrdersPage> {
                               const SizedBox(width: 8),
                               Text(
                                 'dispute.disputed_section'.tr(),
-                                style: const TextStyle(
-                                  color: Color(0xFFFBBF24),
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.readableAccent(const Color(0xFFFBBF24), isDark),
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                   letterSpacing: 0.8,
@@ -2243,8 +2277,8 @@ class _OrdersPageState extends State<OrdersPage> {
                               const SizedBox(width: 8),
                               Text(
                                 'orders.filter_all'.tr().toUpperCase(),
-                                style: const TextStyle(
-                                  color: Colors.white70,
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textSecondary(isDark),
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                   letterSpacing: 0.8,
@@ -2265,7 +2299,7 @@ class _OrdersPageState extends State<OrdersPage> {
                                 width: 8,
                                 height: 8,
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.3),
+                                  color: NgamSurfaceTokens.textMuted(isDark),
                                   shape: BoxShape.circle,
                                 ),
                               ),
@@ -2273,7 +2307,7 @@ class _OrdersPageState extends State<OrdersPage> {
                               Text(
                                 'SELESAI SEJARAH',
                                 style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.5),
+                                  color: NgamSurfaceTokens.textMuted(isDark),
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                   letterSpacing: 0.8,
@@ -2304,11 +2338,12 @@ class _OrdersPageState extends State<OrdersPage> {
   }
 
   Widget _buildOfflineCacheBanner() {
+    final isDark = context.isDarkMode;
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E2235),
+        color: isDark ? const Color(0xFF1E2235) : NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: const Color(0xFFF39C12).withValues(alpha: 0.4),
@@ -2343,8 +2378,8 @@ class _OrdersPageState extends State<OrdersPage> {
               children: [
                 Text(
                   'orders.offline_cache_notice'.tr(),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
                   ),
@@ -2353,7 +2388,7 @@ class _OrdersPageState extends State<OrdersPage> {
                 Text(
                   'orders.offline_cache_subnotice'.tr(),
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.65),
+                    color: NgamSurfaceTokens.textSecondary(isDark),
                     fontSize: 11,
                   ),
                 ),
@@ -2374,24 +2409,24 @@ class _OrdersPageState extends State<OrdersPage> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
+                color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.08, lightAlpha: 0.06),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.15),
+                  color: NgamSurfaceTokens.borderStrong(isDark),
                 ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const HugeIcon(icon: HugeIcons.strokeRoundedRefresh,
-                    color: Colors.white,
+                  HugeIcon(icon: HugeIcons.strokeRoundedRefresh,
+                    color: NgamSurfaceTokens.textPrimary(isDark),
                     size: 14,
                   ),
                   const SizedBox(width: 4),
                   Text(
                     'orders.retry_button'.tr(),
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textPrimary(isDark),
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                     ),
@@ -2406,6 +2441,7 @@ class _OrdersPageState extends State<OrdersPage> {
   }
 
   Widget _buildGlassErrorState() {
+    final isDark = context.isDarkMode;
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -2415,15 +2451,15 @@ class _OrdersPageState extends State<OrdersPage> {
               constraints: const BoxConstraints(maxWidth: 420),
               padding: const EdgeInsets.all(28),
               decoration: BoxDecoration(
-                color: const Color(0xFF1E1E1E).withValues(alpha: 0.85),
+                color: isDark ? const Color(0xFF1E1E1E).withValues(alpha: 0.85) : NgamSurfaceTokens.cardBg(isDark),
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.12),
+                  color: NgamSurfaceTokens.border(isDark),
                   width: 1.5,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.4),
+                    color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.08),
                     blurRadius: 30,
                     offset: const Offset(0, 10),
                   ),
@@ -2461,8 +2497,8 @@ class _OrdersPageState extends State<OrdersPage> {
                   Text(
                     'orders.connection_error_title'.tr(),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textPrimary(isDark),
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       letterSpacing: -0.2,
@@ -2473,7 +2509,7 @@ class _OrdersPageState extends State<OrdersPage> {
                     'orders.connection_error_desc'.tr(),
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.7),
+                      color: NgamSurfaceTokens.textSecondary(isDark),
                       fontSize: 13,
                       height: 1.45,
                     ),
@@ -2662,8 +2698,8 @@ class _OrdersPageState extends State<OrdersPage> {
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      style: const TextStyle(
-                        color: Colors.white60,
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textSecondary(context.isDarkMode),
                         fontSize: 11,
                       ),
                       maxLines: 1,
@@ -2726,20 +2762,21 @@ class _OrdersPageState extends State<OrdersPage> {
   }
 
   Widget _buildEmptyState() {
+    final isDark = context.isDarkMode;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           HugeIcon(
             icon: HugeIcons.strokeRoundedInvoice01,
-            color: Colors.white.withValues(alpha: 0.2),
+            color: NgamSurfaceTokens.textMuted(isDark),
             size: 64,
           ),
           const SizedBox(height: 16),
           Text(
             'orders.no_orders_found'.tr(),
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.5),
+              color: NgamSurfaceTokens.textSecondary(isDark),
               fontSize: 16,
             ),
           ),
@@ -2749,23 +2786,26 @@ class _OrdersPageState extends State<OrdersPage> {
   }
 
   Widget _buildOrderCard(OrderModel order) {
+    final isDark = context.isDarkMode;
     try {
       final fmt = NumberFormat.currency(locale: 'ms_MY', symbol: 'RM ');
     final isPending = order.status == 'pending';
     final isDisputed = order.status == 'disputed';
     final isRefunded = order.status == 'refunded';
     final badgeBg = isDisputed
-        ? const Color(0xFFF59E0B).withValues(alpha: 0.22)
+        ? const Color(0xFFF59E0B).withValues(alpha: isDark ? 0.22 : 0.14)
         : (isRefunded
-            ? const Color(0xFFA855F7).withValues(alpha: 0.2)
+            ? const Color(0xFFA855F7).withValues(alpha: isDark ? 0.2 : 0.14)
             : (isPending
-                ? Colors.orangeAccent.withValues(alpha: 0.2)
-                : Colors.green.withValues(alpha: 0.2)));
+                ? Colors.orangeAccent.withValues(alpha: isDark ? 0.2 : 0.15)
+                : Colors.green.withValues(alpha: isDark ? 0.2 : 0.14)));
     final badgeFg = isDisputed
-        ? const Color(0xFFFBBF24)
+        ? NgamSurfaceTokens.readableAccent(const Color(0xFFFBBF24), isDark)
         : (isRefunded
-            ? const Color(0xFFC084FC)
-            : (isPending ? Colors.orangeAccent : Colors.greenAccent));
+            ? (isDark ? const Color(0xFFC084FC) : const Color(0xFF7E22CE))
+            : (isPending
+                ? (isDark ? Colors.orangeAccent : const Color(0xFFD97706))
+                : (isDark ? Colors.greenAccent : const Color(0xFF059669))));
     
     return GestureDetector(
       onTap: () => _showOrderDetailsModal(order),
@@ -2774,14 +2814,25 @@ class _OrdersPageState extends State<OrdersPage> {
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: isDisputed
-            ? const Color(0xFFF59E0B).withValues(alpha: 0.10)
-            : (isPending ? const Color(0xFF42A5F5).withValues(alpha: 0.1) : Colors.white.withValues(alpha: 0.05)),
+            ? const Color(0xFFF59E0B).withValues(alpha: isDark ? 0.10 : 0.08)
+            : (isPending
+                ? (isDark ? const Color(0xFF42A5F5).withValues(alpha: 0.1) : NgamSurfaceTokens.cardBg(isDark))
+                : (isDark ? Colors.white.withValues(alpha: 0.05) : NgamSurfaceTokens.cardBg(isDark))),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDisputed
               ? const Color(0xFFF59E0B).withValues(alpha: 0.45)
-              : (isPending ? const Color(0xFF42A5F5).withValues(alpha: 0.3) : Colors.white.withValues(alpha: 0.1)),
+              : (isPending ? const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.3 : 0.45) : NgamSurfaceTokens.border(isDark)),
         ),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 12,
+                  offset: const Offset(0, 3),
+                ),
+              ],
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -2812,12 +2863,12 @@ class _OrdersPageState extends State<OrdersPage> {
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: order.source == 'online'
-                          ? const Color(0xFF42A5F5).withValues(alpha: 0.2)
+                          ? const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.2 : 0.14)
                           : (order.source == 'table'
-                              ? const Color(0xFF00E676).withValues(alpha: 0.2)
+                              ? const Color(0xFF00E676).withValues(alpha: isDark ? 0.2 : 0.14)
                               : (order.source == 'pre_order'
-                                  ? Colors.purpleAccent.withValues(alpha: 0.2)
-                                  : Colors.white.withValues(alpha: 0.1))),
+                                  ? Colors.purpleAccent.withValues(alpha: isDark ? 0.2 : 0.14)
+                                  : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.1, lightAlpha: 0.06))),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
@@ -2832,12 +2883,12 @@ class _OrdersPageState extends State<OrdersPage> {
                                   : 'Kaunter POS')),
                       style: TextStyle(
                         color: order.source == 'online'
-                            ? const Color(0xFF42A5F5)
+                            ? (isDark ? const Color(0xFF42A5F5) : const Color(0xFF0284C7))
                             : (order.source == 'table'
-                                ? const Color(0xFF00E676)
+                                ? NgamSurfaceTokens.readableAccent(const Color(0xFF00E676), isDark)
                                 : (order.source == 'pre_order'
-                                    ? Colors.purpleAccent
-                                    : Colors.white70)),
+                                    ? (isDark ? Colors.purpleAccent : const Color(0xFF7E22CE))
+                                    : NgamSurfaceTokens.textSecondary(isDark))),
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                       ),
@@ -2847,7 +2898,7 @@ class _OrdersPageState extends State<OrdersPage> {
               ),
               Text(
                 DateFormat('MMM d, h:mm a').format(order.createdAt.toLocal()),
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 12),
+                style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
               ),
             ],
           ),
@@ -2862,8 +2913,8 @@ class _OrdersPageState extends State<OrdersPage> {
                   order.customerName?.isNotEmpty == true
                       ? order.customerName!
                       : 'orders.counter_customer'.tr(),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
                     fontSize: 15.5,
                     fontWeight: FontWeight.bold,
                   ),
@@ -3014,44 +3065,47 @@ class _OrdersPageState extends State<OrdersPage> {
                         final totalFormatted = NumberFormat.currency(locale: 'ms_MY', symbol: 'RM ').format(order.total);
                         final confirmed = await showDialog<bool>(
                           context: context,
-                          builder: (dlgCtx) => AlertDialog(
-                            backgroundColor: const Color(0xFF161626),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(18),
-                              side: BorderSide(color: Colors.amber.withValues(alpha: 0.4)),
-                            ),
-                            title: Row(
-                              children: [
-                                const HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: Colors.amber, size: 24),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    'orders.unpaid_confirm_title'.tr(),
-                                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                          builder: (dlgCtx) {
+                            final dlgDark = Theme.of(dlgCtx).brightness == Brightness.dark;
+                            return AlertDialog(
+                              backgroundColor: NgamSurfaceTokens.dialogBg(dlgDark),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(18),
+                                side: BorderSide(color: Colors.amber.withValues(alpha: 0.4)),
+                              ),
+                              title: Row(
+                                children: [
+                                  const HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: Colors.amber, size: 24),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      'orders.unpaid_confirm_title'.tr(),
+                                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(dlgDark), fontSize: 16, fontWeight: FontWeight.bold),
+                                    ),
                                   ),
+                                ],
+                              ),
+                              content: Text(
+                                'orders.unpaid_confirm_desc'.tr(args: [shortId, totalFormatted]),
+                                style: TextStyle(color: NgamSurfaceTokens.textSecondary(dlgDark), fontSize: 13.5, height: 1.4),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(dlgCtx, false),
+                                  child: Text('common.cancel'.tr(), style: TextStyle(color: NgamSurfaceTokens.textSecondary(dlgDark))),
+                                ),
+                                ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xFFF59E0B),
+                                    foregroundColor: Colors.black,
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                  ),
+                                  onPressed: () => Navigator.pop(dlgCtx, true),
+                                  child: Text('orders.unpaid_confirm_btn'.tr(), style: const TextStyle(fontWeight: FontWeight.bold)),
                                 ),
                               ],
-                            ),
-                            content: Text(
-                              'orders.unpaid_confirm_desc'.tr(args: [shortId, totalFormatted]),
-                              style: const TextStyle(color: Colors.white70, fontSize: 13.5, height: 1.4),
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(dlgCtx, false),
-                                child: Text('common.cancel'.tr(), style: const TextStyle(color: Colors.white54)),
-                              ),
-                              ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFFF59E0B),
-                                  foregroundColor: Colors.black,
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                ),
-                                onPressed: () => Navigator.pop(dlgCtx, true),
-                                child: Text('orders.unpaid_confirm_btn'.tr(), style: const TextStyle(fontWeight: FontWeight.bold)),
-                              ),
-                            ],
-                          ),
+                            );
+                          },
                         );
                         if (confirmed == true && mounted) {
                           _updateStatus(order, 'completed', paymentStatus: 'paid');
@@ -3095,9 +3149,9 @@ class _OrdersPageState extends State<OrdersPage> {
             padding: const EdgeInsets.all(12),
             width: double.infinity,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.03),
+              color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.03, lightAlpha: 0.04),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+              border: Border.all(color: NgamSurfaceTokens.border(isDark)),
             ),
             child: _buildCardItemsPreview(order, fmt),
           ),
@@ -3108,12 +3162,12 @@ class _OrdersPageState extends State<OrdersPage> {
               padding: const EdgeInsets.all(12),
               width: double.infinity,
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.2),
+                color: isDark ? Colors.black.withValues(alpha: 0.2) : NgamSurfaceTokens.subCardBg(isDark),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 'Notes: ${_normalizeOrderNotes(order.notes!)}',
-                style: const TextStyle(color: Colors.white70, fontSize: 13, fontStyle: FontStyle.italic),
+                style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13, fontStyle: FontStyle.italic),
               ),
             ),
           ]
@@ -3141,12 +3195,12 @@ class _OrdersPageState extends State<OrdersPage> {
                 children: [
                   Text(
                     'Pesanan ${order.refCode}',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     'Ralat paparan butiran: $e',
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
+                    style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                   ),
                 ],
               ),

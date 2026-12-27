@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../../widgets/liquid_glass_compat.dart';
@@ -409,6 +410,8 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setDialogState) {
+            final isDark = Theme.of(ctx).brightness == Brightness.dark;
+            final readableBrand = NgamSurfaceTokens.readableAccent(item.brandColor, isDark);
             return Dialog(
               backgroundColor: Colors.transparent,
               elevation: 0,
@@ -436,15 +439,17 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
                     child: Container(
                       padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.28),
+                        color: isDark
+                            ? Colors.black.withValues(alpha: 0.28)
+                            : NgamSurfaceTokens.dialogBg(isDark).withValues(alpha: 0.96),
                         borderRadius: BorderRadius.circular(24),
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.16),
+                          color: NgamSurfaceTokens.borderStrong(isDark),
                           width: 1.0,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.30),
+                            color: Colors.black.withValues(alpha: isDark ? 0.30 : 0.14),
                             blurRadius: 20,
                             offset: const Offset(0, 8),
                           ),
@@ -468,10 +473,10 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                          color: Colors.white,
+                                          color: NgamSurfaceTokens.textPrimary(isDark),
                                           fontSize: 16.5,
                                           fontWeight: FontWeight.w900,
-                                          shadows: frostedGlow,
+                                          shadows: isDark ? frostedGlow : null,
                                           letterSpacing: -0.2,
                                         ),
                                       ),
@@ -481,7 +486,7 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                          color: item.brandColor,
+                                          color: readableBrand,
                                           fontSize: 11.5,
                                           fontWeight: FontWeight.w600,
                                         ),
@@ -491,7 +496,11 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
                                 ),
                                 IconButton(
                                   onPressed: () => Navigator.pop(ctx, false),
-                                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white60, size: 20),
+                                  icon: HugeIcon(
+                                    icon: HugeIcons.strokeRoundedCancel01,
+                                    color: NgamSurfaceTokens.iconMuted(isDark),
+                                    size: 20,
+                                  ),
                                 ),
                               ],
                             ),
@@ -499,7 +508,7 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
                             Text(
                               item.descKey.tr(),
                               style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.78),
+                                color: NgamSurfaceTokens.textSecondary(isDark),
                                 fontSize: 13,
                                 height: 1.45,
                                 fontWeight: FontWeight.w500,
@@ -508,8 +517,8 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
                             const SizedBox(height: 16),
                             Text(
                               item.fieldLabelKey.tr(),
-                              style: const TextStyle(
-                                color: Colors.white70,
+                              style: TextStyle(
+                                color: NgamSurfaceTokens.textSecondary(isDark),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -517,20 +526,20 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
                             const SizedBox(height: 6),
                             TextField(
                               controller: idController,
-                              style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                              style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13.5),
                               decoration: InputDecoration(
                                 hintText: item.fieldHintKey.tr(),
-                                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.35), fontSize: 13),
+                                hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13),
                                 filled: true,
-                                fillColor: Colors.black.withValues(alpha: 0.25),
+                                fillColor: NgamSurfaceTokens.subCardBg(isDark),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(14),
-                                  borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+                                  borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
                                 ),
                                 enabledBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(14),
-                                  borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+                                  borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
                                 ),
                                 focusedBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(14),
@@ -543,16 +552,19 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.06),
+                                  color: NgamSurfaceTokens.subCardBg(isDark),
                                   borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                                  border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                                 ),
                                 child: Row(
                                   children: [
                                     Expanded(
                                       child: Text(
                                         'integrations.auto_sync_label'.tr(),
-                                        style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                                        style: TextStyle(
+                                          color: NgamSurfaceTokens.textPrimary(isDark),
+                                          fontSize: 12.5,
+                                        ),
                                       ),
                                     ),
                                     Switch(
@@ -596,8 +608,8 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
                                             child: Text(
                                               'integrations.disconnect_btn'.tr(),
                                               maxLines: 1,
-                                              style: const TextStyle(
-                                                color: Color(0xFFFCA5A5),
+                                              style: TextStyle(
+                                                color: isDark ? const Color(0xFFFCA5A5) : const Color(0xFFDC2626),
                                                 fontSize: 12.5,
                                                 fontWeight: FontWeight.w700,
                                               ),
@@ -619,9 +631,9 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
                                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
                                         decoration: BoxDecoration(
                                           borderRadius: BorderRadius.circular(100),
-                                          color: Colors.white.withValues(alpha: 0.08),
+                                          color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.08, lightAlpha: 0.06),
                                           border: Border.all(
-                                            color: Colors.white.withValues(alpha: 0.15),
+                                            color: NgamSurfaceTokens.border(isDark),
                                           ),
                                         ),
                                         child: FittedBox(
@@ -629,8 +641,8 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
                                           child: Text(
                                             'common.cancel'.tr(),
                                             maxLines: 1,
-                                            style: const TextStyle(
-                                              color: Colors.white70,
+                                            style: TextStyle(
+                                              color: NgamSurfaceTokens.textSecondary(isDark),
                                               fontSize: 13,
                                               fontWeight: FontWeight.w600,
                                             ),
@@ -739,10 +751,11 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final items = _filteredCatalog;
 
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0C0C0C),
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       title: 'integrations.title'.tr(),
       subtitle: 'integrations.subtitle'.tr(),
       onBack: () => GlassNavButton.safeNavBack(context, fallbackRoute: '/settings'),
@@ -774,9 +787,9 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildSearchBar(),
+                  _buildSearchBar(isDark),
                   const SizedBox(height: 12),
-                  _buildCategoryChips(),
+                  _buildCategoryChips(isDark),
                   const SizedBox(height: 8),
                 ],
               ),
@@ -790,7 +803,7 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
                   padding: const EdgeInsets.all(32),
                   child: Text(
                     'integrations.no_results'.tr(),
-                    style: const TextStyle(color: Colors.white54, fontSize: 14),
+                    style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 14),
                   ),
                 ),
               ),
@@ -810,7 +823,7 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
                       mainAxisExtent: 156,
                     ),
                     delegate: SliverChildBuilderDelegate(
-                      (ctx, idx) => _buildIntegrationCard(items[idx]),
+                      (ctx, idx) => _buildIntegrationCard(items[idx], isDark),
                       childCount: items.length,
                     ),
                   );
@@ -822,27 +835,40 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
     );
   }
 
-  Widget _buildSearchBar() {
+  Widget _buildSearchBar(bool isDark) {
     return Container(
       height: 48,
       padding: const EdgeInsets.only(left: 16, right: 6),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.06),
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
       ),
       child: Row(
         children: [
-          HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.white.withValues(alpha: 0.54), size: 19),
+          HugeIcon(
+            icon: HugeIcons.strokeRoundedSearch01,
+            color: NgamSurfaceTokens.iconMuted(isDark),
+            size: 19,
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: TextField(
               controller: _searchController,
               onChanged: (v) => setState(() => _searchQuery = v),
-              style: const TextStyle(color: Colors.white, fontSize: 13.5),
+              style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13.5),
               decoration: InputDecoration(
                 hintText: 'integrations.search_hint'.tr(),
-                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.35), fontSize: 13.5),
+                hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13.5),
                 filled: false,
                 fillColor: Colors.transparent,
                 isDense: true,
@@ -858,7 +884,11 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
           ),
           if (_searchQuery.isNotEmpty)
             IconButton(
-              icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white.withValues(alpha: 0.45), size: 18),
+              icon: HugeIcon(
+                icon: HugeIcons.strokeRoundedCancel01,
+                color: NgamSurfaceTokens.iconMuted(isDark),
+                size: 18,
+              ),
               onPressed: () {
                 _searchController.clear();
                 setState(() => _searchQuery = '');
@@ -869,7 +899,7 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
     );
   }
 
-  Widget _buildCategoryChips() {
+  Widget _buildCategoryChips(bool isDark) {
     return SizedBox(
       height: 38,
       child: ListView.builder(
@@ -887,17 +917,17 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
                 gradient: isSel
                     ? const LinearGradient(colors: [Color(0xFF42A5F5), Color(0xFF2563EB)])
                     : null,
-                color: isSel ? null : const Color(0xFF1E1E1E),
+                color: isSel ? null : NgamSurfaceTokens.cardBg(isDark),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: isSel ? Colors.transparent : Colors.white.withValues(alpha: 0.09),
+                  color: isSel ? Colors.transparent : NgamSurfaceTokens.border(isDark),
                 ),
               ),
               child: Center(
                 child: Text(
                   _categoryLabel(_categoryKeys[idx]),
                   style: TextStyle(
-                    color: isSel ? Colors.white : Colors.white70,
+                    color: isSel ? Colors.white : NgamSurfaceTokens.textSecondary(isDark),
                     fontSize: 12,
                     fontWeight: isSel ? FontWeight.w700 : FontWeight.w500,
                   ),
@@ -910,30 +940,39 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
     );
   }
 
-  Widget _buildIntegrationCard(_IntegrationItem item) {
+  Widget _buildIntegrationCard(_IntegrationItem item, bool isDark) {
     final connected = _isConnected(item);
     final comingSoon = item.defaultStatus == _IntegrationStatus.comingSoon;
     final storedId = (_savedConfigs[item.id]?['identifier'] ?? '').toString();
+    final readableBrand = NgamSurfaceTokens.readableAccent(item.brandColor, isDark);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: connected
               ? item.brandColor.withValues(alpha: 0.45)
-              : Colors.white.withValues(alpha: 0.08),
+              : NgamSurfaceTokens.border(isDark),
         ),
         boxShadow: connected
             ? [
                 BoxShadow(
-                  color: item.brandColor.withValues(alpha: 0.1),
+                  color: item.brandColor.withValues(alpha: 0.12),
                   blurRadius: 16,
                   offset: const Offset(0, 4),
                 ),
               ]
-            : null,
+            : (isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.045),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -950,8 +989,8 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
                       item.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                       ),
@@ -960,7 +999,7 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
                     Text(
                       _categoryLabel(item.category),
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.45),
+                        color: NgamSurfaceTokens.textMuted(isDark),
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
                       ),
@@ -974,14 +1013,14 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
                   color: connected
                       ? const Color(0xFF10B981).withValues(alpha: 0.15)
                       : (comingSoon
-                          ? Colors.white.withValues(alpha: 0.06)
+                          ? NgamSurfaceTokens.subtleFill(isDark)
                           : const Color(0xFF42A5F5).withValues(alpha: 0.14)),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: connected
                         ? const Color(0xFF10B981).withValues(alpha: 0.4)
                         : (comingSoon
-                            ? Colors.white.withValues(alpha: 0.12)
+                            ? NgamSurfaceTokens.border(isDark)
                             : const Color(0xFF42A5F5).withValues(alpha: 0.35)),
                   ),
                 ),
@@ -993,8 +1032,8 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
                           : 'integrations.status_ready'.tr()),
                   style: TextStyle(
                     color: connected
-                        ? const Color(0xFF10B981)
-                        : (comingSoon ? Colors.white54 : const Color(0xFF42A5F5)),
+                        ? NgamSurfaceTokens.readableAccent(const Color(0xFF10B981), isDark)
+                        : (comingSoon ? NgamSurfaceTokens.textMuted(isDark) : const Color(0xFF42A5F5)),
                     fontSize: 10.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -1009,7 +1048,7 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.68),
+                color: NgamSurfaceTokens.textSecondary(isDark),
                 fontSize: 12.5,
                 height: 1.4,
               ),
@@ -1025,7 +1064,7 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.45),
+                      color: NgamSurfaceTokens.textMuted(isDark),
                       fontSize: 11,
                       fontFamily: 'monospace',
                     ),
@@ -1040,16 +1079,16 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
                     color: connected
-                        ? Colors.white.withValues(alpha: 0.08)
+                        ? NgamSurfaceTokens.subCardBg(isDark)
                         : (comingSoon
-                            ? Colors.white.withValues(alpha: 0.05)
-                            : item.brandColor.withValues(alpha: 0.2)),
+                            ? NgamSurfaceTokens.subtleFill(isDark)
+                            : item.brandColor.withValues(alpha: isDark ? 0.2 : 0.14)),
                     borderRadius: BorderRadius.circular(100),
                     border: Border.all(
                       color: connected
-                          ? Colors.white.withValues(alpha: 0.16)
+                          ? NgamSurfaceTokens.borderStrong(isDark)
                           : (comingSoon
-                              ? Colors.white.withValues(alpha: 0.1)
+                              ? NgamSurfaceTokens.border(isDark)
                               : item.brandColor.withValues(alpha: 0.5)),
                     ),
                   ),
@@ -1061,8 +1100,8 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
                             : 'integrations.connect_btn'.tr()),
                     style: TextStyle(
                       color: connected
-                          ? Colors.white
-                          : (comingSoon ? Colors.white60 : item.brandColor),
+                          ? NgamSurfaceTokens.textPrimary(isDark)
+                          : (comingSoon ? NgamSurfaceTokens.textSecondary(isDark) : readableBrand),
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),

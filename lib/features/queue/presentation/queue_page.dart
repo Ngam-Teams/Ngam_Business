@@ -9,6 +9,7 @@ import '../data/queue_service.dart';
 import '../models/queue_ticket_model.dart';
 import 'widgets/issue_ticket_modal.dart';
 import '../../../widgets/glass_toast.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_nav_button.dart';
 
 class QueuePage extends StatefulWidget {
@@ -161,6 +162,7 @@ class _QueuePageState extends State<QueuePage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final content = _loading
         ? const Center(child: CircularProgressIndicator(color: Color(0xFF42A5F5)))
         : RefreshIndicator(
@@ -237,7 +239,7 @@ class _QueuePageState extends State<QueuePage> {
     }
 
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0C0C0C),
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       title: 'queue.title'.tr(),
       subtitle: 'queue.subtitle'.tr(),
       actionItems: [
@@ -276,6 +278,8 @@ class _QueuePageState extends State<QueuePage> {
     required VoidCallback onTap,
     bool isPrimary = false,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final fgColor = isPrimary ? Colors.white : NgamSurfaceTokens.textPrimary(isDark);
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -289,23 +293,23 @@ class _QueuePageState extends State<QueuePage> {
                     colors: [Color(0xFF42A5F5), Color(0xFF2563EB)],
                   )
                 : null,
-            color: isPrimary ? null : Colors.white.withValues(alpha: 0.06),
+            color: isPrimary ? null : NgamSurfaceTokens.subtleFill(isDark),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: isPrimary
                   ? Colors.white.withValues(alpha: 0.25)
-                  : Colors.white.withValues(alpha: 0.12),
+                  : NgamSurfaceTokens.border(isDark),
             ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              HugeIcon(icon: icon, color: Colors.white, size: 15),
+              HugeIcon(icon: icon, color: fgColor, size: 15),
               const SizedBox(width: 6),
               Text(
                 label,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: fgColor,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
@@ -365,12 +369,23 @@ class _QueuePageState extends State<QueuePage> {
     required List<List<dynamic>> icon,
     required Color color,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final readableColor = NgamSurfaceTokens.readableAccent(color, isDark);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.045),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -380,15 +395,15 @@ class _QueuePageState extends State<QueuePage> {
             children: [
               Text(
                 label,
-                style: const TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.w600),
+                style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11, fontWeight: FontWeight.w600),
               ),
-              HugeIcon(icon: icon, color: color, size: 16),
+              HugeIcon(icon: icon, color: readableColor, size: 16),
             ],
           ),
           const SizedBox(height: 6),
           Text(
             value,
-            style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 20, fontWeight: FontWeight.bold),
           ),
         ],
       ),
@@ -396,19 +411,35 @@ class _QueuePageState extends State<QueuePage> {
   }
 
   Widget _buildCallNextBanner() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final next = _nextWaitingTicket;
+    final blueReadable = isDark ? const Color(0xFF42A5F5) : const Color(0xFF0284C7);
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            const Color(0xFF42A5F5).withValues(alpha: 0.25),
-            const Color(0xFF1E1E1E),
-          ],
+          colors: isDark
+              ? [
+                  const Color(0xFF42A5F5).withValues(alpha: 0.25),
+                  NgamSurfaceTokens.cardBg(true),
+                ]
+              : [
+                  const Color(0xFF42A5F5).withValues(alpha: 0.14),
+                  NgamSurfaceTokens.cardBg(false),
+                ],
         ),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.5)),
+        border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.5 : 0.35)),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.045),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -422,12 +453,12 @@ class _QueuePageState extends State<QueuePage> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF42A5F5).withValues(alpha: 0.3),
+                        color: const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.3 : 0.16),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         'queue.next_turn_badge'.tr(),
-                        style: const TextStyle(color: Color(0xFF42A5F5), fontSize: 10, fontWeight: FontWeight.w900),
+                        style: TextStyle(color: blueReadable, fontSize: 10, fontWeight: FontWeight.w900),
                       ),
                     ),
                   ],
@@ -436,22 +467,22 @@ class _QueuePageState extends State<QueuePage> {
                 if (next != null) ...[
                   Text(
                     '${next.ticketNumber} — ${next.customerName}',
-                    style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800),
+                    style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 17, fontWeight: FontWeight.w800),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
                     '${next.serviceName ?? "queue.service_general".tr()} • ${'queue.waiting_min'.tr(args: [DateTime.now().difference(next.createdAt).inMinutes.toString()])}',
-                    style: const TextStyle(color: Colors.white70, fontSize: 12),
+                    style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                   ),
                 ] else ...[
                   Text(
                     'queue.no_waiting_title'.tr(),
-                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   Text(
                     'queue.no_waiting_subtitle'.tr(),
-                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                    style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                   ),
                 ],
               ],
@@ -465,7 +496,8 @@ class _QueuePageState extends State<QueuePage> {
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF42A5F5),
               foregroundColor: Colors.white,
-              disabledBackgroundColor: Colors.white12,
+              disabledBackgroundColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.12, lightAlpha: 0.08),
+              disabledForegroundColor: NgamSurfaceTokens.textMuted(isDark),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
@@ -476,6 +508,7 @@ class _QueuePageState extends State<QueuePage> {
   }
 
   Widget _buildFilterTabs() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final tabs = [
       {'key': 'waiting', 'label': '${'common.pending'.tr()} $_waitingCount'},
       {'key': 'calling', 'label': '${'queue.ticket_called'.tr()} $_callingCount'},
@@ -492,11 +525,17 @@ class _QueuePageState extends State<QueuePage> {
           return Padding(
             padding: const EdgeInsets.only(right: 8),
             child: ChoiceChip(
-              label: Text(t['label']!, style: TextStyle(color: isSel ? Colors.white : Colors.white70, fontSize: 12)),
+              label: Text(
+                t['label']!,
+                style: TextStyle(
+                  color: isSel ? Colors.white : NgamSurfaceTokens.textSecondary(isDark),
+                  fontSize: 12,
+                ),
+              ),
               selected: isSel,
               selectedColor: const Color(0xFF42A5F5),
-              backgroundColor: const Color(0xFF1E1E1E),
-              side: BorderSide(color: isSel ? const Color(0xFF42A5F5) : Colors.white12),
+              backgroundColor: NgamSurfaceTokens.cardBg(isDark),
+              side: BorderSide(color: isSel ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark)),
               onSelected: (val) {
                 if (val) setState(() => _selectedTab = t['key']!);
               },
@@ -508,18 +547,29 @@ class _QueuePageState extends State<QueuePage> {
   }
 
   Widget _buildTicketCard(QueueTicketModel ticket) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final waitMinutes = DateTime.now().difference(ticket.createdAt).inMinutes;
+    final statusColor = _getStatusColor(ticket.status, isDark);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: NgamSurfaceTokens.cardBg(isDark),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: _getStatusBorderColor(ticket.status),
+          color: _getStatusBorderColor(ticket.status, isDark),
           width: ticket.status == 'calling' ? 1.5 : 1,
         ),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.045),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -531,14 +581,14 @@ class _QueuePageState extends State<QueuePage> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: _getStatusColor(ticket.status).withValues(alpha: 0.2),
+                  color: statusColor.withValues(alpha: isDark ? 0.2 : 0.14),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: _getStatusColor(ticket.status)),
+                  border: Border.all(color: statusColor),
                 ),
                 child: Text(
                   ticket.ticketNumber,
                   style: TextStyle(
-                    color: _getStatusColor(ticket.status),
+                    color: statusColor,
                     fontSize: 16,
                     fontWeight: FontWeight.w900,
                   ),
@@ -549,13 +599,13 @@ class _QueuePageState extends State<QueuePage> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: _getStatusColor(ticket.status).withValues(alpha: 0.15),
+                  color: statusColor.withValues(alpha: isDark ? 0.15 : 0.12),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
                   _getStatusText(ticket.status),
                   style: TextStyle(
-                    color: _getStatusColor(ticket.status),
+                    color: statusColor,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                   ),
@@ -575,12 +625,12 @@ class _QueuePageState extends State<QueuePage> {
                   children: [
                     Text(
                       ticket.customerName,
-                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '${ticket.serviceName ?? "queue.service_general".tr()} • ${ticket.stationOrChair ?? "queue.station_counter".tr()}',
-                      style: const TextStyle(color: Colors.white70, fontSize: 13),
+                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
                     ),
                   ],
                 ),
@@ -591,14 +641,14 @@ class _QueuePageState extends State<QueuePage> {
                   Text(
                     'queue.waiting_min'.tr(args: [waitMinutes.toString()]),
                     style: TextStyle(
-                      color: waitMinutes > 20 ? Colors.redAccent : Colors.white54,
+                      color: waitMinutes > 20 ? Colors.redAccent : NgamSurfaceTokens.textMuted(isDark),
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   Text(
                     DateFormat('hh:mm a').format(ticket.createdAt),
-                    style: const TextStyle(color: Colors.white38, fontSize: 11),
+                    style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                   ),
                 ],
               ),
@@ -610,17 +660,17 @@ class _QueuePageState extends State<QueuePage> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.04),
+                color: NgamSurfaceTokens.subCardBg(isDark),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
                 'Nota: ${ticket.notes}',
-                style: const TextStyle(color: Colors.white60, fontSize: 11),
+                style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
               ),
             ),
           ],
 
-          const Divider(height: 20, color: Colors.white12),
+          Divider(height: 20, color: NgamSurfaceTokens.divider(isDark)),
 
           // Action Buttons Bar
           Row(
@@ -697,7 +747,7 @@ class _QueuePageState extends State<QueuePage> {
               ] else ...[
                 Text(
                   'queue.completed_at'.tr(args: [ticket.completedAt != null ? DateFormat("hh:mm a").format(ticket.completedAt!) : "-"]),
-                  style: const TextStyle(color: Colors.white38, fontSize: 11),
+                  style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                 ),
               ],
             ],
@@ -708,23 +758,24 @@ class _QueuePageState extends State<QueuePage> {
   }
 
   Widget _buildEmptyState() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 48),
       alignment: Alignment.center,
       child: Column(
         children: [
-          const HugeIcon(icon: HugeIcons.strokeRoundedTicket01, color: Colors.white24, size: 56),
+          HugeIcon(icon: HugeIcons.strokeRoundedTicket01, color: NgamSurfaceTokens.iconMuted(isDark), size: 56),
           const SizedBox(height: 12),
           Text(
             'queue.no_waiting'.tr(),
-            style: const TextStyle(color: Colors.white70, fontSize: 16, fontWeight: FontWeight.bold),
+            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 4),
           Text(
             'queue.empty_hint'.tr(),
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 12),
+            style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
           ),
           const SizedBox(height: 16),
           OutlinedButton.icon(
@@ -745,25 +796,25 @@ class _QueuePageState extends State<QueuePage> {
     );
   }
 
-  Color _getStatusColor(String status) {
+  Color _getStatusColor(String status, bool isDark) {
     switch (status) {
       case 'waiting':
-        return const Color(0xFFF59E0B);
+        return isDark ? const Color(0xFFF59E0B) : const Color(0xFFD97706);
       case 'calling':
-        return const Color(0xFF42A5F5);
+        return isDark ? const Color(0xFF42A5F5) : const Color(0xFF0284C7);
       case 'serving':
-        return const Color(0xFF10B981);
+        return isDark ? const Color(0xFF10B981) : const Color(0xFF059669);
       case 'completed':
-        return const Color(0xFFA78BFA);
+        return NgamSurfaceTokens.readableAccent(const Color(0xFFA78BFA), isDark);
       default:
-        return Colors.white54;
+        return NgamSurfaceTokens.textMuted(isDark);
     }
   }
 
-  Color _getStatusBorderColor(String status) {
+  Color _getStatusBorderColor(String status, bool isDark) {
     if (status == 'calling') return const Color(0xFF42A5F5);
     if (status == 'serving') return const Color(0xFF10B981).withValues(alpha: 0.4);
-    return Colors.white.withValues(alpha: 0.08);
+    return NgamSurfaceTokens.border(isDark);
   }
 
   String _getStatusText(String status) {

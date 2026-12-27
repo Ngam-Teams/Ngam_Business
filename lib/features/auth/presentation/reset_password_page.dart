@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import '../data/auth_service.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/ngam_aurora_auth_shell.dart';
 
 // =============================================================================
@@ -37,9 +38,10 @@ class _ResetPasswordPageState extends State<ResetPasswordPage>
 
   // Signature Ngam Palette
   static const Color accentBlue = Color(0xFF2196F3);
-  static const Color textPrimary = Color(0xFFFFFFFF);
-  static const Color textSecondary = Color(0xFFB3B3B3);
-  static const Color bgDark = Color(0xFF0C0C0C);
+
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+  Color get textPrimary => NgamSurfaceTokens.textPrimary(_isDark);
+  Color get textSecondary => NgamSurfaceTokens.textSecondary(_isDark);
 
   @override
   void initState() {
@@ -108,14 +110,19 @@ class _ResetPasswordPageState extends State<ResetPasswordPage>
     bool obscure = false,
     VoidCallback? onToggle,
   }) {
+    final isDark = _isDark;
     return InputDecoration(
       hintText: hintText,
       hintStyle: GoogleFonts.inter(
-        color: Colors.white.withValues(alpha: 0.3),
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.3)
+            : Colors.black.withValues(alpha: 0.35),
         fontSize: 13,
       ),
       filled: true,
-      fillColor: Colors.white.withValues(alpha: 0.05),
+      fillColor: isDark
+          ? Colors.white.withValues(alpha: 0.05)
+          : Colors.black.withValues(alpha: 0.04),
       prefixIcon: prefixIcon != null
           ? Padding(
               padding: const EdgeInsets.only(left: 14, right: 10),
@@ -138,11 +145,11 @@ class _ResetPasswordPageState extends State<ResetPasswordPage>
           : null,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+        borderSide: BorderSide(color: NgamSurfaceTokens.borderStrong(isDark)),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+        borderSide: BorderSide(color: NgamSurfaceTokens.borderStrong(isDark)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -160,23 +167,28 @@ class _ResetPasswordPageState extends State<ResetPasswordPage>
   }
 
   Widget _buildCardShell({required Widget child}) {
+    final isDark = _isDark;
     return ClipRRect(
       borderRadius: BorderRadius.circular(30),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 35, sigmaY: 35),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.08)
+                : Colors.white.withValues(alpha: 0.85),
             borderRadius: BorderRadius.circular(30),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.2),
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.2)
+                  : Colors.black.withValues(alpha: 0.08),
               width: 1,
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.6),
-                blurRadius: 70,
-                offset: const Offset(0, 25),
+                color: Colors.black.withValues(alpha: isDark ? 0.6 : 0.1),
+                blurRadius: isDark ? 70 : 32,
+                offset: Offset(0, isDark ? 25 : 12),
               ),
             ],
           ),
@@ -190,17 +202,18 @@ class _ResetPasswordPageState extends State<ResetPasswordPage>
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
+    final isDark = _isDark;
 
     return Scaffold(
-      backgroundColor: bgDark,
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       body: SizedBox(
         width: size.width,
         height: size.height,
         child: Stack(
           children: [
             // ─── 1. Zero-Lag Aurora Background ───
-            const Positioned.fill(
-              child: NgamAuroraBackground(isDark: true),
+            Positioned.fill(
+              child: NgamAuroraBackground(isDark: isDark),
             ),
 
             // ─── 2. Top-Left Back Button ───
@@ -213,15 +226,17 @@ class _ResetPasswordPageState extends State<ResetPasswordPage>
                   filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                   child: Container(
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.06)
+                          : Colors.white.withValues(alpha: 0.78),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.15),
+                        color: NgamSurfaceTokens.borderStrong(isDark),
                         width: 1,
                       ),
                     ),
                     child: IconButton(
-                      icon: const HugeIcon(
+                      icon: HugeIcon(
                         icon: HugeIcons.strokeRoundedArrowLeft01,
                         color: textPrimary,
                         size: 20,
@@ -249,10 +264,12 @@ class _ResetPasswordPageState extends State<ResetPasswordPage>
                   filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                   child: Container(
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.06)
+                          : Colors.white.withValues(alpha: 0.78),
                       borderRadius: BorderRadius.circular(24),
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.15),
+                        color: NgamSurfaceTokens.borderStrong(isDark),
                         width: 1,
                       ),
                     ),
@@ -271,7 +288,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage>
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const HugeIcon(
+                            HugeIcon(
                               icon: HugeIcons.strokeRoundedTranslate,
                               color: textPrimary,
                               size: 16,
@@ -465,7 +482,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage>
                                   child: Text(
                                     _error!,
                                     style: GoogleFonts.inter(
-                                      color: Colors.red.shade300,
+                                      color: isDark ? Colors.red.shade300 : Colors.red.shade700,
                                       fontSize: 12.5,
                                     ),
                                     textAlign: TextAlign.center,
@@ -625,7 +642,8 @@ class _ResetPasswordPageState extends State<ResetPasswordPage>
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      const HugeIcon(icon: HugeIcons.strokeRoundedArrowLeft01,
+                                      HugeIcon(
+                                        icon: HugeIcons.strokeRoundedArrowLeft01,
                                         size: 14,
                                         color: textSecondary,
                                       ),

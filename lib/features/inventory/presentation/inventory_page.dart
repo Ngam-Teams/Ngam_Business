@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../core/utils/file_saver/file_saver.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
@@ -48,63 +49,80 @@ class _InventoryPageState extends State<InventoryPage> {
     final textCtrl = TextEditingController(text: '${product.stock}');
     await showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF141824),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(
-          'Tetapkan Stok: ${product.name}',
-          style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Masukkan kuantiti stok fizikal sebenar:',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12),
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: Text(
+            'Tetapkan Stok: ${product.name}',
+            style: TextStyle(
+              color: NgamSurfaceTokens.textPrimary(isDark),
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
             ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: textCtrl,
-              keyboardType: TextInputType.number,
-              autofocus: true,
-              style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
-              decoration: InputDecoration(
-                filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.06),
-                suffixText: product.unit,
-                suffixStyle: const TextStyle(color: Colors.white60),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFF42A5F5), width: 1.5),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Masukkan kuantiti stok fizikal sebenar:',
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textSecondary(isDark),
+                  fontSize: 12,
                 ),
               ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: textCtrl,
+                keyboardType: TextInputType.number,
+                autofocus: true,
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textPrimary(isDark),
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: NgamSurfaceTokens.subCardBg(isDark),
+                  suffixText: product.unit,
+                  suffixStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: Color(0xFF42A5F5), width: 1.5),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(
+                'Batal',
+                style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                final val = int.tryParse(textCtrl.text.trim());
+                if (val != null) {
+                  Navigator.pop(ctx);
+                  await _adjustStock(product, val - product.stock);
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF00C853),
+                foregroundColor: Colors.black,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              child: const Text('Simpan', style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal', style: TextStyle(color: Colors.white60)),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              final val = int.tryParse(textCtrl.text.trim());
-              if (val != null) {
-                Navigator.pop(ctx);
-                await _adjustStock(product, val - product.stock);
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF00C853),
-              foregroundColor: Colors.black,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            child: const Text('Simpan', style: TextStyle(fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
+        );
+      },
     );
     textCtrl.dispose();
   }
@@ -161,8 +179,9 @@ class _InventoryPageState extends State<InventoryPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GlassScaffold(
-      backgroundColor: const Color(0xFF0C0C0C),
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       title: 'Inventori & Stok',
       subtitle: 'Pemantauan stok masa nyata',
       actionItems: [
@@ -216,19 +235,23 @@ class _InventoryPageState extends State<InventoryPage> {
                     margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFF9800).withValues(alpha: 0.12),
+                      color: const Color(0xFFFF9800).withValues(alpha: isDark ? 0.12 : 0.10),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: const Color(0xFFFF9800).withValues(alpha: 0.4)),
                     ),
                     child: Row(
                       children: [
-                        const HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: Color(0xFFFF9800), size: 22),
+                        HugeIcon(
+                          icon: HugeIcons.strokeRoundedAlert02,
+                          color: NgamSurfaceTokens.readableAccent(const Color(0xFFFFB74D), isDark),
+                          size: 22,
+                        ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
                             'Amaran Stok: $lowStockCount item stok rendah, $outOfStockCount item kehabisan stok!',
-                            style: const TextStyle(
-                              color: Color(0xFFFFB74D),
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.readableAccent(const Color(0xFFFFB74D), isDark),
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
                             ),
@@ -237,8 +260,7 @@ class _InventoryPageState extends State<InventoryPage> {
                       ],
                     ),
                   ),
-
-              ),
+                ),
               // Search Bar
               SliverToBoxAdapter(
                 child: Padding(
@@ -247,25 +269,35 @@ class _InventoryPageState extends State<InventoryPage> {
                     height: 48,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: isDark ? NgamSurfaceTokens.subtleFill(isDark) : NgamSurfaceTokens.cardBg(isDark),
                       borderRadius: BorderRadius.circular(26),
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.14),
+                        color: NgamSurfaceTokens.border(isDark),
                         width: 1.0,
                       ),
                     ),
                     child: Row(
                       children: [
-                        const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.white54, size: 19),
+                        HugeIcon(
+                          icon: HugeIcons.strokeRoundedSearch01,
+                          color: NgamSurfaceTokens.iconMuted(isDark),
+                          size: 19,
+                        ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: TextField(
                             controller: _searchCtrl,
                             onChanged: (val) => setState(() => _searchQuery = val.trim()),
-                            style: const TextStyle(color: Colors.white, fontSize: 13.5),
-                            decoration: const InputDecoration(
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textPrimary(isDark),
+                              fontSize: 13.5,
+                            ),
+                            decoration: InputDecoration(
                               hintText: 'Cari produk mengikut nama, kategori, kod bar...',
-                              hintStyle: TextStyle(color: Colors.white38, fontSize: 13.5),
+                              hintStyle: TextStyle(
+                                color: NgamSurfaceTokens.textMuted(isDark),
+                                fontSize: 13.5,
+                              ),
                               filled: false,
                               fillColor: Colors.transparent,
                               isDense: true,
@@ -283,7 +315,6 @@ class _InventoryPageState extends State<InventoryPage> {
                     ),
                   ),
                 ),
-
               ),
               // Filter Chips
               SliverToBoxAdapter(
@@ -309,10 +340,12 @@ class _InventoryPageState extends State<InventoryPage> {
                           decoration: BoxDecoration(
                             color: isSelected
                                 ? const Color(0xFF42A5F5)
-                                : Colors.white.withValues(alpha: 0.05),
+                                : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.06),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: isSelected ? const Color(0xFF42A5F5) : Colors.white.withValues(alpha: 0.1),
+                              color: isSelected
+                                  ? const Color(0xFF42A5F5)
+                                  : NgamSurfaceTokens.border(isDark),
                             ),
                           ),
                           child: Row(
@@ -321,7 +354,9 @@ class _InventoryPageState extends State<InventoryPage> {
                               Text(
                                 _filters[idx],
                                 style: TextStyle(
-                                  color: isSelected ? Colors.white : Colors.white70,
+                                  color: isSelected
+                                      ? Colors.white
+                                      : NgamSurfaceTokens.textSecondary(isDark),
                                   fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                                   fontSize: 12,
                                 ),
@@ -330,13 +365,17 @@ class _InventoryPageState extends State<InventoryPage> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                                 decoration: BoxDecoration(
-                                  color: isSelected ? Colors.black.withValues(alpha: 0.25) : Colors.white12,
+                                  color: isSelected
+                                      ? Colors.black.withValues(alpha: 0.25)
+                                      : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.12, lightAlpha: 0.08),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
                                   '$badgeCount',
                                   style: TextStyle(
-                                    color: isSelected ? Colors.white : Colors.white60,
+                                    color: isSelected
+                                        ? Colors.white
+                                        : NgamSurfaceTokens.textSecondary(isDark),
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -370,11 +409,18 @@ class _InventoryPageState extends State<InventoryPage> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        HugeIcon(icon: HugeIcons.strokeRoundedPackage, size: 54, color: Colors.white.withValues(alpha: 0.3)),
+                        HugeIcon(
+                          icon: HugeIcons.strokeRoundedPackage,
+                          size: 54,
+                          color: NgamSurfaceTokens.iconMuted(isDark),
+                        ),
                         const SizedBox(height: 14),
                         Text(
                           _searchQuery.isNotEmpty ? 'Tiada item sepadan dengan carian' : 'Tiada item dalam kategori ini',
-                          style: const TextStyle(color: Colors.white70, fontSize: 15),
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textSecondary(isDark),
+                            fontSize: 15,
+                          ),
                         ),
                       ],
                     ),
@@ -386,275 +432,311 @@ class _InventoryPageState extends State<InventoryPage> {
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
-                                final product = filteredItems[index];
-                                final int stock = product.stock;
-                                final bool isLow = product.trackInventory && product.isLowStock;
-                                final bool isOut = product.trackInventory && product.isOutOfStock;
+                        final product = filteredItems[index];
+                        final int stock = product.stock;
+                        final bool isLow = product.trackInventory && product.isLowStock;
+                        final bool isOut = product.trackInventory && product.isOutOfStock;
+                        final greenText = isDark ? const Color(0xFF00C853) : const Color(0xFF059669);
+                        final amberText = NgamSurfaceTokens.readableAccent(const Color(0xFFFFB74D), isDark);
 
-                                return Container(
-                                  margin: const EdgeInsets.only(bottom: 12),
-                                  padding: const EdgeInsets.all(14),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.04),
-                                    borderRadius: BorderRadius.circular(18),
-                                    border: Border.all(
-                                      color: isOut
-                                          ? Colors.redAccent.withValues(alpha: 0.4)
-                                          : isLow
-                                              ? const Color(0xFFFF9800).withValues(alpha: 0.4)
-                                              : Colors.white.withValues(alpha: 0.08),
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: NgamSurfaceTokens.cardBg(isDark),
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(
+                              color: isOut
+                                  ? Colors.redAccent.withValues(alpha: 0.4)
+                                  : isLow
+                                      ? const Color(0xFFFF9800).withValues(alpha: 0.4)
+                                      : NgamSurfaceTokens.border(isDark),
+                            ),
+                            boxShadow: isDark
+                                ? null
+                                : [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(alpha: 0.045),
+                                      blurRadius: 14,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Top Section: Thumbnail + Info + Status Badge
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  // Product Thumbnail
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: SizedBox(
+                                      width: 52,
+                                      height: 52,
+                                      child: (product.imageUrl != null && product.imageUrl!.trim().isNotEmpty)
+                                          ? Image.network(
+                                              product.imageUrl!,
+                                              fit: BoxFit.cover,
+                                              errorBuilder: (_, __, ___) => Container(
+                                                color: NgamSurfaceTokens.subCardBg(isDark),
+                                                child: HugeIcon(
+                                                  icon: HugeIcons.strokeRoundedImage01,
+                                                  color: NgamSurfaceTokens.iconMuted(isDark),
+                                                  size: 22,
+                                                ),
+                                              ),
+                                              cacheWidth: 600,
+                                              gaplessPlayback: true,
+                                            )
+                                          : Container(
+                                              color: NgamSurfaceTokens.subCardBg(isDark),
+                                              child: HugeIcon(
+                                                icon: HugeIcons.strokeRoundedPackage,
+                                                color: NgamSurfaceTokens.iconMuted(isDark),
+                                                size: 22,
+                                              ),
+                                            ),
                                     ),
                                   ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                  const SizedBox(width: 12),
+
+                                  // Product Title & Price
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          product.name,
+                                          style: TextStyle(
+                                            color: NgamSurfaceTokens.textPrimary(isDark),
+                                            fontSize: 14.5,
+                                            fontWeight: FontWeight.bold,
+                                            height: 1.2,
+                                          ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          'RM ${product.price.toStringAsFixed(2)}${product.category != null ? " · ${product.category}" : ""}',
+                                          style: TextStyle(
+                                            color: NgamSurfaceTokens.textSecondary(isDark),
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+
+                                  // Stock Status Badge
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: isOut
+                                          ? Colors.redAccent.withValues(alpha: 0.15)
+                                          : isLow
+                                              ? const Color(0xFFFF9800).withValues(alpha: 0.15)
+                                              : const Color(0xFF00C853).withValues(alpha: 0.15),
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                        color: isOut
+                                            ? Colors.redAccent.withValues(alpha: 0.3)
+                                            : isLow
+                                                ? const Color(0xFFFF9800).withValues(alpha: 0.3)
+                                                : const Color(0xFF00C853).withValues(alpha: 0.3),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      isOut
+                                          ? 'HABIS STOK'
+                                          : isLow
+                                              ? 'RENDAH ($stock TINGGAL)'
+                                              : '$stock UNIT DALAM STOK',
+                                      style: TextStyle(
+                                        color: isOut
+                                            ? Colors.redAccent
+                                            : isLow
+                                                ? amberText
+                                                : greenText,
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.3,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+
+                              const SizedBox(height: 12),
+                              Container(
+                                height: 1,
+                                color: NgamSurfaceTokens.divider(isDark),
+                              ),
+                              const SizedBox(height: 10),
+
+                              // Bottom Controls Row: Available Stock Label + Quick Stepper
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  // Left: Units & Threshold Indicator
+                                  GestureDetector(
+                                    onTap: () => _showSetStockDialog(product),
+                                    child: Row(
+                                      children: [
+                                        HugeIcon(
+                                          icon: HugeIcons.strokeRoundedPackage,
+                                          size: 15,
+                                          color: isOut
+                                              ? Colors.redAccent
+                                              : isLow
+                                                  ? amberText
+                                                  : NgamSurfaceTokens.iconMuted(isDark),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          'Baki: ',
+                                          style: TextStyle(
+                                            color: NgamSurfaceTokens.textMuted(isDark),
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                        Text(
+                                          '$stock ${product.unit}',
+                                          style: TextStyle(
+                                            color: isOut
+                                                ? Colors.redAccent
+                                                : isLow
+                                                    ? amberText
+                                                    : NgamSurfaceTokens.textPrimary(isDark),
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 4),
+                                        HugeIcon(
+                                          icon: HugeIcons.strokeRoundedPencilEdit02,
+                                          size: 12,
+                                          color: NgamSurfaceTokens.iconMuted(isDark),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+
+                                  // Right: Stepper controls [-] count [+] [+10]
+                                  Row(
                                     children: [
-                                      // Top Section: Thumbnail + Info + Status Badge
-                                      Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          // Product Thumbnail
-                                          ClipRRect(
-                                            borderRadius: BorderRadius.circular(12),
-                                            child: SizedBox(
-                                              width: 52,
-                                              height: 52,
-                                              child: (product.imageUrl != null && product.imageUrl!.trim().isNotEmpty)
-                                                  ? Image.network(
-                                                      product.imageUrl!,
-                                                      fit: BoxFit.cover,
-                                                      errorBuilder: (_, __, ___) => Container(
-                                                        color: Colors.white.withValues(alpha: 0.05),
-                                                        child: const HugeIcon(icon: HugeIcons.strokeRoundedImage01, color: Colors.white24, size: 22),
-                                                      ), cacheWidth: 600, gaplessPlayback: true
-                                                    )
-                                                  : Container(
-                                                      color: Colors.white.withValues(alpha: 0.05),
-                                                      child: const HugeIcon(icon: HugeIcons.strokeRoundedPackage, color: Colors.white24, size: 22),
-                                                    ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 12),
-
-                                          // Product Title & Price
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  product.name,
-                                                  style: const TextStyle(
-                                                    color: Colors.white,
-                                                    fontSize: 14.5,
-                                                    fontWeight: FontWeight.bold,
-                                                    height: 1.2,
-                                                  ),
-                                                  maxLines: 2,
-                                                  overflow: TextOverflow.ellipsis,
-                                                ),
-                                                const SizedBox(height: 4),
-                                                Text(
-                                                  'RM ${product.price.toStringAsFixed(2)}${product.category != null ? " · ${product.category}" : ""}',
-                                                  style: const TextStyle(color: Colors.white54, fontSize: 12),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          const SizedBox(width: 8),
-
-                                          // Stock Status Badge
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                      // [-] Button
+                                      Material(
+                                        color: Colors.transparent,
+                                        child: InkWell(
+                                          onTap: () => _adjustStock(product, -1),
+                                          borderRadius: BorderRadius.circular(8),
+                                          child: Container(
+                                            width: 34,
+                                            height: 34,
                                             decoration: BoxDecoration(
-                                              color: isOut
-                                                  ? Colors.redAccent.withValues(alpha: 0.15)
-                                                  : isLow
-                                                      ? const Color(0xFFFF9800).withValues(alpha: 0.15)
-                                                      : const Color(0xFF00C853).withValues(alpha: 0.15),
+                                              color: NgamSurfaceTokens.subCardBg(isDark),
                                               borderRadius: BorderRadius.circular(8),
-                                              border: Border.all(
-                                                color: isOut
-                                                    ? Colors.redAccent.withValues(alpha: 0.3)
-                                                    : isLow
-                                                        ? const Color(0xFFFF9800).withValues(alpha: 0.3)
-                                                        : const Color(0xFF00C853).withValues(alpha: 0.3),
-                                              ),
+                                              border: Border.all(color: NgamSurfaceTokens.border(isDark)),
                                             ),
-                                            child: Text(
-                                              isOut
-                                                  ? 'HABIS STOK'
-                                                  : isLow
-                                                      ? 'RENDAH ($stock TINGGAL)'
-                                                      : '$stock UNIT DALAM STOK',
-                                              style: TextStyle(
-                                                color: isOut
-                                                    ? Colors.redAccent
-                                                    : isLow
-                                                        ? const Color(0xFFFFB74D)
-                                                        : const Color(0xFF00C853),
-                                                fontSize: 9.5,
-                                                fontWeight: FontWeight.w800,
-                                                letterSpacing: 0.3,
+                                            child: Center(
+                                              child: HugeIcon(
+                                                icon: HugeIcons.strokeRoundedRemove01,
+                                                color: NgamSurfaceTokens.textSecondary(isDark),
+                                                size: 18,
                                               ),
                                             ),
                                           ),
-                                        ],
+                                        ),
                                       ),
+                                      const SizedBox(width: 8),
 
-                                      const SizedBox(height: 12),
-                                      Container(
-                                        height: 1,
-                                        color: Colors.white.withValues(alpha: 0.06),
-                                      ),
-                                      const SizedBox(height: 10),
-
-                                      // Bottom Controls Row: Available Stock Label + Quick Stepper
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          // Left: Units & Threshold Indicator
-                                          GestureDetector(
-                                            onTap: () => _showSetStockDialog(product),
-                                            child: Row(
-                                              children: [
-                                                HugeIcon(icon: HugeIcons.strokeRoundedPackage,
-                                                  size: 15,
-                                                  color: isOut
-                                                      ? Colors.redAccent
-                                                      : isLow
-                                                          ? const Color(0xFFFF9800)
-                                                          : Colors.white54,
-                                                ),
-                                                const SizedBox(width: 6),
-                                                Text(
-                                                  'Baki: ',
-                                                  style: TextStyle(color: Colors.white.withValues(alpha: 0.45), fontSize: 12),
-                                                ),
-                                                Text(
-                                                  '$stock ${product.unit}',
-                                                  style: TextStyle(
-                                                    color: isOut
-                                                        ? Colors.redAccent
-                                                        : isLow
-                                                            ? const Color(0xFFFFB74D)
-                                                            : Colors.white,
-                                                    fontSize: 13,
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                                ),
-                                                const SizedBox(width: 4),
-                                                const HugeIcon(icon: HugeIcons.strokeRoundedPencilEdit02, size: 12, color: Colors.white30),
-                                              ],
+                                      // Stock Number Counter (Tap to edit)
+                                      GestureDetector(
+                                        onTap: () => _showSetStockDialog(product),
+                                        child: Container(
+                                          constraints: const BoxConstraints(minWidth: 32),
+                                          alignment: Alignment.center,
+                                          child: Text(
+                                            '$stock',
+                                            style: TextStyle(
+                                              color: NgamSurfaceTokens.textPrimary(isDark),
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.bold,
                                             ),
                                           ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
 
-                                          // Right: Stepper controls [-] count [+] [+10]
-                                          Row(
-                                            children: [
-                                              // [-] Button
-                                              Material(
-                                                color: Colors.transparent,
-                                                child: InkWell(
-                                                  onTap: () => _adjustStock(product, -1),
-                                                  borderRadius: BorderRadius.circular(8),
-                                                  child: Container(
-                                                    width: 34,
-                                                    height: 34,
-                                                    decoration: BoxDecoration(
-                                                      color: Colors.white.withValues(alpha: 0.06),
-                                                      borderRadius: BorderRadius.circular(8),
-                                                      border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-                                                    ),
-                                                    child: const Center(
-                                                      child: HugeIcon(icon: HugeIcons.strokeRoundedRemove01, color: Colors.white70, size: 18),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              const SizedBox(width: 8),
-
-                                              // Stock Number Counter (Tap to edit)
-                                              GestureDetector(
-                                                onTap: () => _showSetStockDialog(product),
-                                                child: Container(
-                                                  constraints: const BoxConstraints(minWidth: 32),
-                                                  alignment: Alignment.center,
-                                                  child: Text(
-                                                    '$stock',
-                                                    style: const TextStyle(
-                                                      color: Colors.white,
-                                                      fontSize: 16,
-                                                      fontWeight: FontWeight.bold,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              const SizedBox(width: 8),
-
-                                              // [+] Button
-                                              Material(
-                                                color: Colors.transparent,
-                                                child: InkWell(
-                                                  onTap: () => _adjustStock(product, 1),
-                                                  borderRadius: BorderRadius.circular(8),
-                                                  child: Container(
-                                                    width: 34,
-                                                    height: 34,
-                                                    decoration: BoxDecoration(
-                                                      color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
-                                                      borderRadius: BorderRadius.circular(8),
-                                                      border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.4)),
-                                                    ),
-                                                    child: const Center(
-                                                      child: HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Color(0xFF42A5F5), size: 18),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              const SizedBox(width: 8),
-
-                                              // [+10] Button
-                                              Material(
-                                                color: Colors.transparent,
-                                                child: InkWell(
-                                                  onTap: () => _adjustStock(product, 10),
-                                                  borderRadius: BorderRadius.circular(8),
-                                                  child: Container(
-                                                    height: 34,
-                                                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                                                    decoration: BoxDecoration(
-                                                      color: const Color(0xFF00C853).withValues(alpha: 0.15),
-                                                      borderRadius: BorderRadius.circular(8),
-                                                      border: Border.all(color: const Color(0xFF00C853).withValues(alpha: 0.4)),
-                                                    ),
-                                                    child: const Center(
-                                                      child: Text(
-                                                        '+10',
-                                                        style: TextStyle(
-                                                          color: Color(0xFF00C853),
-                                                          fontSize: 12,
-                                                          fontWeight: FontWeight.bold,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
+                                      // [+] Button
+                                      Material(
+                                        color: Colors.transparent,
+                                        child: InkWell(
+                                          onTap: () => _adjustStock(product, 1),
+                                          borderRadius: BorderRadius.circular(8),
+                                          child: Container(
+                                            width: 34,
+                                            height: 34,
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
+                                              borderRadius: BorderRadius.circular(8),
+                                              border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.4)),
+                                            ),
+                                            child: const Center(
+                                              child: HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Color(0xFF42A5F5), size: 18),
+                                            ),
                                           ),
-                                        ],
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+
+                                      // [+10] Button
+                                      Material(
+                                        color: Colors.transparent,
+                                        child: InkWell(
+                                          onTap: () => _adjustStock(product, 10),
+                                          borderRadius: BorderRadius.circular(8),
+                                          child: Container(
+                                            height: 34,
+                                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFF00C853).withValues(alpha: 0.15),
+                                              borderRadius: BorderRadius.circular(8),
+                                              border: Border.all(color: const Color(0xFF00C853).withValues(alpha: 0.4)),
+                                            ),
+                                            child: Center(
+                                              child: Text(
+                                                '+10',
+                                                style: TextStyle(
+                                                  color: greenText,
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
                                       ),
                                     ],
                                   ),
-                                );
-                              },
-                              childCount: filteredItems.length,
-                            ),
+                                ],
+                              ),
+                            ],
                           ),
-                        ),
-                    ],
-                  );
-                },
-              ),
+                        );
+                      },
+                      childCount: filteredItems.length,
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

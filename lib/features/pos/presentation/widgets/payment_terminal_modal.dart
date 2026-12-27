@@ -14,6 +14,7 @@ import '../../../../core/services/receipt_pdf_service.dart';
 import '../../../../core/services/sound_service.dart';
 import '../../../settings/data/business_service.dart';
 import '../../../../widgets/glass_toast.dart';
+import '../../../../core/theme/ngam_surface_tokens.dart';
 
 List<Map<String, dynamic>> _parsePosReceiptItems(
   List<String>? rawLines,
@@ -330,6 +331,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final fmt = NumberFormat.currency(locale: 'ms_MY', symbol: 'RM ');
 
     return Dialog(
@@ -341,20 +343,20 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
           width: 440,
           constraints: const BoxConstraints(maxHeight: 700),
           decoration: BoxDecoration(
-            color: const Color(0xFF111122),
+            color: NgamSurfaceTokens.cardBg(isDark),
             borderRadius: BorderRadius.circular(26),
             border: Border.all(
               color: _currentStep == TerminalStep.success
                   ? const Color(0xFF10B981).withValues(alpha: 0.5)
-                  : Colors.white.withValues(alpha: 0.12),
+                  : NgamSurfaceTokens.border(isDark),
               width: _currentStep == TerminalStep.success ? 1.8 : 1.2,
             ),
             boxShadow: [
               BoxShadow(
                 color: _currentStep == TerminalStep.success
-                    ? const Color(0xFF10B981).withValues(alpha: 0.25)
-                    : Colors.black.withValues(alpha: 0.45),
-                blurRadius: 36,
+                    ? const Color(0xFF10B981).withValues(alpha: isDark ? 0.25 : 0.16)
+                    : Colors.black.withValues(alpha: isDark ? 0.45 : 0.10),
+                blurRadius: isDark ? 36 : 24,
                 offset: const Offset(0, 14),
               ),
             ],
@@ -366,7 +368,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 250),
                 transitionBuilder: (child, anim) => FadeTransition(opacity: anim, child: child),
-                child: _buildCurrentStepView(fmt),
+                child: _buildCurrentStepView(fmt, isDark),
               ),
             ),
           ),
@@ -375,25 +377,26 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
     );
   }
 
-  Widget _buildCurrentStepView(NumberFormat fmt) {
+  Widget _buildCurrentStepView(NumberFormat fmt, bool isDark) {
     switch (_currentStep) {
       case TerminalStep.chooseMethod:
-        return _buildStep2ChooseMethod(fmt);
+        return _buildStep2ChooseMethod(fmt, isDark);
       case TerminalStep.showQr:
-        return _buildStep3ShowQr(fmt);
+        return _buildStep3ShowQr(fmt, isDark);
       case TerminalStep.cashTender:
-        return _buildCashTenderView(fmt);
+        return _buildCashTenderView(fmt, isDark);
       case TerminalStep.cardPayment:
-        return _buildCardPaymentView(fmt);
+        return _buildCardPaymentView(fmt, isDark);
       case TerminalStep.success:
-        return _buildStep4Success(fmt);
+        return _buildStep4Success(fmt, isDark);
     }
   }
 
   // ===========================================================================
   // STEP 2: CHOOSE PAYMENT METHOD (Sama seperti Step 2 dalam gambar)
   // ===========================================================================
-  Widget _buildStep2ChooseMethod(NumberFormat fmt) {
+  Widget _buildStep2ChooseMethod(NumberFormat fmt, bool isDark) {
+    final customerAccent = isDark ? const Color(0xFF00C853) : const Color(0xFF059669);
     return Column(
       key: const ValueKey('step2_choose_method'),
       mainAxisSize: MainAxisSize.min,
@@ -409,14 +412,22 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
                 color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Text(
+              child: Text(
                 'Langkah 2: Kaedah Bayaran',
-                style: TextStyle(color: Color(0xFF42A5F5), fontSize: 11, fontWeight: FontWeight.w700),
+                style: TextStyle(
+                  color: isDark ? const Color(0xFF42A5F5) : const Color(0xFF1565C0),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             IconButton(
               onPressed: () => Navigator.of(context).pop(null),
-              icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 20),
+              icon: HugeIcon(
+                icon: HugeIcons.strokeRoundedCancel01,
+                color: NgamSurfaceTokens.iconMuted(isDark),
+                size: 20,
+              ),
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
             ),
@@ -427,8 +438,8 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
         // Total Amount Display
         Text(
           fmt.format(widget.amount),
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: NgamSurfaceTokens.textPrimary(isDark),
             fontSize: 34,
             fontWeight: FontWeight.w900,
             letterSpacing: -0.6,
@@ -438,7 +449,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
         Text(
           'Pilih kaedah bayaran • Choose payment method',
           style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.6),
+            color: NgamSurfaceTokens.textSecondary(isDark),
             fontSize: 13,
             fontWeight: FontWeight.w500,
           ),
@@ -455,12 +466,12 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const HugeIcon(icon: HugeIcons.strokeRoundedSparkles, color: Color(0xFF00C853), size: 14),
+                HugeIcon(icon: HugeIcons.strokeRoundedSparkles, color: customerAccent, size: 14),
                 const SizedBox(width: 5),
                 Text(
                   'Ahli / Pelanggan: ${widget.customerName!}',
-                  style: const TextStyle(
-                    color: Color(0xFF00C853),
+                  style: TextStyle(
+                    color: customerAccent,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                   ),
@@ -473,6 +484,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
 
         // Option 1: DuitNow QR (Recommended & Highlighted)
         _buildMethodCard(
+          isDark: isDark,
           title: 'DuitNow QR',
           subtitle: 'Imbas guna MAE, TNG, CIMB & semua bank',
           badgeText: 'Pantas ⭐',
@@ -506,6 +518,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
 
         // Option 2: Tunai (Cash)
         _buildMethodCard(
+          isDark: isDark,
           title: 'Tunai Kaunter',
           subtitle: 'Kira duit diterima & baki pulangan',
           badgeText: 'Kaunter',
@@ -538,6 +551,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
 
         // Option 3: Kad Bank (Debit / Kredit)
         _buildMethodCard(
+          isDark: isDark,
           title: 'Kad Bank Tap to Pay',
           subtitle: 'Visa, Mastercard & MyDebit',
           badgeText: 'Kad',
@@ -570,6 +584,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
 
         // Option 4: E-Wallet & SPayLater (via CHIP)
         _buildMethodCard(
+          isDark: isDark,
           title: 'E-Wallet & SPayLater',
           subtitle: 'Touch n Go, GrabPay & ShopeePay',
           badgeText: 'Online',
@@ -604,6 +619,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
   }
 
   Widget _buildMethodCard({
+    required bool isDark,
     required String title,
     required String subtitle,
     required Widget iconWidget,
@@ -611,6 +627,10 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
     String? badgeText,
     Color? badgeColor,
   }) {
+    final resolvedBadgeColor = NgamSurfaceTokens.readableAccent(
+      badgeColor ?? const Color(0xFF42A5F5),
+      isDark,
+    );
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -619,9 +639,9 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.04),
+            color: NgamSurfaceTokens.subCardBg(isDark),
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: NgamSurfaceTokens.border(isDark)),
           ),
           child: Row(
             children: [
@@ -635,8 +655,8 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
                       children: [
                         Text(
                           title,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                           ),
@@ -646,13 +666,13 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: (badgeColor ?? const Color(0xFF42A5F5)).withValues(alpha: 0.18),
+                              color: (badgeColor ?? const Color(0xFF42A5F5)).withValues(alpha: 0.16),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               badgeText,
                               style: TextStyle(
-                                color: badgeColor ?? const Color(0xFF42A5F5),
+                                color: resolvedBadgeColor,
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -665,14 +685,18 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
                     Text(
                       subtitle,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.5),
+                        color: NgamSurfaceTokens.textMuted(isDark),
                         fontSize: 11.5,
                       ),
                     ),
                   ],
                 ),
               ),
-              const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, color: Colors.white30, size: 14),
+              HugeIcon(
+                icon: HugeIcons.strokeRoundedArrowRight01,
+                color: NgamSurfaceTokens.iconMuted(isDark),
+                size: 14,
+              ),
             ],
           ),
         ),
@@ -683,7 +707,8 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
   // ===========================================================================
   // STEP 3: SHOW DUITNOW NATIONAL QR CODE (Sama seperti Step 3 dalam gambar)
   // ===========================================================================
-  Widget _buildStep3ShowQr(NumberFormat fmt) {
+  Widget _buildStep3ShowQr(NumberFormat fmt, bool isDark) {
+    final warningAccent = isDark ? const Color(0xFFF59E0B) : const Color(0xFFB45309);
     return Column(
       key: const ValueKey('step3_show_qr'),
       mainAxisSize: MainAxisSize.min,
@@ -698,13 +723,17 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
                 _pollTimer?.cancel();
                 setState(() => _currentStep = TerminalStep.chooseMethod);
               },
-              icon: const HugeIcon(icon: HugeIcons.strokeRoundedArrowLeft01, color: Colors.white70, size: 16),
+              icon: HugeIcon(
+                icon: HugeIcons.strokeRoundedArrowLeft01,
+                color: NgamSurfaceTokens.iconMuted(isDark),
+                size: 16,
+              ),
               tooltip: 'Tukar Kaedah',
             ),
             Text(
               fmt.format(widget.amount),
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: NgamSurfaceTokens.textPrimary(isDark),
                 fontSize: 22,
                 fontWeight: FontWeight.w900,
                 letterSpacing: -0.5,
@@ -712,7 +741,11 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
             ),
             IconButton(
               onPressed: () => Navigator.of(context).pop(null),
-              icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 20),
+              icon: HugeIcon(
+                icon: HugeIcons.strokeRoundedCancel01,
+                color: NgamSurfaceTokens.iconMuted(isDark),
+                size: 20,
+              ),
               tooltip: 'Batal',
             ),
           ],
@@ -720,7 +753,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
         const SizedBox(height: 4),
         Text(
           'Imbas kod QR di bawah untuk bayar',
-          style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12),
+          style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
         ),
         const SizedBox(height: 18),
 
@@ -729,12 +762,15 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
           Container(
             height: 290,
             alignment: Alignment.center,
-            child: const Column(
+            child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                CircularProgressIndicator(valueColor: AlwaysStoppedAnimation(Color(0xFFED1164))),
-                SizedBox(height: 16),
-                Text('Menjana DuitNow QR Dinamik dari CHIP...', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                const CircularProgressIndicator(valueColor: AlwaysStoppedAnimation(Color(0xFFED1164))),
+                const SizedBox(height: 16),
+                Text(
+                  'Menjana DuitNow QR Dinamik dari CHIP...',
+                  style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
+                ),
               ],
             ),
           )
@@ -762,11 +798,12 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(20),
+              border: isDark ? null : Border.all(color: NgamSurfaceTokens.border(false)),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFFED1164).withValues(alpha: 0.25),
-                  blurRadius: 28,
-                  offset: const Offset(0, 10),
+                  color: const Color(0xFFED1164).withValues(alpha: isDark ? 0.25 : 0.12),
+                  blurRadius: 24,
+                  offset: const Offset(0, 8),
                 ),
               ],
             ),
@@ -874,10 +911,10 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Text(
+                    Text(
                       'Menunggu bayaran pelanggan...',
                       style: TextStyle(
-                        color: Colors.white70,
+                        color: NgamSurfaceTokens.textSecondary(isDark),
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -896,14 +933,14 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.3)),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  HugeIcon(icon: HugeIcons.strokeRoundedInformationCircle, color: Color(0xFFF59E0B), size: 14),
-                  SizedBox(width: 6),
+                  HugeIcon(icon: HugeIcons.strokeRoundedInformationCircle, color: warningAccent, size: 14),
+                  const SizedBox(width: 6),
                   Text(
                     'Mod Ujian Web (CORS Aktif) • Tekan "Simulasi Lulus"',
-                    style: TextStyle(color: Color(0xFFF59E0B), fontSize: 11, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: warningAccent, fontSize: 11, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -920,8 +957,8 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
               child: OutlinedButton.icon(
                 onPressed: _openCheckoutPage,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white70,
-                  side: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+                  foregroundColor: NgamSurfaceTokens.textSecondary(isDark),
+                  side: BorderSide(color: NgamSurfaceTokens.borderStrong(isDark)),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
@@ -952,7 +989,8 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
   // ===========================================================================
   // CASH TENDER SCREEN (Untuk Tunai Kaunter)
   // ===========================================================================
-  Widget _buildCashTenderView(NumberFormat fmt) {
+  Widget _buildCashTenderView(NumberFormat fmt, bool isDark) {
+    final greenAccent = isDark ? const Color(0xFF10B981) : const Color(0xFF059669);
     return Column(
       key: const ValueKey('step_cash_tender'),
       mainAxisSize: MainAxisSize.min,
@@ -963,15 +1001,27 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
           children: [
             IconButton(
               onPressed: () => setState(() => _currentStep = TerminalStep.chooseMethod),
-              icon: const HugeIcon(icon: HugeIcons.strokeRoundedArrowLeft01, color: Colors.white70, size: 16),
+              icon: HugeIcon(
+                icon: HugeIcons.strokeRoundedArrowLeft01,
+                color: NgamSurfaceTokens.iconMuted(isDark),
+                size: 16,
+              ),
             ),
-            const Text(
+            Text(
               'Bayaran Tunai',
-              style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: NgamSurfaceTokens.textPrimary(isDark),
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             IconButton(
               onPressed: () => Navigator.of(context).pop(null),
-              icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 20),
+              icon: HugeIcon(
+                icon: HugeIcons.strokeRoundedCancel01,
+                color: NgamSurfaceTokens.iconMuted(isDark),
+                size: 20,
+              ),
             ),
           ],
         ),
@@ -980,34 +1030,44 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
         // Total Due
         Text(
           fmt.format(widget.amount),
-          style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900),
+          style: TextStyle(
+            color: NgamSurfaceTokens.textPrimary(isDark),
+            fontSize: 32,
+            fontWeight: FontWeight.w900,
+          ),
         ),
         const SizedBox(height: 4),
-        Text('Jumlah Perlu Dibayar', style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 12)),
+        Text(
+          'Jumlah Perlu Dibayar',
+          style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
+        ),
         const SizedBox(height: 18),
 
         // Cash Input Field
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.04),
+            color: NgamSurfaceTokens.subCardBg(isDark),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: NgamSurfaceTokens.border(isDark)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Duit Tunai Diterima', style: TextStyle(color: Colors.white70, fontSize: 12)),
+              Text(
+                'Duit Tunai Diterima',
+                style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
+              ),
               const SizedBox(height: 8),
               TextField(
                 controller: _cashTenderedCtrl,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                style: const TextStyle(color: Color(0xFF10B981), fontSize: 24, fontWeight: FontWeight.bold),
+                style: TextStyle(color: greenAccent, fontSize: 24, fontWeight: FontWeight.bold),
                 decoration: InputDecoration(
                   prefixText: 'RM ',
-                  prefixStyle: const TextStyle(color: Color(0xFF10B981), fontSize: 20, fontWeight: FontWeight.bold),
+                  prefixStyle: TextStyle(color: greenAccent, fontSize: 20, fontWeight: FontWeight.bold),
                   filled: true,
-                  fillColor: Colors.black26,
+                  fillColor: NgamSurfaceTokens.cardBg(isDark),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 ),
@@ -1020,27 +1080,34 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    _buildCashChip('Genap', widget.amount),
+                    _buildCashChip('Genap', widget.amount, isDark),
                     const SizedBox(width: 6),
-                    _buildCashChip('+RM 5', _cashTendered + 5.0),
+                    _buildCashChip('+RM 5', _cashTendered + 5.0, isDark),
                     const SizedBox(width: 6),
-                    _buildCashChip('+RM 10', _cashTendered + 10.0),
+                    _buildCashChip('+RM 10', _cashTendered + 10.0, isDark),
                     const SizedBox(width: 6),
-                    _buildCashChip('+RM 50', _cashTendered + 50.0),
+                    _buildCashChip('+RM 50', _cashTendered + 50.0, isDark),
                   ],
                 ),
               ),
 
-              const Divider(height: 24, color: Colors.white12),
+              Divider(height: 24, color: NgamSurfaceTokens.divider(isDark)),
 
               // Change Output
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Baki Pulangan:', style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600)),
+                  Text(
+                    'Baki Pulangan:',
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textSecondary(isDark),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   Text(
                     fmt.format(_change),
-                    style: const TextStyle(color: Color(0xFF10B981), fontSize: 20, fontWeight: FontWeight.w900),
+                    style: TextStyle(color: greenAccent, fontSize: 20, fontWeight: FontWeight.w900),
                   ),
                 ],
               ),
@@ -1058,7 +1125,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF10B981),
               foregroundColor: Colors.black,
-              disabledBackgroundColor: Colors.white12,
+              disabledBackgroundColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.12, lightAlpha: 0.08),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
             child: const Text('Sahkan Bayaran Tunai', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
@@ -1068,11 +1135,11 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
     );
   }
 
-  Widget _buildCashChip(String label, double val) {
+  Widget _buildCashChip(String label, double val, bool isDark) {
     return ActionChip(
-      label: Text(label, style: const TextStyle(color: Colors.white, fontSize: 11)),
-      backgroundColor: const Color(0xFF1E1E1E),
-      side: const BorderSide(color: Colors.white12),
+      label: Text(label, style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 11)),
+      backgroundColor: NgamSurfaceTokens.cardBg(isDark),
+      side: BorderSide(color: NgamSurfaceTokens.border(isDark)),
       onPressed: () {
         setState(() {
           _cashTenderedCtrl.text = val.toStringAsFixed(2);
@@ -1085,7 +1152,7 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
   // ===========================================================================
   // CARD PAYMENT SCREEN
   // ===========================================================================
-  Widget _buildCardPaymentView(NumberFormat fmt) {
+  Widget _buildCardPaymentView(NumberFormat fmt, bool isDark) {
     return Column(
       key: const ValueKey('step_card_payment'),
       mainAxisSize: MainAxisSize.min,
@@ -1096,12 +1163,27 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
           children: [
             IconButton(
               onPressed: () => setState(() => _currentStep = TerminalStep.chooseMethod),
-              icon: const HugeIcon(icon: HugeIcons.strokeRoundedArrowLeft01, color: Colors.white70, size: 16),
+              icon: HugeIcon(
+                icon: HugeIcons.strokeRoundedArrowLeft01,
+                color: NgamSurfaceTokens.iconMuted(isDark),
+                size: 16,
+              ),
             ),
-            const Text('Kad Bank', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              'Kad Bank',
+              style: TextStyle(
+                color: NgamSurfaceTokens.textPrimary(isDark),
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             IconButton(
               onPressed: () => Navigator.of(context).pop(null),
-              icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 20),
+              icon: HugeIcon(
+                icon: HugeIcons.strokeRoundedCancel01,
+                color: NgamSurfaceTokens.iconMuted(isDark),
+                size: 20,
+              ),
             ),
           ],
         ),
@@ -1123,9 +1205,19 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
           ),
         ),
         const SizedBox(height: 20),
-        Text(fmt.format(widget.amount), style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold)),
+        Text(
+          fmt.format(widget.amount),
+          style: TextStyle(
+            color: NgamSurfaceTokens.textPrimary(isDark),
+            fontSize: 30,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         const SizedBox(height: 6),
-        Text('Sentuhkan Kad atau Masukkan Cip ke Terminal', style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13)),
+        Text(
+          'Sentuhkan Kad atau Masukkan Cip ke Terminal',
+          style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
+        ),
         const SizedBox(height: 28),
         SizedBox(
           width: double.infinity,
@@ -1147,7 +1239,8 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
   // ===========================================================================
   // STEP 4: VERIFY SUCCESSFUL PAYMENT STATUS (Sama seperti Step 4 dalam gambar)
   // ===========================================================================
-  Widget _buildStep4Success(NumberFormat fmt) {
+  Widget _buildStep4Success(NumberFormat fmt, bool isDark) {
+    final greenAccent = isDark ? const Color(0xFF10B981) : const Color(0xFF059669);
     final methodLabel = _selectedMethod == 'duitnow'
         ? 'DuitNow QR (CHIP)'
         : (_selectedMethod == 'cash' ? 'Tunai (Cash)' : 'Kad Bank');
@@ -1168,21 +1261,25 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, color: Color(0xFF10B981), size: 13),
-                  SizedBox(width: 5),
+                  HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, color: greenAccent, size: 13),
+                  const SizedBox(width: 5),
                   Text(
                     'Status: Selesai',
-                    style: TextStyle(color: Color(0xFF10B981), fontSize: 11, fontWeight: FontWeight.w700),
+                    style: TextStyle(color: greenAccent, fontSize: 11, fontWeight: FontWeight.w700),
                   ),
                 ],
               ),
             ),
             IconButton(
               onPressed: _finishAndClose,
-              icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white70, size: 20),
+              icon: HugeIcon(
+                icon: HugeIcons.strokeRoundedCancel01,
+                color: NgamSurfaceTokens.iconMuted(isDark),
+                size: 20,
+              ),
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
               tooltip: 'Tutup & Selesai',
@@ -1206,10 +1303,10 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
         ),
         const SizedBox(height: 18),
 
-        const Text(
+        Text(
           'Bayaran Berjaya!',
           style: TextStyle(
-            color: Colors.white,
+            color: NgamSurfaceTokens.textPrimary(isDark),
             fontSize: 22,
             fontWeight: FontWeight.w900,
             letterSpacing: -0.3,
@@ -1219,8 +1316,8 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
 
         Text(
           fmt.format(widget.amount),
-          style: const TextStyle(
-            color: Color(0xFF10B981),
+          style: TextStyle(
+            color: greenAccent,
             fontSize: 28,
             fontWeight: FontWeight.w900,
           ),
@@ -1231,9 +1328,9 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
+            color: NgamSurfaceTokens.subCardBg(isDark),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.white12),
+            border: Border.all(color: NgamSurfaceTokens.border(isDark)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -1243,12 +1340,16 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
                     ? HugeIcons.strokeRoundedQrCode
                     : (_selectedMethod == 'cash' ? HugeIcons.strokeRoundedMoney03 : HugeIcons.strokeRoundedCreditCard),
                 size: 15,
-                color: const Color(0xFF10B981),
+                color: greenAccent,
               ),
               const SizedBox(width: 6),
               Text(
                 methodLabel,
-                style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textSecondary(isDark),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),
@@ -1258,26 +1359,54 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
         // Action Options (Exact cards as in Step 4: Print Receipt / Share Receipt)
         Container(
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.04),
+            color: NgamSurfaceTokens.subCardBg(isDark),
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: NgamSurfaceTokens.border(isDark)),
           ),
           child: Column(
             children: [
               ListTile(
                 leading: const HugeIcon(icon: HugeIcons.strokeRoundedPrinter, color: Color(0xFF42A5F5), size: 20),
-                title: const Text('Cetak Resit Terminal', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-                subtitle: const Text('Format kertas thermal 58mm / 80mm', style: TextStyle(color: Colors.white38, fontSize: 11)),
-                trailing: const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, color: Colors.white30, size: 13),
+                title: Text(
+                  'Cetak Resit Terminal',
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  'Format kertas thermal 58mm / 80mm',
+                  style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
+                ),
+                trailing: HugeIcon(
+                  icon: HugeIcons.strokeRoundedArrowRight01,
+                  color: NgamSurfaceTokens.iconMuted(isDark),
+                  size: 13,
+                ),
                 dense: true,
                 onTap: () => _showThermalReceiptDialog(fmt, methodLabel),
               ),
-              const Divider(height: 1, color: Colors.white12),
+              Divider(height: 1, color: NgamSurfaceTokens.divider(isDark)),
               ListTile(
                 leading: const HugeIcon(icon: HugeIcons.strokeRoundedShare08, color: Color(0xFF25D366), size: 20),
-                title: const Text('Hantar Resit e-WhatsApp', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-                subtitle: const Text('Hantar slip digital terus ke telefon pelanggan', style: TextStyle(color: Colors.white38, fontSize: 11)),
-                trailing: const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, color: Colors.white30, size: 13),
+                title: Text(
+                  'Hantar Resit e-WhatsApp',
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  'Hantar slip digital terus ke telefon pelanggan',
+                  style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
+                ),
+                trailing: HugeIcon(
+                  icon: HugeIcons.strokeRoundedArrowRight01,
+                  color: NgamSurfaceTokens.iconMuted(isDark),
+                  size: 13,
+                ),
                 dense: true,
                 onTap: () => _openWhatsAppDialog(fmt, methodLabel),
               ),
@@ -1313,14 +1442,14 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
         ),
 
         const SizedBox(height: 12),
-        const Row(
+        Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            HugeIcon(icon: HugeIcons.strokeRoundedFlash, color: Color(0xFF10B981), size: 14),
-            SizedBox(width: 4),
+            HugeIcon(icon: HugeIcons.strokeRoundedFlash, color: greenAccent, size: 14),
+            const SizedBox(width: 4),
             Text(
               'Pengesahan masa nyata • Real-time confirmation',
-              style: TextStyle(color: Colors.white38, fontSize: 11),
+              style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
             ),
           ],
         ),
@@ -1361,6 +1490,7 @@ Dijana oleh Sistem POS Ngam Business
     showDialog(
       context: context,
       builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
         return Dialog(
           backgroundColor: Colors.transparent,
           insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
@@ -1369,9 +1499,18 @@ Dijana oleh Sistem POS Ngam Business
             constraints: const BoxConstraints(maxHeight: 620),
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: const Color(0xFF181829),
+              color: NgamSurfaceTokens.dialogBg(isDark),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.white12),
+              border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+              boxShadow: isDark
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.12),
+                        blurRadius: 24,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1379,15 +1518,26 @@ Dijana oleh Sistem POS Ngam Business
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Row(
+                    Row(
                       children: [
-                        HugeIcon(icon: HugeIcons.strokeRoundedPrinter, color: Color(0xFF42A5F5), size: 20),
-                        SizedBox(width: 8),
-                        Text('Pratonton Resit Thermal', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+                        const HugeIcon(icon: HugeIcons.strokeRoundedPrinter, color: Color(0xFF42A5F5), size: 20),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Pratonton Resit Thermal',
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                          ),
+                        ),
                       ],
                     ),
                     IconButton(
-                      icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 20),
+                      icon: HugeIcon(
+                        icon: HugeIcons.strokeRoundedCancel01,
+                        color: NgamSurfaceTokens.iconMuted(isDark),
+                        size: 20,
+                      ),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                       onPressed: () => Navigator.of(ctx).pop(),
@@ -1404,8 +1554,13 @@ Dijana oleh Sistem POS Ngam Business
                     decoration: BoxDecoration(
                       color: const Color(0xFFFBFBFB),
                       borderRadius: BorderRadius.circular(12),
+                      border: isDark ? null : Border.all(color: NgamSurfaceTokens.border(false)),
                       boxShadow: [
-                        BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 10, offset: const Offset(0, 4)),
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.08),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
                       ],
                     ),
                     child: SingleChildScrollView(
@@ -1586,7 +1741,7 @@ Dijana oleh Sistem POS Ngam Business
                           }
                         },
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF42A5F5),
+                          foregroundColor: isDark ? const Color(0xFF42A5F5) : const Color(0xFF1565C0),
                           side: const BorderSide(color: Color(0xFF42A5F5)),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -1648,6 +1803,7 @@ Dijana oleh Sistem POS Ngam Business
     showDialog(
       context: context,
       builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
         return Dialog(
           backgroundColor: Colors.transparent,
           insetPadding: const EdgeInsets.symmetric(horizontal: 16),
@@ -1655,9 +1811,18 @@ Dijana oleh Sistem POS Ngam Business
             width: 360,
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
-              color: const Color(0xFF161626),
+              color: NgamSurfaceTokens.dialogBg(isDark),
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: Colors.white12),
+              border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+              boxShadow: isDark
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.12),
+                        blurRadius: 24,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1672,11 +1837,22 @@ Dijana oleh Sistem POS Ngam Business
                       child: const Center(child: HugeIcon(icon: HugeIcons.strokeRoundedSent, color: Colors.white, size: 18)),
                     ),
                     const SizedBox(width: 10),
-                    const Expanded(
-                      child: Text('Hantar e-Resit WhatsApp', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                    Expanded(
+                      child: Text(
+                        'Hantar e-Resit WhatsApp',
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textPrimary(isDark),
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                     IconButton(
-                      icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white54, size: 18),
+                      icon: HugeIcon(
+                        icon: HugeIcons.strokeRoundedCancel01,
+                        color: NgamSurfaceTokens.iconMuted(isDark),
+                        size: 18,
+                      ),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                       onPressed: () => Navigator.of(ctx).pop(),
@@ -1684,18 +1860,21 @@ Dijana oleh Sistem POS Ngam Business
                   ],
                 ),
                 const SizedBox(height: 16),
-                const Text('Nombor WhatsApp Pelanggan', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                Text(
+                  'Nombor WhatsApp Pelanggan',
+                  style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
+                ),
                 const SizedBox(height: 6),
                 TextField(
                   controller: phoneCtrl,
                   keyboardType: TextInputType.phone,
-                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                  style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
                   decoration: InputDecoration(
                     hintText: 'Contoh: 01115892468',
-                    hintStyle: const TextStyle(color: Colors.white30, fontSize: 13),
+                    hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13),
                     prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedSmartPhone01, color: Color(0xFF25D366), size: 18),
                     filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.05),
+                    fillColor: NgamSurfaceTokens.subCardBg(isDark),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                   ),

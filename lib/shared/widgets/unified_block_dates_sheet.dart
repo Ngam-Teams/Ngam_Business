@@ -5,6 +5,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/services/audit_service.dart';
+import '../../core/theme/ngam_surface_tokens.dart';
 import '../../features/settings/data/business_service.dart';
 import '../../widgets/glass_nav_button.dart';
 import '../../widgets/glass_toast.dart';
@@ -561,23 +562,35 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
       allRooms: _blockAllRooms,
     );
     if (conflictCount > 0 && mounted) {
+      final isDark = Theme.of(context).brightness == Brightness.dark;
       final proceed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: const Color(0xFF1E1E1E),
+          backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Text(
             'stay_mgmt.block_conflict_title'.tr(),
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16),
+            style: TextStyle(
+              color: NgamSurfaceTokens.textPrimary(isDark),
+              fontWeight: FontWeight.w800,
+              fontSize: 16,
+            ),
           ),
           content: Text(
             'stay_mgmt.block_conflict_warning'.tr(args: ['$conflictCount']),
-            style: const TextStyle(color: Colors.white70, fontSize: 13.5, height: 1.4),
+            style: TextStyle(
+              color: NgamSurfaceTokens.textSecondary(isDark),
+              fontSize: 13.5,
+              height: 1.4,
+            ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: Text('common.cancel'.tr(), style: const TextStyle(color: Colors.white60)),
+              child: Text(
+                'common.cancel'.tr(),
+                style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
+              ),
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(ctx, true),
@@ -806,18 +819,26 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryText = NgamSurfaceTokens.textPrimary(isDark);
+    final secondaryText = NgamSurfaceTokens.textSecondary(isDark);
+    final mutedText = NgamSurfaceTokens.textMuted(isDark);
+    final cardBg = NgamSurfaceTokens.cardBg(isDark);
+    final borderColor = NgamSurfaceTokens.border(isDark);
+    final amberReadable = NgamSurfaceTokens.readableAccent(const Color(0xFFF59E0B), isDark);
+
     final topInset = MediaQuery.of(context).padding.top;
     final blockedRanges = _currentBlockedRanges();
     final maxRem = _checkIn != null ? _minRemainingInSelection() : 0;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0C0C0C),
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       body: Stack(
         children: [
           Positioned.fill(
             child: _isLoading
-                ? const Center(
-                    child: CircularProgressIndicator(color: Color(0xFFF59E0B)),
+                ? Center(
+                    child: CircularProgressIndicator(color: amberReadable),
                   )
                 : _rooms.isEmpty
                     ? Center(
@@ -825,7 +846,7 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                           padding: const EdgeInsets.all(24),
                           child: Text(
                             'stay_rooms.no_rooms_yet'.tr(),
-                            style: const TextStyle(color: Colors.white60, fontSize: 14),
+                            style: TextStyle(color: secondaryText, fontSize: 14),
                             textAlign: TextAlign.center,
                           ),
                         ),
@@ -842,8 +863,8 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                                 // 1. Room / Unit Selector
                                 Text(
                                   'stay_rooms.select_unit_label'.tr(),
-                                  style: const TextStyle(
-                                    color: Colors.white70,
+                                  style: TextStyle(
+                                    color: secondaryText,
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -876,12 +897,12 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                                             decoration: BoxDecoration(
                                               color: selected
                                                   ? const Color(0xFFF59E0B)
-                                                  : Colors.white.withValues(alpha: 0.06),
+                                                  : cardBg,
                                               borderRadius: BorderRadius.circular(999),
                                               border: Border.all(
                                                 color: selected
                                                     ? const Color(0xFFF59E0B)
-                                                    : Colors.white.withValues(alpha: 0.14),
+                                                    : NgamSurfaceTokens.borderStrong(isDark),
                                               ),
                                             ),
                                             child: Row(
@@ -890,7 +911,7 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                                                 Text(
                                                   name,
                                                   style: TextStyle(
-                                                    color: selected ? Colors.black : Colors.white,
+                                                    color: selected ? Colors.black : primaryText,
                                                     fontSize: 12.5,
                                                     fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                                                   ),
@@ -901,13 +922,13 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                                                   decoration: BoxDecoration(
                                                     color: selected
                                                         ? Colors.black.withValues(alpha: 0.18)
-                                                        : Colors.white.withValues(alpha: 0.1),
+                                                        : NgamSurfaceTokens.subCardBg(isDark),
                                                     borderRadius: BorderRadius.circular(99),
                                                   ),
                                                   child: Text(
                                                     '$uCount',
                                                     style: TextStyle(
-                                                      color: selected ? Colors.black : Colors.white70,
+                                                      color: selected ? Colors.black : secondaryText,
                                                       fontSize: 11,
                                                       fontWeight: FontWeight.w800,
                                                     ),
@@ -927,20 +948,20 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                                     decoration: BoxDecoration(
                                       color: _blockAllRooms
-                                          ? const Color(0xFFF59E0B).withValues(alpha: 0.14)
-                                          : Colors.white.withValues(alpha: 0.05),
+                                          ? const Color(0xFFF59E0B).withValues(alpha: isDark ? 0.14 : 0.10)
+                                          : cardBg,
                                       borderRadius: BorderRadius.circular(16),
                                       border: Border.all(
                                         color: _blockAllRooms
                                             ? const Color(0xFFF59E0B).withValues(alpha: 0.45)
-                                            : Colors.white.withValues(alpha: 0.1),
+                                            : borderColor,
                                       ),
                                     ),
                                     child: Row(
                                       children: [
-                                        const HugeIcon(
+                                        HugeIcon(
                                           icon: HugeIcons.strokeRoundedBuilding03,
-                                          color: Color(0xFFF59E0B),
+                                          color: amberReadable,
                                           size: 18,
                                         ),
                                         const SizedBox(width: 10),
@@ -950,8 +971,8 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                                             children: [
                                               Text(
                                                 'stay_mgmt.block_all_rooms'.tr(),
-                                                style: const TextStyle(
-                                                  color: Colors.white,
+                                                style: TextStyle(
+                                                  color: primaryText,
                                                   fontSize: 13,
                                                   fontWeight: FontWeight.w700,
                                                 ),
@@ -959,8 +980,8 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                                               const SizedBox(height: 2),
                                               Text(
                                                 'stay_mgmt.block_all_rooms_sub'.tr(),
-                                                style: const TextStyle(
-                                                  color: Colors.white60,
+                                                style: TextStyle(
+                                                  color: secondaryText,
                                                   fontSize: 11.5,
                                                 ),
                                               ),
@@ -984,32 +1005,34 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                                 const SizedBox(height: 16),
 
                                 // 2. Ngam-style Inline Calendar with Live Remaining Units per Day
-                                _buildInlineCalendar(),
+                                _buildInlineCalendar(isDark),
                                 const SizedBox(height: 14),
 
                                 // 3. Selection Summary + Unit Stepper
                                 if (_checkIn != null) ...[
-                                  _buildSelectionSummaryCard(maxRem),
+                                  _buildSelectionSummaryCard(maxRem, isDark),
                                   const SizedBox(height: 12),
                                 ],
 
                                 // 4. Optional Note
                                 TextField(
                                   controller: _noteCtrl,
-                                  style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                                  style: TextStyle(color: primaryText, fontSize: 13.5),
                                   decoration: InputDecoration(
                                     hintText: 'stay_rooms.block_note_hint'.tr(),
-                                    hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
+                                    hintStyle: TextStyle(color: mutedText, fontSize: 13),
                                     filled: true,
-                                    fillColor: Colors.white.withValues(alpha: 0.06),
+                                    fillColor: isDark
+                                        ? Colors.white.withValues(alpha: 0.06)
+                                        : cardBg,
                                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(16),
-                                      borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+                                      borderSide: BorderSide(color: borderColor),
                                     ),
                                     enabledBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(16),
-                                      borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+                                      borderSide: BorderSide(color: borderColor),
                                     ),
                                   ),
                                 ),
@@ -1046,7 +1069,7 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                                     ),
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: const Color(0xFFF59E0B),
-                                      disabledBackgroundColor: Colors.white12,
+                                      disabledBackgroundColor: isDark ? Colors.white12 : Colors.black12,
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(16),
                                       ),
@@ -1056,15 +1079,15 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                                 const SizedBox(height: 14),
 
                                 // 6. Collapsible iCal Sync
-                                _buildIcalCard(),
+                                _buildIcalCard(isDark),
                                 const SizedBox(height: 18),
 
                                 // 7. Existing Blocked Dates List
                                 if (blockedRanges.isNotEmpty) ...[
                                   Text(
                                     'stay_rooms.blocked_list_title'.tr(),
-                                    style: const TextStyle(
-                                      color: Colors.white70,
+                                    style: TextStyle(
+                                      color: secondaryText,
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -1083,15 +1106,15 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                                       margin: const EdgeInsets.only(bottom: 8),
                                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                                       decoration: BoxDecoration(
-                                        color: Colors.white.withValues(alpha: 0.05),
+                                        color: cardBg,
                                         borderRadius: BorderRadius.circular(16),
-                                        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                                        border: Border.all(color: borderColor),
                                       ),
                                       child: Row(
                                         children: [
-                                          const HugeIcon(
+                                          HugeIcon(
                                             icon: HugeIcons.strokeRoundedCalendar03,
-                                            color: Color(0xFFF59E0B),
+                                            color: amberReadable,
                                             size: 18,
                                           ),
                                           const SizedBox(width: 12),
@@ -1101,8 +1124,8 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                                               children: [
                                                 Text(
                                                   '$s → $e',
-                                                  style: const TextStyle(
-                                                    color: Colors.white,
+                                                  style: TextStyle(
+                                                    color: primaryText,
                                                     fontSize: 13.5,
                                                     fontWeight: FontWeight.w700,
                                                   ),
@@ -1115,7 +1138,7 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                                                   style: TextStyle(
                                                     color: isFull
                                                         ? const Color(0xFFEF4444)
-                                                        : const Color(0xFFF59E0B),
+                                                        : amberReadable,
                                                     fontSize: 11.5,
                                                     fontWeight: FontWeight.w600,
                                                   ),
@@ -1123,7 +1146,7 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                                                 if (noteText.isNotEmpty)
                                                   Text(
                                                     noteText,
-                                                    style: const TextStyle(color: Colors.white54, fontSize: 11.5),
+                                                    style: TextStyle(color: secondaryText, fontSize: 11.5),
                                                     maxLines: 1,
                                                     overflow: TextOverflow.ellipsis,
                                                   ),
@@ -1152,10 +1175,10 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
 
           // Ngam-style Floating Liquid Glass Top Header
           FloatingTopBar(
-            isDark: true,
+            isDark: isDark,
             leading: GlassNavButton.back(
               context: context,
-              isDark: true,
+              isDark: isDark,
               size: 44,
               iconSize: 20,
             ),
@@ -1166,7 +1189,7 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
             actions: [
               GlassNavButton(
                 icon: HugeIcons.strokeRoundedRefresh,
-                isDark: true,
+                isDark: isDark,
                 size: 44,
                 iconSize: 20,
                 onTap: _loadData,
@@ -1178,7 +1201,7 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
     );
   }
 
-  Widget _buildSelectionSummaryCard(int maxRem) {
+  Widget _buildSelectionSummaryCard(int maxRem, bool isDark) {
     final start = _checkIn!;
     final end = (_checkOut != null && _checkOut!.isAfter(start))
         ? _checkOut!
@@ -1186,11 +1209,15 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
     final nights = end.difference(start).inDays;
     final fmt = DateFormat('d MMM yyyy');
     final isFull = maxRem <= 0;
+    final primaryText = NgamSurfaceTokens.textPrimary(isDark);
+    final amberReadable = NgamSurfaceTokens.readableAccent(const Color(0xFFF59E0B), isDark);
+    final emeraldReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF10B981), isDark);
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: (isFull ? const Color(0xFFEF4444) : const Color(0xFFF59E0B)).withValues(alpha: 0.12),
+        color: (isFull ? const Color(0xFFEF4444) : const Color(0xFFF59E0B))
+            .withValues(alpha: isDark ? 0.12 : 0.10),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: (isFull ? const Color(0xFFEF4444) : const Color(0xFFF59E0B)).withValues(alpha: 0.35),
@@ -1203,15 +1230,15 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
             children: [
               HugeIcon(
                 icon: HugeIcons.strokeRoundedMoon02,
-                color: isFull ? const Color(0xFFEF4444) : const Color(0xFFF59E0B),
+                color: isFull ? const Color(0xFFEF4444) : amberReadable,
                 size: 16,
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   '${fmt.format(start)} → ${fmt.format(end)} ($nights ${'stay_rooms.nights_unit'.tr()})',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: primaryText,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
@@ -1228,7 +1255,7 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                       ? 'stay_rooms.date_already_full'.tr()
                       : '${'stay_rooms.remaining_units_label'.tr()}: $maxRem / $_totalUnits',
                   style: TextStyle(
-                    color: isFull ? const Color(0xFFEF4444) : const Color(0xFF10B981),
+                    color: isFull ? const Color(0xFFEF4444) : emeraldReadable,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
@@ -1239,6 +1266,7 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _stepperBtn(
+                      isDark: isDark,
                       icon: HugeIcons.strokeRoundedMinusSign,
                       onTap: _unitsToBlock > 1
                           ? () => setState(() => _unitsToBlock--)
@@ -1248,14 +1276,15 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       child: Text(
                         '$_unitsToBlock',
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: primaryText,
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
                     ),
                     _stepperBtn(
+                      isDark: isDark,
                       icon: HugeIcons.strokeRoundedPlusSign,
                       onTap: _unitsToBlock < maxRem
                           ? () => setState(() => _unitsToBlock++)
@@ -1270,55 +1299,68 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
     );
   }
 
-  Widget _stepperBtn({required List<List<dynamic>> icon, VoidCallback? onTap}) {
+  Widget _stepperBtn({
+    required bool isDark,
+    required List<List<dynamic>> icon,
+    VoidCallback? onTap,
+  }) {
+    final enabledBg = isDark
+        ? Colors.white.withValues(alpha: 0.14)
+        : Colors.black.withValues(alpha: 0.08);
+    final disabledBg = isDark
+        ? Colors.white.withValues(alpha: 0.04)
+        : Colors.black.withValues(alpha: 0.03);
     return GestureDetector(
       onTap: onTap,
       child: Container(
         width: 28,
         height: 28,
         decoration: BoxDecoration(
-          color: onTap != null
-              ? Colors.white.withValues(alpha: 0.14)
-              : Colors.white.withValues(alpha: 0.04),
+          color: onTap != null ? enabledBg : disabledBg,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Center(
           child: HugeIcon(
             icon: icon,
             size: 14,
-            color: onTap != null ? Colors.white : Colors.white24,
+            color: onTap != null
+                ? NgamSurfaceTokens.textPrimary(isDark)
+                : NgamSurfaceTokens.textMuted(isDark),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildIcalCard() {
+  Widget _buildIcalCard(bool isDark) {
+    final cyanReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF00E5FF), isDark);
+    final primaryText = NgamSurfaceTokens.textPrimary(isDark);
+    final mutedText = NgamSurfaceTokens.textMuted(isDark);
     return GestureDetector(
       onTap: () => setState(() => _showIcal = !_showIcal),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFF00E5FF).withValues(alpha: 0.06),
+          color: cyanReadable.withValues(alpha: isDark ? 0.06 : 0.08),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFF00E5FF).withValues(alpha: 0.22)),
+          border: Border.all(color: cyanReadable.withValues(alpha: 0.25)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                const HugeIcon(
+                HugeIcon(
                   icon: HugeIcons.strokeRoundedRefresh,
-                  color: Color(0xFF00E5FF),
+                  color: cyanReadable,
                   size: 16,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'stay_rooms.ical_sync_title'.tr(),
-                    style: const TextStyle(
-                      color: Color(0xFF00E5FF),
+                    style: TextStyle(
+                      color: cyanReadable,
                       fontSize: 12.5,
                       fontWeight: FontWeight.w800,
                     ),
@@ -1328,7 +1370,7 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                   icon: _showIcal
                       ? HugeIcons.strokeRoundedArrowUp01
                       : HugeIcons.strokeRoundedArrowDown01,
-                  color: const Color(0xFF00E5FF),
+                  color: cyanReadable,
                   size: 16,
                 ),
               ],
@@ -1337,16 +1379,20 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
               const SizedBox(height: 10),
               TextField(
                 controller: _icalCtrl,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: primaryText, fontSize: 13),
                 decoration: InputDecoration(
                   hintText: 'stay_rooms.ical_url_hint'.tr(),
-                  hintStyle: const TextStyle(color: Colors.white38, fontSize: 12.5),
+                  hintStyle: TextStyle(color: mutedText, fontSize: 12.5),
                   filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.06),
+                  fillColor: isDark
+                      ? Colors.white.withValues(alpha: 0.06)
+                      : Colors.white,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
+                    borderSide: isDark
+                        ? BorderSide.none
+                        : BorderSide(color: NgamSurfaceTokens.border(false)),
                   ),
                 ),
               ),
@@ -1381,7 +1427,7 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
     );
   }
 
-  Widget _buildInlineCalendar() {
+  Widget _buildInlineCalendar(bool isDark) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final firstOfMonth = DateTime(_displayMonth.year, _displayMonth.month, 1);
@@ -1390,13 +1436,14 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
     final totalCells = leadingBlanks + daysInMonth;
     const weekdays = ['Is', 'Se', 'Ra', 'Kh', 'Ju', 'Sa', 'Ah'];
 
+    final primaryText = NgamSurfaceTokens.textPrimary(isDark);
+    final secondaryText = NgamSurfaceTokens.textSecondary(isDark);
+    final mutedText = NgamSurfaceTokens.textMuted(isDark);
+    final amberReadable = NgamSurfaceTokens.readableAccent(const Color(0xFFF59E0B), isDark);
+
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
-      ),
+      decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 20),
       child: Column(
         children: [
           Row(
@@ -1409,16 +1456,16 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                     setState(() => _displayMonth = prev);
                   }
                 },
-                icon: const HugeIcon(
+                icon: HugeIcon(
                   icon: HugeIcons.strokeRoundedArrowLeft01,
-                  color: Colors.white70,
+                  color: secondaryText,
                   size: 18,
                 ),
               ),
               Text(
                 DateFormat('MMMM yyyy').format(_displayMonth),
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: primaryText,
                   fontSize: 14.5,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1429,9 +1476,9 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                     _displayMonth = DateTime(_displayMonth.year, _displayMonth.month + 1, 1);
                   });
                 },
-                icon: const HugeIcon(
+                icon: HugeIcon(
                   icon: HugeIcons.strokeRoundedArrowRight01,
-                  color: Colors.white70,
+                  color: secondaryText,
                   size: 18,
                 ),
               ),
@@ -1444,8 +1491,8 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                       child: Center(
                         child: Text(
                           w,
-                          style: const TextStyle(
-                            color: Colors.white38,
+                          style: TextStyle(
+                            color: mutedText,
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                           ),
@@ -1480,13 +1527,15 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                   date.isBefore(_checkOut!);
 
               Color bg = Colors.transparent;
-              Color fg = isPast ? Colors.white24 : Colors.white;
+              Color fg = isPast
+                  ? (isDark ? Colors.white24 : Colors.black26)
+                  : primaryText;
               if (isStart || isEnd) {
                 bg = const Color(0xFFF59E0B);
                 fg = Colors.black;
               } else if (isInRange) {
-                bg = const Color(0xFFF59E0B).withValues(alpha: 0.24);
-                fg = Colors.white;
+                bg = const Color(0xFFF59E0B).withValues(alpha: isDark ? 0.24 : 0.20);
+                fg = primaryText;
               } else if (isFull) {
                 bg = const Color(0xFFEF4444).withValues(alpha: 0.14);
                 fg = const Color(0xFFEF4444);
@@ -1519,8 +1568,8 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                                 : (isFull
                                     ? const Color(0xFFEF4444)
                                     : (rem < _totalUnits
-                                        ? const Color(0xFFF59E0B)
-                                        : Colors.white38)),
+                                        ? amberReadable
+                                        : mutedText)),
                             fontSize: 9,
                             fontWeight: FontWeight.w700,
                           ),

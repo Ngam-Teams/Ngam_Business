@@ -80,16 +80,24 @@ class _StoreReadinessCardState extends State<StoreReadinessCard> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final report = widget.report;
-    final accent = report.isReadyToPublish
-        ? const Color(0xFF10B981)
-        : const Color(0xFFF59E0B);
+    final accent = NgamSurfaceTokens.readableAccent(
+      report.isReadyToPublish
+          ? const Color(0xFF10B981)
+          : const Color(0xFFF59E0B),
+      isDark,
+    );
+    final primaryText = NgamSurfaceTokens.textPrimary(isDark);
+    final secondaryText = NgamSurfaceTokens.textSecondary(isDark);
+    final mutedText = NgamSurfaceTokens.textMuted(isDark);
+    final subCard = NgamSurfaceTokens.subCardBg(isDark);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: NgamSurfaceTokens.cardDecoration(
-        isDark: true,
+        isDark: isDark,
         radius: 22.0,
       ),
       child: Column(
@@ -106,7 +114,7 @@ class _StoreReadinessCardState extends State<StoreReadinessCard> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                     decoration: BoxDecoration(
-                      color: accent.withValues(alpha: 0.16),
+                      color: accent.withValues(alpha: isDark ? 0.16 : 0.12),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Row(
@@ -142,8 +150,8 @@ class _StoreReadinessCardState extends State<StoreReadinessCard> {
                   'store_readiness.progress_label'.tr(
                     args: ['${report.completedCount}', '${report.totalCount}'],
                   ),
-                  style: const TextStyle(
-                    color: Colors.white70,
+                  style: TextStyle(
+                    color: secondaryText,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
@@ -153,7 +161,7 @@ class _StoreReadinessCardState extends State<StoreReadinessCard> {
                   width: 28,
                   height: 28,
                   decoration: NgamSurfaceTokens.subCardDecoration(
-                    isDark: true,
+                    isDark: isDark,
                     radius: 8,
                   ),
                   alignment: Alignment.center,
@@ -161,7 +169,7 @@ class _StoreReadinessCardState extends State<StoreReadinessCard> {
                     icon: _expanded
                         ? HugeIcons.strokeRoundedArrowUp01
                         : HugeIcons.strokeRoundedArrowDown01,
-                    color: Colors.white70,
+                    color: secondaryText,
                     size: 16,
                   ),
                 ),
@@ -174,8 +182,8 @@ class _StoreReadinessCardState extends State<StoreReadinessCard> {
             report.isReadyToPublish
                 ? 'store_readiness.card_ready_title'.tr()
                 : 'store_readiness.card_title'.tr(),
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: primaryText,
               fontSize: 16,
               fontWeight: FontWeight.w800,
             ),
@@ -188,7 +196,7 @@ class _StoreReadinessCardState extends State<StoreReadinessCard> {
             child: LinearProgressIndicator(
               value: report.progress,
               minHeight: 7,
-              backgroundColor: NgamSurfaceTokens.darkSubCard,
+              backgroundColor: subCard,
               valueColor: AlwaysStoppedAnimation<Color>(accent),
             ),
           ),
@@ -197,10 +205,14 @@ class _StoreReadinessCardState extends State<StoreReadinessCard> {
           if (_expanded) ...[
             const SizedBox(height: 14),
             ...report.steps.map((step) {
+              final badgeColor = NgamSurfaceTokens.readableAccent(
+                step.statusBadgeColor ?? const Color(0xFFF59E0B),
+                isDark,
+              );
               return Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Material(
-                  color: NgamSurfaceTokens.darkSubCard,
+                  color: subCard,
                   borderRadius: BorderRadius.circular(14),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(14),
@@ -218,7 +230,7 @@ class _StoreReadinessCardState extends State<StoreReadinessCard> {
                                 : step.icon,
                             color: step.isDone
                                 ? const Color(0xFF10B981)
-                                : Colors.white70,
+                                : secondaryText,
                             size: 20,
                           ),
                           const SizedBox(width: 12),
@@ -230,8 +242,8 @@ class _StoreReadinessCardState extends State<StoreReadinessCard> {
                                   step.titleKey.tr(),
                                   style: TextStyle(
                                     color: step.isDone
-                                        ? Colors.white60
-                                        : Colors.white,
+                                        ? secondaryText
+                                        : primaryText,
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w700,
                                     decoration: step.isDone
@@ -242,8 +254,8 @@ class _StoreReadinessCardState extends State<StoreReadinessCard> {
                                 const SizedBox(height: 2),
                                 Text(
                                   step.subtitleKey.tr(),
-                                  style: const TextStyle(
-                                    color: Colors.white54,
+                                  style: TextStyle(
+                                    color: mutedText,
                                     fontSize: 11.5,
                                   ),
                                 ),
@@ -257,14 +269,13 @@ class _StoreReadinessCardState extends State<StoreReadinessCard> {
                                 vertical: 3,
                               ),
                               decoration: BoxDecoration(
-                                color: (step.statusBadgeColor ?? Colors.amber)
-                                    .withValues(alpha: 0.18),
+                                color: badgeColor.withValues(alpha: isDark ? 0.18 : 0.12),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
                                 step.statusBadgeKey!.tr(),
                                 style: TextStyle(
-                                  color: step.statusBadgeColor ?? Colors.amber,
+                                  color: badgeColor,
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -273,9 +284,9 @@ class _StoreReadinessCardState extends State<StoreReadinessCard> {
                             const SizedBox(width: 6),
                           ],
                           if (!step.isDone)
-                            const HugeIcon(
+                            HugeIcon(
                               icon: HugeIcons.strokeRoundedArrowRight01,
-                              color: Colors.white38,
+                              color: mutedText,
                               size: 16,
                             ),
                         ],
@@ -295,9 +306,9 @@ class _StoreReadinessCardState extends State<StoreReadinessCard> {
                     (report.isReadyToPublish && !_publishing) ? _handleLaunch : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF10B981),
-                  disabledBackgroundColor: NgamSurfaceTokens.darkSubCard,
+                  disabledBackgroundColor: subCard,
                   foregroundColor: Colors.white,
-                  disabledForegroundColor: Colors.white38,
+                  disabledForegroundColor: mutedText,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
