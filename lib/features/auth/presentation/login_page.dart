@@ -447,15 +447,10 @@ class _LoginPageState extends State<LoginPage>
             rawDigits.startsWith('0') ? rawDigits.substring(1) : rawDigits;
         final fullPhone = '$_forgotCountryCode$normalized';
         final res = await AuthService()
-            .lookupAccountByPhone(fullPhone)
-            .timeout(const Duration(seconds: 15));
+            .requestPhonePasswordReset(fullPhone)
+            .timeout(const Duration(seconds: 20));
         if (res['success'] == true) {
-          final targetEmail = res['email']?.toString() ?? '';
-          _recoveredMaskedEmail =
-              res['masked_email']?.toString() ?? targetEmail;
-          await AuthService()
-              .resetPassword(targetEmail)
-              .timeout(const Duration(seconds: 15));
+          _recoveredMaskedEmail = res['masked_email']?.toString() ?? '';
           if (mounted) {
             setState(() {
               _loading = false;
@@ -466,7 +461,7 @@ class _LoginPageState extends State<LoginPage>
           if (mounted) {
             setState(() {
               _error = res['message']?.toString() ??
-                  'Tiada akaun dijumpai untuk nombor telefon ini.';
+                  'auth.no_account_phone_error'.tr();
               _loading = false;
             });
           }

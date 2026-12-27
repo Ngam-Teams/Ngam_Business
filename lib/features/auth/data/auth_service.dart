@@ -94,21 +94,43 @@ class AuthService {
 
   
 
-  /// Lookup account email by phone number (if merchant forgot email)
-  Future<Map<String, dynamic>> lookupAccountByPhone(String phone) async {
+  /// Request password reset by phone number via server-side Edge Function (PDPA safe: returns masked_email only)
+  Future<Map<String, dynamic>> requestPhonePasswordReset(String phone) async {
     try {
-      final res = await _client.rpc('lookup_account_by_phone', params: {
-        'phone_input': phone.trim(),
-      });
-      if (res is Map<String, dynamic>) {
-        return res;
+      final redirectUrl = kIsWeb
+          ? '${Uri.base.origin}/reset-password'
+          : 'https://business.ngam.dev/reset-password';
+      final res = await _client.functions.invoke(
+        'request-phone-password-reset',
+        body: {
+          'phone': phone.trim(),
+          'redirect_to': redirectUrl,
+        },
+      );
+      final data = res.data;
+      if (data is Map<String, dynamic>) {
+        return data;
       }
-      return {'success': false, 'message': 'Ralat memproses carian akaun.'};
+      if (data is Map) {
+        return Map<String, dynamic>.from(data);
+      }
+      return {'success': false};
+    } on FunctionException catch (e) {
+      final details = e.details;
+      if (details is Map) {
+        return Map<String, dynamic>.from(details);
+      }
+      debugPrint('[AuthService] FunctionException requestPhonePasswordReset: ${e.status} ${e.details}');
+      return {'success': false};
     } catch (e) {
-      debugPrint('[AuthService] Error lookupAccountByPhone: $e');
-      return {'success': false, 'message': e.toString()};
+      debugPrint('[AuthService] Error requestPhonePasswordReset: $e');
+      return {'success': false};
     }
   }
+
+  /// Legacy alias kept for compatibility — delegates to server-side Edge Function
+  Future<Map<String, dynamic>> lookupAccountByPhone(String phone) =>
+      requestPhonePasswordReset(phone);
 
   /// Update password during recovery flow
   Future<void> updateRecoveryPassword(String newPassword) async {
