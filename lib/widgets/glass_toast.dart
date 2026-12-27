@@ -38,22 +38,22 @@ void showGlassToast(
       content: ClipRRect(
         borderRadius: BorderRadius.circular(20),
         child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: isDark
                   ? Color.alphaBlend(
                       rawColor.withValues(alpha: 0.18),
-                      const Color(0xFF18181B).withValues(alpha: 0.86),
+                      const Color(0xFF0C0C0C).withValues(alpha: 0.45),
                     )
                   : Color.alphaBlend(
                       resolvedColor.withValues(alpha: 0.10),
-                      Colors.white.withValues(alpha: 0.94),
+                      Colors.white.withValues(alpha: 0.72),
                     ),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: resolvedColor.withValues(alpha: isDark ? 0.35 : 0.30),
+                color: resolvedColor.withValues(alpha: isDark ? 0.35 : 0.28),
                 width: 1.2,
               ),
               boxShadow: [
