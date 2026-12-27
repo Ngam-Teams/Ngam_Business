@@ -22,6 +22,7 @@ import '../../inbox/data/merchant_dispute_service.dart';
 import '../../inbox/presentation/merchant_dispute_room_page.dart';
 import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
+import 'widgets/merchant_pet_care_card.dart';
 
 // ============================================================
 // AppointmentsPage — Merchant Booking & Schedule Management
@@ -1455,8 +1456,18 @@ Terima kasih!
                           final rMeta = appt['raw_meta'] is Map
                               ? Map<String, dynamic>.from(appt['raw_meta'] as Map)
                               : const <String, dynamic>{};
+                          final sk = (rMeta['stay_kind'] ?? '').toString().trim().toLowerCase();
+                          final bt = (rMeta['booking_type'] ?? '').toString().trim().toLowerCase();
+                          final isPetStay = sk == 'pet_hotel' ||
+                              sk == 'cat_hotel' ||
+                              bt == 'pethotel' ||
+                              (rMeta['pet_profiles'] is List &&
+                                  (rMeta['pet_profiles'] as List).isNotEmpty);
                           final nightsVal = int.tryParse((rMeta['nights_count'] ?? '').toString()) ?? 0;
                           final roomsVal = int.tryParse((rMeta['rooms_count'] ?? '1').toString()) ?? 1;
+                          final stayAdults = int.tryParse((rMeta['stay_adults'] ?? '').toString()) ?? 0;
+                          final stayChildren = int.tryParse((rMeta['stay_children'] ?? '').toString()) ?? 0;
+                          final vehiclePlate = (rMeta['stay_guest_vehicle_plate'] ?? '').toString().trim();
                           final assignedNo = (rMeta['checkin_room_no'] ?? '').toString().trim();
                           final voucherCode = (rMeta['voucher_code'] ?? '').toString().trim();
                           final discountVal = (rMeta['discount_amount'] as num?)?.toDouble() ??
@@ -1467,13 +1478,31 @@ Terima kasih!
                           final stayEta = (rMeta['stay_eta'] ?? '').toString().trim();
                           final stayReqsRaw = rMeta['stay_special_requests'];
                           final stayReqs = stayReqsRaw is List
-                              ? stayReqsRaw.map((e) => e.toString().replaceFirst('req_', '').replaceAll('_', ' ')).where((s) => s.isNotEmpty).toList()
+                              ? stayReqsRaw
+                                  .map((e) {
+                                    final key = e.toString().trim();
+                                    if (key.isEmpty) return '';
+                                    final trKey = 'pet_stay.$key';
+                                    final translated = trKey.tr();
+                                    return translated != trKey
+                                        ? translated
+                                        : key
+                                            .replaceFirst('pet_req_', '')
+                                            .replaceFirst('req_', '')
+                                            .replaceAll('_', ' ');
+                                  })
+                                  .where((s) => s.isNotEmpty)
+                                  .toList()
                               : const <String>[];
 
                           return <Widget>[
                             _buildDetailRow(
                               icon: HugeIcons.strokeRoundedBookmark01,
-                              label: isStay ? 'stay_mgmt.walkin_select_room'.tr() : 'Perkhidmatan',
+                              label: isStay
+                                  ? (isPetStay
+                                      ? 'stay_mgmt.walkin_select_cabin'.tr()
+                                      : 'stay_mgmt.walkin_select_room'.tr())
+                                  : 'Perkhidmatan',
                               value: isStay ? (rMeta['room_name']?.toString().trim().isNotEmpty == true ? rMeta['room_name'].toString() : service) : service,
                             ),
                             div,
@@ -1486,9 +1515,14 @@ Terima kasih!
                               div,
                               _buildDetailRow(
                                 icon: HugeIcons.strokeRoundedBedDouble,
-                                label: 'stay_mgmt.walkin_rooms_count'.tr(),
+                                label: isPetStay
+                                    ? 'stay_mgmt.walkin_cabins_count'.tr()
+                                    : 'stay_mgmt.walkin_rooms_count'.tr(),
                                 value: [
-                                  'stay_mgmt.rooms_unit'.tr(args: ['$roomsVal']),
+                                  (isPetStay
+                                          ? 'stay_mgmt.cabins_unit'
+                                          : 'stay_mgmt.rooms_unit')
+                                      .tr(args: ['$roomsVal']),
                                   if (nightsVal > 0) 'stay_mgmt.nights_unit'.tr(args: ['$nightsVal']),
                                   if (assignedNo.isNotEmpty) '#$assignedNo',
                                 ].join(' • '),
@@ -1521,9 +1555,26 @@ Terima kasih!
                             div,
                             _buildDetailRow(
                               icon: HugeIcons.strokeRoundedUserGroup,
-                              label: 'Bilangan Pax',
-                              value: '$pax Orang',
+                              label: isPetStay
+                                  ? 'pet_stay.summary_card_title'.tr()
+                                  : 'Bilangan Pax',
+                              value: isPetStay
+                                  ? 'stay_mgmt.pet_pax_unit'.tr(args: ['$pax'])
+                                  : (isStay && stayChildren > 0 && stayAdults > 0
+                                      ? 'stay_mgmt.adults_children_val'
+                                          .tr(args: ['$stayAdults', '$stayChildren'])
+                                      : (isStay
+                                          ? 'stay_mgmt.guest_pax_unit'.tr(args: ['$pax'])
+                                          : '$pax Orang')),
                             ),
+                            if (isStay && !isPetStay && vehiclePlate.isNotEmpty) ...[
+                              div,
+                              _buildDetailRow(
+                                icon: HugeIcons.strokeRoundedCar01,
+                                label: 'stay_mgmt.vehicle_plate_label'.tr(),
+                                value: vehiclePlate,
+                              ),
+                            ],
                             if (isStay && stayEta.isNotEmpty) ...[
                               div,
                               _buildDetailRow(
@@ -1593,6 +1644,16 @@ Terima kasih!
                       ],
                     ),
                   ),
+
+                  if (appt['raw_meta'] is Map &&
+                      (appt['raw_meta'] as Map)['pet_profiles'] is List &&
+                      ((appt['raw_meta'] as Map)['pet_profiles'] as List).isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    MerchantPetCareCard(
+                      rawMeta: Map<String, dynamic>.from(appt['raw_meta'] as Map),
+                      isDark: isDark,
+                    ),
+                  ],
 
                   if (notes.isNotEmpty) ...[
                     const SizedBox(height: 14),

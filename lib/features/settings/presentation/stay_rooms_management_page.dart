@@ -1049,7 +1049,9 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     final card4 = _buildGridTile(
       icon: HugeIcons.strokeRoundedShield01,
       iconColor: _accent,
-      title: 'stay_policies.card_title'.tr(),
+      title: _profile.isPetHotel
+          ? 'stay_policies.pet_card_title'.tr()
+          : 'stay_policies.card_title'.tr(),
       subtitle: 'stay_policies.cancel_${cancelKey}_short'.tr(),
       onTap: _openStayPoliciesEditor,
     );
@@ -1708,6 +1710,9 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     );
     final descCtrl = TextEditingController(
       text: (target?['description'] ?? '').toString(),
+    );
+    final dimensionsCtrl = TextEditingController(
+      text: (target?['dimensions'] ?? '').toString(),
     );
     final checkinMethod =
         (_checkinConfig['method'] ?? 'reception').toString().toLowerCase();
@@ -2961,6 +2966,16 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                             ),
                             const SizedBox(height: 16),
 
+                            if (_profile.isPetHotel) ...[
+                              _fieldLabel('stay_rooms.pet_field_dimensions'.tr()),
+                              const SizedBox(height: 6),
+                              _buildDarkInput(
+                                controller: dimensionsCtrl,
+                                hint: 'stay_rooms.pet_field_dimensions_hint'.tr(),
+                              ),
+                              const SizedBox(height: 16),
+                            ],
+
                             _fieldLabel('stay_rooms.field_desc'.tr()),
                             const SizedBox(height: 6),
                             _buildDarkInput(
@@ -3109,6 +3124,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                       'image_url': imageUrl,
                                     if (roomGalleryUrls.isNotEmpty)
                                       'gallery_urls': roomGalleryUrls,
+                                    if (dimensionsCtrl.text.trim().isNotEmpty)
+                                      'dimensions': dimensionsCtrl.text.trim(),
                                     if (descCtrl.text.trim().isNotEmpty)
                                       'description': descCtrl.text.trim(),
                                     'is_active': isActive,
@@ -3444,16 +3461,36 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     return const {'cancellation': 'flexible', 'security_deposit': 0};
   }
 
+  Map<String, dynamic> get _petPolicies {
+    final raw = _operatingHours['pet_policies'];
+    if (raw is Map) return Map<String, dynamic>.from(raw);
+    return const {
+      'accepted_species': ['cat'],
+      'require_vaccination': true,
+      'require_flea_free': true,
+      'require_neutered': false,
+      'food_policy': 'both',
+      'emergency_vet_policy': true,
+      'boarding_notes': '',
+    };
+  }
+
   Future<bool> _persistOperatingHoursKey(
     String key,
     dynamic value,
+    String successToastKey,
+  ) =>
+      _persistOperatingHoursKeys({key: value}, successToastKey);
+
+  Future<bool> _persistOperatingHoursKeys(
+    Map<String, dynamic> updates,
     String successToastKey,
   ) async {
     if (_businessId == null) return false;
     setState(() => _isSaving = true);
     try {
       final mergedRaw = _deepCopyMap(_operatingHours);
-      mergedRaw[key] = value;
+      updates.forEach((k, v) => mergedRaw[k] = v);
       // Strip secrets so public business_settings never leaks merged secrets,
       // while leaving stay_room_secrets intact.
       final merged = await _stripAndPersistSecrets(
@@ -3486,7 +3523,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
       }
       return true;
     } catch (e) {
-      debugPrint('[StayRoomsManagementBody] persist $key error: $e');
+      debugPrint('[StayRoomsManagementBody] persist ${updates.keys.join(",")} error: $e');
       if (mounted) {
         showGlassToast(context, _profile.saveFailedKey.tr(), isError: true);
       }
@@ -3825,12 +3862,40 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
 
   Future<void> _openStayPoliciesEditor() async {
     final pol = _stayPolicies;
+    final petPol = _petPolicies;
     String cancel = (pol['cancellation'] ?? 'flexible').toString();
     final depCtrl = TextEditingController(
       text: ((pol['security_deposit'] ?? 0).toString()),
     );
 
+    // Human Stay House Rules fields
+    final quietCtrl = TextEditingController(
+      text: (pol['quiet_hours'] ?? '').toString(),
+    );
+    final rulesCtrl = TextEditingController(
+      text: (pol['house_rules'] ?? '').toString(),
+    );
+    bool noSmoking = pol['no_smoking'] == true;
+    bool noParties = pol['no_parties'] == true;
+    bool petsAllowedHuman = pol['pets_allowed_human_stay'] == true;
+
+    // Pet Hotel Boarding Policies fields
+    final rawSpecies = petPol['accepted_species'];
+    final Set<String> acceptedSpecies = (rawSpecies is List && rawSpecies.isNotEmpty)
+        ? rawSpecies.map((e) => e.toString().trim().toLowerCase()).toSet()
+        : <String>{'cat'};
+    bool reqVacc = petPol['require_vaccination'] != false;
+    bool reqFlea = petPol['require_flea_free'] != false;
+    bool reqNeutered = petPol['require_neutered'] == true;
+    String foodPolicy = (petPol['food_policy'] ?? 'both').toString();
+    bool vetConsent = petPol['emergency_vet_policy'] != false;
+    final boardingNotesCtrl = TextEditingController(
+      text: (petPol['boarding_notes'] ?? '').toString(),
+    );
+
     const policies = ['flexible', 'moderate', 'strict'];
+    const speciesChoices = ['cat', 'dog', 'rabbit', 'bird', 'small_pet'];
+    const foodChoices = ['bring_own', 'hotel_provided', 'both'];
 
     await showModalBottomSheet<void>(
       context: context,
@@ -3843,119 +3908,398 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
         return StatefulBuilder(
           builder: (modalCtx, setModal) {
             final isDark = Theme.of(modalCtx).brightness == Brightness.dark;
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                20,
-                16,
-                20,
-                MediaQuery.of(modalCtx).viewInsets.bottom + 24,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: NgamSurfaceTokens.handleColor(isDark),
-                        borderRadius: BorderRadius.circular(4),
+            final maxH = MediaQuery.sizeOf(modalCtx).height * 0.86;
+            return ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: maxH),
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  16,
+                  20,
+                  MediaQuery.of(modalCtx).viewInsets.bottom + 24,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: NgamSurfaceTokens.handleColor(isDark),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'stay_policies.editor_title'.tr(),
-                    style: TextStyle(
-                      color: NgamSurfaceTokens.textPrimary(isDark),
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
+                    const SizedBox(height: 14),
+                    Text(
+                      _profile.isPetHotel
+                          ? 'stay_policies.pet_card_title'.tr()
+                          : 'stay_policies.editor_title'.tr(),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'stay_policies.cancel_policy_label'.tr(),
-                    style: TextStyle(
-                      color: NgamSurfaceTokens.textSecondary(isDark),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                    const SizedBox(height: 14),
+                    Text(
+                      'stay_policies.cancel_policy_label'.tr(),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textSecondary(isDark),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  ...policies.map((p) {
-                    final active = cancel == p;
-                    return GestureDetector(
-                      onTap: () => setModal(() => cancel = p),
-                      child: Container(
-                        width: double.infinity,
-                        margin: const EdgeInsets.only(bottom: 8),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 11,
-                        ),
-                        decoration: BoxDecoration(
-                          color: active
-                              ? _accent.withValues(alpha: isDark ? 0.20 : 0.14)
-                              : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.04, lightAlpha: 0.04),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: active ? _accent : NgamSurfaceTokens.border(isDark),
+                    const SizedBox(height: 8),
+                    ...policies.map((p) {
+                      final active = cancel == p;
+                      return GestureDetector(
+                        onTap: () => setModal(() => cancel = p),
+                        child: Container(
+                          width: double.infinity,
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 11,
+                          ),
+                          decoration: BoxDecoration(
+                            color: active
+                                ? _accent.withValues(alpha: isDark ? 0.20 : 0.14)
+                                : NgamSurfaceTokens.subtleFill(
+                                    isDark,
+                                    darkAlpha: 0.04,
+                                    lightAlpha: 0.04,
+                                  ),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: active ? _accent : NgamSurfaceTokens.border(isDark),
+                            ),
+                          ),
+                          child: Text(
+                            'stay_policies.policy_$p'.tr(),
+                            style: TextStyle(
+                              color: active
+                                  ? (isDark ? Colors.white : _accent)
+                                  : NgamSurfaceTokens.textSecondary(isDark),
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
-                        child: Text(
-                          'stay_policies.policy_$p'.tr(),
+                      );
+                    }),
+                    const SizedBox(height: 8),
+                    _checkinField(
+                      controller: depCtrl,
+                      label: 'stay_policies.deposit_label'.tr(),
+                      hint: 'stay_policies.deposit_hint'.tr(),
+                    ),
+                    const SizedBox(height: 16),
+
+                    if (_profile.isPetHotel) ...[
+                      Text(
+                        'stay_policies.pet_policies_section_title'.tr(),
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textPrimary(isDark),
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        'stay_policies.pet_accepted_species_label'.tr(),
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textSecondary(isDark),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 7,
+                        runSpacing: 7,
+                        children: speciesChoices.map((sp) {
+                          final active = acceptedSpecies.contains(sp);
+                          return GestureDetector(
+                            onTap: () => setModal(() {
+                              if (active && acceptedSpecies.length > 1) {
+                                acceptedSpecies.remove(sp);
+                              } else {
+                                acceptedSpecies.add(sp);
+                              }
+                            }),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 11,
+                                vertical: 7,
+                              ),
+                              decoration: BoxDecoration(
+                                color: active
+                                    ? _accent.withValues(alpha: isDark ? 0.22 : 0.14)
+                                    : NgamSurfaceTokens.subtleFill(
+                                        isDark,
+                                        darkAlpha: 0.04,
+                                        lightAlpha: 0.04,
+                                      ),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: active
+                                      ? _accent
+                                      : NgamSurfaceTokens.border(isDark),
+                                ),
+                              ),
+                              child: Text(
+                                'pet_stay.species_$sp'.tr(),
+                                style: TextStyle(
+                                  color: active
+                                      ? (isDark ? Colors.white : _accent)
+                                      : NgamSurfaceTokens.textSecondary(isDark),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 12),
+                      SwitchListTile.adaptive(
+                        contentPadding: EdgeInsets.zero,
+                        activeTrackColor: _accent,
+                        title: Text(
+                          'stay_policies.pet_require_vaccine_label'.tr(),
                           style: TextStyle(
-                            color: active ? (isDark ? Colors.white : _accent) : NgamSurfaceTokens.textSecondary(isDark),
-                            fontSize: 12.5,
+                            color: NgamSurfaceTokens.textPrimary(isDark),
+                            fontSize: 13,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
+                        value: reqVacc,
+                        onChanged: (v) => setModal(() => reqVacc = v),
                       ),
-                    );
-                  }),
-                  const SizedBox(height: 8),
-                  _checkinField(
-                    controller: depCtrl,
-                    label: 'stay_policies.deposit_label'.tr(),
-                    hint: 'stay_policies.deposit_hint'.tr(),
-                  ),
-                  const SizedBox(height: 18),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _accent,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                      SwitchListTile.adaptive(
+                        contentPadding: EdgeInsets.zero,
+                        activeTrackColor: _accent,
+                        title: Text(
+                          'stay_policies.pet_require_flea_free_label'.tr(),
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        value: reqFlea,
+                        onChanged: (v) => setModal(() => reqFlea = v),
+                      ),
+                      SwitchListTile.adaptive(
+                        contentPadding: EdgeInsets.zero,
+                        activeTrackColor: _accent,
+                        title: Text(
+                          'stay_policies.pet_require_neutered_label'.tr(),
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        value: reqNeutered,
+                        onChanged: (v) => setModal(() => reqNeutered = v),
+                      ),
+                      SwitchListTile.adaptive(
+                        contentPadding: EdgeInsets.zero,
+                        activeTrackColor: _accent,
+                        title: Text(
+                          'stay_policies.pet_vet_consent_label'.tr(),
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        value: vetConsent,
+                        onChanged: (v) => setModal(() => vetConsent = v),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'stay_policies.pet_food_policy_label'.tr(),
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textSecondary(isDark),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                      onPressed: () async {
-                        final depVal = double.tryParse(depCtrl.text.trim()) ?? 0;
-                        final ok = await _persistOperatingHoursKey(
-                          'stay_policies',
-                          {
-                            'cancellation': cancel,
-                            'security_deposit': depVal < 0 ? 0 : depVal,
-                          },
-                          'stay_policies.saved_toast',
-                        );
-                        if (ok && modalCtx.mounted) {
-                          Navigator.of(modalCtx).pop();
-                        }
-                      },
-                      child: Text(
-                        'stay_policies.save_btn'.tr(),
-                        style: const TextStyle(
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 7,
+                        runSpacing: 7,
+                        children: foodChoices.map((fc) {
+                          final active = foodPolicy == fc;
+                          return GestureDetector(
+                            onTap: () => setModal(() => foodPolicy = fc),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 11,
+                                vertical: 7,
+                              ),
+                              decoration: BoxDecoration(
+                                color: active
+                                    ? _accent.withValues(alpha: isDark ? 0.22 : 0.14)
+                                    : NgamSurfaceTokens.subtleFill(
+                                        isDark,
+                                        darkAlpha: 0.04,
+                                        lightAlpha: 0.04,
+                                      ),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: active
+                                      ? _accent
+                                      : NgamSurfaceTokens.border(isDark),
+                                ),
+                              ),
+                              child: Text(
+                                'stay_policies.pet_food_$fc'.tr(),
+                                style: TextStyle(
+                                  color: active
+                                      ? (isDark ? Colors.white : _accent)
+                                      : NgamSurfaceTokens.textSecondary(isDark),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 12),
+                      _checkinField(
+                        controller: boardingNotesCtrl,
+                        label: 'stay_policies.pet_boarding_notes_label'.tr(),
+                        hint: 'stay_policies.pet_boarding_notes_hint'.tr(),
+                      ),
+                    ] else ...[
+                      Text(
+                        'stay_policies.house_rules_section_title'.tr(),
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textPrimary(isDark),
+                          fontSize: 14.5,
                           fontWeight: FontWeight.w800,
-                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      _checkinField(
+                        controller: quietCtrl,
+                        label: 'stay_policies.quiet_hours_label'.tr(),
+                        hint: 'stay_policies.quiet_hours_hint'.tr(),
+                      ),
+                      const SizedBox(height: 8),
+                      SwitchListTile.adaptive(
+                        contentPadding: EdgeInsets.zero,
+                        activeTrackColor: _accent,
+                        title: Text(
+                          'stay_policies.no_smoking_label'.tr(),
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        value: noSmoking,
+                        onChanged: (v) => setModal(() => noSmoking = v),
+                      ),
+                      SwitchListTile.adaptive(
+                        contentPadding: EdgeInsets.zero,
+                        activeTrackColor: _accent,
+                        title: Text(
+                          'stay_policies.no_parties_label'.tr(),
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        value: noParties,
+                        onChanged: (v) => setModal(() => noParties = v),
+                      ),
+                      SwitchListTile.adaptive(
+                        contentPadding: EdgeInsets.zero,
+                        activeTrackColor: _accent,
+                        title: Text(
+                          'stay_policies.pets_allowed_label'.tr(),
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        value: petsAllowedHuman,
+                        onChanged: (v) => setModal(() => petsAllowedHuman = v),
+                      ),
+                      const SizedBox(height: 8),
+                      _checkinField(
+                        controller: rulesCtrl,
+                        label: 'stay_policies.house_rules_label'.tr(),
+                        hint: 'stay_policies.house_rules_hint'.tr(),
+                      ),
+                    ],
+
+                    const SizedBox(height: 18),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _accent,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        onPressed: () async {
+                          final depVal = double.tryParse(depCtrl.text.trim()) ?? 0;
+                          final updates = <String, dynamic>{
+                            'stay_policies': {
+                              'cancellation': cancel,
+                              'security_deposit': depVal < 0 ? 0 : depVal,
+                              if (!_profile.isPetHotel) ...{
+                                'quiet_hours': quietCtrl.text.trim(),
+                                'house_rules': rulesCtrl.text.trim(),
+                                'no_smoking': noSmoking,
+                                'no_parties': noParties,
+                                'pets_allowed_human_stay': petsAllowedHuman,
+                              },
+                            },
+                            if (_profile.isPetHotel)
+                              'pet_policies': {
+                                'accepted_species': acceptedSpecies.toList(),
+                                'require_vaccination': reqVacc,
+                                'require_flea_free': reqFlea,
+                                'require_neutered': reqNeutered,
+                                'food_policy': foodPolicy,
+                                'emergency_vet_policy': vetConsent,
+                                'boarding_notes': boardingNotesCtrl.text.trim(),
+                              },
+                          };
+                          final ok = await _persistOperatingHoursKeys(
+                            updates,
+                            'stay_policies.saved_toast',
+                          );
+                          if (ok && modalCtx.mounted) {
+                            Navigator.of(modalCtx).pop();
+                          }
+                        },
+                        child: Text(
+                          'stay_policies.save_btn'.tr(),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 14,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             );
           },
