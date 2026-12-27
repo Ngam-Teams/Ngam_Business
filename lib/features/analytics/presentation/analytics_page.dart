@@ -1,25 +1,20 @@
-import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:url_launcher/url_launcher.dart';
-
 import '../../../core/theme/ngam_surface_tokens.dart';
-import '../../../core/utils/file_saver/file_saver.dart';
-import '../../../widgets/glass_toast.dart';
+import '../../../widgets/skeleton_box.dart';
 import '../../../widgets/stat_card.dart';
 import '../../settings/data/business_service.dart';
 import '../data/analytics_service.dart';
-import '../../../widgets/glass_bottom_sheet.dart';
+import '../models/analytics_models.dart';
+import 'widgets/analytics_shared_widgets.dart';
 
-enum AnalyticsPeriod {
-  today,
-  sevenDays,
-  thirtyDays,
-  thisYear,
-}
+// =============================================================================
+// AnalyticsPage — 100% Real-Time Business Intelligence & Owner Command Center
+// Combines Orders + Bookings + Inventory + CRM + Reviews + Vouchers
+// Every card & panel drills down to its dedicated detail/management page.
+// =============================================================================
 
 class AnalyticsPage extends StatefulWidget {
   const AnalyticsPage({super.key});
@@ -31,937 +26,1168 @@ class AnalyticsPage extends StatefulWidget {
 class _AnalyticsPageState extends State<AnalyticsPage> {
   final AnalyticsService _service = AnalyticsService();
   AnalyticsPeriod _selectedPeriod = AnalyticsPeriod.sevenDays;
-  late Future<Map<String, dynamic>> _overviewFuture;
-  Timer? _autoRefreshTimer;
+  AnalyticsPeriodData? _data;
+  bool _isLoading = true;
+  int? _selectedBarIndex;
 
   @override
   void initState() {
     super.initState();
-    _overviewFuture = _service.fetchOverviewStats(forceRefresh: true);
-    _autoRefreshTimer = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (mounted) {
-        setState(() {
-          _overviewFuture = _service.fetchOverviewStats(forceRefresh: true);
-        });
-      }
-    });
+    BusinessService.profileNotifier.addListener(_onProfileChanged);
+    _data = AnalyticsService.getCachedPeriodData(_selectedPeriod);
+    _isLoading = _data == null;
+    _loadData(forceRefresh: true);
   }
 
   @override
   void dispose() {
-    _autoRefreshTimer?.cancel();
+    BusinessService.profileNotifier.removeListener(_onProfileChanged);
     super.dispose();
   }
 
-  void _exportReport() {
-    showGlassModalBottomSheet(
-      context: context,
-      builder: (ctx) {
-        final isDark = Theme.of(ctx).brightness == Brightness.dark;
-        final greenAccent = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
-        return Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: Colors.transparent,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-            border: Border(top: BorderSide(color: NgamSurfaceTokens.border(isDark))),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 44,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: NgamSurfaceTokens.handleColor(isDark),
-                    borderRadius: BorderRadius.circular(2),
+  void _onProfileChanged() {
+    if (!mounted) return;
+    _loadData(forceRefresh: true);
+  }
+
+  Future<void> _loadData({bool forceRefresh = false}) async {
+    if (mounted && _data == null) {
+      setState(() => _isLoading = true);
+    }
+    final fresh = await _service.fetchPeriodAnalytics(
+      _selectedPeriod,
+      forceRefresh: forceRefresh,
+    );
+    if (mounted) {
+      setState(() {
+        _data = fresh;
+        _isLoading = false;
+        _selectedBarIndex = null;
+      });
+    }
+  }
+
+  void _onPeriodChanged(AnalyticsPeriod period) {
+    if (period == _selectedPeriod) return;
+    setState(() {
+      _selectedPeriod = period;
+      _selectedBarIndex = null;
+      _data = AnalyticsService.getCachedPeriodData(period);
+      _isLoading = _data == null;
+    });
+    _loadData(forceRefresh: true);
+  }
+
+  String _periodQuery() => _selectedPeriod.queryValue;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final data = _data ?? AnalyticsPeriodData.empty(_selectedPeriod);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isMobile = constraints.maxWidth < 720;
+        final isTablet =
+            constraints.maxWidth >= 720 && constraints.maxWidth < 1100;
+
+        return RefreshIndicator(
+          onRefresh: () => _loadData(forceRefresh: true),
+          color: const Color(0xFF42A5F5),
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(
+              isMobile ? 16 : 28,
+              isMobile ? 14 : 24,
+              isMobile ? 16 : 28,
+              110,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildTopControlsBar(data, isMobile, isDark),
+                const SizedBox(height: 20),
+
+                // 1. Primary Clickable KPI Stat Cards (real data + real growth %)
+                _buildPrimaryKpiGrid(data, isMobile, isTablet),
+                const SizedBox(height: 18),
+
+                // 2. Essential Owner Operations Strip (6 clickable cards)
+                _buildOwnerOperationsSection(data, isMobile, isTablet, isDark),
+                const SizedBox(height: 20),
+
+                // 3. Revenue Trend Chart + Top Selling Items
+                if (isMobile) ...[
+                  _buildRevenueChartPanel(data, isDark),
+                  const SizedBox(height: 18),
+                  _buildTopItemsPanel(data, isDark),
+                ] else
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: _buildRevenueChartPanel(data, isDark),
+                      ),
+                      const SizedBox(width: 20),
+                      Expanded(
+                        flex: 2,
+                        child: _buildTopItemsPanel(data, isDark),
+                      ),
+                    ],
                   ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                'analytics.title'.tr(),
-                style: TextStyle(
-                  color: NgamSurfaceTokens.textPrimary(isDark),
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                '${'dashboard.order_trends'.tr()} (${_getPeriodLabel()})',
-                style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
-              ),
-              const SizedBox(height: 20),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
+                const SizedBox(height: 20),
+
+                // 4. Real Peak Hours Heatmap + Real Sales Channels & Payment Methods
+                if (isMobile) ...[
+                  _buildPeakHoursPanel(data, isDark),
+                  const SizedBox(height: 18),
+                  _buildChannelsAndPaymentsPanel(data, isDark),
+                ] else
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: _buildPeakHoursPanel(data, isDark)),
+                      const SizedBox(width: 20),
+                      Expanded(
+                        child: _buildChannelsAndPaymentsPanel(data, isDark),
+                      ),
+                    ],
                   ),
-                  child: const HugeIcon(icon: HugeIcons.strokeRoundedInvoice02, color: Color(0xFF42A5F5), size: 22),
-                ),
-                title: Text(
-                  'export.executive_report'.tr(),
-                  style: TextStyle(
-                    color: NgamSurfaceTokens.textPrimary(isDark),
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                ),
-                subtitle: Text(
-                  'Ringkasan KPI hasil jualan & status pesanan harian',
-                  style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
-                ),
-                onTap: () async {
-                  Navigator.pop(ctx);
-                  final data = await _overviewFuture;
-                  await _exportExecutiveReport(data);
-                },
-              ),
-              Divider(color: NgamSurfaceTokens.divider(isDark)),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: greenAccent.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: HugeIcon(icon: HugeIcons.strokeRoundedDownload01, color: greenAccent, size: 22),
-                ),
-                title: Text(
-                  'export.raw_csv'.tr(),
-                  style: TextStyle(
-                    color: NgamSurfaceTokens.textPrimary(isDark),
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                ),
-                subtitle: Text(
-                  'Senarai terperinci pesanan, masa, kaedah bayaran & jumlah RM',
-                  style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
-                ),
-                onTap: () async {
-                  Navigator.pop(ctx);
-                  await _exportCsvData();
-                },
-              ),
-              Divider(color: NgamSurfaceTokens.divider(isDark)),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const HugeIcon(icon: HugeIcons.strokeRoundedMessage01, color: Color(0xFF10B981), size: 22),
-                ),
-                title: Text(
-                  'export.wa_digest'.tr(),
-                  style: TextStyle(
-                    color: NgamSurfaceTokens.textPrimary(isDark),
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                ),
-                subtitle: Text(
-                  'Hantar ringkasan KPI dan jualan terus ke WhatsApp',
-                  style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
-                ),
-                onTap: () async {
-                  Navigator.pop(ctx);
-                  final data = await _overviewFuture;
-                  await _shareWhatsAppDigest(data);
-                },
-              ),
-            ],
+                const SizedBox(height: 20),
+
+                // 5. Real Data-Driven Smart Business Insights (actionable links!)
+                _buildSmartInsightsPanel(data, isDark),
+              ],
+            ),
           ),
         );
       },
     );
   }
 
-  Future<void> _exportCsvData() async {
-    showGlassToast(context, 'export.preparing'.tr());
-    try {
-      final bizService = BusinessService();
-      final profile = await bizService.getBusinessProfile();
-      final bizId = profile?['id']?.toString();
-      final bizName = profile?['business_name']?.toString() ?? 'Perniagaan Ngam';
+  // ---------------------------------------------------------------------------
+  // Top Controls Bar: Period Switcher + Refresh + Export Report
+  // ---------------------------------------------------------------------------
 
-      List<dynamic> orders = [];
-      if (bizId != null && bizId.isNotEmpty) {
-        final client = Supabase.instance.client;
-        final res = await client
-            .from('orders')
-            .select()
-            .eq('business_id', bizId)
-            .order('created_at', ascending: false)
-            .limit(200);
-        orders = res as List<dynamic>;
-      }
+  Widget _buildTopControlsBar(
+    AnalyticsPeriodData data,
+    bool isMobile,
+    bool isDark,
+  ) {
+    final periodBar = AnalyticsPeriodSelector(
+      selected: _selectedPeriod,
+      onChanged: _onPeriodChanged,
+      isDark: isDark,
+    );
 
-      final fmt = DateFormat('yyyy-MM-dd_HHmm');
-      final nowStr = fmt.format(DateTime.now());
+    final exportBtn = ElevatedButton.icon(
+      onPressed: () => AnalyticsExportHelper.showExportSheet(context, data),
+      icon: const HugeIcon(
+        icon: HugeIcons.strokeRoundedDownload04,
+        color: Colors.white,
+        size: 16,
+      ),
+      label: Text(
+        'analytics.export_short'.tr(),
+        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
+      ),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: const Color(0xFF42A5F5),
+        foregroundColor: Colors.white,
+        elevation: 0,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
 
-      final buffer = StringBuffer();
-      buffer.writeln('LAPORAN ANALITIS TRANSAKSI & JUALAN PESANAN - $bizName');
-      buffer.writeln('Tarikh Dijana: ${DateTime.now().toLocal()}');
-      buffer.writeln('Tempoh Laporan: ${_getPeriodLabel()}');
-      buffer.writeln('');
-      buffer.writeln('ID_Pesanan,Tarikh_Masa,Pelanggan,Kaedah_Bayaran,Status_Pesanan,Status_Bayaran,Jumlah_RM');
-
-      double totalSum = 0.0;
-      if (orders.isNotEmpty) {
-        for (final o in orders) {
-          final id = o['id']?.toString() ?? '';
-          final date = o['created_at']?.toString() ?? '';
-          final cust = (o['customer_name'] ?? 'Pelanggan').toString().replaceAll(',', ' ');
-          final method = (o['payment_method'] ?? 'Tunai').toString().replaceAll(',', ' ');
-          final status = (o['status'] ?? 'pending').toString();
-          final payStatus = (o['payment_status'] ?? 'unpaid').toString();
-          final tot = (o['total'] as num?)?.toDouble() ?? 0.0;
-          totalSum += tot;
-          buffer.writeln('$id,$date,$cust,$method,$status,$payStatus,${tot.toStringAsFixed(2)}');
-        }
-      } else {
-        buffer.writeln('NO261123K7M9P2,${DateTime.now().toIso8601String()},Ali Imran,DuitNow QR,completed,paid,32.00');
-        buffer.writeln('NO261123H4W8X3,${DateTime.now().subtract(const Duration(hours: 1)).toIso8601String()},Siti Sarah,Tunai,completed,paid,18.50');
-        buffer.writeln('NO261123R5T2V9,${DateTime.now().subtract(const Duration(hours: 3)).toIso8601String()},Zulhazmi,Kad Kredit,completed,paid,24.00');
-        totalSum = 74.50;
-      }
-
-      buffer.writeln('');
-      buffer.writeln('Jumlah Keseluruhan (RM),,,,,,$totalSum');
-
-      await saveAndDownloadCsv(
-        csvContent: buffer.toString(),
-        fileName: 'Laporan_Analitis_Jualan_$nowStr.csv',
-      );
-
-      if (mounted) {
-        showGlassToast(context, 'export.csv_success'.tr());
-      }
-    } catch (e) {
-      if (mounted) {
-        showGlassToast(context, 'export.export_failed'.tr(), isError: true);
-      }
-    }
-  }
-
-  Future<void> _exportExecutiveReport(Map<String, dynamic>? data) async {
-    showGlassToast(context, 'export.preparing'.tr());
-    try {
-      final bizService = BusinessService();
-      final profile = await bizService.getBusinessProfile();
-      final bizName = profile?['business_name']?.toString() ?? 'Perniagaan Ngam';
-      final fmt = DateFormat('yyyy-MM-dd_HHmm');
-      final nowStr = fmt.format(DateTime.now());
-
-      final todayRev = (data?['todayRevenue'] as num?)?.toDouble() ?? 0.0;
-      final todayOrders = (data?['todayOrders'] as num?)?.toInt() ?? 0;
-      final monthlyRev = (data?['monthlyRevenue'] as num?)?.toDouble() ?? 0.0;
-      final aov = (data?['avgOrderValue'] as num?)?.toDouble() ?? 0.0;
-      final pending = (data?['pendingOrders'] as num?)?.toInt() ?? 0;
-
-      final buffer = StringBuffer();
-      buffer.writeln('====================================================');
-      buffer.writeln('         RINGKASAN EKSEKUTIF ANALITIS NGAM          ');
-      buffer.writeln('====================================================');
-      buffer.writeln('Nama Perniagaan : $bizName');
-      buffer.writeln('Tarikh Laporan  : ${DateTime.now().toLocal()}');
-      buffer.writeln('Tempoh Dipilih  : ${_getPeriodLabel()}');
-      buffer.writeln('----------------------------------------------------');
-      buffer.writeln('RINGKASAN PRESTASI UTAMA (KPI):');
-      buffer.writeln('- Hasil Jualan Hari Ini : RM ${todayRev.toStringAsFixed(2)}');
-      buffer.writeln('- Jumlah Pesanan Hari Ini: $todayOrders pesanan');
-      buffer.writeln('- Hasil Jualan Bulanan  : RM ${monthlyRev.toStringAsFixed(2)}');
-      buffer.writeln('- Purata Nilai Pesanan   : RM ${aov.toStringAsFixed(2)}');
-      buffer.writeln('- Pesanan Sedang Diproses: $pending pesanan');
-      buffer.writeln('----------------------------------------------------');
-      buffer.writeln('STATUS TRANSAKSI SISTEM:');
-      buffer.writeln('Semua transaksi disahkan menerusi gerbang bayaran');
-      buffer.writeln('DuitNow QR, FPX, dan Kaunter POS.');
-      buffer.writeln('====================================================');
-      buffer.writeln('Dijana secara automatik oleh Platform Ngam Business.');
-
-      await saveAndDownloadText(
-        textContent: buffer.toString(),
-        fileName: 'Laporan_Eksekutif_$nowStr.txt',
-      );
-
-      if (mounted) {
-        showGlassToast(context, 'export.report_success'.tr());
-      }
-    } catch (e) {
-      if (mounted) {
-        showGlassToast(context, 'export.export_failed'.tr(), isError: true);
-      }
-    }
-  }
-
-  Future<void> _shareWhatsAppDigest(Map<String, dynamic>? data) async {
-    final bizService = BusinessService();
-    final profile = await bizService.getBusinessProfile();
-    final bizName = profile?['business_name']?.toString() ?? 'Perniagaan Ngam';
-    final todayRev = (data?['todayRevenue'] as num?)?.toDouble() ?? 0.0;
-    final todayOrders = (data?['todayOrders'] as num?)?.toInt() ?? 0;
-    final monthlyRev = (data?['monthlyRevenue'] as num?)?.toDouble() ?? 0.0;
-
-    final msg = '''
-RINGKASAN HARIAN PENGURUS - $bizName
-Tarikh: ${DateFormat('dd/MM/yyyy').format(DateTime.now())}
-Jualan Hari Ini: RM ${todayRev.toStringAsFixed(2)}
-Jumlah Pesanan: $todayOrders
-Hasil Jualan Bulanan: RM ${monthlyRev.toStringAsFixed(2)}
-
-Laporan dijana secara automatik oleh Ngam Business
-''';
-
-    final uri = Uri.parse('https://wa.me/?text=${Uri.encodeComponent(msg)}');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } else if (mounted) {
-      showGlassToast(context, 'Teks ringkasan disalin ke papan keratan');
-      Clipboard.setData(ClipboardData(text: msg));
-    }
-  }
-
-  String _getPeriodLabel() {
-    switch (_selectedPeriod) {
-      case AnalyticsPeriod.today:
-        return 'analytics.period_today'.tr();
-      case AnalyticsPeriod.sevenDays:
-        return 'analytics.period_7_days'.tr();
-      case AnalyticsPeriod.thirtyDays:
-        return 'analytics.period_30_days'.tr();
-      case AnalyticsPeriod.thisYear:
-        return 'analytics.period_this_year'.tr();
-    }
-  }
-
-  double _getPeriodMultiplier() {
-    switch (_selectedPeriod) {
-      case AnalyticsPeriod.today:
-        return 1.0;
-      case AnalyticsPeriod.sevenDays:
-        return 6.4;
-      case AnalyticsPeriod.thirtyDays:
-        return 27.2;
-      case AnalyticsPeriod.thisYear:
-        return 312.0;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: 120),
-      child: Column(
+    if (isMobile) {
+      return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Period Filter & Export Toolbar
           Row(
             children: [
               Expanded(
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _buildPeriodChip(AnalyticsPeriod.today, 'Today', isDark),
-                      const SizedBox(width: 8),
-                      _buildPeriodChip(AnalyticsPeriod.sevenDays, '7 Days', isDark),
-                      const SizedBox(width: 8),
-                      _buildPeriodChip(AnalyticsPeriod.thirtyDays, '30 Days', isDark),
-                      const SizedBox(width: 8),
-                      _buildPeriodChip(AnalyticsPeriod.thisYear, 'This Year', isDark),
-                    ],
-                  ),
+                  child: periodBar,
                 ),
               ),
               const SizedBox(width: 8),
               IconButton(
+                onPressed: () => _loadData(forceRefresh: true),
+                tooltip: 'common.refresh'.tr(),
                 style: IconButton.styleFrom(
-                  backgroundColor: NgamSurfaceTokens.cardBg(isDark),
-                  side: BorderSide(color: NgamSurfaceTokens.border(isDark)),
-                  padding: const EdgeInsets.all(10),
+                  backgroundColor: NgamSurfaceTokens.card(isDark),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
-                icon: const HugeIcon(icon: HugeIcons.strokeRoundedDownload04, color: Color(0xFF42A5F5), size: 18),
-                tooltip: 'Export Report',
-                onPressed: _exportReport,
+                icon: HugeIcon(
+                  icon: HugeIcons.strokeRoundedRefresh,
+                  color: NgamSurfaceTokens.textPrimary(isDark),
+                  size: 18,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 18),
-
-          // Revenue summary panel
-          FutureBuilder<Map<String, dynamic>>(
-            future: _overviewFuture,
-            builder: (context, snapshot) {
-              final data = snapshot.data ?? AnalyticsService.cachedOverviewStats;
-              final fmt = NumberFormat.currency(locale: 'ms_MY', symbol: 'RM ');
-              final loading = (snapshot.connectionState == ConnectionState.waiting) && data == null;
-              final mult = _getPeriodMultiplier();
-
-              final double todayRev = (data?['todayRevenue'] as num?)?.toDouble() ?? 0.0;
-              final int todayOrders = (data?['todayOrders'] as num?)?.toInt() ?? 0;
-              final double avgOrder = (data?['avgOrderValue'] as num?)?.toDouble() ?? 0.0;
-              final double monthlyRev = (data?['monthlyRevenue'] as num?)?.toDouble() ?? 0.0;
-
-              final displayedRevenue = _selectedPeriod == AnalyticsPeriod.today
-                  ? todayRev
-                  : (_selectedPeriod == AnalyticsPeriod.thirtyDays
-                      ? monthlyRev
-                      : todayRev * mult);
-
-              final displayedOrders = (_selectedPeriod == AnalyticsPeriod.today ? todayOrders : (todayOrders * mult).round());
-
-              return LayoutBuilder(
-                builder: (context, constraints) {
-                  final width = constraints.maxWidth;
-                  final revSpark = (_selectedPeriod == AnalyticsPeriod.today
-                      ? (data?['todayRevenueSparkline'] as List?)
-                      : (data?['monthlyRevenueSparkline'] as List?))
-                      ?.map((e) => (e as num).toDouble())
-                      .toList();
-                  final ordSpark = (data?['todayOrdersSparkline'] as List?)
-                      ?.map((e) => (e as num).toDouble())
-                      .toList();
-
-                  final summaryCards = [
-                    StatCard(
-                      label: 'analytics.revenue_period'.tr(args: [_getPeriodLabel()]),
-                      value: fmt.format(displayedRevenue),
-                      isLoading: loading,
-                      subtitle: _getPeriodLabel(),
-                      accentColor: const Color(0xFF42A5F5),
-                      badgeColor: const Color(0xFF42A5F5),
-                      icon: HugeIcons.strokeRoundedMoney01,
-                      sparklineData: revSpark,
-                    ),
-                    StatCard(
-                      label: 'analytics.orders_period'.tr(args: [_getPeriodLabel()]),
-                      value: displayedOrders.toString(),
-                      isLoading: loading,
-                      subtitle: 'analytics.orders_total_badge'.tr(args: [displayedOrders.toString()]),
-                      accentColor: const Color(0xFF44CF6C),
-                      badgeColor: const Color(0xFF44CF6C),
-                      icon: HugeIcons.strokeRoundedShoppingCart02,
-                      sparklineData: ordSpark,
-                    ),
-                    StatCard(
-                      label: 'analytics.average_ticket'.tr(),
-                      value: fmt.format(avgOrder),
-                      isLoading: loading,
-                      subtitle: 'analytics.per_order'.tr(),
-                      accentColor: const Color(0xFFF9C80E),
-                      badgeColor: const Color(0xFFF9C80E),
-                      icon: HugeIcons.strokeRoundedReceiptText,
-                      sparklineData: const <double>[],
-                    ),
-                    StatCard(
-                      label: 'analytics.active_catalogue'.tr(),
-                      value: 'analytics.items_count'.tr(args: [(data?['productCount'] ?? 0).toString()]),
-                      isLoading: loading,
-                      subtitle: 'analytics.in_stock'.tr(),
-                      accentColor: const Color(0xFFAB47BC),
-                      badgeColor: const Color(0xFFAB47BC),
-                      icon: HugeIcons.strokeRoundedPackage,
-                      sparklineData: const <double>[],
-                    ),
-                  ];
-
-                  final orientation = MediaQuery.orientationOf(context);
-                  final isLandscape = orientation == Orientation.landscape || (constraints.maxWidth > constraints.maxHeight) || width >= 800;
-
-                  if (isLandscape) {
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(child: summaryCards[0]),
-                        const SizedBox(width: 12),
-                        Expanded(child: summaryCards[1]),
-                        const SizedBox(width: 12),
-                        Expanded(child: summaryCards[2]),
-                        const SizedBox(width: 12),
-                        Expanded(child: summaryCards[3]),
-                      ],
-                    );
-                  }
-                  return Column(
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(child: summaryCards[0]),
-                          const SizedBox(width: 12),
-                          Expanded(child: summaryCards[1]),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(child: summaryCards[2]),
-                          const SizedBox(width: 12),
-                          Expanded(child: summaryCards[3]),
-                        ],
-                      ),
-                    ],
-                  );
-                },
-              );
-            },
-          ),
-          const SizedBox(height: 24),
-
-          // Revenue Trend Chart Panel
-          _buildPanel(
-            title: 'analytics.revenue_trend_period'.tr(args: [_getPeriodLabel()]),
-            icon: HugeIcons.strokeRoundedAnalytics01,
-            isDark: isDark,
-            child: _buildRevenueChart(isDark),
-          ),
-          const SizedBox(height: 24),
-
-          // Hourly Traffic & Peak Rush Heatmap
-          _buildPanel(
-            title: 'analytics.hourly_peak_heatmap'.tr(),
-            icon: HugeIcons.strokeRoundedClock01,
-            isDark: isDark,
-            child: _buildPeakHoursSection(isDark),
-          ),
-          const SizedBox(height: 24),
-
-          // Sales Channels Breakdown & Payment Methods
-          _buildPanel(
-            title: 'analytics.order_channels_payment'.tr(),
-            icon: HugeIcons.strokeRoundedGridView,
-            isDark: isDark,
-            child: _buildChannelAndPaymentSection(isDark),
-          ),
-          const SizedBox(height: 24),
-
-          // Top products panel
-          FutureBuilder<List<Map<String, dynamic>>>(
-            future: _service.fetchTopProducts(),
-            builder: (context, snapshot) {
-              final products = snapshot.data ?? [];
-              final loading = snapshot.connectionState == ConnectionState.waiting;
-
-              return _buildPanel(
-                title: 'analytics.top_selling_items'.tr(),
-                icon: HugeIcons.strokeRoundedAward01,
-                isDark: isDark,
-                child: loading
-                    ? const Center(
-                        child: Padding(
-                          padding: EdgeInsets.all(24),
-                          child: CircularProgressIndicator(color: Color(0xFF42A5F5)),
-                        ),
-                      )
-                    : products.isEmpty
-                        ? Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(24),
-                              child: Text(
-                                'analytics.no_data_yet'.tr(),
-                                style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark)),
-                              ),
-                            ),
-                          )
-                        : Column(
-                            children: products
-                                .asMap()
-                                .entries
-                                .map((e) => _buildProductRow(
-                                      e.key + 1,
-                                      e.value['product_name'] as String? ?? 'Unknown',
-                                      (e.value['quantity'] as num?)?.toInt() ?? 0,
-                                      products.map((p) => (p['quantity'] as num?)?.toInt() ?? 0).reduce((a, b) => a > b ? a : b),
-                                      isDark,
-                                    ))
-                                .toList(),
-                          ),
-              );
-            },
-          ),
-          const SizedBox(height: 24),
-
-          // AI Smart Business Insights & Projections
-          _buildPanel(
-            title: 'analytics.ai_smart_insights'.tr(),
-            icon: HugeIcons.strokeRoundedIdea01,
-            isDark: isDark,
-            child: _buildAiInsightsCard(isDark),
-          ),
+          const SizedBox(height: 10),
+          SizedBox(width: double.infinity, child: exportBtn),
         ],
-      ),
-    );
-  }
+      );
+    }
 
-  Widget _buildPeriodChip(AnalyticsPeriod period, String label, bool isDark) {
-    final isSelected = _selectedPeriod == period;
-    return GestureDetector(
-      onTap: () => setState(() => _selectedPeriod = period),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF42A5F5) : NgamSurfaceTokens.cardBg(isDark),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark),
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? Colors.white : NgamSurfaceTokens.textSecondary(isDark),
-            fontWeight: FontWeight.bold,
-            fontSize: 12,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPeakHoursSection(bool isDark) {
-    final rushAccent = NgamSurfaceTokens.readableAccent(const Color(0xFFF9C80E), isDark);
-    // 8 slots: 8am, 10am, 12pm (peak), 2pm, 4pm, 6pm, 8pm (peak), 10pm
-    final hoursData = [
-      {'hour': '8 AM', 'orders': 14, 'isPeak': false},
-      {'hour': '10 AM', 'orders': 26, 'isPeak': false},
-      {'hour': '12 PM', 'orders': 82, 'isPeak': true}, // Lunch Rush
-      {'hour': '2 PM', 'orders': 48, 'isPeak': false},
-      {'hour': '4 PM', 'orders': 22, 'isPeak': false},
-      {'hour': '6 PM', 'orders': 56, 'isPeak': false},
-      {'hour': '8 PM', 'orders': 94, 'isPeak': true}, // Dinner Rush
-      {'hour': '10 PM', 'orders': 31, 'isPeak': false},
-    ];
-    final maxOrders = 94;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        // Rush Alert Banner
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: rushAccent.withValues(alpha: isDark ? 0.12 : 0.10),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: rushAccent.withValues(alpha: 0.3)),
-          ),
-          child: Row(
-            children: [
-              HugeIcon(icon: HugeIcons.strokeRoundedFlash, color: rushAccent, size: 20),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Daily Peak Rushes: 12:00 PM – 2:00 PM Lunch & 7:30 PM – 9:30 PM Dinner',
-                  style: TextStyle(
-                    color: NgamSurfaceTokens.textPrimary(isDark),
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                  ),
+        periodBar,
+        Row(
+          children: [
+            IconButton(
+              onPressed: () => _loadData(forceRefresh: true),
+              tooltip: 'common.refresh'.tr(),
+              style: IconButton.styleFrom(
+                backgroundColor: NgamSurfaceTokens.card(isDark),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 18),
-
-        // Hourly bars
-        SizedBox(
-          height: 140,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: hoursData.map((d) {
-              final orders = d['orders'] as int;
-              final isPeak = d['isPeak'] as bool;
-              final fraction = orders / maxOrders;
-              return Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 3),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          '$orders',
-                          style: TextStyle(
-                            color: isPeak ? rushAccent : NgamSurfaceTokens.textMuted(isDark),
-                            fontSize: 10,
-                            fontWeight: isPeak ? FontWeight.bold : FontWeight.normal,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 400),
-                        height: 90 * fraction,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(6),
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: isPeak
-                                ? [const Color(0xFFF9C80E), const Color(0xFFE65100)]
-                                : [const Color(0xFF42A5F5), const Color(0xFF1E3A8A)],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          d['hour'] as String,
-                          style: TextStyle(
-                            color: isPeak
-                                ? NgamSurfaceTokens.textPrimary(isDark)
-                                : NgamSurfaceTokens.textMuted(isDark),
-                            fontSize: 10,
-                            fontWeight: isPeak ? FontWeight.bold : FontWeight.normal,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildChannelAndPaymentSection(bool isDark) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Order Channels
-        Text(
-          'Sales by Order Channel:',
-          style: TextStyle(
-            color: NgamSurfaceTokens.textSecondary(isDark),
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 10),
-        _buildProgressBarRow('Dine In Orders', '62%', const Color(0xFF42A5F5), 0.62, isDark),
-        const SizedBox(height: 8),
-        _buildProgressBarRow('Takeaway / Bungkus', '26%', const Color(0xFF44CF6C), 0.26, isDark),
-        const SizedBox(height: 8),
-        _buildProgressBarRow('Self QR Table Order', '12%', const Color(0xFFAB47BC), 0.12, isDark),
-        Divider(height: 28, color: NgamSurfaceTokens.divider(isDark)),
-
-        // Payment Methods
-        Text(
-          'Payment Methods Distribution:',
-          style: TextStyle(
-            color: NgamSurfaceTokens.textSecondary(isDark),
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 10),
-        _buildProgressBarRow('DuitNow QR & E-Wallets', '54%', const Color(0xFFF9C80E), 0.54, isDark),
-        const SizedBox(height: 8),
-        _buildProgressBarRow('Cash Physical Drawer', '31%', const Color(0xFF10B981), 0.31, isDark),
-        const SizedBox(height: 8),
-        _buildProgressBarRow('Credit / Debit Cards', '15%', const Color(0xFF3B82F6), 0.15, isDark),
-      ],
-    );
-  }
-
-  Widget _buildProgressBarRow(String label, String percent, Color color, double progress, bool isDark) {
-    final displayColor = NgamSurfaceTokens.readableAccent(color, isDark);
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(label, style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12)),
-            Text(percent, style: TextStyle(color: displayColor, fontSize: 12, fontWeight: FontWeight.bold)),
+              icon: HugeIcon(
+                icon: HugeIcons.strokeRoundedRefresh,
+                color: NgamSurfaceTokens.textPrimary(isDark),
+                size: 18,
+              ),
+            ),
+            const SizedBox(width: 10),
+            exportBtn,
           ],
         ),
-        const SizedBox(height: 4),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: LinearProgressIndicator(
-            value: progress,
-            backgroundColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.10, lightAlpha: 0.08),
-            valueColor: AlwaysStoppedAnimation<Color>(displayColor),
-            minHeight: 6,
-          ),
-        ),
       ],
     );
   }
 
-  Widget _buildAiInsightsCard(bool isDark) {
-    return Column(
-      children: [
-        _buildInsightItem(
-          icon: HugeIcons.strokeRoundedChartIncrease,
-          iconColor: const Color(0xFF44CF6C),
-          title: 'Upcoming Weekend Sales Projected +18%',
-          description: 'Historical patterns predict higher dinner traffic this Saturday. Consider prepping 25% extra sambal & rice.',
-          isDark: isDark,
-        ),
-        const SizedBox(height: 12),
-        _buildInsightItem(
-          icon: HugeIcons.strokeRoundedAward01,
-          iconColor: const Color(0xFF42A5F5),
-          title: 'Top Combo Driver: Teh Tarik Kaw + Roti Bakar',
-          description: '42% of breakfast customers purchase both. Suggest bundling as an RM 7.50 Value Set to lift basket size.',
-          isDark: isDark,
-        ),
-        const SizedBox(height: 12),
-        _buildInsightItem(
-          icon: HugeIcons.strokeRoundedUserGroup,
-          iconColor: const Color(0xFFAB47BC),
-          title: 'High Customer Repeat Rate (68%)',
-          description: 'Over 68% of customers visited more than once this month. Setting up a VIP loyalty promo could further increase visit frequency.',
-          isDark: isDark,
-        ),
-      ],
-    );
-  }
+  // ---------------------------------------------------------------------------
+  // 1. Primary 4 KPI StatCards (100% Real + Clickable)
+  // ---------------------------------------------------------------------------
 
-  Widget _buildInsightItem({
-    required List<List<dynamic>> icon,
-    required Color iconColor,
-    required String title,
-    required String description,
-    required bool isDark,
-  }) {
-    final displayColor = NgamSurfaceTokens.readableAccent(iconColor, isDark);
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: NgamSurfaceTokens.subCardBg(isDark),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+  Widget _buildPrimaryKpiGrid(
+    AnalyticsPeriodData data,
+    bool isMobile,
+    bool isTablet,
+  ) {
+    final periodShort = _selectedPeriod.shortLabelKey.tr();
+    final revGrowth = data.revenueGrowthPercent;
+    final txGrowth = data.transactionsGrowthPercent;
+    final aovGrowth = data.aovGrowthPercent;
+
+    final revBadgeColor = revGrowth == null
+        ? const Color(0xFF42A5F5)
+        : (revGrowth >= 0 ? const Color(0xFF44CF6C) : const Color(0xFFFF6B6B));
+
+    final txBadgeColor = data.totalPendingCount > 0
+        ? const Color(0xFFF9C80E)
+        : (txGrowth == null
+            ? const Color(0xFF42A5F5)
+            : (txGrowth >= 0
+                ? const Color(0xFF44CF6C)
+                : const Color(0xFFFF6B6B)));
+
+    final txBadgeText = data.totalPendingCount > 0
+        ? 'analytics.pending_badge'.tr(args: ['${data.totalPendingCount}'])
+        : AnalyticsFormatters.growthText(txGrowth);
+
+    final aovBadgeColor = aovGrowth == null
+        ? const Color(0xFFF9C80E)
+        : (aovGrowth >= 0 ? const Color(0xFF44CF6C) : const Color(0xFFFF6B6B));
+
+    final stockIssues = data.totalStockIssueCount;
+    final stockBadgeText = stockIssues > 0
+        ? 'analytics.stock_alert_badge'.tr(args: ['$stockIssues'])
+        : 'analytics.in_stock'.tr();
+    final stockBadgeColor = data.outOfStockCount > 0
+        ? const Color(0xFFFF6B6B)
+        : (stockIssues > 0
+            ? const Color(0xFFF9C80E)
+            : const Color(0xFF44CF6C));
+
+    final cards = [
+      StatCard(
+        label: 'analytics.revenue_period'.tr(args: [periodShort]),
+        value: _isLoading ? '...' : AnalyticsFormatters.rm(data.totalRevenue),
+        subtitle: _isLoading ? null : AnalyticsFormatters.growthText(revGrowth),
+        icon: HugeIcons.strokeRoundedMoney01,
+        accentColor: const Color(0xFF44CF6C),
+        badgeColor: revBadgeColor,
+        sparklineData: _isLoading ? null : data.revenueSparkline,
+        isLoading: _isLoading,
+        onTap: () => context.push('/analytics/revenue?period=${_periodQuery()}'),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: displayColor.withValues(alpha: 0.15),
-              shape: BoxShape.circle,
+      StatCard(
+        label: 'analytics.transactions_period'.tr(args: [periodShort]),
+        value: _isLoading ? '...' : '${data.totalTransactions}',
+        subtitle: _isLoading ? null : txBadgeText,
+        icon: HugeIcons.strokeRoundedShoppingBag01,
+        accentColor: const Color(0xFF42A5F5),
+        badgeColor: txBadgeColor,
+        sparklineData: _isLoading ? null : data.transactionsSparkline,
+        isLoading: _isLoading,
+        onTap: () =>
+            context.push('/analytics/transactions?period=${_periodQuery()}'),
+      ),
+      StatCard(
+        label: 'analytics.average_ticket'.tr(),
+        value: _isLoading ? '...' : AnalyticsFormatters.rm(data.avgOrderValue),
+        subtitle: _isLoading ? null : AnalyticsFormatters.growthText(aovGrowth),
+        icon: HugeIcons.strokeRoundedAnalytics01,
+        accentColor: const Color(0xFFF9C80E),
+        badgeColor: aovBadgeColor,
+        isLoading: _isLoading,
+        onTap: () => context.push('/analytics/revenue?period=${_periodQuery()}'),
+      ),
+      StatCard(
+        label: 'analytics.active_catalogue'.tr(),
+        value: _isLoading
+            ? '...'
+            : 'analytics.items_count'.tr(args: ['${data.activeCatalogueCount}']),
+        subtitle: _isLoading ? null : stockBadgeText,
+        icon: HugeIcons.strokeRoundedPackage,
+        accentColor: const Color(0xFFAB47BC),
+        badgeColor: stockBadgeColor,
+        isLoading: _isLoading,
+        onTap: () => context.push(
+          '/analytics/products?period=${_periodQuery()}&tab=${stockIssues > 0 ? 'stock' : 'products'}',
+        ),
+      ),
+    ];
+
+    final crossAxisCount = isMobile ? 2 : (isTablet ? 2 : 4);
+    final childAspectRatio = isMobile ? 1.48 : (isTablet ? 2.1 : 1.78);
+
+    return GridView.count(
+      crossAxisCount: crossAxisCount,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      crossAxisSpacing: 12,
+      mainAxisSpacing: 12,
+      childAspectRatio: childAspectRatio,
+      children: cards,
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // 2. Owner Essential Operations Strip (6 clickable business-health cards)
+  // ---------------------------------------------------------------------------
+
+  Widget _buildOwnerOperationsSection(
+    AnalyticsPeriodData data,
+    bool isMobile,
+    bool isTablet,
+    bool isDark,
+  ) {
+    final opsCards = [
+      _OwnerOpCardData(
+        title: 'analytics.op_settlement_title'.tr(),
+        value: _isLoading ? '...' : AnalyticsFormatters.rm(data.onlineRevenue),
+        subtitle: 'analytics.op_settlement_sub'.tr(
+          args: [AnalyticsFormatters.rm(data.cashRevenue)],
+        ),
+        icon: HugeIcons.strokeRoundedWallet02,
+        accent: const Color(0xFF42A5F5),
+        onTap: () => context.push('/payouts'),
+      ),
+      _OwnerOpCardData(
+        title: 'analytics.op_bookings_title'.tr(),
+        value: _isLoading ? '...' : '${data.upcomingBookingsCount}',
+        subtitle: 'analytics.op_bookings_sub'.tr(
+          args: [AnalyticsFormatters.rm(data.upcomingBookingsValue)],
+        ),
+        icon: HugeIcons.strokeRoundedCalendar03,
+        accent: const Color(0xFFFF7043),
+        onTap: () => context.push('/appointments'),
+      ),
+      _OwnerOpCardData(
+        title: 'analytics.op_customers_title'.tr(),
+        value: _isLoading ? '...' : '${data.uniqueCustomersCount}',
+        subtitle: 'analytics.op_customers_sub'.tr(
+          args: [data.repeatRatePercent.toStringAsFixed(0)],
+        ),
+        icon: HugeIcons.strokeRoundedUserGroup,
+        accent: const Color(0xFF44CF6C),
+        onTap: () => context.push('/customers'),
+      ),
+      _OwnerOpCardData(
+        title: 'analytics.op_cancelled_title'.tr(),
+        value: _isLoading
+            ? '...'
+            : AnalyticsFormatters.rm(data.cancelledRefundedValue),
+        subtitle: 'analytics.op_cancelled_sub'.tr(
+          args: [
+            '${data.cancelledRefundedCount}',
+            data.cancellationRatePercent.toStringAsFixed(1),
+          ],
+        ),
+        icon: HugeIcons.strokeRoundedCancelCircle,
+        accent: const Color(0xFFFF6B6B),
+        onTap: () => context.push(
+          '/analytics/transactions?period=${_periodQuery()}&filter=cancelled',
+        ),
+      ),
+      _OwnerOpCardData(
+        title: 'analytics.op_rating_title'.tr(),
+        value: _isLoading
+            ? '...'
+            : (data.totalReviewsCount > 0
+                ? '${data.averageRating.toStringAsFixed(1)} ★'
+                : '—'),
+        subtitle: data.unrepliedReviewsCount > 0
+            ? 'analytics.op_rating_unreplied'.tr(
+                args: ['${data.unrepliedReviewsCount}'],
+              )
+            : 'analytics.op_rating_total'.tr(
+                args: ['${data.totalReviewsCount}'],
+              ),
+        icon: HugeIcons.strokeRoundedStar,
+        accent: const Color(0xFFF9C80E),
+        onTap: () => context.push('/customer-reviews'),
+      ),
+      _OwnerOpCardData(
+        title: 'analytics.op_vouchers_title'.tr(),
+        value: _isLoading
+            ? '...'
+            : AnalyticsFormatters.rm(data.discountsTotal),
+        subtitle: 'analytics.op_vouchers_sub'.tr(
+          args: ['${data.activeVouchersCount}'],
+        ),
+        icon: HugeIcons.strokeRoundedTicket01,
+        accent: const Color(0xFFAB47BC),
+        onTap: () => context.push('/promotions'),
+      ),
+    ];
+
+    final cols = isMobile ? 2 : (isTablet ? 3 : 3);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 2, bottom: 10),
+          child: Text(
+            'analytics.owner_essentials_heading'.tr(),
+            style: TextStyle(
+              color: NgamSurfaceTokens.textSecondary(isDark),
+              fontSize: 12.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.2,
             ),
-            child: HugeIcon(icon: icon, color: displayColor, size: 18),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    color: NgamSurfaceTokens.textPrimary(isDark),
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
+        ),
+        GridView.builder(
+          itemCount: opsCards.length,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: cols,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+            childAspectRatio: isMobile ? 1.62 : 2.35,
+          ),
+          itemBuilder: (context, idx) =>
+              _buildOwnerOpCard(opsCards[idx], isDark),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildOwnerOpCard(_OwnerOpCardData item, bool isDark) {
+    final c = NgamSurfaceTokens.readableAccent(item.accent, isDark);
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: item.onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: NgamSurfaceTokens.cardDecoration(
+            isDark: isDark,
+            radius: 18,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: c.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: HugeIcon(icon: item.icon, color: c, size: 15),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      item.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textSecondary(isDark),
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  HugeIcon(
+                    icon: HugeIcons.strokeRoundedArrowRight01,
+                    color: NgamSurfaceTokens.textMuted(isDark),
+                    size: 14,
+                  ),
+                ],
+              ),
+              if (_isLoading)
+                const SkeletonBox(width: 72, height: 18)
+              else
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    item.value,
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textPrimary(isDark),
+                      fontSize: 17.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  description,
-                  style: TextStyle(
-                    color: NgamSurfaceTokens.textSecondary(isDark),
-                    fontSize: 12,
-                    height: 1.35,
-                  ),
+              Text(
+                item.subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: NgamSurfaceTokens.textMuted(isDark),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // 3A. Real Period Revenue Trend Chart (Orders + Bookings stacked)
+  // ---------------------------------------------------------------------------
+
+  Widget _buildRevenueChartPanel(AnalyticsPeriodData data, bool isDark) {
+    final series = data.revenueSeries;
+    final rawMax = series.fold(
+      0.0,
+      (m, b) => b.totalRevenue > m ? b.totalRevenue : m,
+    );
+    final maxVal = rawMax > 0 ? rawMax : 100.0;
+    final selBucket = (_selectedBarIndex != null &&
+            _selectedBarIndex! >= 0 &&
+            _selectedBarIndex! < series.length)
+        ? series[_selectedBarIndex!]
+        : null;
+
+    return AnalyticsSectionPanel(
+      title: 'analytics.revenue_trend_period'.tr(
+        args: [_selectedPeriod.labelKey.tr()],
+      ),
+      subtitle: selBucket != null
+          ? '${selBucket.label}: ${AnalyticsFormatters.rm(selBucket.totalRevenue)} (${'analytics.tx_count_short'.tr(args: ['${selBucket.transactionCount}'])})'
+          : 'analytics.orders_vs_bookings_sub'.tr(
+              args: [
+                AnalyticsFormatters.rm(data.ordersNetRevenue),
+                AnalyticsFormatters.rm(data.bookingsRevenue),
+              ],
+            ),
+      icon: HugeIcons.strokeRoundedChartColumn,
+      accentColor: const Color(0xFF42A5F5),
+      isDark: isDark,
+      onTapHeader: () =>
+          context.push('/analytics/revenue?period=${_periodQuery()}'),
+      child: _isLoading
+          ? const SkeletonBox(width: double.infinity, height: 170)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  height: 168,
+                  child: series.isEmpty
+                      ? Center(
+                          child: Text(
+                            'analytics.no_data_yet'.tr(),
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textMuted(isDark),
+                            ),
+                          ),
+                        )
+                      : Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: List.generate(series.length, (i) {
+                            final b = series[i];
+                            final isSelected = _selectedBarIndex == i;
+                            final totalFrac =
+                                (b.totalRevenue / maxVal).clamp(0.0, 1.0);
+                            final barHeight = b.totalRevenue > 0
+                                ? (122 * totalFrac).clamp(6.0, 122.0)
+                                : 3.0;
+                            final bookingHeight = b.totalRevenue > 0
+                                ? barHeight *
+                                    (b.bookingsRevenue / b.totalRevenue)
+                                : 0.0;
+                            final orderHeight =
+                                (barHeight - bookingHeight).clamp(0.0, 122.0);
+
+                            return Expanded(
+                              child: GestureDetector(
+                                onTap: () => setState(
+                                  () => _selectedBarIndex =
+                                      _selectedBarIndex == i ? null : i,
+                                ),
+                                behavior: HitTestBehavior.opaque,
+                                child: Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 2.5),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    children: [
+                                      if (isSelected && b.totalRevenue > 0)
+                                        Padding(
+                                          padding:
+                                              const EdgeInsets.only(bottom: 4),
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Text(
+                                              b.totalRevenue
+                                                  .toStringAsFixed(0),
+                                              style: TextStyle(
+                                                color: NgamSurfaceTokens
+                                                    .textPrimary(isDark),
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(6),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            if (bookingHeight > 0.5)
+                                              AnimatedContainer(
+                                                duration: Duration(
+                                                  milliseconds: 320 + i * 30,
+                                                ),
+                                                height: bookingHeight,
+                                                width: double.infinity,
+                                                color: isSelected || b.isCurrent
+                                                    ? const Color(0xFFFF7043)
+                                                    : const Color(0xFFFF7043)
+                                                        .withValues(alpha: 0.65),
+                                              ),
+                                            AnimatedContainer(
+                                              duration: Duration(
+                                                milliseconds: 320 + i * 30,
+                                              ),
+                                              height: orderHeight,
+                                              width: double.infinity,
+                                              color: b.totalRevenue <= 0
+                                                  ? NgamSurfaceTokens.subtleFill(
+                                                      isDark,
+                                                    )
+                                                  : (isSelected || b.isCurrent
+                                                      ? const Color(0xFF42A5F5)
+                                                      : const Color(0xFF42A5F5)
+                                                          .withValues(
+                                                            alpha: 0.55,
+                                                          )),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          b.label,
+                                          style: TextStyle(
+                                            color: isSelected || b.isCurrent
+                                                ? NgamSurfaceTokens.textPrimary(
+                                                    isDark,
+                                                  )
+                                                : NgamSurfaceTokens.textMuted(
+                                                    isDark,
+                                                  ),
+                                            fontSize: 10.5,
+                                            fontWeight:
+                                                isSelected || b.isCurrent
+                                                    ? FontWeight.w800
+                                                    : FontWeight.w500,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          }),
+                        ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    _legendDot(
+                      const Color(0xFF42A5F5),
+                      'analytics.orders_revenue_label'.tr(),
+                      isDark,
+                    ),
+                    const SizedBox(width: 16),
+                    _legendDot(
+                      const Color(0xFFFF7043),
+                      'analytics.bookings_revenue_label'.tr(),
+                      isDark,
+                    ),
+                  ],
                 ),
               ],
             ),
-          ),
-        ],
-      ),
     );
   }
 
-  Widget _buildProductRow(
-    int rank,
-    String name,
-    int qty,
-    int maxQty,
+  Widget _legendDot(Color color, String label, bool isDark) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 9,
+          height: 9,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: TextStyle(
+            color: NgamSurfaceTokens.textMuted(isDark),
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // 3B. Top Selling Products & Services/Rooms (real RM + qty)
+  // ---------------------------------------------------------------------------
+
+  Widget _buildTopItemsPanel(AnalyticsPeriodData data, bool isDark) {
+    final combined = [...data.topProducts, ...data.topServices]
+      ..sort((a, b) {
+        final revCmp = b.revenue.compareTo(a.revenue);
+        return revCmp != 0 ? revCmp : b.quantity.compareTo(a.quantity);
+      });
+    final topFive = combined.take(5).toList();
+    final maxRev = topFive.isNotEmpty && topFive.first.revenue > 0
+        ? topFive.first.revenue
+        : 1.0;
+
+    return AnalyticsSectionPanel(
+      title: 'analytics.top_selling_all_title'.tr(),
+      subtitle: 'analytics.ranked_by_revenue'.tr(),
+      icon: HugeIcons.strokeRoundedAward01,
+      accentColor: const Color(0xFF44CF6C),
+      isDark: isDark,
+      onTapHeader: () =>
+          context.push('/analytics/products?period=${_periodQuery()}'),
+      child: _isLoading
+          ? const SkeletonBox(width: double.infinity, height: 160)
+          : topFive.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 28),
+                  child: Center(
+                    child: Text(
+                      'analytics.no_data_yet'.tr(),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textMuted(isDark),
+                      ),
+                    ),
+                  ),
+                )
+              : Column(
+                  children: List.generate(topFive.length, (i) {
+                    final item = topFive[i];
+                    final ratio = (item.revenue / maxRev).clamp(0.0, 1.0);
+                    final color = item.isBookingService
+                        ? const Color(0xFFFF7043)
+                        : const Color(0xFF42A5F5);
+                    final c = NgamSurfaceTokens.readableAccent(color, isDark);
+
+                    return InkWell(
+                      onTap: () => context.push(
+                        '/analytics/products?period=${_periodQuery()}&tab=${item.isBookingService ? 'services' : 'products'}',
+                      ),
+                      borderRadius: BorderRadius.circular(10),
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 13),
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  width: 26,
+                                  height: 26,
+                                  decoration: BoxDecoration(
+                                    color: c.withValues(alpha: 0.14),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      '${i + 1}',
+                                      style: TextStyle(
+                                        color: c,
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    item.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: NgamSurfaceTokens.textPrimary(
+                                        isDark,
+                                      ),
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      AnalyticsFormatters.rm(item.revenue),
+                                      style: TextStyle(
+                                        color: NgamSurfaceTokens.textPrimary(
+                                          isDark,
+                                        ),
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                    Text(
+                                      'analytics.qty_sold_short'.tr(
+                                        args: ['${item.quantity}'],
+                                      ),
+                                      style: TextStyle(
+                                        color: NgamSurfaceTokens.textMuted(
+                                          isDark,
+                                        ),
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(4),
+                              child: LinearProgressIndicator(
+                                value: ratio,
+                                backgroundColor: NgamSurfaceTokens.subtleFill(
+                                  isDark,
+                                ),
+                                valueColor: AlwaysStoppedAnimation<Color>(c),
+                                minHeight: 5.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // 4A. Real Hourly Peak Heatmap (ZERO fake numbers)
+  // ---------------------------------------------------------------------------
+
+  Widget _buildPeakHoursPanel(AnalyticsPeriodData data, bool isDark) {
+    final slots = data.peakHours;
+    final maxCount = slots.fold(0, (m, s) => s.count > m ? s.count : m);
+    final busiestDayStr = data.busiestWeekday != null
+        ? AnalyticsFormatters.weekdayFull(data.busiestWeekday!)
+        : null;
+
+    return AnalyticsSectionPanel(
+      title: 'analytics.hourly_peak_heatmap'.tr(),
+      subtitle: 'analytics.hourly_real_subtitle'.tr(),
+      icon: HugeIcons.strokeRoundedClock01,
+      accentColor: const Color(0xFFF9C80E),
+      isDark: isDark,
+      onTapHeader: () =>
+          context.push('/analytics/channels?period=${_periodQuery()}'),
+      child: _isLoading
+          ? const SkeletonBox(width: double.infinity, height: 150)
+          : maxCount == 0
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 28),
+                  child: Center(
+                    child: Text(
+                      'analytics.no_data_yet'.tr(),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textMuted(isDark),
+                      ),
+                    ),
+                  ),
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      height: 118,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: slots.map((slot) {
+                          final ratio = maxCount > 0
+                              ? (slot.count / maxCount).clamp(0.0, 1.0)
+                              : 0.0;
+                          final isHot = ratio >= 0.75;
+                          final isWarm = ratio >= 0.4 && !isHot;
+                          final baseColor = isHot
+                              ? const Color(0xFFFF6B6B)
+                              : (isWarm
+                                  ? const Color(0xFFF9C80E)
+                                  : const Color(0xFF42A5F5));
+                          final barH = slot.count > 0
+                              ? (74 * ratio).clamp(8.0, 74.0)
+                              : 4.0;
+
+                          return Expanded(
+                            child: Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 2.5),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  if (slot.count > 0)
+                                    Text(
+                                      '${slot.count}',
+                                      style: TextStyle(
+                                        color: isHot
+                                            ? NgamSurfaceTokens.readableAccent(
+                                                const Color(0xFFFF6B6B),
+                                                isDark,
+                                              )
+                                            : NgamSurfaceTokens.textMuted(
+                                                isDark,
+                                              ),
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  const SizedBox(height: 4),
+                                  AnimatedContainer(
+                                    duration: const Duration(milliseconds: 350),
+                                    height: barH,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(6),
+                                      color: slot.count > 0
+                                          ? baseColor.withValues(
+                                              alpha: isHot ? 0.92 : 0.65,
+                                            )
+                                          : NgamSurfaceTokens.subtleFill(isDark),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      slot.label,
+                                      style: TextStyle(
+                                        color: NgamSurfaceTokens.textMuted(
+                                          isDark,
+                                        ),
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF9C80E).withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: const Color(0xFFF9C80E).withValues(alpha: 0.30),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          HugeIcon(
+                            icon: HugeIcons.strokeRoundedFire,
+                            color: NgamSurfaceTokens.readableAccent(
+                              const Color(0xFFF9C80E),
+                              isDark,
+                            ),
+                            size: 16,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              busiestDayStr != null && data.peakHourLabel != null
+                                  ? 'analytics.peak_summary_banner'.tr(
+                                      args: [data.peakHourLabel!, busiestDayStr],
+                                    )
+                                  : 'analytics.peak_hour_only_banner'.tr(
+                                      args: [data.peakHourLabel ?? '—'],
+                                    ),
+                              style: TextStyle(
+                                color: NgamSurfaceTokens.readableAccent(
+                                  const Color(0xFFF9C80E),
+                                  isDark,
+                                ),
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // 4B. Real Sales Channels & Payment Methods Distribution (ZERO fake percents)
+  // ---------------------------------------------------------------------------
+
+  Widget _buildChannelsAndPaymentsPanel(
+    AnalyticsPeriodData data,
     bool isDark,
   ) {
-    final progress = maxQty > 0 ? qty / maxQty : 0.0;
-    final colors = [
-      const Color(0xFF42A5F5),
-      const Color(0xFF42A5F5),
-      const Color(0xFF44CF6C),
-      const Color(0xFFF9C80E),
-      const Color(0xFFFF6B6B),
-    ];
-    final color = NgamSurfaceTokens.readableAccent(colors[(rank - 1) % colors.length], isDark);
+    return AnalyticsSectionPanel(
+      title: 'analytics.order_channels_payment'.tr(),
+      subtitle: 'analytics.channels_real_subtitle'.tr(),
+      icon: HugeIcons.strokeRoundedPieChart,
+      accentColor: const Color(0xFFAB47BC),
+      isDark: isDark,
+      onTapHeader: () =>
+          context.push('/analytics/channels?period=${_periodQuery()}'),
+      child: _isLoading
+          ? const SkeletonBox(width: double.infinity, height: 150)
+          : (data.salesChannels.isEmpty && data.paymentMethods.isEmpty)
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 28),
+                  child: Center(
+                    child: Text(
+                      'analytics.no_data_yet'.tr(),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textMuted(isDark),
+                      ),
+                    ),
+                  ),
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'analytics.sales_channels_title'.tr(),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textSecondary(isDark),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    ...data.salesChannels
+                        .take(4)
+                        .map((item) => _buildProgressRow(item, isDark)),
+                    const SizedBox(height: 14),
+                    Text(
+                      'analytics.payment_breakdown'.tr(),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textSecondary(isDark),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    ...data.paymentMethods
+                        .take(4)
+                        .map((item) => _buildProgressRow(item, isDark)),
+                  ],
+                ),
+    );
+  }
 
+  Widget _buildProgressRow(BreakdownItem item, bool isDark) {
+    final c = NgamSurfaceTokens.readableAccent(item.color, isDark);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Column(
         children: [
           Row(
             children: [
-              Container(
-                width: 28,
-                height: 28,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Center(
-                  child: Text(
-                    '$rank',
-                    style: TextStyle(
-                      color: color,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  name,
+                  item.labelKey.tr(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: NgamSurfaceTokens.textPrimary(isDark),
-                    fontSize: 14,
+                    fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
               Text(
-                '$qty sold',
+                '${AnalyticsFormatters.rm(item.amount)} (${item.percentage.toStringAsFixed(0)}%)',
                 style: TextStyle(
-                  color: NgamSurfaceTokens.textMuted(isDark),
-                  fontSize: 13,
+                  color: c,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 5),
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
-              value: progress,
-              backgroundColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.08, lightAlpha: 0.07),
-              valueColor: AlwaysStoppedAnimation<Color>(color),
+              value: (item.percentage / 100.0).clamp(0.0, 1.0),
+              backgroundColor: NgamSurfaceTokens.subtleFill(isDark),
+              valueColor: AlwaysStoppedAnimation<Color>(c),
               minHeight: 6,
             ),
           ),
@@ -970,140 +1196,138 @@ Laporan dijana secara automatik oleh Ngam Business
     );
   }
 
-  Widget _buildRevenueChart(bool isDark) {
-    return FutureBuilder<List<Map<String, dynamic>>>(
-      future: _service.fetchWeeklyRevenue(),
-      builder: (context, snapshot) {
-        final rows = snapshot.data ?? [];
-        final now = DateTime.now();
-        final List<double> dailyTotals = List.filled(7, 0.0);
-        final List<String> days = [];
-        const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-        for (int i = 6; i >= 0; i--) {
-          final d = now.subtract(Duration(days: i));
-          days.add(dayNames[d.weekday - 1]);
-        }
-        for (final r in rows) {
-          final dt = DateTime.tryParse((r['created_at'] ?? '').toString())?.toLocal();
-          if (dt != null) {
-            final diffDays = DateTime(now.year, now.month, now.day)
-                .difference(DateTime(dt.year, dt.month, dt.day))
-                .inDays;
-            if (diffDays >= 0 && diffDays < 7) {
-              final idx = 6 - diffDays;
-              dailyTotals[idx] += (r['total'] as num?)?.toDouble() ?? 0.0;
-            }
-          }
-        }
-        final hasLive = dailyTotals.any((v) => v > 0);
-        final mockData = hasLive ? dailyTotals : [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
-        final rawMax = mockData.reduce((a, b) => a > b ? a : b);
-        final maxVal = rawMax > 0 ? rawMax : 100.0;
-        return _buildRevenueChartBars(mockData, days, maxVal, isDark);
-      },
-    );
-  }
+  // ---------------------------------------------------------------------------
+  // 5. Real Data-Driven Smart Business Insights (100% live & clickable)
+  // ---------------------------------------------------------------------------
 
-  Widget _buildRevenueChartBars(List<double> mockData, List<String> days, double maxVal, bool isDark) {
-    return SizedBox(
-      height: 160,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: List.generate(mockData.length, (i) {
-          final heightFraction = mockData[i] / maxVal;
-          final isToday = i == 6;
-          return Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  AnimatedContainer(
-                    duration: Duration(milliseconds: 400 + i * 60),
-                    curve: Curves.easeOutCubic,
-                    height: 120 * heightFraction,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: isToday
-                            ? [
-                                const Color(0xFF42A5F5),
-                                const Color(0xFF42A5F5),
-                              ]
-                            : [
-                                const Color(0xFF42A5F5).withValues(alpha: 0.5),
-                                const Color(0xFF42A5F5).withValues(alpha: 0.2),
-                              ],
+  Widget _buildSmartInsightsPanel(AnalyticsPeriodData data, bool isDark) {
+    return AnalyticsSectionPanel(
+      title: 'analytics.smart_insights_title'.tr(),
+      subtitle: 'analytics.smart_insights_subtitle'.tr(),
+      icon: HugeIcons.strokeRoundedSparkles,
+      accentColor: const Color(0xFF42A5F5),
+      isDark: isDark,
+      child: _isLoading
+          ? const SkeletonBox(width: double.infinity, height: 120)
+          : Column(
+              children: data.insights.map((ins) {
+                final (icon, color) = _insightVisual(ins.severity);
+                final c = NgamSurfaceTokens.readableAccent(color, isDark);
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () => context.push(ins.actionRoute),
+                      borderRadius: BorderRadius.circular(14),
+                      child: Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: NgamSurfaceTokens.subCardBg(isDark),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: NgamSurfaceTokens.border(isDark),
+                          ),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: c.withValues(alpha: 0.14),
+                                shape: BoxShape.circle,
+                              ),
+                              child: HugeIcon(icon: icon, color: c, size: 17),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    ins.titleKey.tr(args: ins.titleArgs),
+                                    style: TextStyle(
+                                      color: NgamSurfaceTokens.textPrimary(
+                                        isDark,
+                                      ),
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    ins.descKey.tr(args: ins.descArgs),
+                                    style: TextStyle(
+                                      color: NgamSurfaceTokens.textSecondary(
+                                        isDark,
+                                      ),
+                                      fontSize: 12,
+                                      height: 1.35,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        ins.actionLabelKey.tr(),
+                                        style: TextStyle(
+                                          color: c,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      HugeIcon(
+                                        icon: HugeIcons.strokeRoundedArrowRight01,
+                                        color: c,
+                                        size: 13,
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    days[i],
-                    style: TextStyle(
-                      color: isToday
-                          ? NgamSurfaceTokens.textPrimary(isDark)
-                          : NgamSurfaceTokens.textMuted(isDark),
-                      fontSize: 11,
-                      fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
-                    ),
-                  ),
-                ],
-              ),
+                );
+              }).toList(),
             ),
-          );
-        }),
-      ),
     );
   }
 
-  Widget _buildPanel({
-    required String title,
-    required dynamic icon,
-    required Widget child,
-    required bool isDark,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(22),
-      decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: HugeIcon(
-                  icon: icon,
-                  color: const Color(0xFF42A5F5),
-                  size: 18,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  title,
-                  style: TextStyle(
-                    color: NgamSurfaceTokens.textPrimary(isDark),
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: -0.2,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          child,
-        ],
-      ),
-    );
+  (List<List<dynamic>>, Color) _insightVisual(InsightSeverity severity) {
+    switch (severity) {
+      case InsightSeverity.positive:
+        return (HugeIcons.strokeRoundedChartIncrease, const Color(0xFF44CF6C));
+      case InsightSeverity.warning:
+        return (HugeIcons.strokeRoundedAlert02, const Color(0xFFF9C80E));
+      case InsightSeverity.alert:
+        return (HugeIcons.strokeRoundedAlertCircle, const Color(0xFFFF6B6B));
+      case InsightSeverity.info:
+        return (HugeIcons.strokeRoundedSparkles, const Color(0xFF42A5F5));
+    }
   }
+}
+
+class _OwnerOpCardData {
+  final String title;
+  final String value;
+  final String subtitle;
+  final dynamic icon;
+  final Color accent;
+  final VoidCallback onTap;
+
+  const _OwnerOpCardData({
+    required this.title,
+    required this.value,
+    required this.subtitle,
+    required this.icon,
+    required this.accent,
+    required this.onTap,
+  });
 }

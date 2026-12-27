@@ -233,17 +233,31 @@ class _StatCardState extends State<StatCard> {
                     ),
                     const SizedBox(height: 4),
 
-                    // 3. Bottom: Metric Label (Full width, zero overlap)
-                    Text(
-                      widget.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        color: secondaryText,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: -0.1,
-                      ),
+                    // 3. Bottom: Metric Label + subtle tap chevron when clickable
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            widget.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: secondaryText,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.1,
+                            ),
+                          ),
+                        ),
+                        if (widget.onTap != null) ...[
+                          const SizedBox(width: 4),
+                          HugeIcon(
+                            icon: HugeIcons.strokeRoundedArrowRight01,
+                            color: _isHovered ? effectiveAccent : secondaryText.withValues(alpha: 0.7),
+                            size: 13,
+                          ),
+                        ],
+                      ],
                     ),
                   ],
                 );
