@@ -254,6 +254,12 @@ class StayProfileConfig {
     'pool',
     'bbq',
     'balcony',
+    'washer',
+    'iron',
+    'workspace',
+    'sejadah',
+    'smart_lock',
+    'ev_charger',
   ];
 
   static const List<String> _petAmenityKeys = [
@@ -265,6 +271,10 @@ class StayProfileConfig {
     'pet_playtime',
     'pet_filtered_water',
     'pet_daily_update',
+    'pet_air_purifier',
+    'pet_vet_on_call',
+    'pet_separate_cat_zone',
+    'pet_grooming_avail',
   ];
 
   static const Map<String, String> _humanAmenityLabels = {
@@ -278,6 +288,12 @@ class StayProfileConfig {
     'pool': 'stay_rooms.amenity_pool',
     'bbq': 'stay_rooms.amenity_bbq',
     'balcony': 'stay_rooms.amenity_balcony',
+    'washer': 'stay_rooms.amenity_washer',
+    'iron': 'stay_rooms.amenity_iron',
+    'workspace': 'stay_rooms.amenity_workspace',
+    'sejadah': 'stay_rooms.amenity_sejadah',
+    'smart_lock': 'stay_rooms.amenity_smart_lock',
+    'ev_charger': 'stay_rooms.amenity_ev_charger',
   };
 
   static const Map<String, String> _petAmenityLabels = {
@@ -289,6 +305,10 @@ class StayProfileConfig {
     'pet_playtime': 'stay_rooms.amenity_pet_playtime',
     'pet_filtered_water': 'stay_rooms.amenity_pet_filtered_water',
     'pet_daily_update': 'stay_rooms.amenity_pet_daily_update',
+    'pet_air_purifier': 'stay_rooms.amenity_pet_air_purifier',
+    'pet_vet_on_call': 'stay_rooms.amenity_pet_vet_on_call',
+    'pet_separate_cat_zone': 'stay_rooms.amenity_pet_separate_cat_zone',
+    'pet_grooming_avail': 'stay_rooms.amenity_pet_grooming_avail',
   };
 
   static const StayProfileConfig homestay = StayProfileConfig(

@@ -14,7 +14,12 @@ import '../../features/home/presentation/home_dashboard.dart';
 import '../../features/orders/presentation/orders_page.dart';
 import '../../features/store/presentation/store_hub_page.dart';
 import '../../features/analytics/data/analytics_service.dart';
+import '../../features/analytics/models/analytics_models.dart';
 import '../../features/analytics/presentation/analytics_page.dart';
+import '../../features/analytics/presentation/pages/analytics_revenue_detail_page.dart';
+import '../../features/analytics/presentation/pages/analytics_transactions_detail_page.dart';
+import '../../features/analytics/presentation/pages/analytics_products_detail_page.dart';
+import '../../features/analytics/presentation/pages/analytics_channels_detail_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
 import '../../features/settings/presentation/business_profile_page.dart';
 import '../../features/settings/presentation/business_type_page.dart';
@@ -478,6 +483,32 @@ final appRouter = GoRouter(
       pageBuilder: (context, state) => const NoTransitionPage(
         key: ValueKey('app-shell'),
         child: _AppShell(initialTab: 3),
+      ),
+    ),
+    GoRoute(
+      path: '/analytics/revenue',
+      builder: (context, state) => AnalyticsRevenueDetailPage(
+        initialPeriod: AnalyticsPeriod.fromQuery(state.uri.queryParameters['period']),
+      ),
+    ),
+    GoRoute(
+      path: '/analytics/transactions',
+      builder: (context, state) => AnalyticsTransactionsDetailPage(
+        initialPeriod: AnalyticsPeriod.fromQuery(state.uri.queryParameters['period']),
+        initialFilter: state.uri.queryParameters['filter'] ?? 'all',
+      ),
+    ),
+    GoRoute(
+      path: '/analytics/products',
+      builder: (context, state) => AnalyticsProductsDetailPage(
+        initialPeriod: AnalyticsPeriod.fromQuery(state.uri.queryParameters['period']),
+        initialTab: state.uri.queryParameters['tab'] ?? 'products',
+      ),
+    ),
+    GoRoute(
+      path: '/analytics/channels',
+      builder: (context, state) => AnalyticsChannelsDetailPage(
+        initialPeriod: AnalyticsPeriod.fromQuery(state.uri.queryParameters['period']),
       ),
     ),
     GoRoute(
