@@ -5,8 +5,13 @@ import 'liquid_glass_compat.dart';
 class NavItem {
   final String title;
   final dynamic icon;
+  final int badgeCount;
 
-  const NavItem({required this.title, required this.icon});
+  const NavItem({
+    required this.title,
+    required this.icon,
+    this.badgeCount = 0,
+  });
 }
 
 /// Glassmorphic floating pill bottom navigation bar.
@@ -183,11 +188,42 @@ class _BottomNavState extends State<BottomNav> {
                                           mainAxisAlignment:
                                               MainAxisAlignment.center,
                                           children: [
-                                            HugeIcon(
-                                              icon: widget.items[i].icon,
-                                              color: itemColor,
-                                              size: 20,
-                                              strokeWidth: 2.1,
+                                            Stack(
+                                              clipBehavior: Clip.none,
+                                              children: [
+                                                HugeIcon(
+                                                  icon: widget.items[i].icon,
+                                                  color: itemColor,
+                                                  size: 20,
+                                                  strokeWidth: 2.1,
+                                                ),
+                                                if (widget.items[i].badgeCount > 0)
+                                                  Positioned(
+                                                    top: -5,
+                                                    right: -7,
+                                                    child: Container(
+                                                      padding: const EdgeInsets.symmetric(
+                                                        horizontal: 4,
+                                                        vertical: 1,
+                                                      ),
+                                                      decoration: BoxDecoration(
+                                                        color: const Color(0xFF42A5F5),
+                                                        borderRadius: BorderRadius.circular(8),
+                                                      ),
+                                                      child: Text(
+                                                        widget.items[i].badgeCount > 99
+                                                            ? '99+'
+                                                            : '${widget.items[i].badgeCount}',
+                                                        style: const TextStyle(
+                                                          color: Colors.white,
+                                                          fontSize: 8.5,
+                                                          fontWeight: FontWeight.w800,
+                                                          height: 1.1,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                              ],
                                             ),
                                             Flexible(
                                               child: AnimatedSize(

@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import '../../../widgets/ngam_network_image.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:image_picker/image_picker.dart';
@@ -29,6 +30,7 @@ class MerchantInboxPage extends StatefulWidget {
   final String? initialCustomerId;
   final String? initialContextType;
   final String? initialContextId;
+  final bool isEmbedded;
 
   const MerchantInboxPage({
     super.key,
@@ -36,6 +38,7 @@ class MerchantInboxPage extends StatefulWidget {
     this.initialCustomerId,
     this.initialContextType,
     this.initialContextId,
+    this.isEmbedded = false,
   });
 
   @override
@@ -1481,6 +1484,10 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
     final isDesktop = media.size.width >= 768 || isLandscape;
     final active = _activeConversation;
 
+    if (widget.isEmbedded) {
+      return isDesktop ? _buildDesktopLayout() : _buildMobileLayout();
+    }
+
     // On mobile inside an active chat, match Ngam's full-bleed floating glass chat UI
     if (active != null && !isDesktop) {
       return PopScope(
@@ -1536,7 +1543,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
 
   Widget _buildMobileLayout() {
     final active = _activeConversation;
-    if (active != null) {
+    if (active != null && !widget.isEmbedded) {
       return _buildChatDetail(active, showDesktopHeader: false);
     }
     return Column(
@@ -1550,12 +1557,13 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
   Widget _buildSearchAndFilters() {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final totalUnread = _conversations.fold<int>(0, (sum, c) => sum + c.unreadCount);
+    final double hPad = widget.isEmbedded ? 0 : 16;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          padding: EdgeInsets.fromLTRB(hPad, widget.isEmbedded ? 2 : 12, hPad, 8),
           child: Container(
             height: 48,
             padding: const EdgeInsets.only(left: 16, right: 6),
@@ -1605,7 +1613,7 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
           height: 44,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 4),
             itemCount: _filterKeys.length,
             itemBuilder: (ctx, idx) {
               final isSel = idx == _selectedFilter;
@@ -1780,7 +1788,12 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
           ),
         Expanded(
           child: ListView.builder(
-            padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
+            padding: EdgeInsets.fromLTRB(
+              widget.isEmbedded ? 0 : 14,
+              8,
+              widget.isEmbedded ? 0 : 14,
+              widget.isEmbedded ? 104 : 24,
+            ),
             itemCount: list.length,
             itemBuilder: (ctx, idx) {
         final conv = list[idx];
@@ -1793,7 +1806,17 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
             conv.lastMessageSenderId != conv.customerId;
 
         return GestureDetector(
-          onTap: () => _selectConversation(conv.id),
+          onTap: () {
+            final media = MediaQuery.of(context);
+            final isDesktop = media.size.width >= 768 ||
+                media.orientation == Orientation.landscape ||
+                media.size.width > media.size.height;
+            if (widget.isEmbedded && !isDesktop) {
+              context.push('/merchant-inbox', extra: {'conversationId': conv.id});
+            } else {
+              _selectConversation(conv.id);
+            }
+          },
           onLongPress: () => _confirmDeleteConversation(conv),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),

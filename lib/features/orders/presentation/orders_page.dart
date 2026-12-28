@@ -30,7 +30,12 @@ import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../inbox/presentation/merchant_dispute_room_page.dart';
 
 class OrdersPage extends StatefulWidget {
-  const OrdersPage({super.key});
+  final bool isEmbedded;
+
+  const OrdersPage({
+    super.key,
+    this.isEmbedded = false,
+  });
 
   @override
   State<OrdersPage> createState() => _OrdersPageState();
@@ -43,7 +48,7 @@ class _OrdersPageState extends State<OrdersPage> {
   // Track previous order IDs to detect new incoming ones
   Set<String> _knownOrderIds = {};
   bool _isFirstLoad = true;
-  int _selectedMainTab = 0; // 0: Pesanan Kedai, 1: Tempahan & Slots
+  int _selectedMainTab = 0; // 0: Pesanan Kedai, 1: Tempahan & Slots (standalone only)
   int _activeBookingsCount = 0;
   final Map<String, List<Map<String, dynamic>>> _orderItemsCache = {};
 
@@ -2133,6 +2138,174 @@ class _OrdersPageState extends State<OrdersPage> {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDarkMode;
+
+    final Widget ordersStreamBody = StreamBuilder<List<OrderModel>>(
+      stream: _ordersStream,
+      builder: (context, snapshot) {
+        if (snapshot.hasData && snapshot.data != null) {
+          _lastOrders = snapshot.data;
+          _hasShownOfflineToast = false;
+        }
+
+        final allOrders = (snapshot.hasData && snapshot.data != null)
+            ? snapshot.data!
+            : (_lastOrders ?? []);
+
+        final isOffline = snapshot.hasError;
+
+        // 1. Jika ralat berlaku tetapi data cache wujud, maklumkan peniaga dengan glass toast
+        if (isOffline && allOrders.isNotEmpty) {
+          if (!_hasShownOfflineToast) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted && !_hasShownOfflineToast) {
+                _hasShownOfflineToast = true;
+                showGlassToast(
+                  context,
+                  'orders.connection_offline_toast'.tr(),
+                  type: GlassToastType.warning,
+                  customIcon: HugeIcons.strokeRoundedWifiOff01,
+                );
+              }
+            });
+          }
+        }
+
+        // 2. Jika ralat DAN tiada sebarang data (offline sepenuhnya & cache kosong)
+        if (isOffline && allOrders.isEmpty) {
+          return _buildGlassErrorState();
+        }
+
+        // 3. Masih menunggu muatan pertama dan tiada data cache
+        if (snapshot.connectionState == ConnectionState.waiting && allOrders.isEmpty) {
+          return SkeletonBox.cardList();
+        }
+
+        // Check for new incoming orders to trigger sound
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _checkForNewOrders(allOrders);
+        });
+
+        // Group by disputed vs active lifecycle vs completed/cancelled/refunded
+        final disputedOrders = allOrders.where((o) => o.status == 'disputed').toList();
+        final pendingOrders = allOrders.where((o) =>
+            o.status == 'pending' ||
+            o.status == 'preparing' ||
+            o.status == 'in_progress' ||
+            o.status == 'ready').toList();
+        final completedOrders = allOrders.where((o) =>
+            o.status == 'completed' ||
+            o.status == 'cancelled' ||
+            o.status == 'refunded').toList();
+
+        if (allOrders.isEmpty) {
+          return _buildEmptyState();
+        }
+
+        return ListView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.only(bottom: 100),
+          children: [
+            // Offline Cache Status Banner (muncul jika sambungan terputus tetapi pesanan cache dipaparkan)
+            if (isOffline)
+              _buildOfflineCacheBanner(),
+            // 1-Row Quick Action Buttons (Live Board, Export CSV, Verify QR)
+            _buildQuickActionsRow(allOrders),
+            const SizedBox(height: 16),
+
+            // Section: Dalam Pertikaian (Escrow Held)
+            if (disputedOrders.isNotEmpty) ...[
+              Row(
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFF59E0B),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'dispute.disputed_section'.tr(),
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.readableAccent(const Color(0xFFFBBF24), isDark),
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              ...disputedOrders.map((o) => _buildOrderCard(o)),
+              const SizedBox(height: 16),
+            ],
+
+            // Section: Aktif (Pending, Preparing, Ready)
+            if (pendingOrders.isNotEmpty) ...[
+              Row(
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF42A5F5),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'orders.filter_all'.tr().toUpperCase(),
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textSecondary(isDark),
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              ...pendingOrders.map((o) => _buildOrderCard(o)),
+              const SizedBox(height: 16),
+            ],
+
+            // Section: Selesai / Dibatalkan
+            if (completedOrders.isNotEmpty) ...[
+              Row(
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: NgamSurfaceTokens.textMuted(isDark),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'SELESAI SEJARAH',
+                    style: TextStyle(
+                      color: NgamSurfaceTokens.textMuted(isDark),
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              ...completedOrders.map((o) => _buildOrderCard(o)),
+            ],
+          ],
+        );
+      },
+    );
+
+    if (widget.isEmbedded) {
+      return ordersStreamBody;
+    }
+
     return Column(
       children: [
         // Top Sliding Pill Tab Switcher: Pesanan (Orders) vs Tempahan (Bookings)
@@ -2160,168 +2333,7 @@ class _OrdersPageState extends State<OrdersPage> {
           child: IndexedStack(
             index: _selectedMainTab,
             children: [
-              StreamBuilder<List<OrderModel>>(
-                stream: _ordersStream,
-                builder: (context, snapshot) {
-                  if (snapshot.hasData && snapshot.data != null) {
-                    _lastOrders = snapshot.data;
-                    _hasShownOfflineToast = false;
-                  }
-
-                  final allOrders = (snapshot.hasData && snapshot.data != null)
-                      ? snapshot.data!
-                      : (_lastOrders ?? []);
-
-                  final isOffline = snapshot.hasError;
-
-                  // 1. Jika ralat berlaku tetapi data cache wujud, maklumkan peniaga dengan glass toast
-                  if (isOffline && allOrders.isNotEmpty) {
-                    if (!_hasShownOfflineToast) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (mounted && !_hasShownOfflineToast) {
-                          _hasShownOfflineToast = true;
-                          showGlassToast(
-                            context,
-                            'orders.connection_offline_toast'.tr(),
-                            type: GlassToastType.warning,
-                            customIcon: HugeIcons.strokeRoundedWifiOff01,
-                          );
-                        }
-                      });
-                    }
-                  }
-
-                  // 2. Jika ralat DAN tiada sebarang data (offline sepenuhnya & cache kosong)
-                  if (isOffline && allOrders.isEmpty) {
-                    return _buildGlassErrorState();
-                  }
-
-                  // 3. Masih menunggu muatan pertama dan tiada data cache
-                  if (snapshot.connectionState == ConnectionState.waiting && allOrders.isEmpty) {
-                    return SkeletonBox.cardList();
-                  }
-
-                  // Check for new incoming orders to trigger sound
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    _checkForNewOrders(allOrders);
-                  });
-
-                  // Group by disputed vs active lifecycle vs completed/cancelled/refunded
-                  final disputedOrders = allOrders.where((o) => o.status == 'disputed').toList();
-                  final pendingOrders = allOrders.where((o) =>
-                      o.status == 'pending' ||
-                      o.status == 'preparing' ||
-                      o.status == 'in_progress' ||
-                      o.status == 'ready').toList();
-                  final completedOrders = allOrders.where((o) =>
-                      o.status == 'completed' ||
-                      o.status == 'cancelled' ||
-                      o.status == 'refunded').toList();
-
-                  if (allOrders.isEmpty) {
-                    return _buildEmptyState();
-                  }
-
-                  return ListView(
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.only(bottom: 100),
-                    children: [
-                      // Offline Cache Status Banner (muncul jika sambungan terputus tetapi pesanan cache dipaparkan)
-                      if (isOffline)
-                        _buildOfflineCacheBanner(),
-                        // 1-Row Quick Action Buttons (Live Board, Export CSV, Verify QR)
-                        _buildQuickActionsRow(allOrders),
-                        const SizedBox(height: 16),
-
-                        // Section: Dalam Pertikaian (Escrow Held)
-                        if (disputedOrders.isNotEmpty) ...[
-                          Row(
-                            children: [
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFFF59E0B),
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                'dispute.disputed_section'.tr(),
-                                style: TextStyle(
-                                  color: NgamSurfaceTokens.readableAccent(const Color(0xFFFBBF24), isDark),
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 0.8,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          ...disputedOrders.map((o) => _buildOrderCard(o)),
-                          const SizedBox(height: 16),
-                        ],
-
-                        // Section: Aktif (Pending, Preparing, Ready)
-                        if (pendingOrders.isNotEmpty) ...[
-                          Row(
-                            children: [
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFF42A5F5),
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                'orders.filter_all'.tr().toUpperCase(),
-                                style: TextStyle(
-                                  color: NgamSurfaceTokens.textSecondary(isDark),
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 0.8,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          ...pendingOrders.map((o) => _buildOrderCard(o)),
-                          const SizedBox(height: 16),
-                        ],
-
-                        // Section: Selesai / Dibatalkan
-                        if (completedOrders.isNotEmpty) ...[
-                          Row(
-                            children: [
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: BoxDecoration(
-                                  color: NgamSurfaceTokens.textMuted(isDark),
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                'SELESAI SEJARAH',
-                                style: TextStyle(
-                                  color: NgamSurfaceTokens.textMuted(isDark),
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 0.8,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          ...completedOrders.map((o) => _buildOrderCard(o)),
-                        ],
-                      ],
-                    );
-                  },
-                ),
+              ordersStreamBody,
               AppointmentsPage(
                 isEmbedded: true,
                 onActiveCountChanged: (count) {

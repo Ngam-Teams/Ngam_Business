@@ -17,6 +17,8 @@ import '../../../core/utils/file_saver/file_saver.dart';
 import '../../analytics/data/analytics_service.dart';
 import '../../orders/data/orders_service.dart';
 import '../../settings/data/business_service.dart';
+import '../../store/presentation/store_hub_page.dart';
+import '../../customers/presentation/customers_hub_page.dart';
 import '../../settings/models/store_readiness.dart';
 import '../../inbox/data/merchant_chat_service.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -269,7 +271,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
             icon: HugeIcons.strokeRoundedShoppingCart02,
             accentColor: const Color(0xFF44CF6C),
             sparklineData: todayOrdSpark,
-            onTap: () => switchAppShellTab(1),
+            onTap: () => switchToStoreMode(StoreHubMode.orders),
           ),
           StatCard(
             label: 'dashboard.pending_orders'.tr(),
@@ -282,7 +284,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
             icon: HugeIcons.strokeRoundedTime02,
             accentColor: const Color(0xFFF9C80E),
             sparklineData: pendingOrdSpark,
-            onTap: () => switchAppShellTab(1),
+            onTap: () => switchToStoreMode(StoreHubMode.orders),
           ),
           StatCard(
             label: 'dashboard.monthly_revenue'.tr(),
@@ -928,8 +930,8 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
           icon: ic,
           color: c,
           onTap: isBooking
-              ? () => context.push('/appointments')
-              : () => switchAppShellTab(1),
+              ? () => switchToStoreMode(StoreHubMode.booking)
+              : () => switchToStoreMode(StoreHubMode.orders),
         );
       }).toList();
     } else {
@@ -1178,7 +1180,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
         label: 'Customer Inbox\n& Chat',
         icon: HugeIcons.strokeRoundedChatting01,
         color: const Color(0xFF42A5F5),
-        onTap: () => context.push('/merchant-inbox'),
+        onTap: () => switchToCustomersTab(CustomersHubTab.chat),
       ),
       (
         label: 'QR & Standee\nGenerator',

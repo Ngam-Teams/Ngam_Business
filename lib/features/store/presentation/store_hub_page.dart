@@ -11,6 +11,7 @@ import '../../../core/utils/business_industry_helper.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../appointments/presentation/appointments_page.dart';
 import '../../kds/presentation/kds_page.dart';
+import '../../orders/presentation/orders_page.dart';
 import '../../pos/presentation/pos_page.dart';
 import '../../queue/presentation/queue_page.dart';
 import '../../settings/data/business_service.dart';
@@ -19,14 +20,26 @@ import '../../../widgets/glass_bottom_sheet.dart';
 
 /// StoreHubPage ("Kedai" / "Store")
 /// Unified, mode-adaptive operations workspace for Ngam Business.
-/// Automatically surfaces only the operation modes enabled by the merchant
-/// (POS Counter, Walk-In Queue, Bookings, Live Prep Board / Kitchen KDS),
-/// with live real-time badge counts, zero-lag IndexedStack state preservation,
-/// and a 1-tap Store Modes & Quick Tools glass control sheet.
-enum _StoreMode { pos, queue, booking, kds }
+/// Consolidates Orders, Bookings, POS Counter, Walk-In Queue, and Live Prep/KDS
+/// in one place with auto-smart ordering by business industry, live real-time
+/// badge counts, zero-lag IndexedStack state preservation, and a 1-tap Store
+/// Modes & Quick Tools glass control sheet.
+enum StoreHubMode { orders, booking, pos, queue, kds }
 
 class StoreHubPage extends StatefulWidget {
   const StoreHubPage({super.key});
+
+  /// External navigation bridge allowing Dashboard KPI cards, push alerts,
+  /// and deep links (e.g. `/orders`) to open StoreHub directly on a target mode.
+  static final ValueNotifier<StoreHubMode?> requestedModeNotifier =
+      ValueNotifier<StoreHubMode?>(null);
+
+  static void requestMode(StoreHubMode mode) {
+    if (requestedModeNotifier.value == mode) {
+      requestedModeNotifier.value = null;
+    }
+    requestedModeNotifier.value = mode;
+  }
 
   @override
   State<StoreHubPage> createState() => _StoreHubPageState();
@@ -35,41 +48,66 @@ class StoreHubPage extends StatefulWidget {
 class _StoreHubPageState extends State<StoreHubPage> {
   final BusinessService _businessService = BusinessService();
 
+  bool _enableOrdersTab = true;
   bool _enablePos = true;
   bool _enableWalkIn = false;
   bool _enableBooking = false;
-  bool _enableOrder = true;
+  bool _enableKds = false;
   bool _isFnb = false;
   String? _businessId;
 
-  _StoreMode _coreMode = _StoreMode.pos;
-  _StoreMode _activeMode = _StoreMode.pos;
-  final Set<_StoreMode> _activatedModes = {_StoreMode.pos};
+  StoreHubMode _coreMode = StoreHubMode.pos;
+  StoreHubMode _activeMode = StoreHubMode.orders;
+  final Set<StoreHubMode> _activatedModes = {StoreHubMode.orders};
 
   // Live operational badge counters
+  int _activeOrdersCount = 0;
   int _waitingQueueCount = 0;
   int _pendingBookingsCount = 0;
   int _activePrepCount = 0;
 
   StreamSubscription<List<Map<String, dynamic>>>? _queueSub;
   StreamSubscription<List<Map<String, dynamic>>>? _bookingSub;
-  StreamSubscription<List<Map<String, dynamic>>>? _prepSub;
+  StreamSubscription<List<Map<String, dynamic>>>? _ordersSub;
 
   @override
   void initState() {
     super.initState();
     BusinessService.profileNotifier.addListener(_onProfileChanged);
+    StoreHubPage.requestedModeNotifier.addListener(_onExternalModeRequested);
     _syncFromProfile(BusinessService.cachedProfile);
     _bootstrapProfile();
+    _consumeRequestedModeIfAny();
   }
 
   @override
   void dispose() {
     BusinessService.profileNotifier.removeListener(_onProfileChanged);
+    StoreHubPage.requestedModeNotifier.removeListener(_onExternalModeRequested);
     _queueSub?.cancel();
     _bookingSub?.cancel();
-    _prepSub?.cancel();
+    _ordersSub?.cancel();
     super.dispose();
+  }
+
+  void _onExternalModeRequested() {
+    if (!mounted) return;
+    _consumeRequestedModeIfAny();
+  }
+
+  void _consumeRequestedModeIfAny() {
+    final requested = StoreHubPage.requestedModeNotifier.value;
+    if (requested == null) return;
+    StoreHubPage.requestedModeNotifier.value = null;
+    setState(() {
+      if (requested == StoreHubMode.orders) _enableOrdersTab = true;
+      if (requested == StoreHubMode.booking) _enableBooking = true;
+      if (requested == StoreHubMode.pos) _enablePos = true;
+      if (requested == StoreHubMode.queue) _enableWalkIn = true;
+      if (requested == StoreHubMode.kds) _enableKds = true;
+      _activeMode = requested;
+      _activatedModes.add(requested);
+    });
   }
 
   Future<void> _bootstrapProfile() async {
@@ -93,8 +131,10 @@ class _StoreHubPageState extends State<StoreHubPage> {
 
     bool walkIn = false;
     bool booking = false;
-    bool order = true;
+    bool legacyOrder = true;
     bool hasExplicit = false;
+    bool? explicitOrdersTab;
+    bool? explicitKds;
 
     String? granularType = profile['business_type']?.toString();
     final settings = profile['settings'];
@@ -102,6 +142,12 @@ class _StoreHubPageState extends State<StoreHubPage> {
       final op = settings['operating_hours'];
       if (op is Map) {
         granularType ??= op['business_type']?.toString();
+        if (op.containsKey('enable_orders_tab')) {
+          explicitOrdersTab = op['enable_orders_tab'] == true;
+        }
+        if (op.containsKey('enable_kds')) {
+          explicitKds = op['enable_kds'] == true;
+        }
         if (op['service_modes'] is List) {
           hasExplicit = true;
           final modes = (op['service_modes'] as List)
@@ -109,14 +155,14 @@ class _StoreHubPageState extends State<StoreHubPage> {
               .toList();
           walkIn = modes.contains('walkin');
           booking = modes.contains('booking');
-          order = modes.contains('order');
+          legacyOrder = modes.contains('order');
         } else if (op.containsKey('enable_walkin') ||
             op.containsKey('enable_booking') ||
             op.containsKey('enable_order')) {
           hasExplicit = true;
           walkIn = op['enable_walkin'] == true;
           booking = op['enable_booking'] == true;
-          order = op['enable_order'] == true;
+          legacyOrder = op['enable_order'] == true;
         }
       }
     }
@@ -125,7 +171,7 @@ class _StoreHubPageState extends State<StoreHubPage> {
       final rec = BusinessTypeCatalog.recommendedServiceModes(granularType);
       walkIn = rec.walkIn;
       booking = rec.booking;
-      order = rec.order;
+      legacyOrder = rec.order;
     }
 
     final coreMode = _resolveCoreMode(profile, granularType);
@@ -137,27 +183,44 @@ class _StoreHubPageState extends State<StoreHubPage> {
         pos = opMap['enable_pos'] == true;
       }
     }
-    if (coreMode == _StoreMode.pos) pos = true;
-    if (coreMode == _StoreMode.booking) booking = true;
+    if (coreMode == StoreHubMode.pos) pos = true;
+    if (coreMode == StoreHubMode.booking) booking = true;
 
     final isFnb = BusinessIndustryHelper.isFnbFromProfile(profile);
+    // Orders tab is enabled by default for every business unless explicitly toggled off
+    final ordersTab = explicitOrdersTab ?? true;
+    // KDS / Live Prep Board defaults to enabled for F&B (or legacy explicit KDS)
+    final kdsTab = explicitKds ?? (isFnb && legacyOrder);
     final bizId = profile['id']?.toString();
 
     final needsResub = bizId != null && bizId.isNotEmpty && bizId != _businessId;
+    final pendingReq = StoreHubPage.requestedModeNotifier.value;
 
     setState(() {
       _coreMode = coreMode;
+      _enableOrdersTab = ordersTab;
       _enablePos = pos;
       _enableWalkIn = walkIn;
       _enableBooking = booking;
-      _enableOrder = order;
+      _enableKds = kdsTab;
       _isFnb = isFnb;
       _businessId = bizId;
 
-      final available = _availableModes;
-      if (!available.contains(_activeMode) || needsResub) {
-        _activeMode = available.first;
-        _activatedModes.add(_activeMode);
+      if (pendingReq != null) {
+        if (pendingReq == StoreHubMode.orders) _enableOrdersTab = true;
+        if (pendingReq == StoreHubMode.booking) _enableBooking = true;
+        if (pendingReq == StoreHubMode.pos) _enablePos = true;
+        if (pendingReq == StoreHubMode.queue) _enableWalkIn = true;
+        if (pendingReq == StoreHubMode.kds) _enableKds = true;
+        _activeMode = pendingReq;
+        _activatedModes.add(pendingReq);
+        StoreHubPage.requestedModeNotifier.value = null;
+      } else {
+        final available = _availableModes;
+        if (!available.contains(_activeMode) || needsResub) {
+          _activeMode = available.first;
+          _activatedModes.add(_activeMode);
+        }
       }
     });
 
@@ -168,8 +231,8 @@ class _StoreHubPageState extends State<StoreHubPage> {
 
   /// Tentukan mod TERAS berdasarkan kategori induk (parent category) perniagaan.
   /// Perniagaan berasaskan tempahan/servis (Sukan, Penginapan, Salun/Spa, Klinik, Bengkel, Haiwan, Studio, dll.)
-  /// menjadikan Tempahan & Temujanji sebagai TERAS; F&B dan Runcit mengekalkan POS sebagai TERAS.
-  _StoreMode _resolveCoreMode(Map<String, dynamic> profile, String? granularType) {
+  /// menjadikan Tempahan sebagai TERAS; F&B dan Runcit mengekalkan POS & Pesanan sebagai TERAS.
+  StoreHubMode _resolveCoreMode(Map<String, dynamic> profile, String? granularType) {
     final blob = [
       profile['business_industry'],
       profile['category'],
@@ -178,7 +241,7 @@ class _StoreHubPageState extends State<StoreHubPage> {
     ].where((e) => e != null).map((e) => e.toString().toLowerCase()).join(' ');
 
     if (BusinessIndustryHelper.isFnbFromProfile(profile)) {
-      return _StoreMode.pos;
+      return StoreHubMode.pos;
     }
 
     const bookingParentKeywords = [
@@ -193,21 +256,32 @@ class _StoreHubPageState extends State<StoreHubPage> {
       'service', 'servis', 'perkhidmatan', 'repair', 'baiki', 'cleaning', 'cuci',
     ];
     for (final kw in bookingParentKeywords) {
-      if (blob.contains(kw)) return _StoreMode.booking;
+      if (blob.contains(kw)) return StoreHubMode.booking;
     }
-    return _StoreMode.pos;
+    return StoreHubMode.pos;
   }
 
-  List<_StoreMode> get _availableModes {
-    final ordered = <_StoreMode>[
-      if (_enablePos) _StoreMode.pos,
-      if (_enableWalkIn) _StoreMode.queue,
-      if (_enableBooking) _StoreMode.booking,
-      if (_enableOrder) _StoreMode.kds,
-    ];
-    if (ordered.contains(_coreMode)) {
-      ordered.remove(_coreMode);
-      ordered.insert(0, _coreMode);
+  /// Auto-smart tab ordering by industry:
+  /// - Booking-core (Stay/Pet/Sports/Salon/Clinic/Services): Tempahan, Pesanan, POS, Giliran, Papan Live
+  /// - F&B / Retail: Pesanan, POS, Dapur/Papan Live, Giliran, Tempahan
+  List<StoreHubMode> get _availableModes {
+    final List<StoreHubMode> ordered;
+    if (_coreMode == StoreHubMode.booking) {
+      ordered = <StoreHubMode>[
+        if (_enableBooking) StoreHubMode.booking,
+        if (_enableOrdersTab) StoreHubMode.orders,
+        if (_enablePos) StoreHubMode.pos,
+        if (_enableWalkIn) StoreHubMode.queue,
+        if (_enableKds) StoreHubMode.kds,
+      ];
+    } else {
+      ordered = <StoreHubMode>[
+        if (_enableOrdersTab) StoreHubMode.orders,
+        if (_enablePos) StoreHubMode.pos,
+        if (_enableKds) StoreHubMode.kds,
+        if (_enableWalkIn) StoreHubMode.queue,
+        if (_enableBooking) StoreHubMode.booking,
+      ];
     }
     return ordered.isEmpty ? [_coreMode] : ordered;
   }
@@ -275,31 +349,44 @@ class _StoreHubPageState extends State<StoreHubPage> {
       }, onError: (_) {});
     } catch (_) {}
 
-    // 3. Live Active Prep / Kitchen Tickets count (pending + preparing)
-    _prepSub?.cancel();
+    // 3. Live Active Orders & Kitchen/Prep Tickets counts
+    _ordersSub?.cancel();
     try {
-      _prepSub = db
+      _ordersSub = db
           .from('orders')
           .stream(primaryKey: ['id'])
           .eq('business_id', businessId)
           .listen((rows) {
         if (!mounted) return;
-        final count = rows.where((o) {
+        int activeOrders = 0;
+        int activePrep = 0;
+        for (final o in rows) {
           final st = (o['status'] ?? '').toString().toLowerCase();
-          if (st != 'pending' && st != 'preparing') return false;
           final paySt = (o['payment_status'] ?? '').toString().toLowerCase();
           final src = (o['source'] ?? '').toString().toLowerCase();
-          if (src != 'pos' && paySt == 'pending') return false;
-          return true;
-        }).length;
-        if (count != _activePrepCount) {
-          setState(() => _activePrepCount = count);
+          if (src != 'pos' && paySt == 'pending') continue;
+          if (st == 'pending' ||
+              st == 'preparing' ||
+              st == 'in_progress' ||
+              st == 'ready' ||
+              st == 'disputed') {
+            activeOrders++;
+          }
+          if (st == 'pending' || st == 'preparing') {
+            activePrep++;
+          }
+        }
+        if (activeOrders != _activeOrdersCount || activePrep != _activePrepCount) {
+          setState(() {
+            _activeOrdersCount = activeOrders;
+            _activePrepCount = activePrep;
+          });
         }
       }, onError: (_) {});
     } catch (_) {}
   }
 
-  void _selectMode(_StoreMode mode) {
+  void _selectMode(StoreHubMode mode) {
     if (_activeMode == mode) return;
     HapticFeedback.selectionClick();
     setState(() {
@@ -309,10 +396,11 @@ class _StoreHubPageState extends State<StoreHubPage> {
   }
 
   Future<bool> _persistModes({
+    required bool ordersTab,
     required bool pos,
     required bool walkIn,
     required bool booking,
-    required bool order,
+    required bool kds,
   }) async {
     final profile = BusinessService.cachedProfile;
     final bizId = _businessId ?? profile?['id']?.toString();
@@ -328,16 +416,18 @@ class _StoreHubPageState extends State<StoreHubPage> {
     final modesList = <String>[
       if (walkIn) 'walkin',
       if (booking) 'booking',
-      if (order) 'order',
+      if (ordersTab || kds) 'order',
     ];
 
     final updatedOp = <String, dynamic>{
       ...existingOp,
       'service_modes': modesList,
-      'enable_pos': _coreMode == _StoreMode.pos ? true : pos,
+      'enable_orders_tab': ordersTab,
+      'enable_pos': _coreMode == StoreHubMode.pos ? true : pos,
       'enable_walkin': walkIn,
-      'enable_booking': _coreMode == _StoreMode.booking ? true : booking,
-      'enable_order': order,
+      'enable_booking': _coreMode == StoreHubMode.booking ? true : booking,
+      'enable_kds': kds,
+      'enable_order': ordersTab || kds,
     };
 
     try {
@@ -354,10 +444,11 @@ class _StoreHubPageState extends State<StoreHubPage> {
 
   void _openStoreModesSheet() {
     HapticFeedback.lightImpact();
+    bool ordersTab = _enableOrdersTab;
     bool pos = _enablePos;
     bool walkIn = _enableWalkIn;
     bool booking = _enableBooking;
-    bool order = _enableOrder;
+    bool kds = _enableKds;
     bool saving = false;
 
     showGlassModalBottomSheet<void>(
@@ -367,25 +458,28 @@ class _StoreHubPageState extends State<StoreHubPage> {
         return StatefulBuilder(
           builder: (ctx, setSheet) {
             Future<void> toggleMode({
+              bool? nextOrdersTab,
               bool? nextPos,
               bool? nextWalkIn,
               bool? nextBooking,
-              bool? nextOrder,
+              bool? nextKds,
             }) async {
               if (saving) return;
               setSheet(() {
+                if (nextOrdersTab != null) ordersTab = nextOrdersTab;
                 if (nextPos != null) pos = nextPos;
                 if (nextWalkIn != null) walkIn = nextWalkIn;
                 if (nextBooking != null) booking = nextBooking;
-                if (nextOrder != null) order = nextOrder;
+                if (nextKds != null) kds = nextKds;
                 saving = true;
               });
 
               final ok = await _persistModes(
+                ordersTab: ordersTab,
                 pos: pos,
                 walkIn: walkIn,
                 booking: booking,
-                order: order,
+                kds: kds,
               );
 
               if (!ctx.mounted) return;
@@ -525,6 +619,35 @@ class _StoreHubPageState extends State<StoreHubPage> {
                       ),
                       const SizedBox(height: 10),
 
+                      // Orders Tab Toggle
+                      _buildModeToggleCard(
+                        isDark: isDark,
+                        icon: HugeIcons.strokeRoundedInvoice01,
+                        accent: const Color(0xFF3B82F6),
+                        title: 'store_hub.orders_mode_title'.tr(),
+                        subtitle: 'store_hub.orders_mode_desc'.tr(),
+                        value: ordersTab,
+                        onChanged: (v) => toggleMode(nextOrdersTab: v),
+                      ),
+                      const SizedBox(height: 8),
+
+                      // Bookings Card (TERAS for Sports/Stay/Salon/Clinic/Workshop/Services; toggleable for F&B/Retail)
+                      _buildModeToggleCard(
+                        isDark: isDark,
+                        icon: HugeIcons.strokeRoundedCalendar03,
+                        accent: const Color(0xFF10B981),
+                        title: 'store_hub.booking_mode_title'.tr(),
+                        subtitle: 'store_hub.booking_mode_desc'.tr(),
+                        value: _coreMode == StoreHubMode.booking ? true : booking,
+                        lockedBadge: _coreMode == StoreHubMode.booking
+                            ? 'store_hub.always_on_badge'.tr()
+                            : null,
+                        onChanged: _coreMode == StoreHubMode.booking
+                            ? null
+                            : (v) => toggleMode(nextBooking: v),
+                      ),
+                      const SizedBox(height: 8),
+
                       // POS Card (TERAS for F&B/Retail; toggleable for Booking-core businesses)
                       _buildModeToggleCard(
                         isDark: isDark,
@@ -532,11 +655,11 @@ class _StoreHubPageState extends State<StoreHubPage> {
                         accent: const Color(0xFF42A5F5),
                         title: 'store_hub.pos_always_on_title'.tr(),
                         subtitle: 'store_hub.pos_always_on_desc'.tr(),
-                        value: _coreMode == _StoreMode.pos ? true : pos,
-                        lockedBadge: _coreMode == _StoreMode.pos
+                        value: _coreMode == StoreHubMode.pos ? true : pos,
+                        lockedBadge: _coreMode == StoreHubMode.pos
                             ? 'store_hub.always_on_badge'.tr()
                             : null,
-                        onChanged: _coreMode == _StoreMode.pos
+                        onChanged: _coreMode == StoreHubMode.pos
                             ? null
                             : (v) => toggleMode(nextPos: v),
                       ),
@@ -554,32 +677,15 @@ class _StoreHubPageState extends State<StoreHubPage> {
                       ),
                       const SizedBox(height: 8),
 
-                      // Bookings Card (TERAS for Sports/Stay/Salon/Clinic/Workshop/Services; toggleable for F&B/Retail)
-                      _buildModeToggleCard(
-                        isDark: isDark,
-                        icon: HugeIcons.strokeRoundedCalendar03,
-                        accent: const Color(0xFF10B981),
-                        title: 'store_hub.booking_mode_title'.tr(),
-                        subtitle: 'store_hub.booking_mode_desc'.tr(),
-                        value: _coreMode == _StoreMode.booking ? true : booking,
-                        lockedBadge: _coreMode == _StoreMode.booking
-                            ? 'store_hub.always_on_badge'.tr()
-                            : null,
-                        onChanged: _coreMode == _StoreMode.booking
-                            ? null
-                            : (v) => toggleMode(nextBooking: v),
-                      ),
-                      const SizedBox(height: 8),
-
                       // Live Prep / KDS Toggle
                       _buildModeToggleCard(
                         isDark: isDark,
                         icon: HugeIcons.strokeRoundedTask01,
                         accent: const Color(0xFFA855F7),
-                        title: 'store_hub.order_mode_title'.tr(),
-                        subtitle: 'store_hub.order_mode_desc'.tr(),
-                        value: order,
-                        onChanged: (v) => toggleMode(nextOrder: v),
+                        title: 'store_hub.kds_mode_title'.tr(),
+                        subtitle: 'store_hub.kds_mode_desc'.tr(),
+                        value: kds,
+                        onChanged: (v) => toggleMode(nextKds: v),
                       ),
 
                       const SizedBox(height: 20),
@@ -817,61 +923,39 @@ class _StoreHubPageState extends State<StoreHubPage> {
     );
   }
 
-  String _modeLabel(_StoreMode mode) {
+  String _modeLabel(StoreHubMode mode) {
     switch (mode) {
-      case _StoreMode.pos:
+      case StoreHubMode.orders:
+        return 'store_hub.mode_orders'.tr();
+      case StoreHubMode.pos:
         return 'store_hub.mode_pos'.tr();
-      case _StoreMode.queue:
+      case StoreHubMode.queue:
         return 'store_hub.mode_queue'.tr();
-      case _StoreMode.booking:
+      case StoreHubMode.booking:
         return 'store_hub.mode_booking'.tr();
-      case _StoreMode.kds:
+      case StoreHubMode.kds:
         return _isFnb
             ? 'store_hub.mode_kds_fnb'.tr()
             : 'store_hub.mode_kds_board'.tr();
     }
   }
 
-  dynamic _modeIcon(_StoreMode mode) {
+  int _modeBadgeCount(StoreHubMode mode) {
     switch (mode) {
-      case _StoreMode.pos:
-        return HugeIcons.strokeRoundedShoppingBag01;
-      case _StoreMode.queue:
-        return HugeIcons.strokeRoundedTicket01;
-      case _StoreMode.booking:
-        return HugeIcons.strokeRoundedCalendar03;
-      case _StoreMode.kds:
-        return HugeIcons.strokeRoundedTask01;
-    }
-  }
-
-  List<Color> _modeGradient(_StoreMode mode) {
-    switch (mode) {
-      case _StoreMode.pos:
-        return const [Color(0xFF42A5F5), Color(0xFF3B82F6)];
-      case _StoreMode.queue:
-        return const [Color(0xFFF59E0B), Color(0xFFEA580C)];
-      case _StoreMode.booking:
-        return const [Color(0xFF10B981), Color(0xFF0D9488)];
-      case _StoreMode.kds:
-        return const [Color(0xFFA855F7), Color(0xFFEC4899)];
-    }
-  }
-
-  int _modeBadgeCount(_StoreMode mode) {
-    switch (mode) {
-      case _StoreMode.pos:
+      case StoreHubMode.orders:
+        return _activeOrdersCount;
+      case StoreHubMode.pos:
         return 0;
-      case _StoreMode.queue:
+      case StoreHubMode.queue:
         return _waitingQueueCount;
-      case _StoreMode.booking:
+      case StoreHubMode.booking:
         return _pendingBookingsCount;
-      case _StoreMode.kds:
+      case StoreHubMode.kds:
         return _activePrepCount;
     }
   }
 
-  Widget _buildModeSwitcherBar(List<_StoreMode> modes) {
+  Widget _buildModeSwitcherBar(List<StoreHubMode> modes) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final activeColor = isDark ? const Color(0xFF42A5F5) : const Color(0xFF2196F3);
     return Container(
@@ -994,13 +1078,15 @@ class _StoreHubPageState extends State<StoreHubPage> {
                 return const SizedBox.shrink();
               }
               switch (mode) {
-                case _StoreMode.pos:
+                case StoreHubMode.orders:
+                  return const OrdersPage(isEmbedded: true);
+                case StoreHubMode.pos:
                   return const PosPage();
-                case _StoreMode.queue:
+                case StoreHubMode.queue:
                   return const QueuePage(isEmbedded: true);
-                case _StoreMode.booking:
+                case StoreHubMode.booking:
                   return const AppointmentsPage(isEmbedded: true);
-                case _StoreMode.kds:
+                case StoreHubMode.kds:
                   return const KdsPage(isEmbedded: true);
               }
             }).toList(),

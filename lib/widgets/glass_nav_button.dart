@@ -291,7 +291,7 @@ class GlassNavButton extends StatelessWidget {
         }.contains(currentPath)) {
           resolvedFallback = '/settings';
         } else if (currentPath == '/kds') {
-          resolvedFallback = '/orders';
+          resolvedFallback = '/store';
         } else if (currentPath == '/cash-drawer') {
           resolvedFallback = '/pos';
         } else if (currentPath.startsWith('/analytics/')) {

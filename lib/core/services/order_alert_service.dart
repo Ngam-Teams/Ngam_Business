@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../router/app_router.dart';
 import '../theme/ngam_surface_tokens.dart';
 import '../utils/ngam_ref.dart';
+import '../../features/store/presentation/store_hub_page.dart';
 import 'sound_service.dart';
 import 'notification_bridge.dart';
 
@@ -573,9 +574,9 @@ class OrderAlertService {
                                         _isModalShowing = false;
                                         Navigator.of(ctx, rootNavigator: true).pop();
                                         try {
-                                          navContext.go('/');
+                                          navContext.go('/store');
                                         } catch (_) {}
-                                        onSwitchTab?.call(1);
+                                        switchToStoreMode(StoreHubMode.orders);
                                       },
                                       borderRadius: BorderRadius.circular(14),
                                       child: Container(

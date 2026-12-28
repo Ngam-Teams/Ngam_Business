@@ -11,7 +11,7 @@ import '../../features/auth/presentation/signup_page.dart';
 import '../../features/auth/presentation/reset_password_page.dart';
 import '../../features/auth/presentation/quick_business_onboarding_sheet.dart';
 import '../../features/home/presentation/home_dashboard.dart';
-import '../../features/orders/presentation/orders_page.dart';
+import '../../features/customers/presentation/customers_hub_page.dart';
 import '../../features/store/presentation/store_hub_page.dart';
 import '../../features/analytics/data/analytics_service.dart';
 import '../../features/analytics/models/analytics_models.dart';
@@ -36,6 +36,7 @@ import '../../features/payouts/presentation/payouts_page.dart';
 import '../../features/qr/presentation/qr_generator_page.dart';
 import '../../features/hardware/presentation/receipt_settings_page.dart';
 import '../../features/cash_drawer/presentation/cash_drawer_page.dart';
+import '../../features/inbox/data/merchant_chat_service.dart';
 import '../../features/inbox/presentation/merchant_inbox_page.dart';
 import '../../features/kds/presentation/kds_page.dart';
 import '../../features/settings/presentation/subscription_plans_page.dart';
@@ -118,17 +119,17 @@ class _UnauthorizedScreen extends StatelessWidget {
 void Function(int index)? _appShellTabSwitcher;
 
 /// Global helper to switch the primary AppShell tab without throwing routing errors
-/// 0: Overview, 1: Orders, 2: POS, 3: Analytics, 4: Settings
+/// 0: Overview, 1: Customers Hub, 2: Store Hub, 3: Analytics, 4: Settings
 void switchAppShellTab(int index) {
   if (_appShellTabSwitcher != null) {
     _appShellTabSwitcher!(index);
   } else {
     switch (index) {
       case 1:
-        appRouter.go('/orders');
+        appRouter.go('/customers-hub');
         break;
       case 2:
-        appRouter.go('/pos');
+        appRouter.go('/store');
         break;
       case 3:
         appRouter.go('/analytics');
@@ -143,6 +144,20 @@ void switchAppShellTab(int index) {
   }
 }
 
+/// Switches straight into Tab 2 (`Kedai`) and activates the requested Store mode
+/// (e.g. `StoreHubMode.orders` or `StoreHubMode.booking`).
+void switchToStoreMode(StoreHubMode mode) {
+  StoreHubPage.requestMode(mode);
+  switchAppShellTab(2);
+}
+
+/// Switches straight into Tab 1 (`Pelanggan`) and activates the requested sub-tab
+/// (e.g. `CustomersHubTab.chat`, `CustomersHubTab.disputes`, `CustomersHubTab.info`).
+void switchToCustomersTab(CustomersHubTab tab) {
+  CustomersHubPage.requestTab(tab);
+  switchAppShellTab(1);
+}
+
 // ---------------------------------------------------------------------------
 // Main app shell — houses all tabs
 // ---------------------------------------------------------------------------
@@ -155,7 +170,7 @@ class _AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<_AppShell> {
-  static const _tabPaths = ['/home', '/orders', '/pos', '/analytics', '/settings'];
+  static const _tabPaths = ['/home', '/customers-hub', '/store', '/analytics', '/settings'];
 
   late int _selectedIndex;
   late final Set<int> _activatedTabs;
@@ -272,8 +287,9 @@ class _AppShellState extends State<_AppShell> {
       }
       final businessId = profile?['id']?.toString();
       if (businessId != null && mounted) {
-        // Pre-warm analytics cache immediately on app open
+        // Pre-warm analytics & unread chat badge immediately on app open
         unawaited(AnalyticsService().fetchOverviewStats(forceRefresh: true));
+        unawaited(MerchantChatService.refreshUnreadCount(businessId));
         MerchantNotificationService.instance.initialize(
           businessId: businessId,
           onTabSwitch: (index) {
@@ -298,17 +314,25 @@ class _AppShellState extends State<_AppShell> {
     super.dispose();
   }
 
-  List<({dynamic icon, String label})> _getNavItems(BuildContext context) => [
-    (icon: HugeIcons.strokeRoundedHome11, label: 'nav.overview'.tr()),
-    (icon: HugeIcons.strokeRoundedInvoice01, label: 'nav.orders'.tr()),
-    (icon: HugeIcons.strokeRoundedStore01, label: 'nav.store'.tr()),
-    (icon: HugeIcons.strokeRoundedAnalytics01, label: 'nav.analytics'.tr()),
-    (icon: HugeIcons.strokeRoundedSettings01, label: 'nav.settings'.tr()),
-  ];
+  List<({dynamic icon, String label, int badgeCount})> _getNavItems(
+    BuildContext context,
+    int unreadChatCount,
+  ) =>
+      [
+        (icon: HugeIcons.strokeRoundedHome11, label: 'nav.overview'.tr(), badgeCount: 0),
+        (
+          icon: HugeIcons.strokeRoundedChatting01,
+          label: 'nav.customers'.tr(),
+          badgeCount: unreadChatCount,
+        ),
+        (icon: HugeIcons.strokeRoundedStore01, label: 'nav.store'.tr(), badgeCount: 0),
+        (icon: HugeIcons.strokeRoundedAnalytics01, label: 'nav.analytics'.tr(), badgeCount: 0),
+        (icon: HugeIcons.strokeRoundedSettings01, label: 'nav.settings'.tr(), badgeCount: 0),
+      ];
 
   List<String> _getTitles(BuildContext context) => [
     'nav.overview'.tr(),
-    'nav.orders'.tr(),
+    'nav.customers'.tr(),
     'nav.store'.tr(),
     'nav.analytics'.tr(),
     'nav.settings'.tr(),
@@ -316,7 +340,7 @@ class _AppShellState extends State<_AppShell> {
 
   List<String> _getSubtitles(BuildContext context) => [
     'nav.tagline_overview'.tr(),
-    'nav.tagline_orders'.tr(),
+    'nav.tagline_customers'.tr(),
     'nav.tagline_store'.tr(),
     'nav.tagline_analytics'.tr(),
     'nav.tagline_settings'.tr(),
@@ -330,7 +354,7 @@ class _AppShellState extends State<_AppShell> {
       case 0:
         return const HomeDashboard();
       case 1:
-        return const OrdersPage();
+        return const CustomersHubPage();
       case 2:
         return const StoreHubPage();
       case 3:
@@ -358,7 +382,6 @@ class _AppShellState extends State<_AppShell> {
 
     final titles = _getTitles(context);
     final subtitles = _getSubtitles(context);
-    final navItems = _getNavItems(context);
 
     return PopScope(
       canPop: false,
@@ -366,16 +389,23 @@ class _AppShellState extends State<_AppShell> {
         if (didPop) return;
         _handleShellBack();
       },
-      child: DashboardScaffold(
-        selectedIndex: _selectedIndex,
-        onNavTap: (i) => _onTabSelected(i),
-        pageTitle: titles[_selectedIndex],
-        pageSubtitle: subtitles[_selectedIndex],
-        navItems: navItems,
-        child: IndexedStack(
-          index: _selectedIndex,
-          children: List.generate(5, (index) => _buildTab(index)),
-        ),
+      child: ValueListenableBuilder<int>(
+        valueListenable: MerchantChatService.totalUnreadNotifier,
+        builder: (context, unreadCount, _) {
+          final navItems = _getNavItems(context, unreadCount);
+          return DashboardScaffold(
+            selectedIndex: _selectedIndex,
+            onNavTap: (i) => _onTabSelected(i),
+            onNotificationTap: () => switchToCustomersTab(CustomersHubTab.chat),
+            pageTitle: titles[_selectedIndex],
+            pageSubtitle: subtitles[_selectedIndex],
+            navItems: navItems,
+            child: IndexedStack(
+              index: _selectedIndex,
+              children: List.generate(5, (index) => _buildTab(index)),
+            ),
+          );
+        },
       ),
     );
   }
@@ -458,11 +488,21 @@ final appRouter = GoRouter(
       ),
     ),
     GoRoute(
-      path: '/orders',
+      path: '/customers-hub',
       pageBuilder: (context, state) => const NoTransitionPage(
         key: ValueKey('app-shell'),
         child: _AppShell(initialTab: 1),
       ),
+    ),
+    GoRoute(
+      path: '/orders',
+      pageBuilder: (context, state) {
+        StoreHubPage.requestMode(StoreHubMode.orders);
+        return const NoTransitionPage(
+          key: ValueKey('app-shell'),
+          child: _AppShell(initialTab: 2),
+        );
+      },
     ),
     GoRoute(
       path: '/pos',

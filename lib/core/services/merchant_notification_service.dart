@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../router/app_router.dart';
+import '../../features/store/presentation/store_hub_page.dart';
 import 'order_alert_service.dart';
 import 'sound_service.dart';
 import 'notification_bridge.dart';
@@ -219,7 +220,7 @@ class MerchantNotificationService {
       onTap: () {
         final ctx = rootNavigatorKey.currentContext;
         if (ctx != null) {
-          appRouter.go('/appointments');
+          switchToStoreMode(StoreHubMode.booking);
         }
       },
     );
@@ -256,7 +257,7 @@ class MerchantNotificationService {
         onTap: () {
           final ctx = rootNavigatorKey.currentContext;
           if (ctx != null) {
-            appRouter.go('/appointments');
+            switchToStoreMode(StoreHubMode.booking);
           }
         },
       );
