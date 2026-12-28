@@ -17,7 +17,14 @@ import '../../settings/data/business_service.dart';
 // ============================================================
 
 class CustomerReviewsPage extends StatefulWidget {
-  const CustomerReviewsPage({super.key});
+  final bool isEmbedded;
+  final ValueChanged<int>? onUnrepliedCountChanged;
+
+  const CustomerReviewsPage({
+    super.key,
+    this.isEmbedded = false,
+    this.onUnrepliedCountChanged,
+  });
 
   @override
   State<CustomerReviewsPage> createState() => _CustomerReviewsPageState();
@@ -95,11 +102,15 @@ class _CustomerReviewsPageState extends State<CustomerReviewsPage> {
       }
 
       if (mounted) {
+        final unreplied = parsed
+            .where((r) => (r['merchant_reply'] ?? '').toString().trim().isEmpty)
+            .length;
         setState(() {
           _reviews = parsed;
           _summary = summaryMap;
           _isLoading = false;
         });
+        widget.onUnrepliedCountChanged?.call(unreplied);
       }
     } catch (e) {
       debugPrint('[CustomerReviewsPage] load error: $e');
@@ -155,6 +166,10 @@ class _CustomerReviewsPageState extends State<CustomerReviewsPage> {
           _replyingIds.remove(id);
           _submittingIds.remove(id);
         });
+        final unreplied = _reviews
+            .where((r) => (r['merchant_reply'] ?? '').toString().trim().isEmpty)
+            .length;
+        widget.onUnrepliedCountChanged?.call(unreplied);
         showGlassToast(context, 'reviews.reply_sent'.tr());
       } else {
         setState(() => _submittingIds.remove(id));
@@ -742,21 +757,18 @@ class _CustomerReviewsPageState extends State<CustomerReviewsPage> {
     ];
 
     final filtered = _filteredReviews;
-    final double hPad =
-        ((MediaQuery.sizeOf(context).width - 920.0) / 2).clamp(20.0, double.infinity);
+    final double hPad = widget.isEmbedded
+        ? 0.0
+        : ((MediaQuery.sizeOf(context).width - 920.0) / 2).clamp(20.0, double.infinity);
 
-    return GlassScaffold(
-      title: 'reviews.title'.tr(),
-      subtitle: 'reviews.subtitle'.tr(),
-      fallbackRoute: '/settings',
-      body: RefreshIndicator(
-        onRefresh: _loadLiveReviews,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(
-            parent: BouncingScrollPhysics(),
-          ),
-          padding: EdgeInsets.fromLTRB(hPad, 16, hPad, 100),
-          children: [
+    final Widget reviewsBody = RefreshIndicator(
+      onRefresh: _loadLiveReviews,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(
+          parent: BouncingScrollPhysics(),
+        ),
+        padding: EdgeInsets.fromLTRB(hPad, widget.isEmbedded ? 4 : 16, hPad, 104),
+        children: [
             // Overall rating summary card
             Container(
               padding: const EdgeInsets.all(20),
@@ -958,8 +970,18 @@ class _CustomerReviewsPageState extends State<CustomerReviewsPage> {
                 (r) => _buildReviewCard(r, isDark, textPrimary, textSecondary),
               ),
           ],
-        ),
       ),
+    );
+
+    if (widget.isEmbedded) {
+      return reviewsBody;
+    }
+
+    return GlassScaffold(
+      title: 'reviews.title'.tr(),
+      subtitle: 'reviews.subtitle'.tr(),
+      fallbackRoute: '/settings',
+      body: reviewsBody,
     );
   }
 }

@@ -27,7 +27,8 @@ class DashboardScaffold extends StatelessWidget {
   final Widget child;
   final String pageTitle;
   final String pageSubtitle;
-  final List<({dynamic icon, String label})> navItems;
+  final List<({dynamic icon, String label, int badgeCount})> navItems;
+  final VoidCallback? onNotificationTap;
 
   const DashboardScaffold({
     super.key,
@@ -37,6 +38,7 @@ class DashboardScaffold extends StatelessWidget {
     required this.pageTitle,
     required this.pageSubtitle,
     required this.navItems,
+    this.onNotificationTap,
   });
 
   /// Preserves sidebar expanded/collapsed state across tab & route changes
@@ -64,8 +66,11 @@ class DashboardScaffold extends StatelessWidget {
                   currentIndex: selectedIndex,
                   onTap: onNavTap,
                   items: navItems
-                      .map((item) =>
-                          NavItem(icon: item.icon, title: item.label))
+                      .map((item) => NavItem(
+                            icon: item.icon,
+                            title: item.label,
+                            badgeCount: item.badgeCount,
+                          ))
                       .toList(),
                 ),
           body: SafeArea(
@@ -411,6 +416,7 @@ class DashboardScaffold extends StatelessWidget {
                             selected: selected,
                             isExpanded: isExpanded,
                             isCompactHeight: isCompactHeight,
+                            badgeCount: item.badgeCount,
                             onTap: () => onNavTap(index),
                           );
                         },
@@ -572,7 +578,7 @@ class DashboardScaffold extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const _TopBarActions(),
+              _TopBarActions(onNotificationTap: onNotificationTap),
             ],
           ),
 
@@ -753,6 +759,7 @@ class _SidebarNavItem extends StatelessWidget {
   final bool selected;
   final bool isExpanded;
   final bool isCompactHeight;
+  final int badgeCount;
   final VoidCallback onTap;
 
   const _SidebarNavItem({
@@ -761,6 +768,7 @@ class _SidebarNavItem extends StatelessWidget {
     required this.selected,
     required this.isExpanded,
     this.isCompactHeight = false,
+    this.badgeCount = 0,
     required this.onTap,
   });
 
@@ -798,11 +806,37 @@ class _SidebarNavItem extends StatelessWidget {
                 ),
               ),
               child: Center(
-                child: HugeIcon(
-                  icon: icon,
-                  color: selected ? const Color(0xFF2196F3) : unselectedIconColor,
-                  size: iconSize,
-                  strokeWidth: selected ? 2.3 : 1.9,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    HugeIcon(
+                      icon: icon,
+                      color: selected ? const Color(0xFF2196F3) : unselectedIconColor,
+                      size: iconSize,
+                      strokeWidth: selected ? 2.3 : 1.9,
+                    ),
+                    if (badgeCount > 0)
+                      Positioned(
+                        top: -5,
+                        right: -7,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF42A5F5),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            badgeCount > 99 ? '99+' : '$badgeCount',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 8.5,
+                              fontWeight: FontWeight.w800,
+                              height: 1.1,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ),
@@ -857,6 +891,22 @@ class _SidebarNavItem extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
+            if (badgeCount > 0)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF42A5F5),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  badgeCount > 99 ? '99+' : '$badgeCount',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -868,7 +918,9 @@ class _SidebarNavItem extends StatelessWidget {
 // Top Bar Actions
 // ---------------------------------------------------------------------------
 class _TopBarActions extends StatelessWidget {
-  const _TopBarActions();
+  final VoidCallback? onNotificationTap;
+
+  const _TopBarActions({this.onNotificationTap});
 
   @override
   Widget build(BuildContext context) {
@@ -918,7 +970,7 @@ class _TopBarActions extends StatelessWidget {
                 ],
               ),
               tooltip: 'nav.notifications'.tr(),
-              onPressed: () => context.push('/merchant-inbox'),
+              onPressed: onNotificationTap ?? () => context.push('/merchant-inbox'),
             );
           },
         ),

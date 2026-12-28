@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../store/presentation/store_hub_page.dart';
 import '../../../../core/theme/ngam_surface_tokens.dart';
 import '../../../../widgets/glass_nav_button.dart';
 import '../../../../widgets/skeleton_box.dart';
@@ -260,7 +261,7 @@ class _AnalyticsTransactionsDetailPageState
           child: OutlinedButton.icon(
             onPressed: () {
               if (context.canPop()) context.pop();
-              switchAppShellTab(1);
+              switchToStoreMode(StoreHubMode.orders);
             },
             icon: const HugeIcon(
               icon: HugeIcons.strokeRoundedInvoice01,

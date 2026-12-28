@@ -14,7 +14,12 @@ import '../../settings/data/business_service.dart';
 // ============================================================
 
 class CustomerInsightsPage extends StatefulWidget {
-  const CustomerInsightsPage({super.key});
+  final bool isEmbedded;
+
+  const CustomerInsightsPage({
+    super.key,
+    this.isEmbedded = false,
+  });
 
   @override
   State<CustomerInsightsPage> createState() => _CustomerInsightsPageState();
@@ -460,164 +465,186 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
     final greenAccent = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
     final skyAccent = NgamSurfaceTokens.readableAccent(const Color(0xFF38BDF8), isDark);
 
-    return GlassScaffold(
-      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
-      title: 'customers.title'.tr(),
-      subtitle: 'customers.subtitle'.tr(),
-      actionItems: [
-        GlassNavPillItem(
-          icon: HugeIcons.strokeRoundedDownload01,
-          tooltip: 'export.customers_title'.tr(),
-          onTap: _exportCustomerCsv,
-        ),
-      ],
-      body: CustomScrollView(
-        physics: const BouncingScrollPhysics(),
-        slivers: [
+    final double hPad = widget.isEmbedded ? 0.0 : 20.0;
+
+    final Widget scrollBody = CustomScrollView(
+      physics: const BouncingScrollPhysics(),
+      slivers: [
+        if (!widget.isEmbedded)
           const SliverToBoxAdapter(
             child: SizedBox(height: 68),
           ),
-          // Top Stat Summary Banner
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'customers.total_customers'.tr(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
+        // Top Stat Summary Banner
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: hPad, vertical: widget.isEmbedded ? 4 : 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'customers.total_customers'.tr(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '$totalCount',
+                          style: TextStyle(
+                            color: NgamSurfaceTokens.textPrimary(isDark),
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '$totalCount',
-                            style: TextStyle(
-                              color: NgamSurfaceTokens.textPrimary(isDark),
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'customers.returning_rate'.tr(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '$repeatRate%',
+                          style: TextStyle(color: greenAccent, fontSize: 20, fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'customers.avg_spend'.tr(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'RM ${avgSpend.toStringAsFixed(totalCount > 0 && avgSpend < 100 ? 2 : 0)}',
+                          style: const TextStyle(color: Color(0xFF42A5F5), fontSize: 20, fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        // Search Bar (+ compact CSV export button when embedded)
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(hPad, 8, hPad, 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    height: 48,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    decoration: BoxDecoration(
+                      color: NgamSurfaceTokens.cardBg(isDark),
+                      borderRadius: BorderRadius.circular(26),
+                      border: Border.all(
+                        color: NgamSurfaceTokens.border(isDark),
+                        width: 1.0,
+                      ),
+                      boxShadow: isDark
+                          ? null
+                          : [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.04),
+                                blurRadius: 10,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                    ),
+                    child: Row(
+                      children: [
+                        HugeIcon(
+                          icon: HugeIcons.strokeRoundedSearch01,
+                          color: NgamSurfaceTokens.iconMuted(isDark),
+                          size: 19,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextField(
+                            controller: _searchCtrl,
+                            onChanged: (val) => setState(() => _searchQuery = val.trim()),
+                            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13.5),
+                            decoration: InputDecoration(
+                              hintText: 'customers.search_hint'.tr(),
+                              hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13.5),
+                              filled: false,
+                              fillColor: Colors.transparent,
+                              isDense: true,
+                              contentPadding: EdgeInsets.zero,
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              errorBorder: InputBorder.none,
+                              disabledBorder: InputBorder.none,
+                              focusedErrorBorder: InputBorder.none,
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
+                ),
+                if (widget.isEmbedded) ...[
                   const SizedBox(width: 10),
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'customers.returning_rate'.tr(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
+                  Tooltip(
+                    message: 'export.customers_title'.tr(),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: _exportCustomerCsv,
+                        borderRadius: BorderRadius.circular(14),
+                        child: Container(
+                          width: 48,
+                          height: 48,
+                          decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 16),
+                          alignment: Alignment.center,
+                          child: HugeIcon(
+                            icon: HugeIcons.strokeRoundedDownload01,
+                            color: NgamSurfaceTokens.iconMuted(isDark),
+                            size: 20,
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '$repeatRate%',
-                            style: TextStyle(color: greenAccent, fontSize: 20, fontWeight: FontWeight.bold),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'customers.avg_spend'.tr(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'RM ${avgSpend.toStringAsFixed(totalCount > 0 && avgSpend < 100 ? 2 : 0)}',
-                            style: const TextStyle(color: Color(0xFF42A5F5), fontSize: 20, fontWeight: FontWeight.bold),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
                 ],
-              ),
+              ],
             ),
           ),
-
-          // Search Bar
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-              child: Container(
-                height: 48,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: NgamSurfaceTokens.cardBg(isDark),
-                  borderRadius: BorderRadius.circular(26),
-                  border: Border.all(
-                    color: NgamSurfaceTokens.border(isDark),
-                    width: 1.0,
-                  ),
-                  boxShadow: isDark
-                      ? null
-                      : [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.04),
-                            blurRadius: 10,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                ),
-                child: Row(
-                  children: [
-                    HugeIcon(
-                      icon: HugeIcons.strokeRoundedSearch01,
-                      color: NgamSurfaceTokens.iconMuted(isDark),
-                      size: 19,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: TextField(
-                        controller: _searchCtrl,
-                        onChanged: (val) => setState(() => _searchQuery = val.trim()),
-                        style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13.5),
-                        decoration: InputDecoration(
-                          hintText: 'customers.search_hint'.tr(),
-                          hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13.5),
-                          filled: false,
-                          fillColor: Colors.transparent,
-                          isDense: true,
-                          contentPadding: EdgeInsets.zero,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          errorBorder: InputBorder.none,
-                          disabledBorder: InputBorder.none,
-                          focusedErrorBorder: InputBorder.none,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+        ),
 
           // Customer List
           if (_isLoading)
@@ -663,7 +690,7 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
             )
           else
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 80),
+              padding: EdgeInsets.fromLTRB(hPad, 0, hPad, widget.isEmbedded ? 104 : 80),
               sliver: SliverList(
                 delegate: SliverChildBuilderDelegate(
                   (context, index) {
@@ -784,7 +811,27 @@ class _CustomerInsightsPageState extends State<CustomerInsightsPage> {
               ),
             ),
         ],
-      ),
+    );
+
+    if (widget.isEmbedded) {
+      return RefreshIndicator(
+        onRefresh: _loadLiveCustomers,
+        child: scrollBody,
+      );
+    }
+
+    return GlassScaffold(
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
+      title: 'customers.title'.tr(),
+      subtitle: 'customers.subtitle'.tr(),
+      actionItems: [
+        GlassNavPillItem(
+          icon: HugeIcons.strokeRoundedDownload01,
+          tooltip: 'export.customers_title'.tr(),
+          onTap: _exportCustomerCsv,
+        ),
+      ],
+      body: scrollBody,
     );
   }
 }
