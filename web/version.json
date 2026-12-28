@@ -1,6 +1,6 @@
 {
-  "version": "1.0.310",
-  "build_number": 290,
-  "released_at": "2026-12-28T06:20:00Z",
-  "changelog": "Menambah jarak atas (top padding) serta ruang antara ikon bahasa dan tema pada bar atas skrin log masuk supaya lebih kemas dan seimbang di semua peranti."
+  "version": "1.0.311",
+  "build_number": 291,
+  "released_at": "2026-12-28T06:40:00Z",
+  "changelog": "Mengemas kini gaya glassmorphism Mod Cerah (Light Mode) pada skrin log masuk: Card Tint #FFFFFF 20%, Input & Butang Sekunder #FFFFFF 19%, sempadan 10%, blur 5px secara seragam merentas semua 4 aplikasi."
 }
