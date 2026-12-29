@@ -160,22 +160,28 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
       _profile.isPetHotel ? const Color(0xFFFDE68A) : const Color(0xFFC4B5FD);
   Color _accentText(bool isDark) => isDark ? _accentSoft : _accent;
 
+  bool _isRenderablePhotoUrl(String url) {
+    final s = url.trim();
+    return s.isNotEmpty &&
+        !s.toLowerCase().contains('.r2.cloudflarestorage.com');
+  }
+
   String get _propertyFallbackPhoto {
-    if (_businessCoverUrl.isNotEmpty) return _businessCoverUrl;
+    if (_isRenderablePhotoUrl(_businessCoverUrl)) return _businessCoverUrl;
     for (final item in _propertyGallery) {
       final url = (item['url'] ?? '').toString().trim();
-      if (url.isNotEmpty) return url;
+      if (_isRenderablePhotoUrl(url)) return url;
     }
     return '';
   }
 
   String _effectiveRoomPhoto(Map<String, dynamic> room) {
     final direct = (room['image_url'] ?? '').toString().trim();
-    if (direct.isNotEmpty) return direct;
+    if (_isRenderablePhotoUrl(direct)) return direct;
     if (room['gallery_urls'] is List) {
       for (final raw in (room['gallery_urls'] as List)) {
         final u = raw.toString().trim();
-        if (u.isNotEmpty) return u;
+        if (_isRenderablePhotoUrl(u)) return u;
       }
     }
     return _propertyFallbackPhoto;
@@ -1828,11 +1834,12 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     String checkOutTime =
         (target?['check_out_time'] ?? '12:00').toString().trim();
     final bool isActive = target?['is_active'] ?? true;
-    String imageUrl = (target?['image_url'] ?? '').toString().trim();
+    final rawImgUrl = (target?['image_url'] ?? '').toString().trim();
+    String imageUrl = _isRenderablePhotoUrl(rawImgUrl) ? rawImgUrl : '';
     final List<String> roomGalleryUrls = (target?['gallery_urls'] is List)
         ? (target!['gallery_urls'] as List)
             .map((e) => e.toString().trim())
-            .where((u) => u.isNotEmpty)
+            .where(_isRenderablePhotoUrl)
             .toList()
         : <String>[];
     bool isUploadingImg = false;
