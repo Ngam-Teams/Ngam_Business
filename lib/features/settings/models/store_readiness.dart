@@ -35,12 +35,18 @@ class StoreReadinessReport {
   final bool isPublished;
   final String kycStatus;
   final int listingCount;
+  final bool isStayBusiness;
+  final bool isPetHotel;
+  final String listingsRoute;
   final List<ReadinessStep> steps;
 
   const StoreReadinessReport({
     required this.isPublished,
     required this.kycStatus,
     required this.listingCount,
+    this.isStayBusiness = false,
+    this.isPetHotel = false,
+    this.listingsRoute = '/product-catalogue',
     required this.steps,
   });
 
@@ -103,6 +109,22 @@ class StoreReadinessReport {
     final bType = (profile['business_type'] ?? opHours?['business_type'] ?? '')
         .toString()
         .trim();
+    final bTypeLower = bType.toLowerCase();
+    final cGroupLower =
+        (profile['category_group'] ?? opHours?['category_group'] ?? '')
+            .toString()
+            .toLowerCase()
+            .trim();
+    final bModeLower =
+        (profile['booking_mode'] ?? opHours?['booking_mode'] ?? '')
+            .toString()
+            .toLowerCase()
+            .trim();
+    final isStayBusiness = bModeLower == 'overnight' || cGroupLower == 'stay';
+    final isPetHotel = bTypeLower == 'pet_hotel';
+    final isWholeUnitStay = bTypeLower == 'homestay' ||
+        bTypeLower == 'chalet' ||
+        bTypeLower == 'glamping';
 
     final hasIdentity = name.isNotEmpty &&
         name.toLowerCase() != 'my business' &&
@@ -144,6 +166,25 @@ class StoreReadinessReport {
     }
 
     final listingsRoute = resolveListingsRoute(profile);
+    final listingsTitleKey = isStayBusiness
+        ? (isPetHotel
+            ? 'store_readiness.step_listings_pet_hotel_title'
+            : (isWholeUnitStay
+                ? 'store_readiness.step_listings_homestay_title'
+                : 'store_readiness.step_listings_stay_title'))
+        : 'store_readiness.step_listings_title';
+    final listingsSubKey = isStayBusiness
+        ? (isPetHotel
+            ? 'store_readiness.step_listings_pet_hotel_sub'
+            : (isWholeUnitStay
+                ? 'store_readiness.step_listings_homestay_sub'
+                : 'store_readiness.step_listings_stay_sub'))
+        : 'store_readiness.step_listings_sub';
+    final listingsIcon = isStayBusiness
+        ? (isWholeUnitStay || isPetHotel
+            ? HugeIcons.strokeRoundedHome01
+            : HugeIcons.strokeRoundedHotel01)
+        : HugeIcons.strokeRoundedPackage;
 
     final steps = <ReadinessStep>[
       ReadinessStep(
@@ -180,9 +221,9 @@ class StoreReadinessReport {
       ),
       ReadinessStep(
         id: 'listings',
-        titleKey: 'store_readiness.step_listings_title',
-        subtitleKey: 'store_readiness.step_listings_sub',
-        icon: HugeIcons.strokeRoundedPackage,
+        titleKey: listingsTitleKey,
+        subtitleKey: listingsSubKey,
+        icon: listingsIcon,
         isDone: hasListings,
         route: listingsRoute,
       ),
@@ -202,6 +243,9 @@ class StoreReadinessReport {
       isPublished: profile['is_published'] == true,
       kycStatus: kycStatus,
       listingCount: listingCount,
+      isStayBusiness: isStayBusiness,
+      isPetHotel: isPetHotel,
+      listingsRoute: listingsRoute,
       steps: steps,
     );
   }

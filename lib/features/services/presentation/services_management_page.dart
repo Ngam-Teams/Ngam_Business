@@ -874,8 +874,16 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
 
     return GlassScaffold(
       backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
-      title: 'services_hub.page_title'.tr(),
-      subtitle: 'services_hub.page_subtitle'.tr(),
+      title: _isSportsCourtBusiness
+          ? 'courts.page_title'.tr()
+          : (stayProfile != null
+              ? stayProfile.pageTitleKey.tr()
+              : 'services_hub.page_title'.tr()),
+      subtitle: _isSportsCourtBusiness
+          ? 'courts.page_subtitle'.tr()
+          : (stayProfile != null
+              ? stayProfile.pageSubtitleKey.tr()
+              : 'services_hub.page_subtitle'.tr()),
       actionItems: [
         GlassNavPillItem(
           icon: HugeIcons.strokeRoundedAdd01,

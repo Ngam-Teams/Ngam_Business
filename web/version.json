@@ -1,6 +1,6 @@
 {
-  "version": "1.0.314",
-  "build_number": 294,
-  "released_at": "2026-12-29T02:23:46Z",
-  "changelog": "Sistem URL & domain automatik mengikut persekitaran (AppEnvUrls dengan kunci masa-kompil Production, senarai putih host Staging tepat, dan lencana STAGING): pautan salin kedai, QR generator, pas tempahan, papan giliran TV, resit POS/PDF, baucar dan redirect auth kini automatik mengikut Staging atau Production tanpa ubah kod semasa merge."
+  "version": "1.0.315",
+  "build_number": 295,
+  "released_at": "2026-12-29T03:02:28Z",
+  "changelog": "Penambahbaikan A-to-Z aliran Penginapan (Stay): Nama Unit kini pilihan bagi Unit Penuh tunggal (auto guna nama premis), auto-warisi foto muka depan premis dengan fallback selamat & butang padam foto, auto-ringkas katil daripada Susunan Bilik Tidur, tajuk halaman dinamik ikut jenis penginapan, KPI & status bersih tanpa awalan #1, serta kad Go-Live Readiness khusus Stay."
 }
