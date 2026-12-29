@@ -9,11 +9,12 @@ import 'package:hugeicons/hugeicons.dart';
 // Light & Dark Theme parity with Ngam Customer App.
 // =============================================================================
 
-import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
+import 'core/config/app_env_urls.dart';
 import 'core/router/app_router.dart';
 import 'core/router/url_strategy.dart';
 import 'core/services/app_update_service.dart';
@@ -27,6 +28,7 @@ import 'features/auth/data/auth_service.dart';
 import 'features/settings/data/business_service.dart';
 import 'widgets/offline_banner.dart';
 import 'widgets/responsive_landscape_scale.dart';
+import 'widgets/staging_environment_badge.dart';
 
 class _BizScrollBehavior extends MaterialScrollBehavior {
   const _BizScrollBehavior();
@@ -196,7 +198,7 @@ class NgamBusinessApp extends StatelessWidget {
       valueListenable: BusinessThemeController.instance,
       builder: (context, themeMode, _) {
         return MaterialApp.router(
-          title: (kIsWeb && Uri.base.host.contains('staging'))
+          title: AppEnvUrls.isStaging
               ? '[STAGING] Ngam Business'
               : 'Ngam Business',
           debugShowCheckedModeBanner: false,
@@ -222,6 +224,12 @@ class NgamBusinessApp extends StatelessWidget {
                   left: 0,
                   right: 0,
                   child: OfflineBanner(),
+                ),
+                const Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: StagingEnvironmentBadge(),
                 ),
               ],
             );

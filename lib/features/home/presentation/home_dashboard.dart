@@ -11,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../widgets/glass_toast.dart';
 import '../../../widgets/stat_card.dart';
+import 'package:ngam_business/core/config/app_env_urls.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../core/utils/file_saver/file_saver.dart';
@@ -1428,7 +1429,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
     final profile = _businessProfile ?? BusinessService.cachedProfile;
     final storeName = (profile?['business_name'] ?? profile?['name'] ?? profile?['title'] ?? 'Kedai Kami').toString().trim();
     final handle = (profile?['business_handle'] as String?)?.trim() ?? '';
-    final storeLink = handle.isNotEmpty ? 'https://ngam.dev/@$handle' : 'https://ngam.dev';
+    final storeLink = AppEnvUrls.storeUrl(handle: handle);
 
     showGlassModalBottomSheet(
       context: context,

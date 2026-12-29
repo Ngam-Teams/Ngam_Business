@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:ngam_business/core/config/app_env_urls.dart';
 import '../../../core/services/order_alert_service.dart';
 import '../../analytics/data/analytics_service.dart';
 import '../../loyalty/data/loyalty_service.dart';
@@ -68,7 +69,9 @@ class AuthService {
     await cleanSessionData();
     await _client.auth.signInWithOAuth(
       OAuthProvider.google,
-      redirectTo: kIsWeb ? Uri.base.origin : 'io.supabase.ngambusiness://login-callback',
+      redirectTo: kIsWeb
+          ? AppEnvUrls.businessOAuthRedirectOrigin()
+          : 'io.supabase.ngambusiness://login-callback',
     );
   }
 
@@ -77,15 +80,15 @@ class AuthService {
     await cleanSessionData();
     await _client.auth.signInWithOAuth(
       OAuthProvider.apple,
-      redirectTo: kIsWeb ? Uri.base.origin : 'io.supabase.ngambusiness://login-callback',
+      redirectTo: kIsWeb
+          ? AppEnvUrls.businessOAuthRedirectOrigin()
+          : 'io.supabase.ngambusiness://login-callback',
     );
   }
 
   /// Reset password for email
   Future<void> resetPassword(String email) async {
-    final redirectUrl = kIsWeb
-        ? '${Uri.base.origin}/reset-password'
-        : 'https://business.ngam.dev/reset-password';
+    final redirectUrl = AppEnvUrls.businessResetPasswordUrl();
     await _client.auth.resetPasswordForEmail(
       email.trim(),
       redirectTo: redirectUrl,
@@ -97,9 +100,7 @@ class AuthService {
   /// Request password reset by phone number via server-side Edge Function (PDPA safe: returns masked_email only)
   Future<Map<String, dynamic>> requestPhonePasswordReset(String phone) async {
     try {
-      final redirectUrl = kIsWeb
-          ? '${Uri.base.origin}/reset-password'
-          : 'https://business.ngam.dev/reset-password';
+      final redirectUrl = AppEnvUrls.businessResetPasswordUrl();
       final res = await _client.functions.invoke(
         'request-phone-password-reset',
         body: {

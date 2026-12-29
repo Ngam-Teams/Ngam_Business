@@ -1,6 +1,6 @@
 {
-  "version": "1.0.313",
-  "build_number": 293,
-  "released_at": "2026-12-28T12:38:31Z",
-  "changelog": "Penyatuan operasi penuh ke dalam tab Kedai (Pesanan, Tempahan, POS, Giliran & Dapur dengan susunan auto-pintar ikut jenis bisnes) serta penukaran Tab 1 kepada hab Pelanggan baharu (Sembang masa nyata + lencana belum dibaca, Direktori CRM/VIP, Ulasan, Pertikaian & Info/Hebahan)."
+  "version": "1.0.314",
+  "build_number": 294,
+  "released_at": "2026-12-29T02:23:46Z",
+  "changelog": "Sistem URL & domain automatik mengikut persekitaran (AppEnvUrls dengan kunci masa-kompil Production, senarai putih host Staging tepat, dan lencana STAGING): pautan salin kedai, QR generator, pas tempahan, papan giliran TV, resit POS/PDF, baucar dan redirect auth kini automatik mengikut Staging atau Production tanpa ubah kod semasa merge."
 }

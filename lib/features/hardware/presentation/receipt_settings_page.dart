@@ -9,6 +9,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ngam_business/core/config/app_env_urls.dart';
 import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../core/utils/file_saver/file_saver.dart';
 import '../../../core/utils/thermal_printer/thermal_printer.dart';
@@ -2900,11 +2901,10 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
 
     switch (type) {
       case BottomCodeType.qrReceipt:
-        final receiptUrl = Uri.https(
-          'ngam.dev',
-          '/receipt/NG-4029-2026',
-          cleanStore.isNotEmpty ? {'store': cleanStore} : null,
-        ).toString();
+        final receiptUrl = AppEnvUrls.receiptUrl(
+          refCode: 'NG-4029-2026',
+          storeHandleOrId: cleanStore,
+        );
 
         return Center(
           child: Column(
@@ -2943,11 +2943,10 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
         final voucher = _selectedPromoVoucher;
         if (voucher == null) return const SizedBox.shrink();
         final promoCode = voucher.code.trim().toUpperCase();
-        final promoUrl = Uri.https(
-          'ngam.dev',
-          '/promo/$promoCode',
-          cleanStore.isNotEmpty ? {'store': cleanStore} : null,
-        ).toString();
+        final promoUrl = AppEnvUrls.promoUrl(
+          code: promoCode,
+          storeHandleOrId: cleanStore,
+        );
 
         return Center(
           child: Column(

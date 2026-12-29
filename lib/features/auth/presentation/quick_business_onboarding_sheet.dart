@@ -8,6 +8,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:ngam_business/core/config/app_env_urls.dart';
 import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../core/utils/pwa_theme_bridge.dart';
 import '../../../widgets/glass_popover_menu.dart';
@@ -1266,7 +1267,7 @@ class _QuickBusinessOnboardingSheetState
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
-                        'ngam.dev/@',
+                        '${AppEnvUrls.customerHost}/@',
                         style: TextStyle(
                           color: _textPrimary,
                           fontSize: 15,
@@ -1391,7 +1392,7 @@ class _QuickBusinessOnboardingSheetState
                             Expanded(
                               child: Text(
                                 'quick_setup.handle_reserved_status'.tr(
-                                  args: [h],
+                                  args: [AppEnvUrls.customerHost, h],
                                 ),
                                 style: const TextStyle(
                                   color: Color(0xFFEF4444),
@@ -1451,7 +1452,7 @@ class _QuickBusinessOnboardingSheetState
                                 (ok
                                         ? 'quick_setup.handle_available'
                                         : 'quick_setup.handle_taken')
-                                    .tr(args: [h]),
+                                    .tr(args: [AppEnvUrls.customerHost, h]),
                                 style: TextStyle(
                                   color: color,
                                   fontSize: 12.5,

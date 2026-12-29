@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_ringtone_player/flutter_ringtone_player.dart';
+import 'package:ngam_business/core/config/app_env_urls.dart';
 import '../../../core/services/audit_service.dart';
 import '../../../core/utils/ngam_ref.dart';
 import '../../../widgets/glass_toast.dart';
@@ -777,9 +778,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
         ? appt['raw_meta'] as Map
         : (appt['booking_metadata'] is Map ? appt['booking_metadata'] as Map : const {});
     final shareToken = (rawMeta['share_token'] ?? '').toString().trim();
-    final ticketUrl = shareToken.isNotEmpty
-        ? 'https://ngam.dev/t/$shareToken'
-        : 'https://ngam.dev/bookings';
+    final ticketUrl = AppEnvUrls.bookingTicketUrl(shareToken: shareToken);
 
     return '''
 Hai $customerName,
@@ -2751,9 +2750,7 @@ Terima kasih!
       final bizId = (_businessId ?? profile?['id']?.toString() ?? '').trim();
       if (bizId.isEmpty) return;
       final handle = (profile?['business_handle'] ?? profile?['handle'] ?? '').toString().trim();
-      final url = handle.isNotEmpty
-          ? 'ngam.dev/@$handle'
-          : 'ngam.dev/store/${Uri.encodeComponent(bizId)}';
+      final url = AppEnvUrls.storeUrl(handle: handle, businessId: bizId);
       await Clipboard.setData(ClipboardData(text: url));
       if (!mounted) return;
       showGlassToast(
