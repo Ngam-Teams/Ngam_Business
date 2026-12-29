@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:easy_localization/easy_localization.dart';
 
+import 'package:ngam_business/core/config/app_env_urls.dart';
 import '../../../../core/utils/file_saver/file_saver.dart';
 
 import '../../../../core/services/chip_payment_service.dart';
@@ -1670,10 +1671,11 @@ Dijana oleh Sistem POS Ngam Business
                               final refCode = widget.reference?.isNotEmpty == true
                                   ? widget.reference!
                                   : widget.orderTitle.split(' ').first;
-                              final qrUri = Uri.https('ngam.dev', '/receipt/$refCode', {
-                                if (handle.isNotEmpty) 'store': handle,
-                                'total': widget.amount.toStringAsFixed(2),
-                              }).toString();
+                              final qrUri = AppEnvUrls.receiptUrl(
+                                refCode: refCode,
+                                storeHandleOrId: handle,
+                                total: widget.amount,
+                              );
 
                               return Column(
                                 children: [

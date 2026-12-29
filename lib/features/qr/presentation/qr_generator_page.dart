@@ -7,6 +7,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:ngam_business/core/config/app_env_urls.dart';
 import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../core/utils/business_industry_helper.dart';
 import '../../../core/utils/file_saver/file_saver.dart';
@@ -120,7 +121,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
     const Color(0xFF2196F3), // Electric Blue
   ];
 
-  static const String _pwaBaseUrl = 'https://ngam.dev';
+  String get _pwaBaseUrl => AppEnvUrls.customerOrigin;
 
   String _defaultStationLabelType() {
     if (_isFnb) return 'meja';
@@ -1019,7 +1020,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                 const HugeIcon(icon: HugeIcons.strokeRoundedLink01, color: Color(0xFF42A5F5), size: 14),
                 const SizedBox(width: 6),
                 Text(
-                  'ngam.dev/@$_businessHandle',
+                  '${AppEnvUrls.customerHost}/@$_businessHandle',
                   style: GoogleFonts.inter(
                     color: isDark ? const Color(0xFF90CAF9) : const Color(0xFF1D4ED8),
                     fontSize: 12,

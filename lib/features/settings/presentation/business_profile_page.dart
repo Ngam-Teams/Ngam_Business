@@ -11,6 +11,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:ngam_business/core/config/app_env_urls.dart';
 import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_popover_menu.dart';
 import '../../../widgets/glass_toast.dart';
@@ -1311,7 +1312,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                     ),
                     children: [
                       TextSpan(
-                        text: 'ngam.dev/@',
+                        text: '${AppEnvUrls.customerHost}/@',
                         style: TextStyle(
                           color: isDark ? const Color(0xFF90CAF9) : const Color(0xFF1D4ED8),
                           fontWeight: FontWeight.w500,
@@ -1332,7 +1333,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
               if (rawHandle.isNotEmpty)
                 GestureDetector(
                   onTap: () {
-                    final url = 'ngam.dev/@$rawHandle';
+                    final url = AppEnvUrls.storeUrl(handle: rawHandle);
                     Clipboard.setData(ClipboardData(text: url));
                     showGlassToast(context, 'business_profile.link_copied_toast'.tr(args: [url]));
                   },

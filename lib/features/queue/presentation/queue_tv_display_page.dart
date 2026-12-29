@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:ngam_business/core/config/app_env_urls.dart';
 import '../../../core/services/sound_service.dart';
 import '../../settings/data/business_service.dart';
 import '../data/queue_service.dart';
@@ -275,14 +276,10 @@ class _QueueTvDisplayPageState extends State<QueueTvDisplayPage> {
   // Gunakan username/slug kedai (bukan ID sulit / UUID) untuk privasi & pautan mesra pelanggan
   String get _qrUrl {
     final identifier = _businessSlug.isNotEmpty ? _businessSlug : _businessId;
-    return identifier.isNotEmpty
-        ? 'https://ngam.dev/q/$identifier'
-        : 'https://ngam.dev/q';
+    return AppEnvUrls.queueUrl(slugOrId: identifier);
   }
 
-  String get _shortUrlDisplay => _businessSlug.isNotEmpty
-      ? 'ngam.dev/q/$_businessSlug'
-      : 'ngam.dev/q';
+  String get _shortUrlDisplay => AppEnvUrls.queueDisplayUrl(slug: _businessSlug);
 
   QueueTicketModel? get _currentCallingTicket {
     final calling = _tickets.where((t) => t.status == 'calling').toList();

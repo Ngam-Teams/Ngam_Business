@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:intl/intl.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:ngam_business/core/config/app_env_urls.dart';
 import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
@@ -217,7 +218,7 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final promoUrl = Uri.https('ngam.dev', '/promo/${_voucher.code.trim().toUpperCase()}').toString();
+    final promoUrl = AppEnvUrls.promoUrl(code: _voucher.code);
     final statusColor = NgamSurfaceTokens.readableAccent(
       _voucher.isCurrentlyValid
           ? const Color(0xFF44CF6C)

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:ngam_business/core/config/app_env_urls.dart';
 import '../../../../core/theme/ngam_surface_tokens.dart';
 import '../../../../widgets/glass_toast.dart';
 import '../../../../widgets/ngam_network_image.dart';
@@ -108,11 +109,9 @@ class _CustomerInfoHubViewState extends State<CustomerInfoHubView> {
   void _copyStoreLink() {
     final handle = (_profile?['business_handle'] ?? '').toString().trim();
     final bizId = (_profile?['id'] ?? '').toString().trim();
-    final url = handle.isNotEmpty
-        ? 'https://ngam.dev/@$handle'
-        : (bizId.isNotEmpty ? 'https://ngam.dev/store/$bizId' : 'https://ngam.dev');
+    final url = AppEnvUrls.storeUrl(handle: handle, businessId: bizId);
     Clipboard.setData(ClipboardData(text: url));
-    showGlassToast(context, 'customers_hub.info_link_copied'.tr());
+    showGlassToast(context, 'business_profile.link_copied_toast'.tr(args: [url]));
   }
 
   dynamic _notifIcon(String type) {
