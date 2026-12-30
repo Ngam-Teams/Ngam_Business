@@ -9,6 +9,7 @@ import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../../widgets/liquid_glass_compat.dart';
+import '../../../widgets/ngam_switch.dart';
 import '../../settings/data/business_service.dart';
 import '../data/easyparcel_service.dart';
 
@@ -567,9 +568,9 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
                                         ),
                                       ),
                                     ),
-                                    Switch(
+                                    NgamSwitch(
                                       value: autoSync,
-                                      activeThumbColor: item.brandColor,
+                                      activeColor: item.brandColor,
                                       onChanged: (v) => setDialogState(() => autoSync = v),
                                     ),
                                   ],

@@ -5,6 +5,7 @@ import '../../../widgets/glass_toast.dart';
 import '../data/business_service.dart';
 import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
+import '../../../widgets/ngam_switch.dart';
 
 // ============================================================
 // OperatingHoursPage — 7-Day Schedule, Rush Mode & Holiday Management
@@ -415,7 +416,7 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                               fontSize: 14,
                             ),
                           ),
-                          Switch(
+                          NgamSwitch(
                             value: isClosed,
                             activeColor: Colors.redAccent,
                             onChanged: (val) {
@@ -566,7 +567,7 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                                   ),
                                 ],
                               ),
-                              Switch(
+                              NgamSwitch(
                                 value: _isRushMode,
                                 activeColor: Colors.redAccent,
                                 onChanged: (val) => _toggleRushMode(),
@@ -687,16 +688,14 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                                       ),
                                     ),
                             ),
-                            Transform.scale(
+                            NgamSwitch(
+                              value: isOpen,
+                              activeColor: const Color(0xFF44CF6C),
                               scale: 0.85,
-                              child: Switch(
-                                value: isOpen,
-                                activeColor: const Color(0xFF44CF6C),
-                                onChanged: (val) {
-                                  setState(() => item['isOpen'] = val);
-                                  showGlassToast(context, '${item['day']} set to ${val ? 'Open' : 'Closed'}');
-                                },
-                              ),
+                              onChanged: (val) {
+                                setState(() => item['isOpen'] = val);
+                                showGlassToast(context, '${item['day']} set to ${val ? 'Open' : 'Closed'}');
+                              },
                             ),
                           ],
                         ),

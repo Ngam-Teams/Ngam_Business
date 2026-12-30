@@ -173,6 +173,7 @@ class MerchantPetCareCard extends StatelessWidget {
   ) {
     final name = (p['name'] ?? '').toString().trim();
     final breed = (p['breed'] ?? '').toString().trim();
+    final petSize = (p['pet_size'] ?? '').toString().trim().toLowerCase();
     final gender = (p['gender'] ?? '').toString().trim().toLowerCase();
     final neutered = p['neutered'];
     final age = (p['age'] ?? '').toString().trim();
@@ -180,6 +181,8 @@ class MerchantPetCareCard extends StatelessWidget {
     final vacc = (p['vaccinated'] ?? '').toString().trim().toLowerCase();
     final vaccUrl = (p['vaccine_card_url'] ?? '').toString().trim();
     final fleaFree = p['flea_free'] == true;
+    final housing = (p['housing_preference'] ?? '').toString().trim().toLowerCase();
+    final microchip = (p['microchip_tag'] ?? '').toString().trim();
     final diet = (p['diet_type'] ?? '').toString().trim().toLowerCase();
     final feedSched = (p['feeding_schedule'] ?? '').toString().trim();
     final med = (p['medical_allergies'] ?? '').toString().trim();
@@ -233,6 +236,8 @@ class MerchantPetCareCard extends StatelessWidget {
           spacing: 6,
           runSpacing: 5,
           children: [
+            if (petSize.isNotEmpty)
+              _pill('pet_stay.size_$petSize'.tr(), const Color(0xFF6366F1)),
             if (gender == 'male' || gender == 'female')
               _pill('pet_stay.gender_$gender'.tr(), accent),
             if (neutered is bool)
@@ -251,11 +256,21 @@ class MerchantPetCareCard extends StatelessWidget {
               ),
             if (fleaFree)
               _pill('pet_stay.summary_flea_free_ok'.tr(), const Color(0xFF10B981)),
+            if (housing == 'bring_own_cage')
+              _pill('pet_stay.housing_bring_own_cage'.tr(), const Color(0xFF0EA5E9)),
             if (diet.isNotEmpty) _pill('pet_stay.diet_$diet'.tr(), accent),
             for (final t in temps)
               _pill('pet_stay.temp_$t'.tr(), const Color(0xFFEC4899)),
           ],
         ),
+        if (microchip.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          _metaRow(
+            HugeIcons.strokeRoundedQrCode,
+            '${'pet_stay.microchip_label'.tr()}: $microchip',
+            textSecondary,
+          ),
+        ],
         if (feedSched.isNotEmpty) ...[
           const SizedBox(height: 6),
           _metaRow(

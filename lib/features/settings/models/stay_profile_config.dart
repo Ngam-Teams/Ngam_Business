@@ -243,6 +243,16 @@ class StayProfileConfig {
     icon: HugeIcons.strokeRoundedHome01,
   );
 
+  static const StayUnitModeOption _petPlaypenOption = StayUnitModeOption(
+    id: 'pet_playpen',
+    labelKey: 'stay_rooms.mode_pet_playpen',
+    subtitleKey: 'stay_rooms.mode_pet_playpen_sub',
+    hubOptionTitleKey: 'services_hub.opt_pet_playpen_title',
+    hubOptionDescKey: 'services_hub.opt_pet_playpen_desc',
+    nameHintKey: 'stay_rooms.pet_field_name_hint_playpen',
+    icon: HugeIcons.strokeRoundedSparkles,
+  );
+
   static const List<String> _humanAmenityKeys = [
     'wifi',
     'ac',
@@ -265,16 +275,21 @@ class StayProfileConfig {
   static const List<String> _petAmenityKeys = [
     'ac',
     'pet_cctv',
+    'pet_daily_update',
+    'pet_vet_on_call',
+    'pet_playtime',
+    'pet_outdoor_run',
+    'pet_cage_free',
+    'pet_separate_species_zone',
+    'pet_separate_cat_zone',
+    'pet_air_purifier',
+    'pet_filtered_water',
+    'pet_food',
     'pet_litter',
     'pet_cat_tree',
-    'pet_food',
-    'pet_playtime',
-    'pet_filtered_water',
-    'pet_daily_update',
-    'pet_air_purifier',
-    'pet_vet_on_call',
-    'pet_separate_cat_zone',
     'pet_grooming_avail',
+    'pet_taxi',
+    'pet_medication_support',
   ];
 
   static const Map<String, String> _humanAmenityLabels = {
@@ -299,16 +314,21 @@ class StayProfileConfig {
   static const Map<String, String> _petAmenityLabels = {
     'ac': 'stay_rooms.amenity_ac',
     'pet_cctv': 'stay_rooms.amenity_pet_cctv',
+    'pet_daily_update': 'stay_rooms.amenity_pet_daily_update',
+    'pet_vet_on_call': 'stay_rooms.amenity_pet_vet_on_call',
+    'pet_playtime': 'stay_rooms.amenity_pet_playtime',
+    'pet_outdoor_run': 'stay_rooms.amenity_pet_outdoor_run',
+    'pet_cage_free': 'stay_rooms.amenity_pet_cage_free',
+    'pet_separate_species_zone': 'stay_rooms.amenity_pet_separate_species_zone',
+    'pet_separate_cat_zone': 'stay_rooms.amenity_pet_separate_cat_zone',
+    'pet_air_purifier': 'stay_rooms.amenity_pet_air_purifier',
+    'pet_filtered_water': 'stay_rooms.amenity_pet_filtered_water',
+    'pet_food': 'stay_rooms.amenity_pet_food',
     'pet_litter': 'stay_rooms.amenity_pet_litter',
     'pet_cat_tree': 'stay_rooms.amenity_pet_cat_tree',
-    'pet_food': 'stay_rooms.amenity_pet_food',
-    'pet_playtime': 'stay_rooms.amenity_pet_playtime',
-    'pet_filtered_water': 'stay_rooms.amenity_pet_filtered_water',
-    'pet_daily_update': 'stay_rooms.amenity_pet_daily_update',
-    'pet_air_purifier': 'stay_rooms.amenity_pet_air_purifier',
-    'pet_vet_on_call': 'stay_rooms.amenity_pet_vet_on_call',
-    'pet_separate_cat_zone': 'stay_rooms.amenity_pet_separate_cat_zone',
     'pet_grooming_avail': 'stay_rooms.amenity_pet_grooming_avail',
+    'pet_taxi': 'stay_rooms.amenity_pet_taxi',
+    'pet_medication_support': 'stay_rooms.amenity_pet_medication_support',
   };
 
   static const StayProfileConfig homestay = StayProfileConfig(
@@ -435,7 +455,7 @@ class StayProfileConfig {
     accentColor: _petAmber,
     accentSecondary: _petAmberDark,
     primaryIcon: HugeIcons.strokeRoundedBedDouble,
-    unitModes: [_petCabinOption, _petSuiteOption],
+    unitModes: [_petCabinOption, _petSuiteOption, _petPlaypenOption],
     amenityKeys: _petAmenityKeys,
     amenityLabelKeys: _petAmenityLabels,
     supportedModuleIds: [
@@ -443,7 +463,7 @@ class StayProfileConfig {
       'feeding_schedule',
       'daily_photo_update',
       'medication_notes',
-      'multi_cat_discount',
+      'multi_pet_discount',
     ],
   );
 

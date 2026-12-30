@@ -11,6 +11,7 @@ import '../../settings/data/business_service.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
+import '../../../widgets/ngam_switch.dart';
 
 class LoyaltyStampsPage extends StatefulWidget {
   const LoyaltyStampsPage({super.key});
@@ -438,9 +439,9 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                   ],
                 ),
               ),
-              Switch(
+              NgamSwitch(
                 value: _enableMembership,
-                activeThumbColor: const Color(0xFF10B981),
+                activeColor: const Color(0xFF10B981),
                 onChanged: (val) {
                   setState(() => _enableMembership = val);
                   _saveMembershipSettings();

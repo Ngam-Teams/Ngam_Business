@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:video_player/video_player.dart';
 import '../../../../core/theme/ngam_surface_tokens.dart';
+import '../../../../widgets/ngam_switch.dart';
 
 /// TikTok-style Interactive Visual Audio Waveform Trimmer & Live Preview Player.
 /// Automatically detects the real MP3 duration, lets users drag/tap directly on
@@ -569,7 +570,7 @@ class _VisualMusicTrimmerState extends State<VisualMusicTrimmer>
                     ),
                   ),
                 ),
-                Switch(
+                NgamSwitch(
                   value: widget.muteOriginalAudio,
                   activeColor: _accent,
                   onChanged: widget.onMuteOriginalChanged,

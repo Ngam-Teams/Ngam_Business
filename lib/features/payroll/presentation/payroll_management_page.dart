@@ -7,6 +7,7 @@ import '../../../core/utils/file_saver/file_saver.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
+import '../../../widgets/ngam_switch.dart';
 import '../../settings/data/business_service.dart';
 import '../data/payroll_service.dart';
 import '../data/payslip_pdf_service.dart';
@@ -671,18 +672,14 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                     ),
                     const SizedBox(height: 8),
 
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        'payroll.toggle_epf'.tr(),
-                        style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
-                      ),
-                      subtitle: Text(
-                        'payroll.toggle_epf_sub'.tr(args: [epfRateCtrl.text]),
-                        style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
-                      ),
+                    NgamSwitchTile(
+                      contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                      title: 'payroll.toggle_epf'.tr(),
+                      titleStyle: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
+                      subtitle: 'payroll.toggle_epf_sub'.tr(args: [epfRateCtrl.text]),
+                      subtitleStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                       value: epf,
-                      activeThumbColor: const Color(0xFF10B981),
+                      activeColor: const Color(0xFF10B981),
                       onChanged: (val) => setMState(() => epf = val),
                     ),
                     if (epf && citizenship != 'foreign' && ageGroup == 'under_60')
@@ -691,34 +688,28 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                         child: _buildField(
                             'payroll.field_epf_rate'.tr(), epfRateCtrl, isDark),
                       ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        'payroll.toggle_socso'.tr(),
-                        style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
-                      ),
+                    NgamSwitchTile(
+                      contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                      title: 'payroll.toggle_socso'.tr(),
+                      titleStyle: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                       value: socso,
-                      activeThumbColor: const Color(0xFF10B981),
+                      activeColor: const Color(0xFF10B981),
                       onChanged: (val) => setMState(() => socso = val),
                     ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        'payroll.toggle_eis'.tr(),
-                        style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
-                      ),
+                    NgamSwitchTile(
+                      contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                      title: 'payroll.toggle_eis'.tr(),
+                      titleStyle: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                       value: eis,
-                      activeThumbColor: const Color(0xFF10B981),
+                      activeColor: const Color(0xFF10B981),
                       onChanged: (val) => setMState(() => eis = val),
                     ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        'payroll.toggle_pcb'.tr(),
-                        style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
-                      ),
+                    NgamSwitchTile(
+                      contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                      title: 'payroll.toggle_pcb'.tr(),
+                      titleStyle: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                       value: pcb,
-                      activeThumbColor: const Color(0xFF10B981),
+                      activeColor: const Color(0xFF10B981),
                       onChanged: (val) => setMState(() => pcb = val),
                     ),
                     if (pcb) ...[
@@ -799,14 +790,12 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                         ],
                       ),
                     ],
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        'payroll.toggle_hrdf'.tr(),
-                        style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
-                      ),
+                    NgamSwitchTile(
+                      contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                      title: 'payroll.toggle_hrdf'.tr(),
+                      titleStyle: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                       value: hrdf,
-                      activeThumbColor: const Color(0xFF10B981),
+                      activeColor: const Color(0xFF10B981),
                       onChanged: (val) => setMState(() => hrdf = val),
                     ),
                     const SizedBox(height: 14),

@@ -1,6 +1,6 @@
 {
-  "version": "1.0.318",
-  "build_number": 298,
-  "released_at": "2026-12-30T02:18:31Z",
-  "changelog": "Naik taraf penuh baki 28 imej rangkaian merentas 11 skrin (katalog, inventori, suapan, inbox, pertikaian, resit & QR) kepada NgamNetworkImage dengan cacheWidth tersuai dan pemulihan WebGL/PWA automatik."
+  "version": "1.0.319",
+  "build_number": 299,
+  "released_at": "2026-12-30T02:56:02Z",
+  "changelog": "Naik taraf penuh Pengurusan Hotel Haiwan (inklusif semua 7 spesies, saiz haiwan, mod Ruang Bebas, galeri fasiliti haiwan, panduan daftar hantar & penerimaan tanpa PIN/Wi-Fi, masa hantar/ambil khas), header glassmorphism terapung aliran bawah penuh pada pengurusan bilik, serta penyeragaman penuh NgamSwitch (gaya Profil Tetapan Ngam) di seluruh aplikasi."
 }

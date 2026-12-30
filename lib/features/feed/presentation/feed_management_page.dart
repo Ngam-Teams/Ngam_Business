@@ -21,6 +21,7 @@ import '../../../widgets/glass_popover_menu.dart';
 import 'feed_create_page.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
 import '../../../widgets/ngam_network_image.dart';
+import '../../../widgets/ngam_switch.dart';
 
 /// FeedManagementPage — Ngam Feed & Post Studio (Gaya TikTok & IG Creator).
 /// Top header dikekalkan dengan GlassScaffold; susunan video 9:16, tab Siaran/Draf/Statistik,
@@ -1975,15 +1976,13 @@ class _CreateEditPostDialogState extends State<_CreateEditPostDialog> {
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
-                                    Transform.scale(
+                                    NgamSwitch(
+                                      value: _status == 'published',
+                                      activeColor: const Color(0xFF10B981),
                                       scale: 0.85,
-                                      child: Switch(
-                                        value: _status == 'published',
-                                        activeColor: const Color(0xFF10B981),
-                                        onChanged: (val) {
-                                          setState(() => _status = val ? 'published' : 'draft');
-                                        },
-                                      ),
+                                      onChanged: (val) {
+                                        setState(() => _status = val ? 'published' : 'draft');
+                                      },
                                     ),
                                   ],
                                 ),
@@ -2010,15 +2009,13 @@ class _CreateEditPostDialogState extends State<_CreateEditPostDialog> {
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
-                                    Transform.scale(
+                                    NgamSwitch(
+                                      value: _isPinned,
+                                      activeColor: const Color(0xFF8B5CF6),
                                       scale: 0.85,
-                                      child: Switch(
-                                        value: _isPinned,
-                                        activeColor: const Color(0xFF8B5CF6),
-                                        onChanged: (val) {
-                                          setState(() => _isPinned = val);
-                                        },
-                                      ),
+                                      onChanged: (val) {
+                                        setState(() => _isPinned = val);
+                                      },
                                     ),
                                   ],
                                 ),

@@ -17,6 +17,7 @@ import '../../queue/presentation/queue_page.dart';
 import '../../settings/data/business_service.dart';
 import '../../settings/models/business_type_catalog.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
+import '../../../widgets/ngam_switch.dart';
 
 /// StoreHubPage ("Kedai" / "Store")
 /// Unified, mode-adaptive operations workspace for Ngam Business.
@@ -912,11 +913,10 @@ class _StoreHubPageState extends State<StoreHubPage> {
               ),
             )
           else
-            Switch.adaptive(
+            NgamSwitch(
               value: value,
               onChanged: onChanged,
-              activeTrackColor: accent,
-              activeThumbColor: Colors.white,
+              activeColor: accent,
             ),
         ],
       ),

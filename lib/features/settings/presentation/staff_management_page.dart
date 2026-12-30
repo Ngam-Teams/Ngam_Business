@@ -15,6 +15,7 @@ import '../../../widgets/glass_toast.dart';
 import '../data/business_service.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
+import '../../../widgets/ngam_switch.dart';
 
 class StaffManagementPage extends StatefulWidget {
   const StaffManagementPage({super.key});
@@ -2621,7 +2622,7 @@ class _AddAnnouncementSheetState extends State<_AddAnnouncementSheet> {
                         Row(
                           children: [
                             Text('Sematkan', style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13)),
-                            Switch(
+                            NgamSwitch(
                               value: _isPinned,
                               activeColor: const Color(0xFF42A5F5),
                               onChanged: (val) => setState(() => _isPinned = val),

@@ -20,6 +20,7 @@ import '../data/business_service.dart';
 import 'business_kyc_page.dart';
 import '../models/business_type_catalog.dart';
 import '../../../widgets/glass_nav_button.dart';
+import '../../../widgets/ngam_switch.dart';
 
 class BusinessProfilePage extends StatefulWidget {
   const BusinessProfilePage({super.key});
@@ -1936,7 +1937,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
               ),
             ),
             const SizedBox(width: 8),
-            Switch.adaptive(
+            NgamSwitch(
               value: isEnabled,
               activeColor: accentColor,
               onChanged: onToggle,
@@ -2026,7 +2027,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
               ],
             ),
           ),
-          Switch.adaptive(
+          NgamSwitch(
             value: _isHalal,
             activeColor: const Color(0xFF44CF6C),
             onChanged: (val) => setState(() => _isHalal = val),

@@ -12,6 +12,7 @@ import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../../shared/widgets/unified_block_dates_sheet.dart';
 import '../../../widgets/ngam_network_image.dart';
+import '../../../widgets/ngam_switch.dart';
 import '../data/business_service.dart';
 import '../models/stay_profile_config.dart';
 
@@ -31,11 +32,16 @@ class _StayRoomsManagementPageState extends State<StayRoomsManagementPage> {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDarkMode;
+    final scaffoldBg = NgamSurfaceTokens.scaffoldBg(isDark);
+    final topInset = MediaQuery.paddingOf(context).top;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+
     return Scaffold(
-      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
+      backgroundColor: scaffoldBg,
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: _profile.accentColor,
         foregroundColor: Colors.white,
+        elevation: 4,
         onPressed: () => _bodyKey.currentState?.openRoomEditor(),
         icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01),
         label: Text(
@@ -43,59 +49,73 @@ class _StayRoomsManagementPageState extends State<StayRoomsManagementPage> {
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-              child: Row(
-                children: [
-                  GlassNavButton(
-                    icon: HugeIcons.strokeRoundedArrowLeft01,
-                    onTap: () => context.pop(),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: StayRoomsManagementBody(
+              key: _bodyKey,
+              padding: EdgeInsets.fromLTRB(
+                16,
+                topInset + 72,
+                16,
+                104 + bottomInset,
+              ),
+              onProfileLoaded: (p) {
+                if (mounted && p.kind != _profile.kind) {
+                  setState(() => _profile = p);
+                }
+              },
+            ),
+          ),
+          // Soft top scrim so scrolling room cards dissolve cleanly under the floating glass header
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: topInset + 72,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0.0, 0.58, 1.0],
+                    colors: [
+                      scaffoldBg.withValues(alpha: 0.94),
+                      scaffoldBg.withValues(alpha: 0.65),
+                      scaffoldBg.withValues(alpha: 0.0),
+                    ],
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _profile.pageTitleKey.tr(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: NgamSurfaceTokens.textPrimary(isDark),
-                            fontSize: 19,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        Text(
-                          _profile.pageSubtitleKey.tr(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: NgamSurfaceTokens.textSecondary(isDark),
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
-            Expanded(
-              child: StayRoomsManagementBody(
-                key: _bodyKey,
-                onProfileLoaded: (p) {
-                  if (mounted && p.kind != _profile.kind) {
-                    setState(() => _profile = p);
-                  }
-                },
-              ),
+          ),
+          // Floating Ngam Glassmorphism Top Bar
+          Positioned(
+            top: topInset + 10,
+            left: 16,
+            right: 16,
+            child: Row(
+              children: [
+                GlassNavButton.back(
+                  context: context,
+                  onBack: () => context.pop(),
+                  isDark: isDark,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: GlassTitlePill(
+                    title: _profile.pageTitleKey.tr(),
+                    subtitle: _profile.pageSubtitleKey.tr(),
+                    isDark: isDark,
+                    centerTitle: false,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -138,6 +158,20 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     '12:00',
     '13:00',
     '14:00',
+  ];
+
+  static const List<String> _petDropOffOptions = [
+    '09:00',
+    '10:00',
+    '11:00',
+    '14:00',
+  ];
+
+  static const List<String> _petPickUpOptions = [
+    '12:00',
+    '17:00',
+    '18:00',
+    '19:00',
   ];
 
   final _client = Supabase.instance.client;
@@ -625,7 +659,11 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
 
   Future<void> _openCheckinGuideEditor() async {
     final cfg = _checkinConfig;
+    final bool isPet = _profile.isPetHotel;
     String method = (cfg['method'] ?? 'reception').toString();
+    if (isPet && method != 'reception' && method != 'meet_host') {
+      method = 'reception';
+    }
     int unlockBeforeMinutes =
         int.tryParse((cfg['unlock_before_minutes'] ?? '30').toString()) ?? 30;
     final mainEntranceCtrl = TextEditingController(
@@ -640,13 +678,21 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     final wifiNameCtrl = TextEditingController(text: (cfg['wifi_name'] ?? '').toString());
     final wifiPassCtrl = TextEditingController(text: (cfg['wifi_password'] ?? '').toString());
     final parkCtrl = TextEditingController(text: (cfg['parking_info'] ?? '').toString());
+    final vetContactCtrl = TextEditingController(
+      text: (cfg['emergency_vet_info'] ?? '').toString(),
+    );
 
-    final methods = [
-      ('reception', 'checkin_guide.method_reception'.tr(), HugeIcons.strokeRoundedStore01),
-      ('smart_lock', 'checkin_guide.method_smart_lock'.tr(), HugeIcons.strokeRoundedLockPassword),
-      ('lockbox', 'checkin_guide.method_lockbox'.tr(), HugeIcons.strokeRoundedKey01),
-      ('meet_host', 'checkin_guide.method_meet_host'.tr(), HugeIcons.strokeRoundedUserGroup),
-    ];
+    final methods = isPet
+        ? [
+            ('reception', 'checkin_guide.pet_method_reception'.tr(), HugeIcons.strokeRoundedStore01),
+            ('meet_host', 'checkin_guide.pet_method_curbside'.tr(), HugeIcons.strokeRoundedUserGroup),
+          ]
+        : [
+            ('reception', 'checkin_guide.method_reception'.tr(), HugeIcons.strokeRoundedStore01),
+            ('smart_lock', 'checkin_guide.method_smart_lock'.tr(), HugeIcons.strokeRoundedLockPassword),
+            ('lockbox', 'checkin_guide.method_lockbox'.tr(), HugeIcons.strokeRoundedKey01),
+            ('meet_host', 'checkin_guide.method_meet_host'.tr(), HugeIcons.strokeRoundedUserGroup),
+          ];
     final unlockTimings = [
       (0, 'checkin_guide.unlock_immediate'.tr()),
       (30, 'checkin_guide.unlock_30m'.tr()),
@@ -666,8 +712,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
         return StatefulBuilder(
           builder: (modalCtx, setModal) {
             final isDark = Theme.of(modalCtx).brightness == Brightness.dark;
-            final needsCode = method == 'smart_lock' || method == 'lockbox';
-            final needsLockboxLoc = method == 'lockbox';
+            final needsCode = !isPet && (method == 'smart_lock' || method == 'lockbox');
+            final needsLockboxLoc = !isPet && method == 'lockbox';
             return Padding(
               padding: EdgeInsets.fromLTRB(
                 20,
@@ -692,7 +738,9 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'checkin_guide.section_title'.tr(),
+                      isPet
+                          ? 'checkin_guide.pet_section_title'.tr()
+                          : 'checkin_guide.section_title'.tr(),
                       style: TextStyle(
                         color: NgamSurfaceTokens.textPrimary(isDark),
                         fontSize: 18,
@@ -701,12 +749,16 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'checkin_guide.section_sub'.tr(),
+                      isPet
+                          ? 'checkin_guide.pet_section_sub'.tr()
+                          : 'checkin_guide.section_sub'.tr(),
                       style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'checkin_guide.method_label'.tr(),
+                      isPet
+                          ? 'checkin_guide.pet_method_label'.tr()
+                          : 'checkin_guide.method_label'.tr(),
                       style: TextStyle(
                         color: NgamSurfaceTokens.textSecondary(isDark),
                         fontSize: 12,
@@ -782,46 +834,48 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                         ),
                       ],
                     ],
-                    const SizedBox(height: 14),
-                    Text(
-                      'checkin_guide.unlock_timing_label'.tr(),
-                      style: TextStyle(
-                        color: NgamSurfaceTokens.textSecondary(isDark),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                    if (!isPet) ...[
+                      const SizedBox(height: 14),
+                      Text(
+                        'checkin_guide.unlock_timing_label'.tr(),
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textSecondary(isDark),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: unlockTimings.map((t) {
-                        final active = unlockBeforeMinutes == t.$1;
-                        return GestureDetector(
-                          onTap: () => setModal(() => unlockBeforeMinutes = t.$1),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: active
-                                  ? _accent.withValues(alpha: isDark ? 0.22 : 0.14)
-                                  : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.045),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: active ? _accent : NgamSurfaceTokens.border(isDark),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: unlockTimings.map((t) {
+                          final active = unlockBeforeMinutes == t.$1;
+                          return GestureDetector(
+                            onTap: () => setModal(() => unlockBeforeMinutes = t.$1),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+                              decoration: BoxDecoration(
+                                color: active
+                                    ? _accent.withValues(alpha: isDark ? 0.22 : 0.14)
+                                    : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.045),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: active ? _accent : NgamSurfaceTokens.border(isDark),
+                                ),
+                              ),
+                              child: Text(
+                                t.$2,
+                                style: TextStyle(
+                                  color: active ? (isDark ? Colors.white : _accent) : NgamSurfaceTokens.textSecondary(isDark),
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
-                            child: Text(
-                              t.$2,
-                              style: TextStyle(
-                                color: active ? (isDark ? Colors.white : _accent) : NgamSurfaceTokens.textSecondary(isDark),
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
+                          );
+                        }).toList(),
+                      ),
+                    ],
                     if (needsLockboxLoc) ...[
                       const SizedBox(height: 12),
                       _checkinField(
@@ -833,36 +887,54 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                     const SizedBox(height: 12),
                     _checkinField(
                       controller: instCtrl,
-                      label: 'checkin_guide.instructions_label'.tr(),
-                      hint: 'checkin_guide.instructions_hint'.tr(),
+                      label: isPet
+                          ? 'checkin_guide.pet_instructions_label'.tr()
+                          : 'checkin_guide.instructions_label'.tr(),
+                      hint: isPet
+                          ? 'checkin_guide.pet_instructions_hint'.tr()
+                          : 'checkin_guide.instructions_hint'.tr(),
                       maxLines: 3,
                     ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _checkinField(
-                            controller: wifiNameCtrl,
-                            label: 'checkin_guide.wifi_name_label'.tr(),
-                            hint: 'Homestay_5G',
+                    if (!isPet) ...[
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _checkinField(
+                              controller: wifiNameCtrl,
+                              label: 'checkin_guide.wifi_name_label'.tr(),
+                              hint: 'Homestay_5G',
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _checkinField(
-                            controller: wifiPassCtrl,
-                            label: 'checkin_guide.wifi_pass_label'.tr(),
-                            hint: '••••••••',
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _checkinField(
+                              controller: wifiPassCtrl,
+                              label: 'checkin_guide.wifi_pass_label'.tr(),
+                              hint: '••••••••',
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     _checkinField(
                       controller: parkCtrl,
-                      label: 'checkin_guide.parking_label'.tr(),
-                      hint: 'checkin_guide.parking_hint'.tr(),
+                      label: isPet
+                          ? 'checkin_guide.pet_parking_label'.tr()
+                          : 'checkin_guide.parking_label'.tr(),
+                      hint: isPet
+                          ? 'checkin_guide.pet_parking_hint'.tr()
+                          : 'checkin_guide.parking_hint'.tr(),
                     ),
+                    if (isPet) ...[
+                      const SizedBox(height: 12),
+                      _checkinField(
+                        controller: vetContactCtrl,
+                        label: 'checkin_guide.pet_vet_partner_label'.tr(),
+                        hint: 'checkin_guide.pet_vet_partner_hint'.tr(),
+                      ),
+                    ],
                     const SizedBox(height: 20),
                     SizedBox(
                       width: double.infinity,
@@ -878,14 +950,18 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                         onPressed: () async {
                           final payload = <String, dynamic>{
                             'method': method,
-                            'unlock_before_minutes': unlockBeforeMinutes,
-                            'main_entrance_code': mainEntranceCtrl.text.trim(),
-                            'access_code': codeCtrl.text.trim(),
-                            'lockbox_code': lockboxCodeCtrl.text.trim(),
-                            'lockbox_location': locCtrl.text.trim(),
+                            if (!isPet) ...{
+                              'unlock_before_minutes': unlockBeforeMinutes,
+                              'main_entrance_code': mainEntranceCtrl.text.trim(),
+                              'access_code': codeCtrl.text.trim(),
+                              'lockbox_code': lockboxCodeCtrl.text.trim(),
+                              'lockbox_location': locCtrl.text.trim(),
+                              'wifi_name': wifiNameCtrl.text.trim(),
+                              'wifi_password': wifiPassCtrl.text.trim(),
+                            } else ...{
+                              'emergency_vet_info': vetContactCtrl.text.trim(),
+                            },
                             'instructions': instCtrl.text.trim(),
-                            'wifi_name': wifiNameCtrl.text.trim(),
-                            'wifi_password': wifiPassCtrl.text.trim(),
                             'parking_info': parkCtrl.text.trim(),
                             'updated_at': DateTime.now().toIso8601String(),
                           };
@@ -1081,9 +1157,13 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     );
 
     final card2 = _buildGridTile(
-      icon: HugeIcons.strokeRoundedKey01,
+      icon: _profile.isPetHotel
+          ? HugeIcons.strokeRoundedStore01
+          : HugeIcons.strokeRoundedKey01,
       iconColor: const Color(0xFF10B981),
-      title: 'stay_checkin.guide_title'.tr(),
+      title: _profile.isPetHotel
+          ? 'stay_checkin.pet_guide_title'.tr()
+          : 'stay_checkin.guide_title'.tr(),
       subtitle: checkinConfigured
           ? 'stay_checkin.edit_btn'.tr()
           : 'stay_checkin.setup_btn'.tr(),
@@ -1829,10 +1909,22 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
       }
     }
     syncUnitDrafts(unitsCount);
-    String checkInTime =
-        (target?['check_in_time'] ?? '15:00').toString().trim();
-    String checkOutTime =
-        (target?['check_out_time'] ?? '12:00').toString().trim();
+    String checkInTime = (target?['check_in_time'] ??
+            (_profile.isPetHotel ? '10:00' : '15:00'))
+        .toString()
+        .trim();
+    String checkOutTime = (target?['check_out_time'] ??
+            (_profile.isPetHotel ? '18:00' : '12:00'))
+        .toString()
+        .trim();
+    final Set<String> roomAcceptedSpecies = target?['accepted_species'] is List
+        ? (target!['accepted_species'] as List)
+            .map((e) => e.toString().trim().toLowerCase())
+            .where((e) => e.isNotEmpty)
+            .toSet()
+        : <String>{};
+    String roomMaxPetSize =
+        (target?['max_pet_size'] ?? '').toString().trim().toLowerCase();
     final bool isActive = target?['is_active'] ?? true;
     final rawImgUrl = (target?['image_url'] ?? '').toString().trim();
     String imageUrl = _isRenderablePhotoUrl(rawImgUrl) ? rawImgUrl : '';
@@ -1848,7 +1940,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
       if (target?['amenities'] is List)
         ...(target!['amenities'] as List).map((e) => e.toString())
       else if (_profile.isPetHotel)
-        ...['ac', 'pet_litter', 'pet_filtered_water']
+        ...['ac', 'pet_cctv', 'pet_daily_update', 'pet_filtered_water']
       else
         ...['wifi', 'ac', 'parking'],
     };
@@ -2659,15 +2751,25 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                             ),
                             const SizedBox(height: 16),
 
-                            _fieldLabel('stay_rooms.field_checkin_time'.tr()),
+                            _fieldLabel(
+                              _profile.isPetHotel
+                                  ? 'stay_rooms.pet_field_dropoff_time'.tr()
+                                  : 'stay_rooms.field_checkin_time'.tr(),
+                            ),
                             const SizedBox(height: 8),
                             Row(
-                              children: _checkInOptions.map((t) {
+                              children: (_profile.isPetHotel
+                                      ? _petDropOffOptions
+                                      : _checkInOptions)
+                                  .map((t) {
+                                final opts = _profile.isPetHotel
+                                    ? _petDropOffOptions
+                                    : _checkInOptions;
                                 final active = checkInTime == t;
                                 return Expanded(
                                   child: Padding(
                                     padding: EdgeInsets.only(
-                                      right: t == _checkInOptions.last ? 0 : 8,
+                                      right: t == opts.last ? 0 : 8,
                                     ),
                                     child: GestureDetector(
                                       onTap: () => setModalState(
@@ -2706,15 +2808,25 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                             ),
                             const SizedBox(height: 14),
 
-                            _fieldLabel('stay_rooms.field_checkout_time'.tr()),
+                            _fieldLabel(
+                              _profile.isPetHotel
+                                  ? 'stay_rooms.pet_field_pickup_time'.tr()
+                                  : 'stay_rooms.field_checkout_time'.tr(),
+                            ),
                             const SizedBox(height: 8),
                             Row(
-                              children: _checkOutOptions.map((t) {
+                              children: (_profile.isPetHotel
+                                      ? _petPickUpOptions
+                                      : _checkOutOptions)
+                                  .map((t) {
+                                final opts = _profile.isPetHotel
+                                    ? _petPickUpOptions
+                                    : _checkOutOptions;
                                 final active = checkOutTime == t;
                                 return Expanded(
                                   child: Padding(
                                     padding: EdgeInsets.only(
-                                      right: t == _checkOutOptions.last ? 0 : 8,
+                                      right: t == opts.last ? 0 : 8,
                                     ),
                                     child: GestureDetector(
                                       onTap: () => setModalState(
@@ -3061,14 +3173,18 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                   Row(
                                     children: [
                                       HugeIcon(
-                                        icon: HugeIcons.strokeRoundedKey01,
+                                        icon: _profile.isPetHotel
+                                            ? HugeIcons.strokeRoundedHome01
+                                            : HugeIcons.strokeRoundedKey01,
                                         size: 16,
                                         color: cyanAccent,
                                       ),
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
-                                          'stay_rooms.unit_list_title'.tr(),
+                                          _profile.isPetHotel
+                                              ? 'stay_rooms.pet_unit_list_title'.tr()
+                                              : 'stay_rooms.unit_list_title'.tr(),
                                           style: TextStyle(
                                             color: cyanAccent,
                                             fontSize: 12.5,
@@ -3080,7 +3196,9 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    'stay_rooms.unit_list_hint'.tr(),
+                                    _profile.isPetHotel
+                                        ? 'stay_rooms.pet_unit_list_hint'.tr()
+                                        : 'stay_rooms.unit_list_hint'.tr(),
                                     style: TextStyle(
                                       color: NgamSurfaceTokens.textSecondary(isDark),
                                       fontSize: 11,
@@ -3208,7 +3326,9 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                           ),
                                           const SizedBox(height: 10),
                                           Text(
-                                            'stay_rooms.unit_no_label'.tr(),
+                                            _profile.isPetHotel
+                                                ? 'stay_rooms.pet_unit_no_label'.tr()
+                                                : 'stay_rooms.unit_no_label'.tr(),
                                             style: TextStyle(
                                               color: NgamSurfaceTokens.textSecondary(isDark),
                                               fontSize: 11,
@@ -3219,84 +3339,88 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                           _buildDarkInput(
                                             controller: draft['unit_no_ctrl']
                                                 as TextEditingController,
-                                            hint: 'stay_rooms.unit_no_hint'.tr(),
+                                            hint: _profile.isPetHotel
+                                                ? 'stay_rooms.pet_unit_no_hint'.tr()
+                                                : 'stay_rooms.unit_no_hint'.tr(),
                                           ),
-                                          const SizedBox(height: 8),
-                                          Text(
-                                            checkinMethod == 'lockbox'
-                                                ? 'stay_rooms.unit_lockbox_label'.tr()
-                                                : 'stay_rooms.unit_pin_label'.tr(),
-                                            style: TextStyle(
-                                              color: NgamSurfaceTokens.textSecondary(isDark),
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 4),
-                                          TextField(
-                                            controller: (checkinMethod == 'lockbox'
-                                                ? draft['lockbox_ctrl']
-                                                : draft['pin_ctrl']) as TextEditingController,
-                                            obscureText: !revealedUnitPins.contains(uIdx),
-                                            style: TextStyle(
-                                              color: NgamSurfaceTokens.textPrimary(isDark),
-                                              fontSize: 13.5,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                            decoration: InputDecoration(
-                                              hintText: checkinMethod == 'lockbox'
-                                                  ? 'stay_rooms.unit_lockbox_hint'.tr()
-                                                  : 'stay_rooms.unit_pin_hint'.tr(),
-                                              hintStyle: TextStyle(
-                                                color: NgamSurfaceTokens.textMuted(isDark),
-                                                fontSize: 13,
-                                              ),
-                                              filled: true,
-                                              fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.045),
-                                              contentPadding: const EdgeInsets.symmetric(
-                                                horizontal: 12,
-                                                vertical: 11,
-                                              ),
-                                              border: OutlineInputBorder(
-                                                borderRadius: BorderRadius.circular(12),
-                                                borderSide: BorderSide(
-                                                  color: NgamSurfaceTokens.border(isDark),
-                                                ),
-                                              ),
-                                              enabledBorder: OutlineInputBorder(
-                                                borderRadius: BorderRadius.circular(12),
-                                                borderSide: BorderSide(
-                                                  color: NgamSurfaceTokens.border(isDark),
-                                                ),
-                                              ),
-                                              suffixIcon: IconButton(
-                                                onPressed: () => setModalState(() {
-                                                  if (revealedUnitPins.contains(uIdx)) {
-                                                    revealedUnitPins.remove(uIdx);
-                                                  } else {
-                                                    revealedUnitPins.add(uIdx);
-                                                  }
-                                                }),
-                                                icon: HugeIcon(
-                                                  icon: revealedUnitPins.contains(uIdx)
-                                                      ? HugeIcons.strokeRoundedViewOff
-                                                      : HugeIcons.strokeRoundedView,
-                                                  color: NgamSurfaceTokens.iconMuted(isDark),
-                                                  size: 18,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                          if (checkinMethod == 'lockbox') ...[
+                                          if (!_profile.isPetHotel) ...[
                                             const SizedBox(height: 8),
-                                            _buildDarkInput(
-                                              controller:
-                                                  draft['lockbox_loc_ctrl']
-                                                      as TextEditingController,
-                                              hint:
-                                                  'stay_rooms.unit_lockbox_loc_hint'
-                                                      .tr(),
+                                            Text(
+                                              checkinMethod == 'lockbox'
+                                                  ? 'stay_rooms.unit_lockbox_label'.tr()
+                                                  : 'stay_rooms.unit_pin_label'.tr(),
+                                              style: TextStyle(
+                                                color: NgamSurfaceTokens.textSecondary(isDark),
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w700,
+                                              ),
                                             ),
+                                            const SizedBox(height: 4),
+                                            TextField(
+                                              controller: (checkinMethod == 'lockbox'
+                                                  ? draft['lockbox_ctrl']
+                                                  : draft['pin_ctrl']) as TextEditingController,
+                                              obscureText: !revealedUnitPins.contains(uIdx),
+                                              style: TextStyle(
+                                                color: NgamSurfaceTokens.textPrimary(isDark),
+                                                fontSize: 13.5,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                              decoration: InputDecoration(
+                                                hintText: checkinMethod == 'lockbox'
+                                                    ? 'stay_rooms.unit_lockbox_hint'.tr()
+                                                    : 'stay_rooms.unit_pin_hint'.tr(),
+                                                hintStyle: TextStyle(
+                                                  color: NgamSurfaceTokens.textMuted(isDark),
+                                                  fontSize: 13,
+                                                ),
+                                                filled: true,
+                                                fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.045),
+                                                contentPadding: const EdgeInsets.symmetric(
+                                                  horizontal: 12,
+                                                  vertical: 11,
+                                                ),
+                                                border: OutlineInputBorder(
+                                                  borderRadius: BorderRadius.circular(12),
+                                                  borderSide: BorderSide(
+                                                    color: NgamSurfaceTokens.border(isDark),
+                                                  ),
+                                                ),
+                                                enabledBorder: OutlineInputBorder(
+                                                  borderRadius: BorderRadius.circular(12),
+                                                  borderSide: BorderSide(
+                                                    color: NgamSurfaceTokens.border(isDark),
+                                                  ),
+                                                ),
+                                                suffixIcon: IconButton(
+                                                  onPressed: () => setModalState(() {
+                                                    if (revealedUnitPins.contains(uIdx)) {
+                                                      revealedUnitPins.remove(uIdx);
+                                                    } else {
+                                                      revealedUnitPins.add(uIdx);
+                                                    }
+                                                  }),
+                                                  icon: HugeIcon(
+                                                    icon: revealedUnitPins.contains(uIdx)
+                                                        ? HugeIcons.strokeRoundedViewOff
+                                                        : HugeIcons.strokeRoundedView,
+                                                    color: NgamSurfaceTokens.iconMuted(isDark),
+                                                    size: 18,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                            if (checkinMethod == 'lockbox') ...[
+                                              const SizedBox(height: 8),
+                                              _buildDarkInput(
+                                                controller:
+                                                    draft['lockbox_loc_ctrl']
+                                                        as TextEditingController,
+                                                hint:
+                                                    'stay_rooms.unit_lockbox_loc_hint'
+                                                        .tr(),
+                                              ),
+                                            ],
                                           ],
                                         ],
                                       ),
@@ -3324,6 +3448,112 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                               _buildDarkInput(
                                 controller: dimensionsCtrl,
                                 hint: 'stay_rooms.pet_field_dimensions_hint'.tr(),
+                              ),
+                              const SizedBox(height: 16),
+                              _fieldLabel('stay_rooms.pet_room_species_label'.tr()),
+                              const SizedBox(height: 4),
+                              Text(
+                                'stay_rooms.pet_room_species_hint'.tr(),
+                                style: TextStyle(
+                                  color: NgamSurfaceTokens.textSecondary(isDark),
+                                  fontSize: 11,
+                                  height: 1.3,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 7,
+                                runSpacing: 7,
+                                children: const [
+                                  'cat',
+                                  'dog',
+                                  'rabbit',
+                                  'bird',
+                                  'small_pet',
+                                  'reptile',
+                                  'other',
+                                ].map((sp) {
+                                  final active = roomAcceptedSpecies.contains(sp);
+                                  return GestureDetector(
+                                    onTap: () => setModalState(() {
+                                      if (active) {
+                                        roomAcceptedSpecies.remove(sp);
+                                      } else {
+                                        roomAcceptedSpecies.add(sp);
+                                      }
+                                    }),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 11,
+                                        vertical: 7,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: active
+                                            ? _accent.withValues(alpha: isDark ? 0.22 : 0.14)
+                                            : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.045),
+                                        borderRadius: BorderRadius.circular(100),
+                                        border: Border.all(
+                                          color: active
+                                              ? _accent
+                                              : NgamSurfaceTokens.border(isDark),
+                                        ),
+                                      ),
+                                      child: Text(
+                                        'pet_stay.species_$sp'.tr(),
+                                        style: TextStyle(
+                                          color: active
+                                              ? _accentText(isDark)
+                                              : NgamSurfaceTokens.textSecondary(isDark),
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
+                              ),
+                              const SizedBox(height: 14),
+                              _fieldLabel('stay_rooms.pet_room_max_size_label'.tr()),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 7,
+                                runSpacing: 7,
+                                children: const ['', 'small', 'medium', 'large', 'giant'].map((sz) {
+                                  final active = roomMaxPetSize == sz;
+                                  final label = sz.isEmpty
+                                      ? 'stay_rooms.pet_size_any'.tr()
+                                      : 'pet_stay.size_$sz'.tr();
+                                  return GestureDetector(
+                                    onTap: () => setModalState(() => roomMaxPetSize = sz),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 11,
+                                        vertical: 7,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: active
+                                            ? _accent.withValues(alpha: isDark ? 0.22 : 0.14)
+                                            : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.045),
+                                        borderRadius: BorderRadius.circular(100),
+                                        border: Border.all(
+                                          color: active
+                                              ? _accent
+                                              : NgamSurfaceTokens.border(isDark),
+                                        ),
+                                      ),
+                                      child: Text(
+                                        label,
+                                        style: TextStyle(
+                                          color: active
+                                              ? _accentText(isDark)
+                                              : NgamSurfaceTokens.textSecondary(isDark),
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
                               ),
                               const SizedBox(height: 16),
                             ],
@@ -3410,18 +3640,23 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                         (d['unit_no_ctrl'] as TextEditingController)
                                             .text
                                             .trim();
-                                    final uPin =
-                                        (d['pin_ctrl'] as TextEditingController)
+                                    final uPin = _profile.isPetHotel
+                                        ? ''
+                                        : (d['pin_ctrl'] as TextEditingController)
                                             .text
                                             .trim();
-                                    final uLb = (d['lockbox_ctrl']
-                                            as TextEditingController)
-                                        .text
-                                        .trim();
-                                    final uLbLoc = (d['lockbox_loc_ctrl']
-                                            as TextEditingController)
-                                        .text
-                                        .trim();
+                                    final uLb = _profile.isPetHotel
+                                        ? ''
+                                        : (d['lockbox_ctrl']
+                                                as TextEditingController)
+                                            .text
+                                            .trim();
+                                    final uLbLoc = _profile.isPetHotel
+                                        ? ''
+                                        : (d['lockbox_loc_ctrl']
+                                                as TextEditingController)
+                                            .text
+                                            .trim();
                                     return <String, dynamic>{
                                       'unit_no': uNo,
                                       'status': (d['status'] ?? 'available')
@@ -3493,6 +3728,13 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                     'check_out_time': checkOutTime,
                                     'amenities': selectedAmenities.toList(),
                                     'modules': existingModules,
+                                    if (_profile.isPetHotel &&
+                                        roomAcceptedSpecies.isNotEmpty)
+                                      'accepted_species':
+                                          roomAcceptedSpecies.toList(),
+                                    if (_profile.isPetHotel &&
+                                        roomMaxPetSize.isNotEmpty)
+                                      'max_pet_size': roomMaxPetSize,
                                     if (firstPin.isNotEmpty)
                                       'access_code': firstPin,
                                     if (firstLb.isNotEmpty)
@@ -3844,7 +4086,9 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     final raw = _operatingHours['pet_policies'];
     if (raw is Map) return Map<String, dynamic>.from(raw);
     return const {
-      'accepted_species': ['cat'],
+      'accepted_species': ['cat', 'dog', 'rabbit', 'bird', 'small_pet', 'reptile'],
+      'accepted_sizes': ['small', 'medium', 'large'],
+      'facility_environment': 'all_pets_zoned',
       'require_vaccination': true,
       'require_flea_free': true,
       'require_neutered': false,
@@ -3922,23 +4166,36 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
   Future<void> _openPropertyGalleryEditor() async {
     final List<Map<String, dynamic>> draft =
         _propertyGallery.map((e) => Map<String, dynamic>.from(e)).toList();
-    String selectedCat = 'living_room';
+    String selectedCat =
+        _profile.isPetHotel ? 'pet_enclosures' : 'living_room';
     final customCtrl = TextEditingController();
     final captionCtrl = TextEditingController();
     bool isUploading = false;
 
-    const categories = [
-      'exterior',
-      'living_room',
-      'bedroom',
-      'bathroom',
-      'kitchen',
-      'dining',
-      'balcony_view',
-      'pool_outdoor',
-      'parking',
-      'custom',
-    ];
+    final categories = _profile.isPetHotel
+        ? const [
+            'pet_exterior',
+            'pet_reception',
+            'pet_enclosures',
+            'pet_play_area',
+            'pet_outdoor_yard',
+            'pet_grooming_spa',
+            'pet_feeding_zone',
+            'pet_cctv_safety',
+            'custom',
+          ]
+        : const [
+            'exterior',
+            'living_room',
+            'bedroom',
+            'bathroom',
+            'kitchen',
+            'dining',
+            'balcony_view',
+            'pool_outdoor',
+            'parking',
+            'custom',
+          ];
 
     await showModalBottomSheet<void>(
       context: context,
@@ -3978,7 +4235,9 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      'stay_gallery.editor_title'.tr(),
+                      _profile.isPetHotel
+                          ? 'stay_gallery.pet_editor_title'.tr()
+                          : 'stay_gallery.editor_title'.tr(),
                       style: TextStyle(
                         color: NgamSurfaceTokens.textPrimary(isDark),
                         fontSize: 17,
@@ -4258,11 +4517,17 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     bool noParties = pol['no_parties'] == true;
     bool petsAllowedHuman = pol['pets_allowed_human_stay'] == true;
 
-    // Pet Hotel Boarding Policies fields
+    // Pet Hotel Boarding Policies fields (inclusive across all companion animals)
     final rawSpecies = petPol['accepted_species'];
     final Set<String> acceptedSpecies = (rawSpecies is List && rawSpecies.isNotEmpty)
         ? rawSpecies.map((e) => e.toString().trim().toLowerCase()).toSet()
-        : <String>{'cat'};
+        : <String>{'cat', 'dog', 'rabbit', 'bird', 'small_pet', 'reptile'};
+    final rawSizes = petPol['accepted_sizes'];
+    final Set<String> acceptedSizes = (rawSizes is List && rawSizes.isNotEmpty)
+        ? rawSizes.map((e) => e.toString().trim().toLowerCase()).toSet()
+        : <String>{'small', 'medium', 'large'};
+    String facilityEnv =
+        (petPol['facility_environment'] ?? 'all_pets_zoned').toString().trim();
     bool reqVacc = petPol['require_vaccination'] != false;
     bool reqFlea = petPol['require_flea_free'] != false;
     bool reqNeutered = petPol['require_neutered'] == true;
@@ -4273,7 +4538,22 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     );
 
     const policies = ['flexible', 'moderate', 'strict'];
-    const speciesChoices = ['cat', 'dog', 'rabbit', 'bird', 'small_pet'];
+    const speciesChoices = [
+      'cat',
+      'dog',
+      'rabbit',
+      'bird',
+      'small_pet',
+      'reptile',
+      'other',
+    ];
+    const sizeChoices = ['small', 'medium', 'large', 'giant'];
+    const envChoices = [
+      'all_pets_zoned',
+      'cat_only_muslim_friendly',
+      'dog_friendly_resort',
+      'cage_free_home',
+    ];
     const foodChoices = ['bring_own', 'hotel_provided', 'both'];
 
     await showModalBottomSheet<void>(
@@ -4388,6 +4668,57 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                       ),
                       const SizedBox(height: 10),
                       Text(
+                        'stay_policies.pet_facility_env_label'.tr(),
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textSecondary(isDark),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 7,
+                        runSpacing: 7,
+                        children: envChoices.map((env) {
+                          final active = facilityEnv == env;
+                          return GestureDetector(
+                            onTap: () => setModal(() => facilityEnv = env),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 11,
+                                vertical: 7,
+                              ),
+                              decoration: BoxDecoration(
+                                color: active
+                                    ? _accent.withValues(alpha: isDark ? 0.22 : 0.14)
+                                    : NgamSurfaceTokens.subtleFill(
+                                        isDark,
+                                        darkAlpha: 0.04,
+                                        lightAlpha: 0.04,
+                                      ),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: active
+                                      ? _accent
+                                      : NgamSurfaceTokens.border(isDark),
+                                ),
+                              ),
+                              child: Text(
+                                'stay_policies.pet_env_$env'.tr(),
+                                style: TextStyle(
+                                  color: active
+                                      ? (isDark ? Colors.white : _accent)
+                                      : NgamSurfaceTokens.textSecondary(isDark),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
                         'stay_policies.pet_accepted_species_label'.tr(),
                         style: TextStyle(
                           color: NgamSurfaceTokens.textSecondary(isDark),
@@ -4443,60 +4774,91 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                           );
                         }).toList(),
                       ),
-                      const SizedBox(height: 12),
-                      SwitchListTile.adaptive(
-                        contentPadding: EdgeInsets.zero,
-                        activeTrackColor: _accent,
-                        title: Text(
-                          'stay_policies.pet_require_vaccine_label'.tr(),
-                          style: TextStyle(
-                            color: NgamSurfaceTokens.textPrimary(isDark),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                          ),
+                      const SizedBox(height: 14),
+                      Text(
+                        'stay_policies.pet_accepted_sizes_label'.tr(),
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textSecondary(isDark),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
                         ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 7,
+                        runSpacing: 7,
+                        children: sizeChoices.map((sz) {
+                          final active = acceptedSizes.contains(sz);
+                          return GestureDetector(
+                            onTap: () => setModal(() {
+                              if (active && acceptedSizes.length > 1) {
+                                acceptedSizes.remove(sz);
+                              } else {
+                                acceptedSizes.add(sz);
+                              }
+                            }),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 11,
+                                vertical: 7,
+                              ),
+                              decoration: BoxDecoration(
+                                color: active
+                                    ? _accent.withValues(alpha: isDark ? 0.22 : 0.14)
+                                    : NgamSurfaceTokens.subtleFill(
+                                        isDark,
+                                        darkAlpha: 0.04,
+                                        lightAlpha: 0.04,
+                                      ),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: active
+                                      ? _accent
+                                      : NgamSurfaceTokens.border(isDark),
+                                ),
+                              ),
+                              child: Text(
+                                'pet_stay.size_$sz'.tr(),
+                                style: TextStyle(
+                                  color: active
+                                      ? (isDark ? Colors.white : _accent)
+                                      : NgamSurfaceTokens.textSecondary(isDark),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 12),
+                      NgamSwitchTile(
+                        contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                        activeColor: _accent,
+                        title: 'stay_policies.pet_require_vaccine_label'.tr(),
+                        subtitle: 'stay_policies.pet_require_vaccine_sub'.tr(),
                         value: reqVacc,
                         onChanged: (v) => setModal(() => reqVacc = v),
                       ),
-                      SwitchListTile.adaptive(
-                        contentPadding: EdgeInsets.zero,
-                        activeTrackColor: _accent,
-                        title: Text(
-                          'stay_policies.pet_require_flea_free_label'.tr(),
-                          style: TextStyle(
-                            color: NgamSurfaceTokens.textPrimary(isDark),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+                      NgamSwitchTile(
+                        contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                        activeColor: _accent,
+                        title: 'stay_policies.pet_require_flea_free_label'.tr(),
                         value: reqFlea,
                         onChanged: (v) => setModal(() => reqFlea = v),
                       ),
-                      SwitchListTile.adaptive(
-                        contentPadding: EdgeInsets.zero,
-                        activeTrackColor: _accent,
-                        title: Text(
-                          'stay_policies.pet_require_neutered_label'.tr(),
-                          style: TextStyle(
-                            color: NgamSurfaceTokens.textPrimary(isDark),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+                      NgamSwitchTile(
+                        contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                        activeColor: _accent,
+                        title: 'stay_policies.pet_require_neutered_label'.tr(),
+                        subtitle: 'stay_policies.pet_require_neutered_sub'.tr(),
                         value: reqNeutered,
                         onChanged: (v) => setModal(() => reqNeutered = v),
                       ),
-                      SwitchListTile.adaptive(
-                        contentPadding: EdgeInsets.zero,
-                        activeTrackColor: _accent,
-                        title: Text(
-                          'stay_policies.pet_vet_consent_label'.tr(),
-                          style: TextStyle(
-                            color: NgamSurfaceTokens.textPrimary(isDark),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+                      NgamSwitchTile(
+                        contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                        activeColor: _accent,
+                        title: 'stay_policies.pet_vet_consent_label'.tr(),
                         value: vetConsent,
                         onChanged: (v) => setModal(() => vetConsent = v),
                       ),
@@ -4573,45 +4935,24 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                         hint: 'stay_policies.quiet_hours_hint'.tr(),
                       ),
                       const SizedBox(height: 8),
-                      SwitchListTile.adaptive(
-                        contentPadding: EdgeInsets.zero,
-                        activeTrackColor: _accent,
-                        title: Text(
-                          'stay_policies.no_smoking_label'.tr(),
-                          style: TextStyle(
-                            color: NgamSurfaceTokens.textPrimary(isDark),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+                      NgamSwitchTile(
+                        contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                        activeColor: _accent,
+                        title: 'stay_policies.no_smoking_label'.tr(),
                         value: noSmoking,
                         onChanged: (v) => setModal(() => noSmoking = v),
                       ),
-                      SwitchListTile.adaptive(
-                        contentPadding: EdgeInsets.zero,
-                        activeTrackColor: _accent,
-                        title: Text(
-                          'stay_policies.no_parties_label'.tr(),
-                          style: TextStyle(
-                            color: NgamSurfaceTokens.textPrimary(isDark),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+                      NgamSwitchTile(
+                        contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                        activeColor: _accent,
+                        title: 'stay_policies.no_parties_label'.tr(),
                         value: noParties,
                         onChanged: (v) => setModal(() => noParties = v),
                       ),
-                      SwitchListTile.adaptive(
-                        contentPadding: EdgeInsets.zero,
-                        activeTrackColor: _accent,
-                        title: Text(
-                          'stay_policies.pets_allowed_label'.tr(),
-                          style: TextStyle(
-                            color: NgamSurfaceTokens.textPrimary(isDark),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+                      NgamSwitchTile(
+                        contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                        activeColor: _accent,
+                        title: 'stay_policies.pets_allowed_label'.tr(),
                         value: petsAllowedHuman,
                         onChanged: (v) => setModal(() => petsAllowedHuman = v),
                       ),
@@ -4652,6 +4993,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                             if (_profile.isPetHotel)
                               'pet_policies': {
                                 'accepted_species': acceptedSpecies.toList(),
+                                'accepted_sizes': acceptedSizes.toList(),
+                                'facility_environment': facilityEnv,
                                 'require_vaccination': reqVacc,
                                 'require_flea_free': reqFlea,
                                 'require_neutered': reqNeutered,
@@ -4704,6 +5047,14 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     final List<String> amenities = (r['amenities'] is List)
         ? (r['amenities'] as List).map((e) => e.toString()).toList()
         : const [];
+    final List<String> roomSpecies = (r['accepted_species'] is List)
+        ? (r['accepted_species'] as List)
+            .map((e) => e.toString().trim().toLowerCase())
+            .where((e) => e.isNotEmpty)
+            .toList()
+        : const [];
+    final String roomMaxSize =
+        (r['max_pet_size'] ?? '').toString().trim().toLowerCase();
 
     Widget chip(String text, Color color) {
       final effective = NgamSurfaceTokens.readableAccent(color, isDark);
@@ -4814,10 +5165,9 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                   ],
                 ),
               ),
-              Switch(
+              NgamSwitch(
                 value: isActive,
-                activeThumbColor: Colors.white,
-                activeTrackColor: _accent,
+                activeColor: _accent,
                 onChanged: (v) => _toggleRoomActive(index, v),
               ),
             ],
@@ -4843,6 +5193,16 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                 _profile.capacityBadgeKey.tr(args: ['$maxGuests']),
                 const Color(0xFF38BDF8),
               ),
+              if (_profile.isPetHotel && roomSpecies.isNotEmpty)
+                chip(
+                  roomSpecies.map((s) => 'pet_stay.species_$s'.tr()).join(', '),
+                  const Color(0xFF10B981),
+                ),
+              if (_profile.isPetHotel && roomMaxSize.isNotEmpty)
+                chip(
+                  'pet_stay.size_$roomMaxSize'.tr(),
+                  const Color(0xFF818CF8),
+                ),
               if (_profile.showBedroomsAndBathrooms && bedrooms > 0)
                 chip(
                   'stay_rooms.bedrooms_badge'.tr(args: ['$bedrooms']),

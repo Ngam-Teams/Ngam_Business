@@ -11,6 +11,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
+import '../../../widgets/ngam_switch.dart';
 import '../data/business_service.dart';
 
 /// Standalone route wrapper for `/courts-management`.
@@ -1043,10 +1044,9 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
               ),
             ),
           ),
-          Switch(
+          NgamSwitch(
             value: value,
-            activeThumbColor: Colors.white,
-            activeTrackColor: _emerald,
+            activeColor: _emerald,
             onChanged: onChanged,
           ),
         ],
@@ -1315,10 +1315,9 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                   ],
                 ),
               ),
-              Switch(
+              NgamSwitch(
                 value: isActive,
-                activeThumbColor: Colors.white,
-                activeTrackColor: _emerald,
+                activeColor: _emerald,
                 onChanged: (v) => _toggleCourtActive(index, v),
               ),
             ],
