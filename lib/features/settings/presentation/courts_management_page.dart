@@ -6,6 +6,8 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../core/services/r2_storage_service.dart';
 import '../../../core/theme/ngam_surface_tokens.dart';
+import '../../../widgets/glass_bottom_sheet.dart';
+import '../../../widgets/liquid_glass_compat.dart';
 import '../../../widgets/ngam_network_image.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -28,64 +30,80 @@ class _CourtsManagementPageState extends State<CourtsManagementPage> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Scaffold(
+    const emerald = Color(0xFF10B981);
+    return GlassScaffold(
       backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: const Color(0xFF10B981),
-        foregroundColor: Colors.white,
-        onPressed: () => _bodyKey.currentState?.openCourtEditor(),
-        icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01),
-        label: Text(
-          'courts.add_court_btn'.tr(),
-          style: const TextStyle(fontWeight: FontWeight.w800),
+      title: 'courts.page_title'.tr(),
+      subtitle: 'courts.page_subtitle'.tr(),
+      actionItems: [
+        GlassNavPillItem(
+          icon: HugeIcons.strokeRoundedAdd01,
+          tooltip: 'courts.add_court_btn'.tr(),
+          onTap: () => _bodyKey.currentState?.openCourtEditor(),
         ),
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-              child: Row(
-                children: [
-                  GlassNavButton(
-                    icon: HugeIcons.strokeRoundedArrowLeft01,
-                    onTap: () => context.pop(),
+      ],
+      floatingActionButton: GlassContainer(
+        shape: const LiquidRoundedSuperellipse(borderRadius: 50.0),
+        settings: LiquidGlassSettings(
+          thickness: 0.1,
+          blur: 2.0,
+          glassColor: isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : Colors.white.withValues(alpha: 0.15),
+          lightIntensity: isDark ? 0.3 : 1.0,
+          ambientStrength: isDark ? 0.15 : 0.4,
+          saturation: 1.0,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(50.0),
+            onTap: () => _bodyKey.currentState?.openCourtEditor(),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+              decoration: BoxDecoration(
+                color: emerald.withValues(alpha: isDark ? 0.85 : 0.92),
+                borderRadius: BorderRadius.circular(50.0),
+                border: Border.all(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.18)
+                      : Colors.white.withValues(alpha: 0.45),
+                  width: 0.8,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.14),
+                    blurRadius: 24,
+                    offset: const Offset(0, 8),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'courts.page_title'.tr(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: NgamSurfaceTokens.textPrimary(isDark),
-                            fontSize: 19,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        Text(
-                          'courts.page_subtitle'.tr(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: NgamSurfaceTokens.textSecondary(isDark),
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const HugeIcon(
+                    icon: HugeIcons.strokeRoundedAdd01,
+                    color: Colors.white,
+                    size: 19,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'courts.add_court_btn'.tr(),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13.5,
                     ),
                   ),
                 ],
               ),
             ),
-            Expanded(
-              child: CourtsManagementBody(key: _bodyKey),
-            ),
-          ],
+          ),
         ),
+      ),
+      body: CourtsManagementBody(
+        key: _bodyKey,
+        padding: const EdgeInsets.fromLTRB(16, 76, 16, 110),
       ),
     );
   }
@@ -113,6 +131,18 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
   static const Color _emerald = Color(0xFF10B981);
   static const Color _emeraldDark = Color(0xFF059669);
 
+  static const List<String> _sportTypes = [
+    'pickleball',
+    'badminton',
+    'futsal',
+    'padel',
+    'tennis',
+    'football',
+    'squash',
+    'snooker',
+    'pingpong',
+  ];
+
   final _client = Supabase.instance.client;
   final _businessService = BusinessService();
 
@@ -122,6 +152,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
   String _businessType = 'futsal_court';
   Map<String, dynamic> _operatingHours = {};
   List<Map<String, dynamic>> _courts = [];
+  List<Map<String, dynamic>> _equipmentAddons = [];
 
   @override
   void initState() {
@@ -158,9 +189,19 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
           } else {
             _courts = [];
           }
+          final rawEquip = _operatingHours['court_equipment_addons'];
+          if (rawEquip is List) {
+            _equipmentAddons = rawEquip
+                .whereType<Map>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList();
+          } else {
+            _equipmentAddons = [];
+          }
         } else {
           _operatingHours = {};
           _courts = [];
+          _equipmentAddons = [];
         }
         widget.onCourtsCountChanged?.call(_courts.length);
       }
@@ -171,13 +212,10 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
     }
   }
 
-  Future<bool> _persistCourts(List<Map<String, dynamic>> updated) async {
+  Future<bool> _persistOperatingHoursPatch(Map<String, dynamic> merged) async {
     if (_businessId == null) return false;
     setState(() => _isSaving = true);
     try {
-      final merged = Map<String, dynamic>.from(_operatingHours);
-      merged['courts'] = updated;
-
       final existing = await _client
           .from('business_settings')
           .select('business_id')
@@ -199,7 +237,20 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
       if (mounted) {
         setState(() {
           _operatingHours = merged;
-          _courts = updated;
+          final rawCourts = merged['courts'];
+          if (rawCourts is List) {
+            _courts = rawCourts
+                .whereType<Map>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList();
+          }
+          final rawEquip = merged['court_equipment_addons'];
+          if (rawEquip is List) {
+            _equipmentAddons = rawEquip
+                .whereType<Map>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList();
+          }
         });
         widget.onCourtsCountChanged?.call(_courts.length);
       }
@@ -215,8 +266,47 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
     }
   }
 
+  Future<bool> _persistCourts(List<Map<String, dynamic>> updated) async {
+    final merged = Map<String, dynamic>.from(_operatingHours);
+    merged['courts'] = updated;
+    return _persistOperatingHoursPatch(merged);
+  }
+
+  Future<bool> _persistEquipmentAddons(List<Map<String, dynamic>> updated) async {
+    final merged = Map<String, dynamic>.from(_operatingHours);
+    merged['court_equipment_addons'] = updated;
+    return _persistOperatingHoursPatch(merged);
+  }
+
   String _fmtMoney(num v) =>
       v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(2);
+
+  String _inferSportType({String? existingSport, String? facilityPreset}) {
+    final s = (existingSport ?? '').toLowerCase().trim();
+    if (_sportTypes.contains(s)) return s;
+    final p = (facilityPreset ?? '').toLowerCase().trim();
+    if (_sportTypes.contains(p)) return p;
+    if (p == 'field') return 'football';
+    if (p == 'table') return 'snooker';
+    if (_businessType.contains('pickleball')) return 'pickleball';
+    if (_businessType.contains('badminton')) return 'badminton';
+    if (_businessType.contains('padel')) return 'padel';
+    if (_businessType.contains('tennis')) return 'tennis';
+    if (_businessType.contains('football')) return 'football';
+    if (_businessType.contains('squash')) return 'squash';
+    if (_businessType.contains('snooker')) return 'snooker';
+    if (_businessType.contains('pingpong') || _businessType.contains('table_tennis')) {
+      return 'pingpong';
+    }
+    return 'futsal';
+  }
+
+  String _facilityTypeForSport(String sportType, {String? fallback}) {
+    if (sportType == 'football') return 'field';
+    if (sportType == 'snooker' || sportType == 'pingpong') return 'table';
+    if (fallback == 'field' || fallback == 'table') return fallback!;
+    return 'court';
+  }
 
   Future<void> _toggleCourtActive(int index, bool value) async {
     final updated = _courts.map((c) => Map<String, dynamic>.from(c)).toList();
@@ -291,17 +381,14 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
     final bool isEdit = editIndex != null;
     final existing = isEdit ? _courts[editIndex] : null;
 
+    String selectedSportType = _inferSportType(
+      existingSport: existing?['sport_type']?.toString(),
+      facilityPreset: facilityPreset,
+    );
+
     final String resolvedPreset = facilityPreset ??
         existing?['facility_type']?.toString() ??
-        (_businessType.contains('badminton')
-            ? 'badminton'
-            : _businessType.contains('pickleball')
-                ? 'pickleball'
-                : 'futsal');
-
-    final String facilityType = (resolvedPreset == 'field' || resolvedPreset == 'table')
-        ? resolvedPreset
-        : 'court';
+        selectedSportType;
 
     late final String defaultPrefix;
     late final String defaultSurface;
@@ -313,7 +400,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
 
     switch (resolvedPreset) {
       case 'badminton':
-        defaultPrefix = 'Court';
+        defaultPrefix = 'courts.default_prefix_court'.tr();
         defaultSurface = 'courts.surface_rubber'.tr();
         defaultRate = '25';
         defaultPlayers = 4;
@@ -326,7 +413,9 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
         modalTitle = isEdit ? 'courts.edit_court_title'.tr() : 'courts.add_court_title'.tr();
         break;
       case 'pickleball':
-        defaultPrefix = 'Court';
+      case 'padel':
+      case 'tennis':
+        defaultPrefix = 'courts.default_prefix_court'.tr();
         defaultSurface = 'courts.surface_acrylic'.tr();
         defaultRate = '40';
         defaultPlayers = 4;
@@ -339,7 +428,8 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
         modalTitle = isEdit ? 'courts.edit_court_title'.tr() : 'courts.add_court_title'.tr();
         break;
       case 'field':
-        defaultPrefix = 'Field';
+      case 'football':
+        defaultPrefix = 'courts.default_prefix_field'.tr();
         defaultSurface = 'courts.surface_turf_7v7'.tr();
         defaultRate = '180';
         defaultPlayers = 14;
@@ -352,7 +442,9 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
         modalTitle = isEdit ? 'courts.edit_facility_title'.tr() : 'courts.add_field_title'.tr();
         break;
       case 'table':
-        defaultPrefix = 'Table';
+      case 'snooker':
+      case 'pingpong':
+        defaultPrefix = 'courts.default_prefix_table'.tr();
         defaultSurface = 'courts.surface_snooker'.tr();
         defaultRate = '20';
         defaultPlayers = 2;
@@ -365,7 +457,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
         modalTitle = isEdit ? 'courts.edit_facility_title'.tr() : 'courts.add_table_title'.tr();
         break;
       case 'court':
-        defaultPrefix = 'Court';
+        defaultPrefix = 'courts.default_prefix_court'.tr();
         defaultSurface = 'courts.surface_synthetic'.tr();
         defaultRate = '60';
         defaultPlayers = 8;
@@ -380,7 +472,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
         break;
       case 'futsal':
       default:
-        defaultPrefix = 'Court';
+        defaultPrefix = 'courts.default_prefix_court'.tr();
         defaultSurface = 'courts.surface_synthetic'.tr();
         defaultRate = '80';
         defaultPlayers = 10;
@@ -412,7 +504,26 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
           ? _fmtMoney(existing['night_rate'] as num)
           : '',
     );
+    final weekendRateCtrl = TextEditingController(
+      text: existing != null &&
+              existing['weekend_rate'] != null &&
+              ((existing['weekend_rate'] as num?) ?? 0) > 0
+          ? _fmtMoney(existing['weekend_rate'] as num)
+          : '',
+    );
+    final weekendNightRateCtrl = TextEditingController(
+      text: existing != null &&
+              existing['weekend_night_rate'] != null &&
+              ((existing['weekend_night_rate'] as num?) ?? 0) > 0
+          ? _fmtMoney(existing['weekend_night_rate'] as num)
+          : '',
+    );
 
+    int slotIntervalMins = (existing?['slot_interval_mins'] as num?)?.toInt() ??
+        ((selectedSportType == 'pickleball' || selectedSportType == 'padel') ? 30 : 60);
+    if (slotIntervalMins != 30 && slotIntervalMins != 60) {
+      slotIntervalMins = 60;
+    }
     int nightStartHour = (existing?['night_start_hour'] as num?)?.toInt() ?? 19;
     int maxPlayers = (existing?['max_players'] as num?)?.toInt() ?? defaultPlayers;
     bool isIndoor = existing?['is_indoor'] ?? defaultIndoor;
@@ -438,10 +549,9 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
       'feat_locker',
     ];
 
-    final saved = await showModalBottomSheet<Map<String, dynamic>>(
+    final saved = await showGlassModalBottomSheet<Map<String, dynamic>>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) {
         final isDark = Theme.of(ctx).brightness == Brightness.dark;
         return StatefulBuilder(
@@ -450,7 +560,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
               padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
               child: Container(
                 constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(ctx).size.height * 0.9,
+                  maxHeight: MediaQuery.of(ctx).size.height * 0.92,
                 ),
                 decoration: BoxDecoration(
                   color: NgamSurfaceTokens.cardBg(isDark),
@@ -632,6 +742,53 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                               ),
                             ),
                             const SizedBox(height: 16),
+
+                            // Sport Type selector chips
+                            _fieldLabel('courts.field_sport_type'.tr(), isDark),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: _sportTypes.map((sport) {
+                                final selected = selectedSportType == sport;
+                                return GestureDetector(
+                                  onTap: () => setModalState(() {
+                                    selectedSportType = sport;
+                                    if (!isEdit) {
+                                      if (sport == 'pickleball' || sport == 'padel') {
+                                        slotIntervalMins = 30;
+                                      }
+                                    }
+                                  }),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                                    decoration: BoxDecoration(
+                                      color: selected
+                                          ? _emerald.withValues(alpha: isDark ? 0.22 : 0.14)
+                                          : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.05),
+                                      borderRadius: BorderRadius.circular(100),
+                                      border: Border.all(
+                                        color: selected
+                                            ? _emerald
+                                            : NgamSurfaceTokens.border(isDark),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      'courts.sport_$sport'.tr(),
+                                      style: TextStyle(
+                                        color: selected
+                                            ? (isDark ? const Color(0xFF6EE7B7) : _emeraldDark)
+                                            : NgamSurfaceTokens.textSecondary(isDark),
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                            const SizedBox(height: 16),
+
                             _fieldLabel('courts.field_name'.tr(), isDark),
                             const SizedBox(height: 6),
                             _buildDarkInput(
@@ -685,6 +842,66 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                             ),
                             const SizedBox(height: 18),
 
+                            // Slot Interval (30m vs 60m)
+                            _fieldLabel('courts.field_slot_interval'.tr(), isDark),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [30, 60].map((mins) {
+                                final active = slotIntervalMins == mins;
+                                return Expanded(
+                                  child: Padding(
+                                    padding: EdgeInsets.only(right: mins == 30 ? 8 : 0),
+                                    child: GestureDetector(
+                                      onTap: () => setModalState(() => slotIntervalMins = mins),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                        decoration: BoxDecoration(
+                                          color: active
+                                              ? const Color(0xFF38BDF8).withValues(alpha: isDark ? 0.2 : 0.14)
+                                              : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.05),
+                                          borderRadius: BorderRadius.circular(12),
+                                          border: Border.all(
+                                            color: active
+                                                ? const Color(0xFF38BDF8)
+                                                : NgamSurfaceTokens.border(isDark),
+                                          ),
+                                        ),
+                                        child: Column(
+                                          children: [
+                                            Text(
+                                              mins == 30
+                                                  ? 'courts.slot_interval_30'.tr()
+                                                  : 'courts.slot_interval_60'.tr(),
+                                              style: TextStyle(
+                                                color: active
+                                                    ? (isDark ? const Color(0xFF7DD3FC) : const Color(0xFF0284C7))
+                                                    : NgamSurfaceTokens.textPrimary(isDark),
+                                                fontSize: 12.5,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              mins == 30
+                                                  ? 'courts.slot_interval_30_desc'.tr()
+                                                  : 'courts.slot_interval_60_desc'.tr(),
+                                              textAlign: TextAlign.center,
+                                              style: TextStyle(
+                                                color: NgamSurfaceTokens.textSecondary(isDark),
+                                                fontSize: 10.5,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                            const SizedBox(height: 18),
+
+                            // Weekday Day & Night Rates
                             Row(
                               children: [
                                 Expanded(
@@ -712,6 +929,46 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                                       const SizedBox(height: 6),
                                       _buildDarkInput(
                                         controller: nightRateCtrl,
+                                        hint: 'courts.optional_hint'.tr(),
+                                        prefixText: 'RM ',
+                                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                        isDark: isDark,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 14),
+
+                            // Weekend / Public Holiday Peak Rates
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      _fieldLabel('courts.field_weekend_rate'.tr(), isDark),
+                                      const SizedBox(height: 6),
+                                      _buildDarkInput(
+                                        controller: weekendRateCtrl,
+                                        hint: 'courts.optional_hint'.tr(),
+                                        prefixText: 'RM ',
+                                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                        isDark: isDark,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      _fieldLabel('courts.field_weekend_night_rate'.tr(), isDark),
+                                      const SizedBox(height: 6),
+                                      _buildDarkInput(
+                                        controller: weekendNightRateCtrl,
                                         hint: 'courts.optional_hint'.tr(),
                                         prefixText: 'RM ',
                                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -903,14 +1160,24 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                                   }
                                   final dayRate = double.tryParse(dayRateCtrl.text.trim()) ?? 0.0;
                                   final nightRate = double.tryParse(nightRateCtrl.text.trim()) ?? 0.0;
+                                  final weekendRate = double.tryParse(weekendRateCtrl.text.trim()) ?? 0.0;
+                                  final weekendNightRate = double.tryParse(weekendNightRateCtrl.text.trim()) ?? 0.0;
+                                  final resolvedFacility = _facilityTypeForSport(
+                                    selectedSportType,
+                                    fallback: existing?['facility_type']?.toString(),
+                                  );
                                   Navigator.pop(ctx, {
                                     'id': existing?['id']?.toString() ??
                                         'court_${DateTime.now().millisecondsSinceEpoch}',
-                                    'facility_type': facilityType,
+                                    'facility_type': resolvedFacility,
+                                    'sport_type': selectedSportType,
+                                    'slot_interval_mins': slotIntervalMins,
                                     'name': cleanName,
                                     'surface': surfaceCtrl.text.trim(),
                                     'hourly_rate': dayRate,
                                     'night_rate': nightRate > 0 ? nightRate : 0.0,
+                                    'weekend_rate': weekendRate > 0 ? weekendRate : 0.0,
+                                    'weekend_night_rate': weekendNightRate > 0 ? weekendNightRate : 0.0,
                                     'night_start_hour': nightStartHour,
                                     'max_players': maxPlayers,
                                     'is_indoor': isIndoor,
@@ -944,6 +1211,8 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
     surfaceCtrl.dispose();
     dayRateCtrl.dispose();
     nightRateCtrl.dispose();
+    weekendRateCtrl.dispose();
+    weekendNightRateCtrl.dispose();
     descCtrl.dispose();
 
     if (saved == null) return;
@@ -960,6 +1229,279 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
         context,
         isEdit ? 'courts.updated_toast'.tr() : 'courts.created_toast'.tr(),
       );
+    }
+  }
+
+  Future<void> _openEquipmentEditor({int? editIndex, Map<String, dynamic>? preset}) async {
+    if (_isSaving) return;
+    final bool isEdit = editIndex != null;
+    final existing = isEdit ? _equipmentAddons[editIndex] : preset;
+
+    final nameCtrl = TextEditingController(text: (existing?['name'] ?? '').toString());
+    final priceCtrl = TextEditingController(
+      text: existing != null && existing['price'] != null
+          ? _fmtMoney((existing['price'] as num?) ?? 0)
+          : '',
+    );
+    String pricingMode = (existing?['pricing_mode'] ?? 'per_booking').toString();
+    if (pricingMode != 'per_booking' && pricingMode != 'per_hour') {
+      pricingMode = 'per_booking';
+    }
+    int maxQty = ((existing?['max_qty'] as num?)?.toInt() ?? 4).clamp(1, 20);
+
+    final saved = await showGlassModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return StatefulBuilder(
+          builder: (ctx, setModalState) {
+            return Padding(
+              padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+              child: Container(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(ctx).size.height * 0.85,
+                ),
+                decoration: BoxDecoration(
+                  color: NgamSurfaceTokens.cardBg(isDark),
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                  border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const SizedBox(height: 10),
+                    Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: NgamSurfaceTokens.handleColor(isDark),
+                        borderRadius: BorderRadius.circular(100),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(9),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF38BDF8).withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: const HugeIcon(
+                              icon: HugeIcons.strokeRoundedTennisRacket,
+                              color: Color(0xFF38BDF8),
+                              size: 20,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              isEdit
+                                  ? 'courts.edit_equipment_title'.tr()
+                                  : 'courts.add_equipment_title'.tr(),
+                              style: TextStyle(
+                                color: NgamSurfaceTokens.textPrimary(isDark),
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: () => Navigator.pop(ctx),
+                            icon: HugeIcon(
+                              icon: HugeIcons.strokeRoundedCancel01,
+                              color: NgamSurfaceTokens.iconMuted(isDark),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Divider(height: 1, color: NgamSurfaceTokens.divider(isDark)),
+                    Flexible(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _fieldLabel('courts.equipment_name_label'.tr(), isDark),
+                            const SizedBox(height: 6),
+                            _buildDarkInput(
+                              controller: nameCtrl,
+                              hint: 'courts.equipment_name_hint'.tr(),
+                              isDark: isDark,
+                            ),
+                            const SizedBox(height: 14),
+                            _fieldLabel('courts.equipment_price_label'.tr(), isDark),
+                            const SizedBox(height: 6),
+                            _buildDarkInput(
+                              controller: priceCtrl,
+                              hint: '10',
+                              prefixText: 'RM ',
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              isDark: isDark,
+                            ),
+                            const SizedBox(height: 14),
+                            _fieldLabel('courts.equipment_mode_label'.tr(), isDark),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: ['per_booking', 'per_hour'].map((mode) {
+                                final active = pricingMode == mode;
+                                return Expanded(
+                                  child: Padding(
+                                    padding: EdgeInsets.only(right: mode == 'per_booking' ? 8 : 0),
+                                    child: GestureDetector(
+                                      onTap: () => setModalState(() => pricingMode = mode),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(vertical: 11),
+                                        decoration: BoxDecoration(
+                                          color: active
+                                              ? _emerald.withValues(alpha: isDark ? 0.2 : 0.14)
+                                              : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.05),
+                                          borderRadius: BorderRadius.circular(12),
+                                          border: Border.all(
+                                            color: active ? _emerald : NgamSurfaceTokens.border(isDark),
+                                          ),
+                                        ),
+                                        child: Center(
+                                          child: Text(
+                                            mode == 'per_booking'
+                                                ? 'courts.pricing_per_booking'.tr()
+                                                : 'courts.pricing_per_hour'.tr(),
+                                            style: TextStyle(
+                                              color: active
+                                                  ? (isDark ? const Color(0xFF6EE7B7) : _emeraldDark)
+                                                  : NgamSurfaceTokens.textSecondary(isDark),
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                            const SizedBox(height: 14),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: NgamSurfaceTokens.subCardBg(isDark),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    'courts.equipment_max_qty'.tr(),
+                                    style: TextStyle(
+                                      color: NgamSurfaceTokens.textPrimary(isDark),
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  Row(
+                                    children: [
+                                      IconButton(
+                                        onPressed: maxQty > 1
+                                            ? () => setModalState(() => maxQty--)
+                                            : null,
+                                        icon: HugeIcon(
+                                          icon: HugeIcons.strokeRoundedRemoveCircle,
+                                          color: NgamSurfaceTokens.iconMuted(isDark),
+                                        ),
+                                      ),
+                                      Text(
+                                        '$maxQty',
+                                        style: TextStyle(
+                                          color: NgamSurfaceTokens.textPrimary(isDark),
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                      IconButton(
+                                        onPressed: maxQty < 20
+                                            ? () => setModalState(() => maxQty++)
+                                            : null,
+                                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedAddCircle, color: _emerald),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+                            SizedBox(
+                              width: double.infinity,
+                              height: 50,
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: _emerald,
+                                  foregroundColor: Colors.white,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                  elevation: 0,
+                                ),
+                                onPressed: () {
+                                  final cleanName = nameCtrl.text.trim();
+                                  if (cleanName.isEmpty) {
+                                    showGlassToast(ctx, 'courts.equipment_name_required'.tr(), isError: true);
+                                    return;
+                                  }
+                                  final price = double.tryParse(priceCtrl.text.trim()) ?? 0.0;
+                                  Navigator.pop(ctx, {
+                                    'id': existing?['id']?.toString() ??
+                                        'eq_${DateTime.now().millisecondsSinceEpoch}',
+                                    'name': cleanName,
+                                    'price': price < 0 ? 0.0 : price,
+                                    'pricing_mode': pricingMode,
+                                    'max_qty': maxQty,
+                                  });
+                                },
+                                child: Text(
+                                  isEdit ? 'courts.save_changes_btn'.tr() : 'common.save'.tr(),
+                                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+
+    nameCtrl.dispose();
+    priceCtrl.dispose();
+
+    if (saved == null) return;
+    final updated = _equipmentAddons.map((e) => Map<String, dynamic>.from(e)).toList();
+    if (isEdit) {
+      updated[editIndex] = saved;
+    } else {
+      updated.add(saved);
+    }
+    final ok = await _persistEquipmentAddons(updated);
+    if (ok && mounted) {
+      HapticFeedback.lightImpact();
+      showGlassToast(context, 'courts.equipment_saved_toast'.tr());
+    }
+  }
+
+  Future<void> _deleteEquipmentAddon(int index) async {
+    final updated = _equipmentAddons.map((e) => Map<String, dynamic>.from(e)).toList()
+      ..removeAt(index);
+    final ok = await _persistEquipmentAddons(updated);
+    if (ok && mounted) {
+      showGlassToast(context, 'courts.equipment_deleted_toast'.tr());
     }
   }
 
@@ -1049,6 +1591,190 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
             activeColor: _emerald,
             onChanged: onChanged,
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEquipmentAddonsSection(bool isDark) {
+    final presets = <Map<String, dynamic>>[
+      {'name': 'courts.preset_paddle'.tr(), 'price': 10.0, 'pricing_mode': 'per_booking', 'max_qty': 4},
+      {'name': 'courts.preset_shuttlecock'.tr(), 'price': 18.0, 'pricing_mode': 'per_booking', 'max_qty': 5},
+      {'name': 'courts.preset_ball'.tr(), 'price': 10.0, 'pricing_mode': 'per_booking', 'max_qty': 2},
+      {'name': 'courts.preset_bibs'.tr(), 'price': 10.0, 'pricing_mode': 'per_booking', 'max_qty': 2},
+    ];
+    final blueReadable = isDark ? const Color(0xFF7DD3FC) : const Color(0xFF0284C7);
+
+    return Container(
+      margin: const EdgeInsets.only(top: 12, bottom: 8),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: NgamSurfaceTokens.cardBg(isDark),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF38BDF8).withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const HugeIcon(
+                  icon: HugeIcons.strokeRoundedTennisRacket,
+                  color: Color(0xFF38BDF8),
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'courts.equipment_section_title'.tr(),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      'courts.equipment_section_desc'.tr(),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textSecondary(isDark),
+                        fontSize: 11.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              TextButton.icon(
+                onPressed: () => _openEquipmentEditor(),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, size: 15),
+                label: Text(
+                  'courts.add_equipment_btn'.tr(),
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                ),
+                style: TextButton.styleFrom(
+                  foregroundColor: blueReadable,
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: presets.map((p) {
+              return ActionChip(
+                label: Text(
+                  '+ ${p['name']}',
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textSecondary(isDark),
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
+                side: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                onPressed: () => _openEquipmentEditor(preset: p),
+              );
+            }).toList(),
+          ),
+          if (_equipmentAddons.isEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              'courts.equipment_empty_hint'.tr(),
+              style: TextStyle(
+                color: NgamSurfaceTokens.textMuted(isDark),
+                fontSize: 12,
+              ),
+            ),
+          ] else ...[
+            const SizedBox(height: 12),
+            ...List.generate(_equipmentAddons.length, (i) {
+              final eq = _equipmentAddons[i];
+              final eqName = (eq['name'] ?? '').toString();
+              final eqPrice = (eq['price'] as num?)?.toDouble() ?? 0.0;
+              final eqMode = (eq['pricing_mode'] ?? 'per_booking').toString();
+              final eqMax = (eq['max_qty'] as num?)?.toInt() ?? 4;
+              final modeText = eqMode == 'per_hour'
+                  ? 'courts.pricing_per_hour'.tr()
+                  : 'courts.pricing_per_booking'.tr();
+
+              return Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: NgamSurfaceTokens.subCardBg(isDark),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            eqName,
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textPrimary(isDark),
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'RM${_fmtMoney(eqPrice)} • $modeText • ${'courts.max_qty_badge'.tr(args: ['$eqMax'])}',
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textSecondary(isDark),
+                              fontSize: 11.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => _openEquipmentEditor(editIndex: i),
+                      icon: HugeIcon(
+                        icon: HugeIcons.strokeRoundedPencilEdit02,
+                        color: blueReadable,
+                        size: 17,
+                      ),
+                      constraints: const BoxConstraints(),
+                      padding: const EdgeInsets.all(6),
+                    ),
+                    IconButton(
+                      onPressed: () => _deleteEquipmentAddon(i),
+                      icon: const HugeIcon(
+                        icon: HugeIcons.strokeRoundedDelete02,
+                        color: Colors.redAccent,
+                        size: 17,
+                      ),
+                      constraints: const BoxConstraints(),
+                      padding: const EdgeInsets.all(6),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ],
         ],
       ),
     );
@@ -1207,6 +1933,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
             )
           else
             ...List.generate(_courts.length, (i) => _buildCourtCard(i, isDark)),
+          _buildEquipmentAddonsSection(isDark),
           if (widget.footer != null) widget.footer!,
         ],
       ),
@@ -1216,10 +1943,16 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
   Widget _buildCourtCard(int index, bool isDark) {
     final c = _courts[index];
     final String facilityType = (c['facility_type'] ?? 'court').toString();
-    final String name = (c['name'] ?? 'Court ${index + 1}').toString();
+    final String sportType = (c['sport_type'] ?? '').toString().toLowerCase().trim();
+    final int slotInterval = (c['slot_interval_mins'] as num?)?.toInt() ?? 60;
+    final String imageUrl = (c['image_url'] ?? '').toString().trim();
+    final String name =
+        (c['name'] ?? '${'courts.default_prefix_court'.tr()} ${index + 1}').toString();
     final String surface = (c['surface'] ?? '').toString();
     final double dayRate = (c['hourly_rate'] as num?)?.toDouble() ?? 0.0;
     final double nightRate = (c['night_rate'] as num?)?.toDouble() ?? 0.0;
+    final double weekendRate = (c['weekend_rate'] as num?)?.toDouble() ?? 0.0;
+    final double weekendNightRate = (c['weekend_night_rate'] as num?)?.toDouble() ?? 0.0;
     final int nightStart = (c['night_start_hour'] as num?)?.toInt() ?? 19;
     final int maxPlayers = (c['max_players'] as num?)?.toInt() ?? 10;
     final bool isActive = c['is_active'] != false;
@@ -1271,19 +2004,34 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
           Row(
             children: [
               Container(
-                width: 44,
-                height: 44,
+                width: 52,
+                height: 52,
+                clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
-                  color: (isActive ? _emerald : NgamSurfaceTokens.iconMuted(isDark)).withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(13),
+                  color: (isActive ? _emerald : NgamSurfaceTokens.iconMuted(isDark))
+                      .withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                child: Center(
-                  child: HugeIcon(
-                    icon: HugeIcons.strokeRoundedFootballPitch,
-                    color: isActive ? _emerald : NgamSurfaceTokens.iconMuted(isDark),
-                    size: 22,
-                  ),
-                ),
+                child: imageUrl.isNotEmpty
+                    ? NgamNetworkImage(
+                        imageUrl: imageUrl,
+                        cacheWidth: 240,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_) => Center(
+                          child: HugeIcon(
+                            icon: HugeIcons.strokeRoundedFootballPitch,
+                            color: isActive ? _emerald : NgamSurfaceTokens.iconMuted(isDark),
+                            size: 22,
+                          ),
+                        ),
+                      )
+                    : Center(
+                        child: HugeIcon(
+                          icon: HugeIcons.strokeRoundedFootballPitch,
+                          color: isActive ? _emerald : NgamSurfaceTokens.iconMuted(isDark),
+                          size: 22,
+                        ),
+                      ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1327,6 +2075,8 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
             spacing: 6,
             runSpacing: 6,
             children: [
+              if (_sportTypes.contains(sportType))
+                chip('courts.sport_$sportType'.tr(), const Color(0xFF14B8A6)),
               if (facilityType == 'field')
                 chip('courts.facility_badge_field'.tr(), const Color(0xFF34D399)),
               if (facilityType == 'table')
@@ -1334,9 +2084,21 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
               chip('RM${_fmtMoney(dayRate)} / ${'courts.per_hour'.tr()}', _emerald),
               if (nightRate > 0)
                 chip(
-                  'RM${_fmtMoney(nightRate)} • $nightStart:00+ LED',
+                  'courts.night_rate_badge'.tr(args: [_fmtMoney(nightRate), '$nightStart:00']),
                   const Color(0xFFF59E0B),
                 ),
+              if (weekendRate > 0)
+                chip(
+                  'courts.weekend_rate_badge'.tr(args: [_fmtMoney(weekendRate)]),
+                  const Color(0xFFEC4899),
+                ),
+              if (weekendNightRate > 0)
+                chip(
+                  'courts.weekend_night_rate_badge'.tr(args: [_fmtMoney(weekendNightRate)]),
+                  const Color(0xFFF97316),
+                ),
+              if (slotInterval == 30)
+                chip('courts.slot_interval_30'.tr(), const Color(0xFF38BDF8)),
               chip('courts.players_badge'.tr(args: ['$maxPlayers']), const Color(0xFF38BDF8)),
               if (isIndoor) chip('courts.badge_indoor'.tr(), const Color(0xFFA78BFA)),
               if (hasLed) chip('courts.badge_led'.tr(), const Color(0xFFFBBF24)),

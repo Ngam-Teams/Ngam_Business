@@ -1,17 +1,15 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:hugeicons/hugeicons.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 import '../../../core/theme/ngam_surface_tokens.dart';
+import '../../../widgets/glass_bottom_sheet.dart';
+import '../../../widgets/glass_nav_button.dart';
+import '../../../widgets/glass_toast.dart';
+import '../../../widgets/ngam_switch.dart';
+import '../../settings/data/business_service.dart';
 import '../data/loyalty_service.dart';
 import '../models/loyalty_model.dart';
-import '../../settings/data/business_service.dart';
-import '../../../widgets/glass_toast.dart';
-import '../../../widgets/glass_nav_button.dart';
-import '../../../widgets/glass_bottom_sheet.dart';
-import '../../../widgets/ngam_switch.dart';
 
 class LoyaltyStampsPage extends StatefulWidget {
   const LoyaltyStampsPage({super.key});
@@ -30,7 +28,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
   bool _loading = true;
   String _filter = 'all'; // 'all' | 'ready' | 'active'
 
-  // Tetapan Keahlian & Mod Ganjaran (disimpan dalam businesses.operating_hours)
+  // Membership & reward mode settings (stored inside business_settings.operating_hours)
   String? _businessId;
   Map<String, dynamic> _operatingHours = {};
   bool _enableMembership = false;
@@ -63,8 +61,11 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
       final profile = await BusinessService().getBusinessProfile();
       if (profile != null) {
         _businessId = profile['id']?.toString();
-        final rawOh = profile['operating_hours'];
-        if (rawOh is Map) {
+        final settings = profile['settings'];
+        final rawOh = (settings is Map && settings['operating_hours'] is Map)
+            ? settings['operating_hours'] as Map
+            : null;
+        if (rawOh != null) {
           _operatingHours = Map<String, dynamic>.from(rawOh);
         }
         _enableMembership = _operatingHours['enable_membership'] == true;
@@ -90,25 +91,37 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
     if (_businessId == null || _businessId!.isEmpty || _savingMembership) return;
     setState(() => _savingMembership = true);
     try {
-      final updatedOh = Map<String, dynamic>.from(_operatingHours)
-        ..['enable_membership'] = _enableMembership
-        ..['membership_mode'] = _membershipMode
-        ..['points_per_rm'] = (int.tryParse(_pointsPerRmCtrl.text.trim()) ?? 1).clamp(1, 100)
-        ..['points_redeem_rate'] = (int.tryParse(_pointsRedeemCtrl.text.trim()) ?? 20).clamp(1, 1000);
+      // Preserve all existing keys inside business_settings.operating_hours
+      // (rooms, courts, weekly_schedule, service_modes, etc.)
+      final latestSettings = BusinessService.cachedProfile?['settings'];
+      final baseOh = (latestSettings is Map && latestSettings['operating_hours'] is Map)
+          ? Map<String, dynamic>.from(latestSettings['operating_hours'] as Map)
+          : Map<String, dynamic>.from(_operatingHours);
 
-      await Supabase.instance.client
-          .from('businesses')
-          .update({'operating_hours': updatedOh})
-          .eq('id', _businessId!);
+      final updatedOh = <String, dynamic>{
+        ...baseOh,
+        'enable_membership': _enableMembership,
+        'membership_mode': _membershipMode,
+        'points_per_rm': (int.tryParse(_pointsPerRmCtrl.text.trim()) ?? 1).clamp(1, 100),
+        'points_redeem_rate': (int.tryParse(_pointsRedeemCtrl.text.trim()) ?? 20).clamp(1, 1000),
+      };
+
+      await BusinessService().saveBusinessSettings(_businessId!, {
+        'operating_hours': updatedOh,
+      });
 
       _operatingHours = updatedOh;
       await BusinessService().getBusinessProfile(forceRefresh: true);
       if (mounted && showToast) {
-        showGlassToast(context, 'Tetapan keahlian & ganjaran disimpan!');
+        showGlassToast(context, 'loyalty.settings_saved'.tr());
       }
     } catch (e) {
       if (mounted) {
-        showGlassToast(context, 'Gagal simpan tetapan: $e', isError: true);
+        showGlassToast(
+          context,
+          'loyalty.settings_save_failed'.tr(args: [e.toString()]),
+          isError: true,
+        );
       }
     } finally {
       if (mounted) setState(() => _savingMembership = false);
@@ -128,7 +141,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
   Future<void> _chopStampQuick() async {
     final phone = _phoneCtrl.text.trim();
     if (phone.isEmpty) {
-      showGlassToast(context, 'Sila masukkan nombor telefon pelanggan', isError: true);
+      showGlassToast(context, 'loyalty.phone_required'.tr(), isError: true);
       return;
     }
 
@@ -149,19 +162,31 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
       if (updated.isRewardReady) {
         showGlassToast(
           context,
-          'Tahniah! ${updated.customerName} telah capai ${updated.totalStampsRequired} cop & layak tebus ganjaran!',
+          'loyalty.reward_unlocked_toast'.tr(
+            args: [updated.customerName, updated.totalStampsRequired.toString()],
+          ),
           customColor: const Color(0xFF10B981),
         );
       } else {
         showGlassToast(
           context,
-          '1 Cop Berjaya Diberikan kepada ${updated.customerName}! (${updated.currentStamps}/${updated.totalStampsRequired})',
+          'loyalty.stamp_given_toast'.tr(
+            args: [
+              updated.customerName,
+              updated.currentStamps.toString(),
+              updated.totalStampsRequired.toString(),
+            ],
+          ),
           customColor: const Color(0xFF42A5F5),
         );
       }
     } catch (e) {
       if (!mounted) return;
-      showGlassToast(context, 'Ralat: $e', isError: true);
+      showGlassToast(
+        context,
+        'loyalty.error_toast'.tr(args: [e.toString()]),
+        isError: true,
+      );
     }
   }
 
@@ -172,12 +197,16 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
       if (!mounted) return;
       showGlassToast(
         context,
-        'Ganjaran ${card.customerName} berjaya ditebus!',
+        'loyalty.reward_redeemed_toast'.tr(args: [card.customerName]),
         customColor: const Color(0xFF44CF6C),
       );
     } catch (e) {
       if (!mounted) return;
-      showGlassToast(context, 'Ralat: $e', isError: true);
+      showGlassToast(
+        context,
+        'loyalty.error_toast'.tr(args: [e.toString()]),
+        isError: true,
+      );
     }
   }
 
@@ -224,7 +253,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Tetapan Program Kad Cop Digital',
+                      'loyalty.program_settings_title'.tr(),
                       style: TextStyle(
                         color: NgamSurfaceTokens.textPrimary(isDark),
                         fontSize: 16,
@@ -237,11 +266,11 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                     ),
                     const SizedBox(height: 16),
 
-                    _buildField('Nama Program Kad Cop', titleCtrl, isDark),
+                    _buildField('loyalty.card_title'.tr(), titleCtrl, isDark),
                     const SizedBox(height: 12),
 
                     Text(
-                      'Jumlah Cop Untuk Tebus Ganjaran',
+                      'loyalty.stamps_target'.tr(),
                       style: TextStyle(
                         color: NgamSurfaceTokens.textSecondary(isDark),
                         fontSize: 12,
@@ -249,37 +278,41 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [5, 8, 10].map((count) {
                         final isSel = totalStamps == count;
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: ChoiceChip(
-                            label: Text(
-                              '$count Cop',
-                              style: TextStyle(
-                                color: isSel ? Colors.white : NgamSurfaceTokens.textSecondary(isDark),
-                                fontWeight: FontWeight.bold,
-                              ),
+                        return ChoiceChip(
+                          label: Text(
+                            'loyalty.stamps_count_chip'.tr(args: [count.toString()]),
+                            style: TextStyle(
+                              color: isSel ? Colors.white : NgamSurfaceTokens.textSecondary(isDark),
+                              fontWeight: FontWeight.bold,
                             ),
-                            selected: isSel,
-                            selectedColor: const Color(0xFF42A5F5),
-                            backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
-                            side: BorderSide(
-                              color: isSel ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark),
-                            ),
-                            onSelected: (val) {
-                              if (val) setMState(() => totalStamps = count);
-                            },
                           ),
+                          selected: isSel,
+                          selectedColor: const Color(0xFF42A5F5),
+                          backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
+                          side: BorderSide(
+                            color: isSel ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark),
+                          ),
+                          onSelected: (val) {
+                            if (val) setMState(() => totalStamps = count);
+                          },
                         );
                       }).toList(),
                     ),
                     const SizedBox(height: 12),
 
-                    _buildField('Ganjaran Bila Penuh Cop', rewardCtrl, isDark, hint: 'cth: Percuma 1x Haircut'),
+                    _buildField(
+                      'loyalty.reward_item'.tr(),
+                      rewardCtrl,
+                      isDark,
+                      hint: 'loyalty.reward_hint'.tr(),
+                    ),
                     const SizedBox(height: 12),
-                    _buildField('Min. Belanja Bagi Setiap Cop (RM)', minSpendCtrl, isDark),
+                    _buildField('loyalty.min_spend_label'.tr(), minSpendCtrl, isDark),
                     const SizedBox(height: 20),
 
                     SizedBox(
@@ -297,14 +330,17 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                           await _service.saveProgram(updated);
                           setState(() => _program = updated);
                           if (ctx.mounted) Navigator.pop(ctx);
-                          if (mounted) showGlassToast(context, 'Program Kad Cop dikemas kini');
+                          if (mounted) showGlassToast(context, 'loyalty.program_updated'.tr());
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF42A5F5),
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
-                        child: const Text('Simpan Tetapan Program', style: TextStyle(fontWeight: FontWeight.bold)),
+                        child: Text(
+                          'loyalty.save_program_btn'.tr(),
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ),
                   ],
@@ -351,13 +387,13 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return GlassScaffold(
       backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
-      title: 'Keahlian & Ganjaran',
-      subtitle: 'Keahlian kedai, kad cop & mata ganjaran',
+      title: 'loyalty.page_title'.tr(),
+      subtitle: 'loyalty.page_subtitle'.tr(),
       actionItems: [
         if (_enableMembership && _membershipMode == 'stamps')
           GlassNavPillItem(
             icon: HugeIcons.strokeRoundedSettings01,
-            tooltip: 'Tetapan Program Cop',
+            tooltip: 'loyalty.program_settings_tooltip'.tr(),
             onTap: _openProgramSettingsModal,
           ),
       ],
@@ -379,7 +415,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                   ] else if (_membershipMode == 'points') ...[
                     _buildPointsConfigCard(isDark),
                   ] else ...[
-                    // Mod Kad Cop (Stamps)
+                    // Digital Stamp Card Mode
                     _buildProgramHero(isDark),
                     const SizedBox(height: 16),
                     _buildQuickChopSection(isDark),
@@ -424,7 +460,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Aktifkan Keahlian Kedai',
+                      'loyalty.enable_membership_title'.tr(),
                       style: TextStyle(
                         color: NgamSurfaceTokens.textPrimary(isDark),
                         fontSize: 14.5,
@@ -433,7 +469,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Papar butang Sertai Ahli pada halaman kedai',
+                      'loyalty.enable_membership_sub'.tr(),
                       style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11.5),
                     ),
                   ],
@@ -452,7 +488,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
           if (_enableMembership) ...[
             Divider(height: 24, color: NgamSurfaceTokens.divider(isDark)),
             Text(
-              'Pilih Mod Ganjaran Kedai',
+              'loyalty.choose_mode_label'.tr(),
               style: TextStyle(
                 color: NgamSurfaceTokens.textSecondary(isDark),
                 fontSize: 12,
@@ -465,8 +501,8 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                 Expanded(
                   child: _buildModeOption(
                     value: 'member_only',
-                    title: 'Ahli Sahaja',
-                    subtitle: 'Baucar khas',
+                    title: 'loyalty.mode_member_only_title'.tr(),
+                    subtitle: 'loyalty.mode_member_only_sub'.tr(),
                     icon: HugeIcons.strokeRoundedTicket02,
                     isDark: isDark,
                   ),
@@ -475,8 +511,8 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                 Expanded(
                   child: _buildModeOption(
                     value: 'stamps',
-                    title: 'Kad Cop',
-                    subtitle: 'Ikut kunjungan',
+                    title: 'loyalty.mode_stamps_title'.tr(),
+                    subtitle: 'loyalty.mode_stamps_sub'.tr(),
                     icon: HugeIcons.strokeRoundedGift,
                     isDark: isDark,
                   ),
@@ -485,8 +521,8 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                 Expanded(
                   child: _buildModeOption(
                     value: 'points',
-                    title: 'Mata Poin',
-                    subtitle: 'Ikut belanja',
+                    title: 'loyalty.mode_points_title'.tr(),
+                    subtitle: 'loyalty.mode_points_sub'.tr(),
                     icon: HugeIcons.strokeRoundedCoins01,
                     isDark: isDark,
                   ),
@@ -573,7 +609,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
           HugeIcon(icon: HugeIcons.strokeRoundedCrown02, color: NgamSurfaceTokens.iconMuted(isDark), size: 32),
           const SizedBox(height: 10),
           Text(
-            'Keahlian Kedai Tidak Aktif',
+            'loyalty.disabled_title'.tr(),
             style: TextStyle(
               color: NgamSurfaceTokens.textPrimary(isDark),
               fontSize: 15,
@@ -582,7 +618,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Hidupkan suis di atas untuk membenarkan pelanggan mendaftar ahli di halaman kedai anda.',
+            'loyalty.disabled_sub'.tr(),
             textAlign: TextAlign.center,
             style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12.5, height: 1.4),
           ),
@@ -618,7 +654,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Mod Keahlian Sahaja Aktif',
+                  'loyalty.member_only_active_title'.tr(),
                   style: TextStyle(
                     color: NgamSurfaceTokens.textPrimary(isDark),
                     fontSize: 15,
@@ -630,12 +666,12 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Pelanggan boleh daftar jadi ahli kedai anda secara 1-klik untuk menebus Baucar "Ahli Sahaja" & direkod dalam Wawasan Pelanggan tanpa perlu kad cop atau mata poin.',
+            'loyalty.member_only_active_desc'.tr(),
             style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12.5, height: 1.45),
           ),
           const SizedBox(height: 12),
           Text(
-            'Jumlah Ahli Berdaftar: ${_cards.length}',
+            'loyalty.registered_members_count'.tr(args: [_cards.length.toString()]),
             style: const TextStyle(color: Color(0xFF42A5F5), fontSize: 13, fontWeight: FontWeight.bold),
           ),
         ],
@@ -670,7 +706,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Tetapan Mata Ganjaran Kedai (Points)',
+                  'loyalty.points_config_title'.tr(),
                   style: TextStyle(
                     color: NgamSurfaceTokens.textPrimary(isDark),
                     fontSize: 15,
@@ -682,18 +718,18 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Sesuai untuk kedai runcit, farmasi & F&B. Pelanggan kumpul poin mengikut jumlah perbelanjaan.',
+            'loyalty.points_config_desc'.tr(),
             style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12, height: 1.4),
           ),
           const SizedBox(height: 16),
           Row(
             children: [
               Expanded(
-                child: _buildPointsInput('Poin Setiap RM 1', _pointsPerRmCtrl, '1', isDark),
+                child: _buildPointsInput('loyalty.points_per_rm_label'.tr(), _pointsPerRmCtrl, '1', isDark),
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: _buildPointsInput('Poin = RM 1 Diskaun', _pointsRedeemCtrl, '20', isDark),
+                child: _buildPointsInput('loyalty.points_redeem_label'.tr(), _pointsRedeemCtrl, '20', isDark),
               ),
             ],
           ),
@@ -709,7 +745,9 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
               ),
               onPressed: _savingMembership ? null : () => _saveMembershipSettings(),
               child: Text(
-                _savingMembership ? 'Menyimpan...' : 'Simpan Kadar Mata Ganjaran',
+                _savingMembership
+                    ? 'loyalty.saving'.tr()
+                    : 'loyalty.save_points_btn'.tr(),
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -780,33 +818,39 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF6366F1).withValues(alpha: isDark ? 0.3 : 0.15),
-                      shape: BoxShape.circle,
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF6366F1).withValues(alpha: isDark ? 0.3 : 0.15),
+                        shape: BoxShape.circle,
+                      ),
+                      child: HugeIcon(
+                        icon: HugeIcons.strokeRoundedSparkles,
+                        color: isDark ? const Color(0xFFA5B4FC) : const Color(0xFF4F46E5),
+                        size: 22,
+                      ),
                     ),
-                    child: HugeIcon(
-                      icon: HugeIcons.strokeRoundedSparkles,
-                      color: isDark ? const Color(0xFFA5B4FC) : const Color(0xFF4F46E5),
-                      size: 22,
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        _program!.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textPrimary(isDark),
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    _program!.title,
-                    style: TextStyle(
-                      color: NgamSurfaceTokens.textPrimary(isDark),
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
@@ -814,7 +858,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  'PROGRAM AKTIF',
+                  'loyalty.program_active_badge'.tr(),
                   style: TextStyle(color: emeraldAccent, fontSize: 10, fontWeight: FontWeight.w900),
                 ),
               ),
@@ -834,7 +878,9 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Kumpul ${_program!.totalStamps} Cop = ${_program!.rewardTitle}',
+                    'loyalty.collect_stamps_banner'.tr(
+                      args: [_program!.totalStamps.toString(), _program!.rewardTitle],
+                    ),
                     style: TextStyle(
                       color: NgamSurfaceTokens.textPrimary(isDark),
                       fontSize: 13,
@@ -848,14 +894,20 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
           const SizedBox(height: 12),
 
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Min. Belanja: RM ${_program!.minSpendPerStamp.toStringAsFixed(2)} / cop',
-                style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
+              Expanded(
+                child: Text(
+                  'loyalty.min_spend_per_stamp_value'.tr(
+                    args: [_program!.minSpendPerStamp.toStringAsFixed(2)],
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
+                ),
               ),
+              const SizedBox(width: 8),
               Text(
-                '${_cards.length} Kad Dikeluarkan',
+                'loyalty.cards_issued_count'.tr(args: [_cards.length.toString()]),
                 style: const TextStyle(color: Color(0xFF42A5F5), fontSize: 12, fontWeight: FontWeight.bold),
               ),
             ],
@@ -876,12 +928,14 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
             children: [
               const HugeIcon(icon: HugeIcons.strokeRoundedTap01, color: Color(0xFF42A5F5), size: 18),
               const SizedBox(width: 8),
-              Text(
-                'Beri Cop Pelanggan di Kaunter',
-                style: TextStyle(
-                  color: NgamSurfaceTokens.textPrimary(isDark),
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
+              Expanded(
+                child: Text(
+                  'loyalty.quick_chop_title'.tr(),
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
@@ -897,7 +951,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                   keyboardType: TextInputType.phone,
                   style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
                   decoration: InputDecoration(
-                    hintText: 'No. Telefon Pelanggan',
+                    hintText: 'loyalty.customer_phone_hint'.tr(),
                     hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                     prefixIcon: HugeIcon(
                       icon: HugeIcons.strokeRoundedCall,
@@ -918,7 +972,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                   controller: _nameCtrl,
                   style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
                   decoration: InputDecoration(
-                    hintText: 'Nama (Pilihan)',
+                    hintText: 'loyalty.customer_name_hint'.tr(),
                     hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                     filled: true,
                     fillColor: NgamSurfaceTokens.subCardBg(isDark),
@@ -937,7 +991,10 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
             child: ElevatedButton.icon(
               onPressed: _chopStampQuick,
               icon: const HugeIcon(icon: HugeIcons.strokeRoundedTaskAdd01, size: 18),
-              label: const Text('+ Beri 1 Cop Sekarang', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              label: Text(
+                'loyalty.award_stamp_btn'.tr(),
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF42A5F5),
                 foregroundColor: Colors.white,
@@ -953,13 +1010,18 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
   Widget _buildFilterChips(bool isDark) {
     final readyCount = _cards.where((c) => c.isRewardReady).length;
 
-    return Row(
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
       children: [
-        _buildFilterChip('all', 'Semua (${_cards.length})', isDark),
-        const SizedBox(width: 8),
-        _buildFilterChip('ready', 'Sedia Ditebus ($readyCount)', isDark, highlight: readyCount > 0),
-        const SizedBox(width: 8),
-        _buildFilterChip('active', 'Sedang Kumpul', isDark),
+        _buildFilterChip('all', 'loyalty.filter_all'.tr(args: [_cards.length.toString()]), isDark),
+        _buildFilterChip(
+          'ready',
+          'loyalty.filter_ready'.tr(args: [readyCount.toString()]),
+          isDark,
+          highlight: readyCount > 0,
+        ),
+        _buildFilterChip('active', 'loyalty.filter_active'.tr(), isDark),
       ],
     );
   }
@@ -1018,25 +1080,29 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    card.customerName,
-                    style: TextStyle(
-                      color: NgamSurfaceTokens.textPrimary(isDark),
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      card.customerName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
-                  Text(
-                    card.customerPhone,
-                    style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
-                  ),
-                ],
+                    Text(
+                      card.customerPhone,
+                      style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               if (card.isRewardReady)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -1046,36 +1112,48 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                     border: Border.all(color: const Color(0xFF10B981)),
                   ),
                   child: Text(
-                    'SEDIA DITEBUS',
+                    'loyalty.ready_to_redeem_badge'.tr(),
                     style: TextStyle(color: emeraldAccent, fontSize: 11, fontWeight: FontWeight.w900),
                   ),
                 )
               else
                 Text(
-                  'Lagi ${card.stampsRemaining} cop',
+                  'loyalty.stamps_remaining'.tr(args: [card.stampsRemaining.toString()]),
                   style: const TextStyle(color: Color(0xFFF59E0B), fontSize: 12, fontWeight: FontWeight.bold),
                 ),
             ],
           ),
           const SizedBox(height: 14),
 
-          // Visual Stamp Circles Row!
+          // Visual Stamp Circles Wrap (overflow-safe on 360px phones)
           _buildStampCirclesRow(card, isDark),
           const SizedBox(height: 14),
 
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Terakhir dicop: ${DateFormat("d MMM yyyy").format(card.lastStampedAt)} • Ditebus: ${card.totalRewardsRedeemed}x',
-                style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
+              Expanded(
+                child: Text(
+                  'loyalty.last_stamped_meta'.tr(
+                    args: [
+                      DateFormat('d MMM yyyy').format(card.lastStampedAt),
+                      card.totalRewardsRedeemed.toString(),
+                    ],
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
+                ),
               ),
+              const SizedBox(width: 8),
 
               if (card.isRewardReady)
                 ElevatedButton.icon(
                   onPressed: () => _redeemReward(card),
                   icon: const HugeIcon(icon: HugeIcons.strokeRoundedGift, size: 16),
-                  label: const Text('Tebus Ganjaran', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                  label: Text(
+                    'loyalty.redeem_reward_btn'.tr(),
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                  ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF10B981),
                     foregroundColor: Colors.white,
@@ -1087,10 +1165,13 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                   onPressed: () async {
                     await _service.chopStamp(customerPhone: card.customerPhone);
                     await _loadData();
-                    if (mounted) showGlassToast(context, '+1 Cop ditambahkan!');
+                    if (mounted) showGlassToast(context, 'loyalty.stamp_added_toast'.tr());
                   },
                   icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, size: 14),
-                  label: const Text('+1 Cop', style: TextStyle(fontSize: 11)),
+                  label: Text(
+                    'loyalty.plus_one_stamp_btn'.tr(),
+                    style: const TextStyle(fontSize: 11),
+                  ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: const Color(0xFF42A5F5),
                     side: const BorderSide(color: Color(0xFF42A5F5)),
@@ -1105,57 +1186,62 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
   }
 
   Widget _buildStampCirclesRow(CustomerLoyaltyCardModel card, bool isDark) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceAround,
-      children: List.generate(card.totalStampsRequired, (index) {
-        final isStamped = index < card.currentStamps;
-        final isRewardSlot = index == card.totalStampsRequired - 1;
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        alignment: WrapAlignment.center,
+        children: List.generate(card.totalStampsRequired, (index) {
+          final isStamped = index < card.currentStamps;
+          final isRewardSlot = index == card.totalStampsRequired - 1;
 
-        return AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: isStamped
-                ? (isRewardSlot ? const Color(0xFFF59E0B) : const Color(0xFF42A5F5))
-                : NgamSurfaceTokens.subCardBg(isDark),
-            shape: BoxShape.circle,
-            border: Border.all(
+          return AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
               color: isStamped
-                  ? Colors.white
-                  : (isRewardSlot
-                      ? const Color(0xFFF59E0B).withValues(alpha: 0.5)
-                      : NgamSurfaceTokens.borderStrong(isDark)),
-              width: 1.5,
+                  ? (isRewardSlot ? const Color(0xFFF59E0B) : const Color(0xFF42A5F5))
+                  : NgamSurfaceTokens.subCardBg(isDark),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: isStamped
+                    ? Colors.white
+                    : (isRewardSlot
+                        ? const Color(0xFFF59E0B).withValues(alpha: 0.5)
+                        : NgamSurfaceTokens.borderStrong(isDark)),
+                width: 1.5,
+              ),
+              boxShadow: isStamped
+                  ? [
+                      BoxShadow(
+                        color: (isRewardSlot ? const Color(0xFFF59E0B) : const Color(0xFF42A5F5))
+                            .withValues(alpha: 0.4),
+                        blurRadius: 8,
+                      )
+                    ]
+                  : null,
             ),
-            boxShadow: isStamped
-                ? [
-                    BoxShadow(
-                      color: (isRewardSlot ? const Color(0xFFF59E0B) : const Color(0xFF42A5F5))
-                          .withValues(alpha: 0.4),
-                      blurRadius: 8,
+            child: Center(
+              child: isStamped
+                  ? HugeIcon(
+                      icon: isRewardSlot ? HugeIcons.strokeRoundedGift : HugeIcons.strokeRoundedTick01,
+                      color: Colors.white,
+                      size: 22,
                     )
-                  ]
-                : null,
-          ),
-          child: Center(
-            child: isStamped
-                ? HugeIcon(
-                    icon: isRewardSlot ? HugeIcons.strokeRoundedGift : HugeIcons.strokeRoundedTick01,
-                    color: Colors.white,
-                    size: 22,
-                  )
-                : Text(
-                    '${index + 1}',
-                    style: TextStyle(
-                      color: isRewardSlot ? const Color(0xFFF59E0B) : NgamSurfaceTokens.textMuted(isDark),
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
+                  : Text(
+                      '${index + 1}',
+                      style: TextStyle(
+                        color: isRewardSlot ? const Color(0xFFF59E0B) : NgamSurfaceTokens.textMuted(isDark),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
                     ),
-                  ),
-          ),
-        );
-      }),
+            ),
+          );
+        }),
+      ),
     );
   }
 
@@ -1169,7 +1255,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
           HugeIcon(icon: HugeIcons.strokeRoundedSparkles, color: NgamSurfaceTokens.iconMuted(isDark), size: 56),
           const SizedBox(height: 12),
           Text(
-            'Tiada Kad Cop Pelanggan',
+            'loyalty.empty_cards_title'.tr(),
             style: TextStyle(
               color: NgamSurfaceTokens.textSecondary(isDark),
               fontSize: 16,
@@ -1178,7 +1264,8 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Gunakan borang di atas untuk beri cop pertama kepada pelanggan',
+            'loyalty.empty_cards_sub'.tr(),
+            textAlign: TextAlign.center,
             style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
           ),
         ],

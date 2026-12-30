@@ -201,62 +201,77 @@ class _StoreReadinessCardState extends State<StoreReadinessCard> {
             ),
           ),
 
-          // ── 1-Tap Quick Setup CTA for Newly Onboarded Stay Hosts ─────
-          if (report.isStayBusiness && report.listingCount == 0) ...[
+          // ── 1-Tap Quick Setup CTA for Newly Onboarded Booking Niches ─
+          if (report.listingCount == 0 &&
+              (report.isStayBusiness ||
+                  report.isSportsCourts ||
+                  report.isAppointmentService)) ...[
             const SizedBox(height: 12),
-            Material(
-              color: const Color(0xFF8B5CF6)
-                  .withValues(alpha: isDark ? 0.16 : 0.10),
-              borderRadius: BorderRadius.circular(14),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: () async {
-                  await context.push(report.listingsRoute);
-                  widget.onRefreshNeeded();
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  child: Row(
-                    children: [
-                      HugeIcon(
-                        icon: HugeIcons.strokeRoundedHome01,
-                        color: NgamSurfaceTokens.readableAccent(
-                          const Color(0xFF8B5CF6),
-                          isDark,
-                        ),
-                        size: 18,
+            Builder(
+              builder: (context) {
+                final Color ctaBaseColor = report.isStayBusiness
+                    ? const Color(0xFF8B5CF6)
+                    : (report.isSportsCourts
+                        ? const Color(0xFF10B981)
+                        : const Color(0xFF3B82F6));
+                final ctaColor =
+                    NgamSurfaceTokens.readableAccent(ctaBaseColor, isDark);
+                final dynamic ctaIcon = report.isStayBusiness
+                    ? HugeIcons.strokeRoundedHome01
+                    : (report.isSportsCourts
+                        ? HugeIcons.strokeRoundedFootballPitch
+                        : HugeIcons.strokeRoundedCalendarCheckIn01);
+                final String ctaText = report.isPetHotel
+                    ? 'store_readiness.pet_hotel_quick_cta'.tr()
+                    : (report.isStayBusiness
+                        ? 'store_readiness.stay_quick_cta'.tr()
+                        : (report.isSportsCourts
+                            ? 'store_readiness.courts_quick_cta'.tr()
+                            : 'store_readiness.services_quick_cta'.tr()));
+
+                return Material(
+                  color: ctaBaseColor.withValues(alpha: isDark ? 0.16 : 0.10),
+                  borderRadius: BorderRadius.circular(14),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () async {
+                      await context.push(report.listingsRoute);
+                      widget.onRefreshNeeded();
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          report.isPetHotel
-                              ? 'store_readiness.pet_hotel_quick_cta'.tr()
-                              : 'store_readiness.stay_quick_cta'.tr(),
-                          style: TextStyle(
-                            color: NgamSurfaceTokens.readableAccent(
-                              const Color(0xFF8B5CF6),
-                              isDark,
-                            ),
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w800,
+                      child: Row(
+                        children: [
+                          HugeIcon(
+                            icon: ctaIcon,
+                            color: ctaColor,
+                            size: 18,
                           ),
-                        ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              ctaText,
+                              style: TextStyle(
+                                color: ctaColor,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          HugeIcon(
+                            icon: HugeIcons.strokeRoundedArrowRight01,
+                            color: ctaColor,
+                            size: 16,
+                          ),
+                        ],
                       ),
-                      HugeIcon(
-                        icon: HugeIcons.strokeRoundedArrowRight01,
-                        color: NgamSurfaceTokens.readableAccent(
-                          const Color(0xFF8B5CF6),
-                          isDark,
-                        ),
-                        size: 16,
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
+                );
+              },
             ),
           ],
 

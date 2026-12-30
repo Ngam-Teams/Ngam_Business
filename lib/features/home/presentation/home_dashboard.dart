@@ -1,7 +1,6 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'dart:async';
-import 'dart:convert';
-import 'dart:ui';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -9,25 +8,23 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../widgets/glass_toast.dart';
-import '../../../widgets/stat_card.dart';
 import 'package:ngam_business/core/config/app_env_urls.dart';
 import '../../../core/router/app_router.dart';
-import '../../../core/theme/ngam_surface_tokens.dart';
-import '../../../core/utils/file_saver/file_saver.dart';
-import '../../analytics/data/analytics_service.dart';
-import '../../orders/data/orders_service.dart';
-import '../../settings/data/business_service.dart';
-import '../../store/presentation/store_hub_page.dart';
-import '../../customers/presentation/customers_hub_page.dart';
-import '../../settings/models/store_readiness.dart';
-import '../../inbox/data/merchant_chat_service.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../../core/services/app_update_service.dart';
 import '../../../core/services/merchant_notification_service.dart';
 import '../../../core/services/ngam_teams_service.dart';
 import '../../../core/services/sound_service.dart';
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
+import '../../../widgets/glass_toast.dart';
+import '../../../widgets/stat_card.dart';
+import '../../analytics/data/analytics_service.dart';
+import '../../customers/presentation/customers_hub_page.dart';
+import '../../inbox/data/merchant_chat_service.dart';
+import '../../settings/data/business_service.dart';
+import '../../settings/models/business_capabilities.dart';
+import '../../settings/models/store_readiness.dart';
+import '../../store/presentation/store_hub_page.dart';
 import 'widgets/store_readiness_card.dart';
 
 class HomeDashboard extends StatefulWidget {
@@ -44,11 +41,17 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
   Map<String, dynamic>? _businessProfile;
   StoreReadinessReport? _readinessReport;
   bool _loadingBusiness = true;
-  bool _walkInEnabled = false;
   bool _showNotificationPrompt = false;
+  int _todayBookingsCount = 0;
+  int _pendingBookingsCount = 0;
+  bool _loadingBookingKpis = false;
   late Future<Map<String, dynamic>> _overviewFuture;
   String? _lastLoadedBusinessId;
   Timer? _autoRefreshTimer;
+
+  BusinessCapabilities get _caps => BusinessCapabilities.fromProfile(
+        _businessProfile ?? BusinessService.cachedProfile,
+      );
 
   @override
   void initState() {
@@ -57,8 +60,10 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
     _businessProfile = BusinessService.cachedProfile;
     _loadingBusiness = _businessProfile == null;
     _lastLoadedBusinessId = _businessProfile?['id']?.toString();
-    if (_lastLoadedBusinessId != null && _lastLoadedBusinessId!.isNotEmpty) {
-      _loadWalkInMode(_lastLoadedBusinessId!);
+    if (_lastLoadedBusinessId != null &&
+        _lastLoadedBusinessId!.isNotEmpty &&
+        _caps.isBookingCore) {
+      _loadBookingKpis(_lastLoadedBusinessId!);
     }
     _overviewFuture = _analytics.fetchOverviewStats(forceRefresh: true);
 
@@ -70,6 +75,10 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
         setState(() {
           _overviewFuture = _analytics.fetchOverviewStats(forceRefresh: true);
         });
+        final bizId = _lastLoadedBusinessId;
+        if (bizId != null && bizId.isNotEmpty && _caps.isBookingCore) {
+          _loadBookingKpis(bizId);
+        }
       }
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -137,15 +146,18 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
           _loadingBusiness = false;
         }
         if (idChanged) {
-          _walkInEnabled = false;
+          _todayBookingsCount = 0;
+          _pendingBookingsCount = 0;
           _lastLoadedBusinessId = newId;
           _overviewFuture = _analytics.fetchOverviewStats(forceRefresh: true);
         }
       });
       if (newId != null && newId.isNotEmpty) {
-        _loadWalkInMode(newId);
         if (updatedProfile != null) {
           _refreshReadiness(updatedProfile);
+          if (BusinessCapabilities.fromProfile(updatedProfile).isBookingCore) {
+            _loadBookingKpis(newId);
+          }
         }
       }
     }
@@ -170,6 +182,78 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
     }
   }
 
+  Future<void> _loadBookingKpis(String businessId) async {
+    if (mounted && !_loadingBookingKpis) {
+      setState(() => _loadingBookingKpis = true);
+    }
+    try {
+      final now = DateTime.now();
+      final todayStr =
+          '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+      final startOfDay = DateTime(now.year, now.month, now.day);
+
+      final rows = await Supabase.instance.client
+          .from('bookings')
+          .select('id, status, booking_date, created_at, booking_metadata')
+          .eq('business_id', businessId)
+          .order('created_at', ascending: false)
+          .limit(150);
+
+      int todayCount = 0;
+      int pendingCount = 0;
+      for (final raw in (rows as List)) {
+        if (raw is! Map) continue;
+        final rawSt = (raw['status'] ?? 'pending').toString().toLowerCase().trim();
+        final meta = raw['booking_metadata'] is Map
+            ? raw['booking_metadata'] as Map
+            : const {};
+        final paySt = (meta['payment_status'] ?? '').toString().toLowerCase().trim();
+
+        // Hide abandoned unpaid checkout holds
+        if (rawSt == 'holding' && paySt != 'paid') continue;
+        if (paySt == 'pending' && rawSt != 'holding') continue;
+
+        final effectiveSt = (rawSt == 'holding' && paySt == 'paid') ? 'pending' : rawSt;
+        final isCancelledOrRefunded = effectiveSt == 'cancelled' ||
+            effectiveSt == 'rejected' ||
+            effectiveSt == 'no_show' ||
+            effectiveSt == 'refunded' ||
+            effectiveSt == 'refund_pending' ||
+            paySt == 'refunded' ||
+            paySt == 'refund_pending';
+        if (isCancelledOrRefunded) continue;
+
+        final bDate = (raw['booking_date'] ?? '').toString().trim();
+        final checkIn = (meta['check_in_date'] ?? '').toString().trim();
+        final createdDt =
+            DateTime.tryParse((raw['created_at'] ?? '').toString())?.toLocal();
+        final isScheduledToday =
+            bDate.startsWith(todayStr) || checkIn.startsWith(todayStr);
+        final isCreatedToday =
+            createdDt != null && !createdDt.isBefore(startOfDay);
+        if (isScheduledToday || isCreatedToday) {
+          todayCount++;
+        }
+
+        if (effectiveSt == 'pending') {
+          pendingCount++;
+        }
+      }
+
+      if (!mounted || _lastLoadedBusinessId != businessId) return;
+      setState(() {
+        _todayBookingsCount = todayCount;
+        _pendingBookingsCount = pendingCount;
+        _loadingBookingKpis = false;
+      });
+    } catch (e) {
+      debugPrint('[HomeDashboard] Load booking KPIs failed: $e');
+      if (mounted) {
+        setState(() => _loadingBookingKpis = false);
+      }
+    }
+  }
+
   Future<void> _loadBusinessProfile({bool forceRefresh = false}) async {
     final profile = await _businessService.getBusinessProfile(forceRefresh: forceRefresh);
     if (mounted) {
@@ -180,51 +264,25 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
         _businessProfile = profile;
         _loadingBusiness = false;
         if (idChanged) {
-          _walkInEnabled = false;
+          _todayBookingsCount = 0;
+          _pendingBookingsCount = 0;
           _lastLoadedBusinessId = newId;
           _overviewFuture = _analytics.fetchOverviewStats(forceRefresh: true);
         }
       });
       if (newId != null && newId.isNotEmpty && profile != null) {
         MerchantChatService.refreshUnreadCount(newId);
-        _loadWalkInMode(newId);
         _refreshReadiness(profile);
-      }
-    }
-  }
-
-  Future<void> _loadWalkInMode(String businessId) async {
-    try {
-      final row = await Supabase.instance.client
-          .from('business_settings')
-          .select('operating_hours')
-          .eq('business_id', businessId)
-          .maybeSingle();
-
-      bool enabled = false;
-      final op = row?['operating_hours'];
-      if (op is Map) {
-        final modes = op['service_modes'];
-        if (modes is List) {
-          enabled = modes.map((e) => e.toString().toLowerCase()).contains('walkin');
-        } else if (op.containsKey('enable_walkin')) {
-          enabled = op['enable_walkin'] == true;
+        if (BusinessCapabilities.fromProfile(profile).isBookingCore) {
+          _loadBookingKpis(newId);
         }
       }
-
-      if (!mounted || _lastLoadedBusinessId != businessId) return;
-      if (_walkInEnabled != enabled) {
-        setState(() => _walkInEnabled = enabled);
-      }
-    } catch (e) {
-      debugPrint('[HomeDashboard] Load walk-in mode failed: $e');
     }
   }
-
-
 
   @override
   Widget build(BuildContext context) {
+    final caps = _caps;
     return FutureBuilder<Map<String, dynamic>>(
       future: _overviewFuture,
       builder: (context, snapshot) {
@@ -251,6 +309,12 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
             ?.map((e) => (e as num).toDouble())
             .toList();
 
+        final bool isBookingCore = caps.isBookingCore;
+        final int kpi2Count = isBookingCore ? _todayBookingsCount : todayOrders;
+        final int kpi3Count = isBookingCore ? _pendingBookingsCount : pendingOrders;
+        final bool kpiBookingLoading =
+            isBookingCore ? (loading && _loadingBookingKpis) : loading;
+
         final cards = [
           StatCard(
             label: 'dashboard.today_revenue'.tr(),
@@ -263,29 +327,41 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
             onTap: () => switchAppShellTab(3),
           ),
           StatCard(
-            label: 'dashboard.today_orders'.tr(),
-            value: todayOrders.toString(),
-            isLoading: loading,
-            subtitle: todayOrders > 0
-                ? 'dashboard.stat_orders_count'.tr(args: [todayOrders.toString()])
+            label: isBookingCore
+                ? 'dashboard.today_bookings'.tr()
+                : 'dashboard.today_orders'.tr(),
+            value: kpi2Count.toString(),
+            isLoading: kpiBookingLoading,
+            subtitle: kpi2Count > 0
+                ? (isBookingCore
+                    ? 'dashboard.stat_bookings_count'.tr(args: [kpi2Count.toString()])
+                    : 'dashboard.stat_orders_count'.tr(args: [kpi2Count.toString()]))
                 : 'dashboard.stat_active'.tr(),
-            icon: HugeIcons.strokeRoundedShoppingCart02,
+            icon: isBookingCore
+                ? HugeIcons.strokeRoundedCalendar03
+                : HugeIcons.strokeRoundedShoppingCart02,
             accentColor: const Color(0xFF44CF6C),
             sparklineData: todayOrdSpark,
-            onTap: () => switchToStoreMode(StoreHubMode.orders),
+            onTap: () => switchToStoreMode(
+              isBookingCore ? StoreHubMode.booking : StoreHubMode.orders,
+            ),
           ),
           StatCard(
-            label: 'dashboard.pending_orders'.tr(),
-            value: pendingOrders.toString(),
-            isLoading: loading,
-            subtitle: pendingOrders > 0
-                ? 'dashboard.stat_action_needed'.tr(args: [pendingOrders.toString()])
+            label: isBookingCore
+                ? 'dashboard.pending_bookings'.tr()
+                : 'dashboard.pending_orders'.tr(),
+            value: kpi3Count.toString(),
+            isLoading: kpiBookingLoading,
+            subtitle: kpi3Count > 0
+                ? 'dashboard.stat_action_needed'.tr(args: [kpi3Count.toString()])
                 : 'dashboard.stat_cleared'.tr(),
-            badgeColor: pendingOrders > 0 ? const Color(0xFFF9C80E) : const Color(0xFF44CF6C),
+            badgeColor: kpi3Count > 0 ? const Color(0xFFF9C80E) : const Color(0xFF44CF6C),
             icon: HugeIcons.strokeRoundedTime02,
             accentColor: const Color(0xFFF9C80E),
             sparklineData: pendingOrdSpark,
-            onTap: () => switchToStoreMode(StoreHubMode.orders),
+            onTap: () => switchToStoreMode(
+              isBookingCore ? StoreHubMode.booking : StoreHubMode.orders,
+            ),
           ),
           StatCard(
             label: 'dashboard.monthly_revenue'.tr(),
@@ -536,144 +612,6 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
             constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
           ),
         ],
-      ),
-    );
-  }
-
-  
-  Widget _buildQueueHeroCard(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF1E1B4B), Color(0xFF312E81), Color(0xFF1E293B)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: const Color(0xFF6366F1).withValues(alpha: 0.35),
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF6366F1).withValues(alpha: 0.15),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => context.push('/queue'),
-          borderRadius: BorderRadius.circular(22),
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF6366F1), Color(0xFF4F46E5)],
-                        ),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: const HugeIcon(
-                        icon: HugeIcons.strokeRoundedTicket01,
-                        color: Colors.white,
-                        size: 22,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Giliran Walk-In (Smart Queue)',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            'Keluarkan tiket pelanggan, panggil giliran & paparan TV kedai',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.65),
-                              fontSize: 11.5,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const HugeIcon(
-                      icon: HugeIcons.strokeRoundedArrowRight01,
-                      color: Colors.white54,
-                      size: 18,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: () => context.push('/queue'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF6366F1),
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          padding: const EdgeInsets.symmetric(vertical: 11),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        icon: const HugeIcon(
-                          icon: HugeIcons.strokeRoundedUserGroup,
-                          color: Colors.white,
-                          size: 16,
-                        ),
-                        label: const Text(
-                          'Papan Giliran',
-                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => context.push('/queue/tv'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
-                          padding: const EdgeInsets.symmetric(vertical: 11),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        icon: const HugeIcon(
-                          icon: HugeIcons.strokeRoundedTv01,
-                          color: Colors.white70,
-                          size: 16,
-                        ),
-                        label: const Text(
-                          'Paparan TV',
-                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -1089,75 +1027,127 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
 
   Widget _buildQuickActions(BuildContext context, {bool isDesktop = false}) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final actions = [
+    final caps = _caps;
+    final profile = _businessProfile ?? BusinessService.cachedProfile;
+    final settings = profile?['settings'];
+    final op = (settings is Map && settings['operating_hours'] is Map)
+        ? settings['operating_hours'] as Map
+        : null;
+
+    bool explicitWalkIn = false;
+    bool explicitPos = false;
+    bool explicitKds = false;
+    bool explicitOrdersTab = false;
+    if (op != null) {
+      if (op['service_modes'] is List) {
+        final modes = (op['service_modes'] as List)
+            .map((e) => e.toString().toLowerCase())
+            .toList();
+        explicitWalkIn = modes.contains('walkin');
+      } else if (op['enable_walkin'] == true) {
+        explicitWalkIn = true;
+      }
+      explicitPos = op['enable_pos'] == true;
+      explicitKds = op['enable_kds'] == true;
+      explicitOrdersTab = op['enable_orders_tab'] == true;
+    }
+
+    final primaryCatalogAction = caps.isPetHotel
+        ? (
+            label: 'dashboard.qa_pet_cabins'.tr(),
+            icon: HugeIcons.strokeRoundedHome01,
+            color: const Color(0xFF8B5CF6),
+            onTap: () => context.push('/stay-rooms-management'),
+          )
+        : caps.isStayOrPetHotel
+            ? (
+                label: caps.isWholeUnitStay
+                    ? 'dashboard.qa_stay_units'.tr()
+                    : 'dashboard.qa_stay_rooms'.tr(),
+                icon: caps.isWholeUnitStay
+                    ? HugeIcons.strokeRoundedHome01
+                    : HugeIcons.strokeRoundedHotel01,
+                color: const Color(0xFF8B5CF6),
+                onTap: () => context.push('/stay-rooms-management'),
+              )
+            : caps.isSportsCourts
+                ? (
+                    label: 'dashboard.qa_courts'.tr(),
+                    icon: HugeIcons.strokeRoundedFootballPitch,
+                    color: const Color(0xFF10B981),
+                    onTap: () => context.push('/courts-management'),
+                  )
+                : caps.isAppointmentService
+                    ? (
+                        label: 'dashboard.qa_services'.tr(),
+                        icon: HugeIcons.strokeRoundedSparkles,
+                        color: const Color(0xFF44CF6C),
+                        onTap: () => context.push('/services-management'),
+                      )
+                    : (
+                        label: caps.isFnb
+                            ? 'dashboard.qa_menu'.tr()
+                            : 'dashboard.qa_products'.tr(),
+                        icon: HugeIcons.strokeRoundedPackageDelivered,
+                        color: const Color(0xFFF9C80E),
+                        onTap: () => context.push('/product-catalogue'),
+                      );
+
+    final showSecondaryProducts = caps.isAppointmentService ||
+        ((caps.isStayOrPetHotel || caps.isSportsCourts) &&
+            (explicitOrdersTab || explicitPos));
+
+    final actions = <({String label, dynamic icon, Color color, VoidCallback onTap})>[
+      primaryCatalogAction,
       (
-        label: 'Smart Queue\n& TV Display',
-        icon: HugeIcons.strokeRoundedTv01,
-        color: const Color(0xFF6C5CE7),
-        onTap: () => context.push('/queue'),
-      ),
-      (
-        label: 'Payroll &\nKomisen Staf',
-        icon: HugeIcons.strokeRoundedCoins01,
-        color: const Color(0xFF10B981),
-        onTap: () => context.push('/payroll'),
-      ),
-      (
-        label: 'Kad Cop Digital\nLoyalty',
-        icon: HugeIcons.strokeRoundedAward01,
-        color: const Color(0xFFF59E0B),
-        onTap: () => context.push('/loyalty'),
-      ),
-      (
-        label: 'Bookings &\nSlots',
+        label: 'dashboard.qa_bookings'.tr(),
         icon: HugeIcons.strokeRoundedCalendar01,
         color: const Color(0xFF42A5F5),
         onTap: () => context.push('/appointments'),
       ),
+      if (showSecondaryProducts)
+        (
+          label: 'dashboard.qa_products'.tr(),
+          icon: HugeIcons.strokeRoundedPackageDelivered,
+          color: const Color(0xFFF9C80E),
+          onTap: () => context.push('/product-catalogue'),
+        ),
+      if (caps.showQueueQuickAction || explicitWalkIn)
+        (
+          label: 'dashboard.qa_smart_queue'.tr(),
+          icon: HugeIcons.strokeRoundedTv01,
+          color: const Color(0xFF6C5CE7),
+          onTap: () => context.push('/queue'),
+        ),
+      if (caps.showKdsQuickAction || explicitKds)
+        (
+          label: 'dashboard.qa_kds'.tr(),
+          icon: HugeIcons.strokeRoundedTask01,
+          color: const Color(0xFFF9C80E),
+          onTap: () => context.push('/kds'),
+        ),
+      if (caps.showCashDrawerQuickAction || explicitPos)
+        (
+          label: 'dashboard.qa_cash_drawer'.tr(),
+          icon: HugeIcons.strokeRoundedMoney01,
+          color: const Color(0xFF26C6DA),
+          onTap: () => context.push('/cash-drawer'),
+        ),
+      if (caps.showReceiptPrinterQuickAction || explicitPos)
+        (
+          label: 'dashboard.qa_receipts'.tr(),
+          icon: HugeIcons.strokeRoundedPrinter,
+          color: const Color(0xFFEC4899),
+          onTap: () => context.push('/receipt-settings'),
+        ),
       (
-        label: 'products_stock.tile_label'.tr(),
-        icon: HugeIcons.strokeRoundedPackageDelivered,
-        color: const Color(0xFFF9C80E),
-        onTap: () => context.push('/product-catalogue'),
-      ),
-      (
-        label: 'Feed & Post\nStudio',
-        icon: HugeIcons.strokeRoundedVideo01,
-        color: const Color(0xFFEC4899),
-        onTap: () => context.push('/feed-studio'),
-      ),
-      (
-        label: 'Promotions &\nVouchers',
-        icon: HugeIcons.strokeRoundedDiscountTag02,
-        color: const Color(0xFF44CF6C),
-        onTap: () => context.push('/promotions'),
-      ),
-      (
-        label: 'Customer\nReviews',
-        icon: HugeIcons.strokeRoundedStar,
-        color: const Color(0xFFFFA726),
-        onTap: () => context.push('/customer-reviews'),
-      ),
-      (
-        label: 'Hours &\nRush Mode',
+        label: 'dashboard.qa_hours'.tr(),
         icon: HugeIcons.strokeRoundedTime02,
         color: const Color(0xFF26C6DA),
         onTap: () => context.push('/operating-hours'),
       ),
       (
-        label: 'Customer VIPs\n& Insights',
-        icon: HugeIcons.strokeRoundedUserGroup,
-        color: const Color(0xFFAB47BC),
-        onTap: () => context.push('/customers'),
-      ),
-      (
-        label: 'services_hub.tile_label'.tr(),
-        icon: HugeIcons.strokeRoundedSparkles,
-        color: const Color(0xFF44CF6C),
-        onTap: () => context.push('/services-management'),
-      ),
-      (
-        label: 'Business Details\n& Map Pin',
+        label: 'dashboard.qa_store_profile'.tr(),
         icon: HugeIcons.strokeRoundedStore01,
         color: const Color(0xFF42A5F5),
         onTap: () async {
@@ -1166,58 +1156,90 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
         },
       ),
       (
-        label: 'Payouts &\nSettlement',
-        icon: HugeIcons.strokeRoundedMoneySend02,
-        color: const Color(0xFF10B981),
-        onTap: () => context.push('/payouts'),
-      ),
-      (
-        label: 'Live Order\nBoard',
-        icon: HugeIcons.strokeRoundedTv01,
-        color: const Color(0xFFF9C80E),
-        onTap: () => context.push('/kds'),
-      ),
-      (
-        label: 'Customer Inbox\n& Chat',
+        label: 'dashboard.qa_inbox'.tr(),
         icon: HugeIcons.strokeRoundedChatting01,
         color: const Color(0xFF42A5F5),
         onTap: () => switchToCustomersTab(CustomersHubTab.chat),
       ),
       (
-        label: 'QR & Standee\nGenerator',
+        label: 'dashboard.qa_customers'.tr(),
+        icon: HugeIcons.strokeRoundedUserGroup,
+        color: const Color(0xFFAB47BC),
+        onTap: () => context.push('/customers'),
+      ),
+      (
+        label: 'dashboard.qa_reviews'.tr(),
+        icon: HugeIcons.strokeRoundedStar,
+        color: const Color(0xFFFFA726),
+        onTap: () => context.push('/customer-reviews'),
+      ),
+      (
+        label: 'dashboard.qa_promotions'.tr(),
+        icon: HugeIcons.strokeRoundedDiscountTag02,
+        color: const Color(0xFF44CF6C),
+        onTap: () => context.push('/promotions'),
+      ),
+      (
+        label: 'dashboard.qa_loyalty'.tr(),
+        icon: HugeIcons.strokeRoundedAward01,
+        color: const Color(0xFFF59E0B),
+        onTap: () => context.push('/loyalty'),
+      ),
+      (
+        label: 'dashboard.qa_feed_studio'.tr(),
+        icon: HugeIcons.strokeRoundedVideo01,
+        color: const Color(0xFFEC4899),
+        onTap: () => context.push('/feed-studio'),
+      ),
+      (
+        label: 'dashboard.qa_qr_standee'.tr(),
         icon: HugeIcons.strokeRoundedQrCode,
         color: const Color(0xFF6C5CE7),
         onTap: () => context.push('/qr-generator'),
       ),
       (
-        label: 'Cash Drawer\n& Z-Report',
-        icon: HugeIcons.strokeRoundedMoney01,
-        color: const Color(0xFF26C6DA),
-        onTap: () => context.push('/cash-drawer'),
-      ),
-      (
-        label: 'Receipts &\nPrinter',
-        icon: HugeIcons.strokeRoundedPrinter,
-        color: const Color(0xFFEC4899),
-        onTap: () => context.push('/receipt-settings'),
-      ),
-      (
-        label: 'Ngam Teams\n& Pasukan',
-        icon: HugeIcons.strokeRoundedUserGroup,
-        color: const Color(0xFFE5B9FF),
-        onTap: () => NgamTeamsService.showTeamsHubModal(
-          context,
-          businessName: (_businessProfile?['business_name'] ?? BusinessService.cachedProfile?['business_name']) as String?,
-        ),
-      ),
-      (
-        label: 'WhatsApp\nMarketing',
+        label: 'dashboard.qa_whatsapp'.tr(),
         icon: HugeIcons.strokeRoundedWhatsapp,
         color: const Color(0xFF25D366),
         onTap: () => _openWhatsAppMarketing(context),
       ),
       (
-        label: 'dashboard.action_help_center'.tr(),
+        label: 'dashboard.qa_payouts'.tr(),
+        icon: HugeIcons.strokeRoundedMoneySend02,
+        color: const Color(0xFF10B981),
+        onTap: () => context.push('/payouts'),
+      ),
+      (
+        label: 'dashboard.qa_payroll'.tr(),
+        icon: HugeIcons.strokeRoundedCoins01,
+        color: const Color(0xFF10B981),
+        onTap: () => context.push('/payroll'),
+      ),
+      (
+        label: 'dashboard.qa_teams'.tr(),
+        icon: HugeIcons.strokeRoundedUserGroup,
+        color: const Color(0xFFE5B9FF),
+        onTap: () => NgamTeamsService.showTeamsHubModal(
+          context,
+          businessName:
+              (_businessProfile?['business_name'] ?? BusinessService.cachedProfile?['business_name'])
+                  as String?,
+        ),
+      ),
+      (
+        label: 'dashboard.qa_audit_logs'.tr(),
+        icon: HugeIcons.strokeRoundedClock01,
+        color: const Color(0xFF38BDF8),
+        onTap: () => context.push('/audit-logs'),
+      ),
+      (
+        label: 'dashboard.qa_integrations'.tr(),
+        icon: HugeIcons.strokeRoundedGlobe02,
+        color: const Color(0xFFA78BFA),
+        onTap: () => context.push('/integrations'),
+      ),
+      (
+        label: 'dashboard.qa_help_center'.tr(),
         icon: HugeIcons.strokeRoundedShield01,
         color: const Color(0xFF818CF8),
         onTap: () async {
@@ -1229,24 +1251,6 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
             showGlassToast(context, 'orders.cannot_open_whatsapp'.tr(), isError: true);
           }
         },
-      ),
-      (
-        label: 'Log Audit\nKeselamatan',
-        icon: HugeIcons.strokeRoundedClock01,
-        color: const Color(0xFF38BDF8),
-        onTap: () => context.push('/audit-logs'),
-      ),
-      (
-        label: 'dashboard.action_integrations'.tr(),
-        icon: HugeIcons.strokeRoundedGlobe02,
-        color: const Color(0xFFA78BFA),
-        onTap: () => context.push('/integrations'),
-      ),
-      (
-        label: 'dashboard.action_reserved'.tr(),
-        icon: HugeIcons.strokeRoundedSparkles,
-        color: NgamSurfaceTokens.iconMuted(isDark),
-        onTap: () => showGlassToast(context, 'dashboard.reserved_coming_soon'.tr()),
       ),
     ];
 
@@ -1277,8 +1281,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
           final availableHeight = constraints.maxHeight;
           final availableWidth = constraints.maxWidth;
 
-          // Desktop: 6 columns x 4 rows = 24 buttons!
-          // Narrow / Mobile: 3 columns (8 rows) or Tablet: 4 columns (6 rows)
+          // Desktop: 6 columns; Narrow / Mobile: 3 columns or Tablet: 4 columns
           final isDesktopGrid = isDesktop && availableWidth >= 440;
           final crossAxisCount = isDesktopGrid ? 6 : (availableWidth < 420 ? 3 : 4);
           final rowCount = (actions.length / crossAxisCount).ceil();
@@ -1397,44 +1400,25 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
     );
   }
 
-  Widget _buildTemplateChip(String label, int index, int selectedIdx, VoidCallback onTap) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isSel = index == selectedIdx;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: isSel
-              ? const Color(0xFF25D366).withValues(alpha: 0.2)
-              : NgamSurfaceTokens.subCardBg(isDark),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: isSel ? const Color(0xFF25D366) : Colors.transparent,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSel ? const Color(0xFF25D366) : NgamSurfaceTokens.textSecondary(isDark),
-            fontSize: 11,
-            fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
-          ),
-        ),
-      ),
-    );
-  }
-
   void _openWhatsAppMarketing(BuildContext context) {
     final profile = _businessProfile ?? BusinessService.cachedProfile;
-    final storeName = (profile?['business_name'] ?? profile?['name'] ?? profile?['title'] ?? 'Kedai Kami').toString().trim();
+    final rawName =
+        (profile?['business_name'] ?? profile?['name'] ?? profile?['title'] ?? '')
+            .toString()
+            .trim();
+    final storeName = rawName.isNotEmpty ? rawName : 'dashboard.default_store_name'.tr();
     final handle = (profile?['business_handle'] as String?)?.trim() ?? '';
     final storeLink = AppEnvUrls.storeUrl(handle: handle);
+    final templateCategory = _caps.whatsappTemplateCategory;
 
     showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      builder: (ctx) => _WhatsAppBroadcastSheet(storeName: storeName, storeLink: storeLink),
+      builder: (ctx) => _WhatsAppBroadcastSheet(
+        storeName: storeName,
+        storeLink: storeLink,
+        templateCategory: templateCategory,
+      ),
     );
   }
 }
@@ -1514,18 +1498,12 @@ class _QuickActionButtonState extends State<_QuickActionButton> {
                     borderRadius: BorderRadius.circular(isSpacious ? 9 : 7),
                   ),
                   child: Center(
-                    child: widget.icon is IconData
-                        ? Icon(
-                            widget.icon as IconData,
-                            color: effColor,
-                            size: iconSize,
-                          )
-                        : HugeIcon(
-                            icon: widget.icon,
-                            color: effColor,
-                            size: iconSize,
-                            strokeWidth: 2.1,
-                          ),
+                    child: HugeIcon(
+                      icon: widget.icon,
+                      color: effColor,
+                      size: iconSize,
+                      strokeWidth: 2.1,
+                    ),
                   ),
                 ),
                 SizedBox(height: isSpacious ? 6 : 4),
@@ -1556,10 +1534,12 @@ class _QuickActionButtonState extends State<_QuickActionButton> {
 class _WhatsAppBroadcastSheet extends StatefulWidget {
   final String storeName;
   final String storeLink;
+  final String templateCategory;
 
   const _WhatsAppBroadcastSheet({
     required this.storeName,
     required this.storeLink,
+    required this.templateCategory,
   });
 
   @override
@@ -1567,19 +1547,113 @@ class _WhatsAppBroadcastSheet extends StatefulWidget {
 }
 
 class _WhatsAppBroadcastSheetState extends State<_WhatsAppBroadcastSheet> {
-  late final List<String> _templates;
+  late final List<({String chipLabel, String body})> _templates;
   int _selectedIdx = 0;
   late final TextEditingController _textCtrl;
 
   @override
   void initState() {
     super.initState();
-    _templates = [
-    'Promosi Istimewa Hujung Minggu!\nJom nikmati hidangan lazat di ${widget.storeName} hari ini! Kumpul cop ganjaran digital untuk setiap pembelian.\n\nLihat menu & pesan terus di sini:\n${widget.storeLink}',
-    'Menu Panas & Menarik!\nAda menu istimewa menanti anda di ${widget.storeName} hari ini. Disediakan segar setiap masa!\n\nPesan awal untuk elak beratur:\n${widget.storeLink}',
-    'Baucar Ganjaran Khas!\nTerima kasih kerana setia bersama ${widget.storeName}. Dapatkan tawaran diskaun menarik untuk pesanan anda!\n\nSemak promosi terkini di sini:\n${widget.storeLink}',
-    ];
-    _textCtrl = TextEditingController(text: _templates[0]);
+    final args = [widget.storeName, widget.storeLink];
+    switch (widget.templateCategory) {
+      case 'stay':
+        _templates = [
+          (
+            chipLabel: 'dashboard.wa_chip_stay_promo'.tr(),
+            body: 'dashboard.wa_tpl_stay_1'.tr(args: args),
+          ),
+          (
+            chipLabel: 'dashboard.wa_chip_stay_avail'.tr(),
+            body: 'dashboard.wa_tpl_stay_2'.tr(args: args),
+          ),
+          (
+            chipLabel: 'dashboard.wa_chip_stay_loyalty'.tr(),
+            body: 'dashboard.wa_tpl_stay_3'.tr(args: args),
+          ),
+        ];
+        break;
+      case 'pet_hotel':
+        _templates = [
+          (
+            chipLabel: 'dashboard.wa_chip_pet_promo'.tr(),
+            body: 'dashboard.wa_tpl_pet_1'.tr(args: args),
+          ),
+          (
+            chipLabel: 'dashboard.wa_chip_pet_avail'.tr(),
+            body: 'dashboard.wa_tpl_pet_2'.tr(args: args),
+          ),
+          (
+            chipLabel: 'dashboard.wa_chip_pet_loyalty'.tr(),
+            body: 'dashboard.wa_tpl_pet_3'.tr(args: args),
+          ),
+        ];
+        break;
+      case 'sports':
+        _templates = [
+          (
+            chipLabel: 'dashboard.wa_chip_sports_promo'.tr(),
+            body: 'dashboard.wa_tpl_sports_1'.tr(args: args),
+          ),
+          (
+            chipLabel: 'dashboard.wa_chip_sports_slots'.tr(),
+            body: 'dashboard.wa_tpl_sports_2'.tr(args: args),
+          ),
+          (
+            chipLabel: 'dashboard.wa_chip_sports_loyalty'.tr(),
+            body: 'dashboard.wa_tpl_sports_3'.tr(args: args),
+          ),
+        ];
+        break;
+      case 'services':
+        _templates = [
+          (
+            chipLabel: 'dashboard.wa_chip_services_promo'.tr(),
+            body: 'dashboard.wa_tpl_services_1'.tr(args: args),
+          ),
+          (
+            chipLabel: 'dashboard.wa_chip_services_slots'.tr(),
+            body: 'dashboard.wa_tpl_services_2'.tr(args: args),
+          ),
+          (
+            chipLabel: 'dashboard.wa_chip_services_loyalty'.tr(),
+            body: 'dashboard.wa_tpl_services_3'.tr(args: args),
+          ),
+        ];
+        break;
+      case 'retail':
+        _templates = [
+          (
+            chipLabel: 'dashboard.wa_chip_retail_promo'.tr(),
+            body: 'dashboard.wa_tpl_retail_1'.tr(args: args),
+          ),
+          (
+            chipLabel: 'dashboard.wa_chip_retail_new'.tr(),
+            body: 'dashboard.wa_tpl_retail_2'.tr(args: args),
+          ),
+          (
+            chipLabel: 'dashboard.wa_chip_retail_loyalty'.tr(),
+            body: 'dashboard.wa_tpl_retail_3'.tr(args: args),
+          ),
+        ];
+        break;
+      default:
+        _templates = [
+          (
+            chipLabel: 'dashboard.wa_chip_fnb_promo'.tr(),
+            body: 'dashboard.wa_tpl_fnb_1'.tr(args: args),
+          ),
+          (
+            chipLabel: 'dashboard.wa_chip_fnb_new'.tr(),
+            body: 'dashboard.wa_tpl_fnb_2'.tr(args: args),
+          ),
+          (
+            chipLabel: 'dashboard.wa_chip_fnb_loyalty'.tr(),
+            body: 'dashboard.wa_tpl_fnb_3'.tr(args: args),
+          ),
+        ];
+        break;
+    }
+    _textCtrl = TextEditingController(text: _templates[0].body);
   }
 
   @override
@@ -1594,7 +1668,7 @@ class _WhatsAppBroadcastSheetState extends State<_WhatsAppBroadcastSheet> {
       onTap: () {
         setState(() {
           _selectedIdx = idx;
-          _textCtrl.text = _templates[idx];
+          _textCtrl.text = _templates[idx].body;
         });
       },
       child: Container(
@@ -1672,7 +1746,7 @@ class _WhatsAppBroadcastSheetState extends State<_WhatsAppBroadcastSheet> {
           ),
           const SizedBox(height: 16),
           Text(
-            'Pilih Templat Promosi:',
+            'dashboard.wa_pick_template'.tr(),
             style: TextStyle(
               color: NgamSurfaceTokens.textSecondary(isDark),
               fontSize: 12,
@@ -1680,14 +1754,13 @@ class _WhatsAppBroadcastSheetState extends State<_WhatsAppBroadcastSheet> {
             ),
           ),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              _buildChip('Promosi', 0, isDark),
-              const SizedBox(width: 8),
-              _buildChip('Menu Baru', 1, isDark),
-              const SizedBox(width: 8),
-              _buildChip('Ganjaran Cop', 2, isDark),
-            ],
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: List.generate(
+              _templates.length,
+              (i) => _buildChip(_templates[i].chipLabel, i, isDark),
+            ),
           ),
           const SizedBox(height: 14),
           TextField(

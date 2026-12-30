@@ -123,6 +123,59 @@ class _OrderPickupQrScannerScreenState extends State<OrderPickupQrScannerScreen>
           }
         }
 
+        if (matchedAppt == null) {
+          final profile = BusinessService.cachedProfile ?? await BusinessService().getBusinessProfile();
+          final shopId = profile?['id']?.toString();
+          if (shopId != null && shopId.isNotEmpty) {
+            final lowerClean = cleaned.toLowerCase();
+            if (lowerClean.length == 36) {
+              final res = await Supabase.instance.client
+                  .from('bookings')
+                  .select('*')
+                  .eq('business_id', shopId)
+                  .eq('id', lowerClean)
+                  .limit(1);
+              if ((res as List).isNotEmpty) {
+                matchedAppt = {
+                  '_raw_booking_row': Map<String, dynamic>.from(res.first as Map),
+                };
+              }
+            }
+            if (matchedAppt == null && cleaned.length >= 6) {
+              final res = await Supabase.instance.client
+                  .from('bookings')
+                  .select('*')
+                  .eq('business_id', shopId)
+                  .order('created_at', ascending: false)
+                  .limit(300);
+              for (final raw in (res as List)) {
+                final row = Map<String, dynamic>.from(raw as Map);
+                final dbId = (row['id']?.toString() ?? '').trim().toUpperCase();
+                final meta = row['booking_metadata'] is Map
+                    ? row['booking_metadata'] as Map
+                    : const {};
+                final metaBookingId = (meta['booking_id']?.toString() ?? '').trim().toUpperCase();
+                final metaShortRef = (meta['short_ref']?.toString() ?? '').trim().toUpperCase();
+                final createdDt = DateTime.tryParse((row['created_at'] ?? '').toString());
+                final ref = NgamRef.booking(row['id']?.toString(), createdDt).toUpperCase();
+
+                if (dbId == cleaned ||
+                    ref == cleaned ||
+                    metaBookingId == cleaned ||
+                    metaShortRef == cleaned ||
+                    dbId.startsWith(cleaned) ||
+                    dbId.endsWith(cleaned) ||
+                    ref.contains(cleaned) ||
+                    metaBookingId.contains(cleaned) ||
+                    metaShortRef.contains(cleaned)) {
+                  matchedAppt = {'_raw_booking_row': row};
+                  break;
+                }
+              }
+            }
+          }
+        }
+
         if (matchedAppt != null) {
           await SoundService.instance.playOrderChime();
           await HapticFeedback.heavyImpact();

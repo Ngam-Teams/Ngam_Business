@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -259,6 +258,33 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
     final active = s.isAvailable;
     final readableBlue = isDark ? const Color(0xFF93C5FD) : const Color(0xFF2563EB);
     final readableGreen = isDark ? _emerald : const Color(0xFF059669);
+    final readableAmber = isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309);
+    final readableViolet = NgamSurfaceTokens.readableAccent(const Color(0xFFA78BFA), isDark);
+    final readableTeal = NgamSurfaceTokens.readableAccent(const Color(0xFF14B8A6), isDark);
+
+    final String priceLabel = s.hasPriceRange
+        ? 'RM${_fmtMoney(s.minPrice)} – RM${_fmtMoney(s.maxPrice)}'
+        : 'RM${_fmtMoney(s.minPrice)}';
+
+    Widget metaPill(String text, Color color, Color fg) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: isDark ? 0.16 : 0.12),
+          borderRadius: BorderRadius.circular(100),
+          border: Border.all(color: color.withValues(alpha: 0.3), width: 0.7),
+        ),
+        child: Text(
+          text,
+          style: TextStyle(
+            color: fg,
+            fontSize: 10.5,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      );
+    }
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(15),
@@ -286,8 +312,8 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
           Row(
             children: [
               Container(
-                width: 46,
-                height: 46,
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
                   color: _blue.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(13),
@@ -332,34 +358,14 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(height: 3),
-                    Row(
-                      children: [
-                        Text(
-                          'RM${_fmtMoney(s.price)}',
-                          style: TextStyle(
-                            color: readableGreen,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: _blue.withValues(alpha: isDark ? 0.16 : 0.12),
-                            borderRadius: BorderRadius.circular(100),
-                          ),
-                          child: Text(
-                            'services_hub.duration_mins'.tr(args: ['${s.durationMinutes}']),
-                            style: TextStyle(
-                              color: readableBlue,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
+                    const SizedBox(height: 4),
+                    Text(
+                      priceLabel,
+                      style: TextStyle(
+                        color: readableGreen,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ],
                 ),
@@ -369,6 +375,42 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                 activeColor: _emerald,
                 onChanged: (_) => _toggleServiceActive(s),
               ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              metaPill(
+                'services_hub.duration_mins'.tr(args: ['${s.durationMinutes}']),
+                _blue,
+                readableBlue,
+              ),
+              if (s.bufferMinutes > 0)
+                metaPill(
+                  'services_hub.buffer_mins_badge'.tr(args: ['${s.bufferMinutes}']),
+                  const Color(0xFF14B8A6),
+                  readableTeal,
+                ),
+              if (s.depositAmount > 0)
+                metaPill(
+                  'services_hub.deposit_badge'.tr(args: [_fmtMoney(s.depositAmount)]),
+                  const Color(0xFFF59E0B),
+                  readableAmber,
+                ),
+              if (s.hasVariants)
+                metaPill(
+                  'services_hub.variants_badge'.tr(args: ['${s.variants.length}']),
+                  const Color(0xFF10B981),
+                  readableGreen,
+                ),
+              if (s.modifiers.isNotEmpty)
+                metaPill(
+                  'services_hub.addons_badge'.tr(args: ['${s.modifiers.length}']),
+                  const Color(0xFFA78BFA),
+                  readableViolet,
+                ),
             ],
           ),
           const SizedBox(height: 8),
@@ -583,119 +625,6 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
       siblingOptions: siblingOptions,
       parentLabel: parentLabel,
       escapeOption: escapeOption,
-    );
-  }
-
-  Widget _buildAddOptionTile(BuildContext ctx, _AddOption opt) {
-    final isDark = Theme.of(ctx).brightness == Brightness.dark;
-    final accentColor = NgamSurfaceTokens.readableAccent(opt.color, isDark);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: opt.isPrimary
-            ? opt.color.withValues(alpha: 0.1)
-            : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.04, lightAlpha: 0.04),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: opt.isPrimary
-              ? opt.color.withValues(alpha: 0.38)
-              : NgamSurfaceTokens.border(isDark),
-        ),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: () {
-            Navigator.pop(ctx);
-            opt.onTap();
-          },
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: opt.color.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  child: Center(
-                    child: HugeIcon(
-                      icon: opt.icon,
-                      color: accentColor,
-                      size: 22,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 13),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              opt.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: NgamSurfaceTokens.textPrimary(isDark),
-                                fontSize: 14.5,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                          if (opt.isPrimary) ...[
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 7,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: opt.color.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(100),
-                              ),
-                              child: Text(
-                                'services_hub.primary_badge'.tr(),
-                                style: TextStyle(
-                                  color: accentColor,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        opt.subtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: NgamSurfaceTokens.textSecondary(isDark),
-                          fontSize: 12,
-                          height: 1.3,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                HugeIcon(
-                  icon: HugeIcons.strokeRoundedArrowRight01,
-                  color: opt.isPrimary ? accentColor : NgamSurfaceTokens.iconMuted(isDark),
-                  size: 22,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 

@@ -3,18 +3,20 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
-import 'package:intl/intl.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:go_router/go_router.dart';
 import '../../../core/services/audit_service.dart';
 import '../../../core/services/ngam_teams_service.dart';
+import '../../../core/services/r2_storage_service.dart';
 import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_toast.dart';
 import '../data/business_service.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
+import '../../../widgets/ngam_network_image.dart';
 import '../../../widgets/ngam_switch.dart';
 
 class StaffManagementPage extends StatefulWidget {
@@ -32,8 +34,9 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
 
   bool _isLoading = true;
   String? _businessId;
-  String _businessName = 'Your Business';
+  String _businessName = '';
   List<Map<String, dynamic>> _staffList = [];
+  List<Map<String, dynamic>> _businessServices = [];
   List<Map<String, dynamic>> _leaveList = [];
   List<Map<String, dynamic>> _attendanceList = [];
   List<Map<String, dynamic>> _announcementList = [];
@@ -61,10 +64,33 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
     await _loadStaff();
     if (_businessId != null) {
       await Future.wait([
+        _loadBusinessServices(),
         _loadLeaves(),
         _loadAttendance(),
         _loadAnnouncements(),
       ]);
+    }
+  }
+
+  Future<void> _loadBusinessServices() async {
+    if (_businessId == null) return;
+    try {
+      final res = await _client
+          .from('business_products')
+          .select('id, name, duration_minutes, price')
+          .eq('shop_id', _businessId!)
+          .eq('item_type', 'service')
+          .eq('is_active', true)
+          .order('name', ascending: true);
+      if (mounted) {
+        setState(() {
+          _businessServices = (res as List)
+              .map((row) => Map<String, dynamic>.from(row as Map))
+              .toList();
+        });
+      }
+    } catch (e) {
+      debugPrint('Error loading business services: $e');
     }
   }
 
@@ -75,7 +101,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
       final profile = await _businessService.getBusinessProfile();
       if (profile != null) {
         _businessId = profile['id'];
-        _businessName = profile['business_name'] ?? 'Your Business';
+        _businessName = (profile['business_name'] ?? '').toString().trim();
 
         final res = await _client
             .from('team_members')
@@ -185,7 +211,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
 
       if (existingMember != null) {
         if (mounted) {
-          showGlassToast(context, 'Anggota krew dengan e-mel ini sudah wujud.', isError: true);
+          showGlassToast(context, 'staff.email_already_exists'.tr(), isError: true);
         }
         return;
       }
@@ -227,6 +253,16 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
       final nextNum = maxNum > 0 ? maxNum + 1 : _staffList.length + 1;
       final autoCode = 'STF-${nextNum.toString().padLeft(3, '0')}';
 
+      final avatarUrl = (staffData['avatar_url'] ?? '').toString().trim();
+      final gender = (staffData['gender'] ?? '').toString().trim();
+      final bio = (staffData['bio'] ?? '').toString().trim();
+      final specialties = (staffData['specialties'] is List)
+          ? (staffData['specialties'] as List).map((e) => e.toString()).where((e) => e.isNotEmpty).toList()
+          : <String>[];
+      final assignedServiceIds = (staffData['assigned_service_ids'] is List)
+          ? (staffData['assigned_service_ids'] as List).map((e) => e.toString()).where((e) => e.isNotEmpty).toList()
+          : <String>[];
+
       final payload = {
         'business_id': _businessId,
         'user_id': matchedUserId,
@@ -240,6 +276,12 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
         'designation': staffData['designation'] ?? 'Staff',
         'role': staffData['role'] ?? 'staff',
         'status': matchedUserId != null ? 'active' : 'pending_invite',
+        'is_bookable': staffData['is_bookable'] == true,
+        if (avatarUrl.isNotEmpty) 'avatar_url': avatarUrl,
+        if (gender.isNotEmpty) 'gender': gender,
+        if (bio.isNotEmpty) 'bio': bio,
+        'specialties': specialties,
+        'assigned_service_ids': assignedServiceIds,
       };
 
       await _client.from('team_members').insert(payload);
@@ -258,6 +300,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
             'role': staffData['role'] ?? 'staff',
             'department': staffData['department'] ?? 'General',
             'designation': staffData['designation'] ?? 'Staff',
+            'is_bookable': staffData['is_bookable'] == true,
           },
         },
       );
@@ -271,7 +314,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
       }
     } catch (e) {
       if (mounted) {
-        showGlassToast(context, 'Gagal menambah staf: $e', isError: true);
+        showGlassToast(context, 'staff.add_failed'.tr(args: ['$e']), isError: true);
       }
     }
   }
@@ -288,7 +331,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
 
       final changes = AuditService.computeDiff(before, updates);
       if (changes.isNotEmpty) {
-        final staffName = (updates['name'] ?? before?['name'] ?? 'Staf').toString();
+        final staffName = (updates['name'] ?? before?['name'] ?? 'Staff').toString();
         final isSensitive = changes.any(
           (c) => c['field'] == 'role' || c['field'] == 'status' || c['field'] == 'salary',
         );
@@ -311,7 +354,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
       }
     } catch (e) {
       if (mounted) {
-        showGlassToast(context, 'Gagal mengemas kini staf: $e', isError: true);
+        showGlassToast(context, 'staff.update_failed'.tr(args: ['$e']), isError: true);
       }
     }
   }
@@ -324,11 +367,13 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
     }
     if (staffRole == 'owner' || staffRole == 'tenant_admin') {
       final biz = await _businessService.getBusinessProfile();
+      if (!mounted) return;
       if (biz != null && biz['owner_user_id'] == staffUserId) {
         showGlassToast(context, 'staff.cannot_remove_owner'.tr(), isError: true);
         return;
       }
     }
+    if (!mounted) return;
 
     final confirm = await showDialog<bool>(
       context: context,
@@ -382,7 +427,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
         _loadStaff();
       }
     } catch (e) {
-      if (mounted) showGlassToast(context, 'Gagal mengeluarkan staf: $e', isError: true);
+      if (mounted) showGlassToast(context, 'staff.remove_failed'.tr(args: ['$e']), isError: true);
     }
   }
 
@@ -408,7 +453,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
 
       final oldStatus = (before?['status'] ?? 'Pending').toString();
       if (oldStatus.toLowerCase() != normalizedStatus.toLowerCase()) {
-        final staffName = (before?['staff_name'] ?? 'Staf').toString();
+        final staffName = (before?['staff_name'] ?? 'Staff').toString();
         final changes = [
           AuditService.singleChange(
             field: 'leave_status',
@@ -461,7 +506,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
       await _client.from('business_announcements').insert({
         'business_id': _businessId!,
         'author_id': _client.auth.currentUser?.id,
-        'author_name': 'Pengurusan',
+        'author_name': 'staff.author_management'.tr(),
         'title': title,
         'body': content,
         'priority': dbPriority,
@@ -493,7 +538,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
       }
     } catch (e) {
       if (mounted) {
-        showGlassToast(context, 'Gagal menyiarkan pengumuman: $e', isError: true);
+        showGlassToast(context, 'staff.announcement_post_failed'.tr(args: ['$e']), isError: true);
       }
     }
   }
@@ -531,23 +576,24 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
     try {
       await _client.from('business_announcements').delete().eq('id', id);
       if (mounted) {
-        showGlassToast(context, 'Pengumuman berjaya dipadam.');
+        showGlassToast(context, 'staff.announcement_deleted'.tr());
         _loadAnnouncements();
       }
     } catch (e) {
       if (mounted) {
-        showGlassToast(context, 'Gagal memadam pengumuman: $e', isError: true);
+        showGlassToast(context, 'staff.announcement_delete_failed'.tr(args: ['$e']), isError: true);
       }
     }
   }
 
   String _getStaffName(String? userId) {
-    if (userId == null) return 'Staf';
+    final fallback = 'staff.role_staff'.tr();
+    if (userId == null) return fallback;
     final match = _staffList.firstWhere(
       (s) => s['user_id'] == userId,
-      orElse: () => {'name': 'Staf'},
+      orElse: () => {'name': fallback},
     );
-    return match['name'] ?? 'Staf';
+    return (match['name'] ?? fallback).toString();
   }
 
   void _showAddAnnouncementModal() {
@@ -566,7 +612,9 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
     showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      builder: (context) => const _InviteStaffSheet(),
+      builder: (context) => _InviteStaffSheet(
+        availableServices: _businessServices,
+      ),
     ).then((value) {
       if (value != null && value is Map<String, dynamic>) {
         _addStaff(value);
@@ -578,7 +626,10 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
     showGlassModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      builder: (context) => _EditStaffSheet(staff: staff),
+      builder: (context) => _EditStaffSheet(
+        staff: staff,
+        availableServices: _businessServices,
+      ),
     ).then((updates) {
       if (updates != null && updates is Map<String, dynamic>) {
         _updateStaff(staff['id'], updates);
@@ -599,17 +650,20 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
       actionItems: [
         GlassNavPillItem(
           icon: HugeIcons.strokeRoundedSmartPhone01,
-          tooltip: 'Hab Krew Ngam Teams',
-          onTap: () => NgamTeamsService.showTeamsHubModal(context, businessName: _businessName),
+          tooltip: 'staff.tooltip_teams_hub'.tr(),
+          onTap: () => NgamTeamsService.showTeamsHubModal(
+            context,
+            businessName: _businessName.isNotEmpty ? _businessName : 'staff.default_business'.tr(),
+          ),
         ),
         GlassNavPillItem(
           icon: HugeIcons.strokeRoundedTask01,
-          tooltip: 'Audit Logs & Rekod Staf',
+          tooltip: 'staff.tooltip_audit_logs'.tr(),
           onTap: () => context.push('/audit-logs'),
         ),
         GlassNavPillItem(
           icon: HugeIcons.strokeRoundedCoins01,
-          tooltip: 'Urus Gaji & Komisen Staf',
+          tooltip: 'staff.tooltip_payroll'.tr(),
           onTap: () => context.push('/payroll'),
         ),
       ],
@@ -690,7 +744,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
               sliver: SliverGrid(
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
-                  mainAxisExtent: 220,
+                  mainAxisExtent: 268,
                   crossAxisSpacing: 14,
                   mainAxisSpacing: 14,
                 ),
@@ -760,7 +814,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                 final leave = _leaveList[index];
                 final status = (leave['status'] as String? ?? 'pending').toLowerCase();
                 final staffName = _getStaffName(leave['user_id']);
-                final leaveType = leave['leave_type'] ?? 'Tahunan';
+                final leaveType = leave['leave_type'] ?? 'staff.leave_annual'.tr();
                 final reason = leave['reason'] ?? '-';
                 final dates = '${leave['start_date'] ?? ''} - ${leave['end_date'] ?? ''}';
 
@@ -990,7 +1044,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
-                          (record['status'] as String? ?? 'Hadir').toUpperCase(),
+                          (record['status'] as String? ?? 'staff.attendance_present'.tr()).toUpperCase(),
                           style: TextStyle(color: presentGreen, fontSize: 11, fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -1198,7 +1252,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Aplikasi Operasi Krew Ngam Teams',
+                      'staff.teams_app_banner'.tr(),
                       style: TextStyle(
                         color: NgamSurfaceTokens.textPrimary(isDark),
                         fontWeight: FontWeight.bold,
@@ -1207,7 +1261,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Kakitangan anda menggunakan aplikasi Ngam Teams untuk tugasan harian, kehadiran & panggil giliran.',
+                      'staff.teams_app_desc'.tr(),
                       style: TextStyle(
                         color: NgamSurfaceTokens.textSecondary(isDark),
                         fontSize: 11.5,
@@ -1220,7 +1274,6 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
             ],
           ),
           const SizedBox(height: 14),
-          // 3 Quick Action Buttons
           Row(
             children: [
               Expanded(
@@ -1237,9 +1290,9 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                     color: Colors.white,
                     size: 15,
                   ),
-                  label: const Text(
-                    'Buka App',
-                    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
+                  label: Text(
+                    'staff.open_app_btn'.tr(),
+                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
                   ),
                   onPressed: () => NgamTeamsService.launchTeamsApp(context),
                 ),
@@ -1258,9 +1311,9 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                     color: NgamSurfaceTokens.iconMuted(isDark),
                     size: 15,
                   ),
-                  label: const Text(
-                    'Muat Turun',
-                    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+                  label: Text(
+                    'staff.download_app_btn'.tr(),
+                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
                   ),
                   onPressed: () => NgamTeamsService.openDownloadReleases(context),
                 ),
@@ -1279,11 +1332,14 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                     color: waGreen,
                     size: 15,
                   ),
-                  label: const Text(
-                    'Jemput',
-                    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+                  label: Text(
+                    'staff.invite_btn'.tr(),
+                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
                   ),
-                  onPressed: () => NgamTeamsService.copyStaffInvite(context, businessName: _businessName),
+                  onPressed: () => NgamTeamsService.copyStaffInvite(
+                    context,
+                    businessName: _businessName.isNotEmpty ? _businessName : 'staff.default_business'.tr(),
+                  ),
                 ),
               ),
             ],
@@ -1338,7 +1394,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Pautan Krew Selamat & Tepat',
+                  'staff.linking_guide_title'.tr(),
                   style: TextStyle(
                     color: NgamSurfaceTokens.textPrimary(isDark),
                     fontWeight: FontWeight.bold,
@@ -1347,7 +1403,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Staf dipautkan secara automatik apabila log masuk menggunakan e-mel yang didaftarkan, ATAU kongsikan Kod Staf unik untuk dimasukkan dalam aplikasi Ngam Teams.',
+                  'staff.linking_guide_desc'.tr(),
                   style: TextStyle(
                     color: NgamSurfaceTokens.textSecondary(isDark),
                     fontSize: 12,
@@ -1384,7 +1440,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
             ),
             const SizedBox(height: 20),
             Text(
-              'Tiada Anggota Krew Lagi',
+              'staff.empty_title'.tr(),
               style: TextStyle(
                 color: NgamSurfaceTokens.textPrimary(isDark),
                 fontSize: 18,
@@ -1393,7 +1449,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
             ),
             const SizedBox(height: 8),
             Text(
-              'Tambah anggota pasukan anda di sini. Apabila mereka log masuk ke aplikasi Ngam Teams menggunakan e-mel, akaun mereka akan dipautkan secara automatik ke perniagaan anda.',
+              'staff.empty_desc'.tr(),
               textAlign: TextAlign.center,
               style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13, height: 1.5),
             ),
@@ -1419,11 +1475,21 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
     final linkedGreen = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
     final pendingAmber = NgamSurfaceTokens.readableAccent(const Color(0xFFF9C80E), isDark);
     final tealAccent = NgamSurfaceTokens.readableAccent(const Color(0xFF2DD4BF), isDark);
+    final violetAccent = NgamSurfaceTokens.readableAccent(const Color(0xFFA78BFA), isDark);
 
     final bool isLinked = staff['user_id'] != null;
+    final bool isBookable = staff['is_bookable'] == true;
+    final String avatarUrl = (staff['avatar_url'] ?? '').toString().trim();
+    final String gender = (staff['gender'] ?? '').toString().toLowerCase().trim();
+    final List<String> specialties = (staff['specialties'] is List)
+        ? (staff['specialties'] as List).map((e) => e.toString().trim()).where((e) => e.isNotEmpty).toList()
+        : const [];
+    final List<String> assignedServiceIds = (staff['assigned_service_ids'] is List)
+        ? (staff['assigned_service_ids'] as List).map((e) => e.toString().trim()).where((e) => e.isNotEmpty).toList()
+        : const [];
     final String staffCode = staff['staff_code'] ?? 'STF';
     final String rawRole = (staff['role'] as String? ?? 'staff').toLowerCase();
-    String displayRole = 'Staf';
+    String displayRole = 'staff.role_staff'.tr();
     if (rawRole == 'cashier') {
       displayRole = 'staff.role_cashier'.tr();
     } else if (rawRole == 'manager') {
@@ -1431,9 +1497,9 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
     } else if (rawRole == 'owner') {
       displayRole = 'staff.role_owner'.tr();
     } else if (rawRole == 'tenant_admin') {
-      displayRole = 'Pentadbir';
+      displayRole = 'staff.role_admin'.tr();
     }
-    final String designation = staff['designation'] ?? 'Staff';
+    final String designation = (staff['designation'] ?? 'staff.role_staff'.tr()).toString();
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -1458,7 +1524,6 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Main Info Area (Tappable to Edit)
           InkWell(
             onTap: () => _showEditStaffModal(staff),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
@@ -1467,31 +1532,52 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Avatar
-                  CircleAvatar(
-                    radius: 22,
-                    backgroundColor: isLinked
-                        ? linkedGreen.withValues(alpha: 0.15)
-                        : const Color(0xFF42A5F5).withValues(alpha: 0.15),
-                    child: HugeIcon(
-                      icon: HugeIcons.strokeRoundedUser,
-                      color: isLinked ? linkedGreen : const Color(0xFF42A5F5),
-                      size: 20,
+                  // Avatar (NgamNetworkImage when uploaded)
+                  Container(
+                    width: 46,
+                    height: 46,
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: (isLinked ? linkedGreen : const Color(0xFF42A5F5)).withValues(alpha: 0.15),
+                      border: Border.all(
+                        color: (isBookable ? const Color(0xFF10B981) : NgamSurfaceTokens.border(isDark))
+                            .withValues(alpha: 0.6),
+                        width: isBookable ? 1.5 : 1,
+                      ),
                     ),
+                    child: avatarUrl.isNotEmpty
+                        ? NgamNetworkImage(
+                            imageUrl: avatarUrl,
+                            cacheWidth: 160,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_) => Center(
+                              child: HugeIcon(
+                                icon: HugeIcons.strokeRoundedUser,
+                                color: isLinked ? linkedGreen : const Color(0xFF42A5F5),
+                                size: 20,
+                              ),
+                            ),
+                          )
+                        : Center(
+                            child: HugeIcon(
+                              icon: HugeIcons.strokeRoundedUser,
+                              color: isLinked ? linkedGreen : const Color(0xFF42A5F5),
+                              size: 20,
+                            ),
+                          ),
                   ),
                   const SizedBox(width: 12),
 
-                  // Staff Details
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Name & Code
                         Row(
                           children: [
                             Expanded(
                               child: Text(
-                                staff['name'] ?? 'Anggota Staf',
+                                staff['name'] ?? 'staff.default_staff_name'.tr(),
                                 style: TextStyle(
                                   color: NgamSurfaceTokens.textPrimary(isDark),
                                   fontWeight: FontWeight.bold,
@@ -1528,12 +1614,10 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                         ),
                         const SizedBox(height: 10),
 
-                        // Badges Row
                         Wrap(
-                          spacing: 8,
+                          spacing: 6,
                           runSpacing: 6,
                           children: [
-                            // Role Badge
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
@@ -1550,7 +1634,57 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                               ),
                             ),
 
-                            // Ngam Teams Link Status Badge
+                            if (isBookable)
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  'staff.bookable_badge'.tr(),
+                                  style: TextStyle(
+                                    color: isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+
+                            if (gender == 'male' || gender == 'female' || gender == 'other')
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: violetAccent.withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  'staff.gender_$gender'.tr(),
+                                  style: TextStyle(
+                                    color: violetAccent,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+
+                            if (assignedServiceIds.isNotEmpty)
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: tealAccent.withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  'staff.services_count_badge'.tr(args: ['${assignedServiceIds.length}']),
+                                  style: TextStyle(
+                                    color: tealAccent,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
@@ -1570,7 +1704,7 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
-                                    isLinked ? 'Ngam Teams Dipautkan' : 'Menunggu Log Masuk Pertama',
+                                    isLinked ? 'staff.teams_linked'.tr() : 'staff.awaiting_first_login'.tr(),
                                     style: TextStyle(
                                       color: isLinked ? linkedGreen : pendingAmber,
                                       fontSize: 11,
@@ -1582,6 +1716,20 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                             ),
                           ],
                         ),
+
+                        if (specialties.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            specialties.take(3).join(' • '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textMuted(isDark),
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -1590,54 +1738,50 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
             ),
           ),
 
-          // Divider
           Container(
             height: 1,
             color: NgamSurfaceTokens.divider(isDark),
           ),
 
-          // 4 Action Buttons Bar
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: Row(
               children: [
-                // 1. QR Code
                 _buildStaffActionBtn(
                   icon: HugeIcon(icon: HugeIcons.strokeRoundedQrCode, color: pendingAmber, size: 15),
-                  label: 'QR',
+                  label: 'staff.action_qr'.tr(),
                   color: pendingAmber,
-                  tooltip: 'Kod QR & Pautan Pantas',
+                  tooltip: 'staff.tooltip_qr'.tr(),
                   onTap: () => _showStaffQrModal(staff),
                 ),
                 const SizedBox(width: 6),
-
-                // 2. Share Invite
                 _buildStaffActionBtn(
                   icon: HugeIcon(icon: HugeIcons.strokeRoundedShare01, color: tealAccent, size: 15),
-                  label: 'Jemput',
+                  label: 'staff.invite_btn'.tr(),
                   color: tealAccent,
-                  tooltip: 'Kongsi Jemputan & Kod Staf',
+                  tooltip: 'staff.tooltip_invite'.tr(),
                   onTap: () => _copyStaffInvite(staff),
                 ),
                 const SizedBox(width: 6),
-
-                // 3. Edit Info
                 _buildStaffActionBtn(
                   icon: const HugeIcon(icon: HugeIcons.strokeRoundedEdit02, color: Color(0xFF42A5F5), size: 15),
-                  label: 'Sunting',
+                  label: 'common.edit'.tr(),
                   color: const Color(0xFF42A5F5),
-                  tooltip: 'Sunting Maklumat',
+                  tooltip: 'staff.edit_staff'.tr(),
                   onTap: () => _showEditStaffModal(staff),
                 ),
                 const SizedBox(width: 6),
-
-                // 4. Remove / Delete
                 _buildStaffActionBtn(
                   icon: const HugeIcon(icon: HugeIcons.strokeRoundedDelete02, color: Color(0xFFFF5252), size: 16),
-                  label: 'Padam',
+                  label: 'common.delete'.tr(),
                   color: const Color(0xFFFF5252),
-                  tooltip: 'Padam Staf',
-                  onTap: () => _deleteStaff(staff['id'], staff['name'] ?? 'Staff', staff['user_id'], staff['role']),
+                  tooltip: 'staff.remove_staff'.tr(),
+                  onTap: () => _deleteStaff(
+                    staff['id'],
+                    staff['name'] ?? 'staff.role_staff'.tr(),
+                    staff['user_id'],
+                    staff['role'],
+                  ),
                 ),
               ],
             ),
@@ -1674,12 +1818,16 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
                 children: [
                   icon,
                   const SizedBox(width: 5),
-                  Text(
-                    label,
-                    style: TextStyle(
-                      color: color,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: color,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],
@@ -1692,163 +1840,176 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
   }
 
   void _showStaffQrModal(Map<String, dynamic> staff) {
-    final name = staff['name'] ?? 'Staff';
+    final name = (staff['name'] ?? 'staff.role_staff'.tr()).toString();
     final code = (staff['staff_code'] ?? 'STF-001').toString().toUpperCase();
     final role = (staff['role'] ?? 'staff').toString().toUpperCase();
     final qrData = 'NGAM_STAFF:$code';
 
     showDialog(
       context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.55),
       builder: (ctx) {
         final isDark = Theme.of(ctx).brightness == Brightness.dark;
-        return BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Dialog(
-            backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24),
-              side: BorderSide(color: NgamSurfaceTokens.border(isDark)),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: const HugeIcon(
-                              icon: HugeIcons.strokeRoundedQrCode,
-                              color: Color(0xFF42A5F5),
-                              size: 20,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+              child: Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: NgamSurfaceTokens.dialogBg(isDark).withValues(alpha: isDark ? 0.92 : 0.96),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Row(
                             children: [
-                              Text(
-                                name,
-                                style: TextStyle(
-                                  color: NgamSurfaceTokens.textPrimary(isDark),
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const HugeIcon(
+                                  icon: HugeIcons.strokeRoundedQrCode,
+                                  color: Color(0xFF42A5F5),
+                                  size: 20,
                                 ),
                               ),
-                              Text(
-                                'Pautan Pantas Staf • $role',
-                                style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: NgamSurfaceTokens.textPrimary(isDark),
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                                    Text(
+                                      'staff.qr_quick_link_sub'.tr(args: [role]),
+                                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
-                        ],
-                      ),
-                      IconButton(
-                        icon: HugeIcon(
-                          icon: HugeIcons.strokeRoundedCancel01,
-                          color: NgamSurfaceTokens.iconMuted(isDark),
                         ),
-                        onPressed: () => Navigator.pop(ctx),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      border: isDark ? null : Border.all(color: NgamSurfaceTokens.border(isDark)),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.2 : 0.12),
-                          blurRadius: 20,
-                          offset: const Offset(0, 4),
+                        IconButton(
+                          icon: HugeIcon(
+                            icon: HugeIcons.strokeRoundedCancel01,
+                            color: NgamSurfaceTokens.iconMuted(isDark),
+                          ),
+                          onPressed: () => Navigator.pop(ctx),
                         ),
                       ],
                     ),
-                    child: QrImageView(
-                      data: qrData,
-                      version: QrVersions.auto,
-                      size: 200,
-                      gapless: true,
-                      backgroundColor: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Text(
-                    'KOD PANTAS STAF',
-                    style: TextStyle(
-                      color: NgamSurfaceTokens.textMuted(isDark),
-                      fontSize: 11,
-                      letterSpacing: 1.5,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  GestureDetector(
-                    onTap: () {
-                      Clipboard.setData(ClipboardData(text: code));
-                      showGlassToast(context, 'Kod $code disalin!');
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    const SizedBox(height: 20),
+                    Container(
+                      padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: NgamSurfaceTokens.subCardBg(isDark),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.4)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            code,
-                            style: const TextStyle(
-                              color: Color(0xFF42A5F5),
-                              fontSize: 22,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 2,
-                            ),
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: isDark ? null : Border.all(color: NgamSurfaceTokens.border(isDark)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.2 : 0.12),
+                            blurRadius: 20,
+                            offset: const Offset(0, 4),
                           ),
-                          const SizedBox(width: 10),
-                          const HugeIcon(icon: HugeIcons.strokeRoundedCopy01, color: Color(0xFF42A5F5), size: 16),
                         ],
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'Buka Ngam Teams > Profil > Imbas QR atau masukkan kod di atas untuk pautkan akaun serta-merta.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12, height: 1.4),
-                  ),
-                  const SizedBox(height: 20),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 46,
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        Navigator.pop(ctx);
-                        _copyStaffInvite(staff);
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF42A5F5),
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      child: QrImageView(
+                        data: qrData,
+                        version: QrVersions.auto,
+                        size: 200,
+                        gapless: true,
+                        backgroundColor: Colors.white,
                       ),
-                      icon: const HugeIcon(icon: HugeIcons.strokeRoundedShare01, color: Colors.white, size: 16),
-                      label: const Text('Kongsi Jemputan WhatsApp', style: TextStyle(fontWeight: FontWeight.bold)),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 20),
+                    Text(
+                      'staff.qr_code_header'.tr(),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textMuted(isDark),
+                        fontSize: 11,
+                        letterSpacing: 1.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    GestureDetector(
+                      onTap: () {
+                        Clipboard.setData(ClipboardData(text: code));
+                        showGlassToast(ctx, 'staff.code_copied_toast'.tr(args: [code]));
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: NgamSurfaceTokens.subCardBg(isDark),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.4)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              code,
+                              style: const TextStyle(
+                                color: Color(0xFF42A5F5),
+                                fontSize: 22,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 2,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            const HugeIcon(icon: HugeIcons.strokeRoundedCopy01, color: Color(0xFF42A5F5), size: 16),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      'staff.qr_instructions'.tr(),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12, height: 1.4),
+                    ),
+                    const SizedBox(height: 20),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 46,
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.pop(ctx);
+                          _copyStaffInvite(staff);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF42A5F5),
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedShare01, color: Colors.white, size: 16),
+                        label: Text('staff.share_wa_invite_btn'.tr(), style: const TextStyle(fontWeight: FontWeight.bold)),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -1858,61 +2019,185 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
   }
 
   void _copyStaffInvite(Map<String, dynamic> staff) {
-    final name = staff['name'] ?? 'Staff';
-    final code = staff['staff_code'] ?? 'STF-001';
-    final email = staff['email'] ?? '';
-    final biz = _businessName;
+    final name = (staff['name'] ?? 'staff.role_staff'.tr()).toString();
+    final code = (staff['staff_code'] ?? 'STF-001').toString();
+    final email = (staff['email'] ?? '').toString();
+    final biz = _businessName.isNotEmpty ? _businessName : 'staff.default_business'.tr();
 
-    final msg = '''
-Halo $name! Anda telah ditambah sebagai krew/staf untuk "$biz" di aplikasi Ngam Teams.
-
- Muat Turun Aplikasi (Android APK):
-${NgamTeamsService.apkDownloadUrl}
-
- Kod Staf Anda: $code
- E-mel Berdaftar: $email
-
-Cara Menyambung Mudah & Pantas:
-1. Pasang aplikasi Ngam Teams menggunakan pautan di atas.
-2. Log masuk menggunakan e-mel ($email), ATAU buka menu Profil dan tekan "Enter Staff Code to Connect" lalu masukkan kod: $code.
-Selamat bertugas!
-'''.trim();
+    final msg = 'staff.invite_share_template'.tr(args: [
+      name,
+      biz,
+      NgamTeamsService.apkDownloadUrl,
+      code,
+      email,
+    ]);
 
     Clipboard.setData(ClipboardData(text: msg));
     showGlassToast(
       context,
-      'Jemputan & Kod Staf ($code) disalin! Boleh tampal terus di WhatsApp.',
+      'staff.invite_copied_toast'.tr(args: [code]),
       customIcon: HugeIcons.strokeRoundedShare08,
       customColor: const Color(0xFF2DD4BF),
     );
   }
 }
 
-class _InviteStaffSheet extends StatefulWidget {
-  const _InviteStaffSheet();
+const List<String> _kStaffDepartments = [
+  'General',
+  'Salon',
+  'Spa',
+  'Barber',
+  'Grooming',
+  'Detailing',
+  'Clinic',
+  'Sports',
+  'Service',
+  'F&B',
+  'Kitchen',
+  'Counter',
+  'Sales',
+];
 
-  @override
-  State<_InviteStaffSheet> createState() => _InviteStaffSheetState();
+String _staffDepartmentLabel(String dept) {
+  switch (dept) {
+    case 'General':
+      return 'staff.dept_general'.tr();
+    case 'Salon':
+      return 'staff.dept_salon'.tr();
+    case 'Spa':
+      return 'staff.dept_spa'.tr();
+    case 'Barber':
+      return 'staff.dept_barber'.tr();
+    case 'Grooming':
+      return 'staff.dept_grooming'.tr();
+    case 'Detailing':
+      return 'staff.dept_detailing'.tr();
+    case 'Clinic':
+      return 'staff.dept_clinic'.tr();
+    case 'Sports':
+      return 'staff.dept_sports'.tr();
+    case 'Service':
+      return 'staff.dept_service'.tr();
+    case 'F&B':
+      return 'staff.dept_fnb'.tr();
+    case 'Kitchen':
+      return 'staff.dept_kitchen'.tr();
+    case 'Counter':
+      return 'staff.dept_counter'.tr();
+    case 'Sales':
+      return 'staff.dept_sales'.tr();
+    default:
+      return dept;
+  }
 }
 
-class _InviteStaffSheetState extends State<_InviteStaffSheet> {
+class _InviteStaffSheet extends StatelessWidget {
+  final List<Map<String, dynamic>> availableServices;
+  const _InviteStaffSheet({required this.availableServices});
+
+  @override
+  Widget build(BuildContext context) {
+    return _StaffSpecialistFormSheet(
+      isEdit: false,
+      availableServices: availableServices,
+    );
+  }
+}
+
+class _EditStaffSheet extends StatelessWidget {
+  final Map<String, dynamic> staff;
+  final List<Map<String, dynamic>> availableServices;
+  const _EditStaffSheet({
+    required this.staff,
+    required this.availableServices,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return _StaffSpecialistFormSheet(
+      isEdit: true,
+      staff: staff,
+      availableServices: availableServices,
+    );
+  }
+}
+
+class _StaffSpecialistFormSheet extends StatefulWidget {
+  final bool isEdit;
+  final Map<String, dynamic>? staff;
+  final List<Map<String, dynamic>> availableServices;
+
+  const _StaffSpecialistFormSheet({
+    required this.isEdit,
+    this.staff,
+    required this.availableServices,
+  });
+
+  @override
+  State<_StaffSpecialistFormSheet> createState() => _StaffSpecialistFormSheetState();
+}
+
+class _StaffSpecialistFormSheetState extends State<_StaffSpecialistFormSheet> {
   final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
-  final _emailController = TextEditingController();
-  final _phoneController = TextEditingController();
-  final _designationController = TextEditingController();
-  final _staffCodeController = TextEditingController();
+  late final TextEditingController _nameController;
+  late final TextEditingController _emailController;
+  late final TextEditingController _phoneController;
+  late final TextEditingController _designationController;
+  late final TextEditingController _staffCodeController;
+  late final TextEditingController _specialtiesController;
+  late final TextEditingController _bioController;
 
-  String _selectedRole = 'staff';
-  String _selectedDepartment = 'General';
+  late String _selectedRole;
+  late String _selectedDepartment;
+  late bool _isBookable;
+  String? _selectedGender;
+  String _avatarUrl = '';
+  bool _isUploadingAvatar = false;
+  late Set<String> _assignedServiceIds;
 
-  static const _departments = ['General', 'F&B', 'Kitchen', 'Counter', 'Service', 'Barber', 'Sales'];
-  static const _roles = [
-    {'id': 'staff', 'label': 'Staf'},
-    {'id': 'cashier', 'label': 'Juruwang'},
-    {'id': 'manager', 'label': 'Pengurus'},
-    {'id': 'tenant_admin', 'label': 'Pentadbir'},
-  ];
+  List<Map<String, String>> get _roles => [
+        {'id': 'staff', 'label': 'staff.role_staff'.tr()},
+        {'id': 'cashier', 'label': 'staff.role_cashier_short'.tr()},
+        {'id': 'manager', 'label': 'staff.role_manager'.tr()},
+        {'id': 'tenant_admin', 'label': 'staff.role_admin'.tr()},
+      ];
+
+  @override
+  void initState() {
+    super.initState();
+    final s = widget.staff;
+    _nameController = TextEditingController(text: s?['name']?.toString() ?? '');
+    _emailController = TextEditingController(text: s?['email']?.toString() ?? '');
+    _phoneController = TextEditingController(text: s?['phone']?.toString() ?? '');
+    _designationController = TextEditingController(
+      text: s?['designation']?.toString() ?? (widget.isEdit ? 'Staff' : ''),
+    );
+    _staffCodeController = TextEditingController(text: s?['staff_code']?.toString() ?? '');
+
+    final rawSpecs = s?['specialties'];
+    final specText = rawSpecs is List
+        ? rawSpecs.map((e) => e.toString().trim()).where((e) => e.isNotEmpty).join(', ')
+        : '';
+    _specialtiesController = TextEditingController(text: specText);
+    _bioController = TextEditingController(text: s?['bio']?.toString() ?? '');
+
+    _selectedRole = (s?['role']?.toString() ?? 'staff').toLowerCase();
+    if (!['staff', 'cashier', 'manager', 'tenant_admin'].contains(_selectedRole)) {
+      _selectedRole = 'staff';
+    }
+    final rawDept = s?['department']?.toString() ?? 'General';
+    _selectedDepartment = _kStaffDepartments.contains(rawDept) ? rawDept : 'General';
+    _isBookable = s?['is_bookable'] == true;
+    final rawGender = (s?['gender'] ?? '').toString().toLowerCase().trim();
+    _selectedGender = ['male', 'female', 'other'].contains(rawGender) ? rawGender : null;
+    _avatarUrl = (s?['avatar_url'] ?? '').toString().trim();
+
+    final rawAssigned = s?['assigned_service_ids'];
+    _assignedServiceIds = {
+      if (rawAssigned is List)
+        ...rawAssigned.map((e) => e.toString().trim()).where((e) => e.isNotEmpty),
+    };
+  }
 
   @override
   void dispose() {
@@ -1921,15 +2206,56 @@ class _InviteStaffSheetState extends State<_InviteStaffSheet> {
     _phoneController.dispose();
     _designationController.dispose();
     _staffCodeController.dispose();
+    _specialtiesController.dispose();
+    _bioController.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickAndUploadAvatar() async {
+    if (_isUploadingAvatar) return;
+    try {
+      final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+      if (picked == null) return;
+      final bytes = await picked.readAsBytes();
+      if (!mounted) return;
+      setState(() => _isUploadingAvatar = true);
+      final lower = picked.name.toLowerCase();
+      final mime = lower.endsWith('.png')
+          ? 'image/png'
+          : (lower.endsWith('.webp') ? 'image/webp' : 'image/jpeg');
+      final url = await R2StorageService().uploadMedia(
+        bytes: bytes,
+        fileName: picked.name,
+        folder: 'staff_avatars',
+        mimeType: mime,
+      );
+      if (!mounted) return;
+      setState(() {
+        _avatarUrl = url;
+        _isUploadingAvatar = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isUploadingAvatar = false);
+      showGlassToast(context, 'staff.avatar_upload_failed'.tr(), isError: true);
+    }
+  }
+
+  List<String> _parseSpecialties() {
+    return _specialtiesController.text
+        .split(',')
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toSet()
+        .toList();
   }
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
 
-    Navigator.pop(context, {
+    final result = <String, dynamic>{
       'name': _nameController.text.trim(),
-      'email': _emailController.text.trim(),
+      if (!widget.isEdit) 'email': _emailController.text.trim(),
       'phone': _phoneController.text.trim(),
       'designation': _designationController.text.trim().isNotEmpty
           ? _designationController.text.trim()
@@ -1937,25 +2263,34 @@ class _InviteStaffSheetState extends State<_InviteStaffSheet> {
       'staff_code': _staffCodeController.text.trim(),
       'department': _selectedDepartment,
       'role': _selectedRole,
-    });
+      'is_bookable': _isBookable,
+      'avatar_url': _avatarUrl.isNotEmpty ? _avatarUrl : null,
+      'gender': _selectedGender,
+      'bio': _bioController.text.trim().isNotEmpty ? _bioController.text.trim() : null,
+      'specialties': _parseSpecialties(),
+      'assigned_service_ids': _assignedServiceIds.toList(),
+    };
+    Navigator.pop(context, result);
   }
 
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDarkMode;
+    final parsedSpecs = _parseSpecialties();
+
     return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-      ),
-      child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        child: Container(
-            padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.92,
+        ),
+        child: ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(22, 16, 22, 22),
             decoration: BoxDecoration(
               color: NgamSurfaceTokens.dialogBg(isDark).withValues(alpha: isDark ? 0.95 : 0.98),
-              border: Border(
-                top: BorderSide(color: NgamSurfaceTokens.border(isDark)),
-              ),
+              border: Border(top: BorderSide(color: NgamSurfaceTokens.border(isDark))),
             ),
             child: Form(
               key: _formKey,
@@ -1964,318 +2299,22 @@ class _InviteStaffSheetState extends State<_InviteStaffSheet> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'staff.add_staff'.tr(),
-                          style: TextStyle(
-                            color: NgamSurfaceTokens.textPrimary(isDark),
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        IconButton(
-                          icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: NgamSurfaceTokens.iconMuted(isDark)),
-                          onPressed: () => Navigator.pop(context),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      'Apabila anggota staf log masuk ke aplikasi Ngam Teams menggunakan e-mel ini, akaun akan dipautkan secara automatik ke perniagaan anda.',
-                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
-                    ),
-                    const SizedBox(height: 20),
-
-                    // Name
-                    _buildField(
-                      label: '${'staff.staff_name'.tr()} *',
-                      controller: _nameController,
-                      hint: 'cth: Nur Aisyah',
-                      validator: (val) => val == null || val.trim().isEmpty ? 'Nama wajib diisi' : null,
-                    ),
-                    const SizedBox(height: 14),
-
-                    // Email
-                    _buildField(
-                      label: '${'staff.staff_email'.tr()} *',
-                      controller: _emailController,
-                      hint: 'cth: staf@ngam.dev',
-                      keyboardType: TextInputType.emailAddress,
-                      validator: (val) {
-                        if (val == null || val.trim().isEmpty) return 'E-mel wajib diisi';
-                        if (!val.contains('@')) return 'Sila masukkan alamat e-mel yang sah';
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 14),
-
-                    // Phone & Staff Code
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildField(
-                            label: 'staff.staff_phone'.tr(),
-                            controller: _phoneController,
-                            hint: '+6012...',
-                            keyboardType: TextInputType.phone,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _buildField(
-                            label: 'staff.staff_code'.tr(),
-                            controller: _staffCodeController,
-                            hint: 'cth: STF-001',
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-
-                    // Designation & Department
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildField(
-                            label: 'Jawatan / Peranan Khusus',
-                            controller: _designationController,
-                            hint: 'cth: Juruwang / Barista',
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.only(left: 4, bottom: 6),
-                                child: Text('Jabatan', style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13)),
-                              ),
-                              DropdownButtonFormField<String>(
-                                value: _selectedDepartment,
-                                dropdownColor: NgamSurfaceTokens.elevatedBg(isDark),
-                                style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
-                                decoration: InputDecoration(
-                                  filled: true,
-                                  fillColor: NgamSurfaceTokens.subtleFill(isDark),
-                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                    borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
-                                  ),
-                                ),
-                                items: _departments.map((d) => DropdownMenuItem(value: d, child: Text(d))).toList(),
-                                onChanged: (val) {
-                                  if (val != null) setState(() => _selectedDepartment = val);
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-
-                    // Role
-                    Padding(
-                      padding: const EdgeInsets.only(left: 4, bottom: 6),
-                      child: Text('staff.role'.tr(), style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13)),
-                    ),
-                    Row(
-                      children: _roles.map((r) {
-                        final isSelected = _selectedRole == r['id'];
-                        return Expanded(
-                          child: GestureDetector(
-                            onTap: () => setState(() => _selectedRole = r['id']!),
-                            child: Container(
-                              margin: const EdgeInsets.symmetric(horizontal: 4),
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              decoration: BoxDecoration(
-                                color: isSelected
-                                    ? const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.2 : 0.14)
-                                    : NgamSurfaceTokens.subtleFill(isDark),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: isSelected ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark),
-                                ),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  r['label']!,
-                                  style: TextStyle(
-                                    color: isSelected
-                                        ? (isDark ? const Color(0xFF42A5F5) : const Color(0xFF1976D2))
-                                        : NgamSurfaceTokens.textSecondary(isDark),
-                                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: 24),
-
-                    // Submit
-                    SizedBox(
-                      width: double.infinity,
-                      height: 50,
-                      child: ElevatedButton(
-                        onPressed: _submit,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF42A5F5),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                        ),
-                        child: Text(
-                          'common.save'.tr(),
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.white),
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: NgamSurfaceTokens.handleColor(isDark),
+                          borderRadius: BorderRadius.circular(100),
                         ),
                       ),
                     ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-      ),
-    );
-  }
-
-  Widget _buildField({
-    required String label,
-    required TextEditingController controller,
-    String? hint,
-    TextInputType? keyboardType,
-    String? Function(String?)? validator,
-  }) {
-    final isDark = context.isDarkMode;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 6),
-          child: Text(label, style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13)),
-        ),
-        TextFormField(
-          controller: controller,
-          keyboardType: keyboardType,
-          validator: validator,
-          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark)),
-            filled: true,
-            fillColor: NgamSurfaceTokens.subtleFill(isDark),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFF42A5F5)),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _EditStaffSheet extends StatefulWidget {
-  final Map<String, dynamic> staff;
-  const _EditStaffSheet({required this.staff});
-
-  @override
-  State<_EditStaffSheet> createState() => _EditStaffSheetState();
-}
-
-class _EditStaffSheetState extends State<_EditStaffSheet> {
-  final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _nameController;
-  late final TextEditingController _phoneController;
-  late final TextEditingController _designationController;
-  late final TextEditingController _staffCodeController;
-
-  late String _selectedRole;
-  late String _selectedDepartment;
-
-  static const _departments = ['General', 'F&B', 'Kitchen', 'Counter', 'Service', 'Barber', 'Sales'];
-  static const _roles = [
-    {'id': 'staff', 'label': 'Staf'},
-    {'id': 'cashier', 'label': 'Juruwang'},
-    {'id': 'manager', 'label': 'Pengurus'},
-    {'id': 'tenant_admin', 'label': 'Pentadbir'},
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-    _nameController = TextEditingController(text: widget.staff['name'] ?? '');
-    _phoneController = TextEditingController(text: widget.staff['phone'] ?? '');
-    _designationController = TextEditingController(text: widget.staff['designation'] ?? 'Staff');
-    _staffCodeController = TextEditingController(text: widget.staff['staff_code'] ?? 'STF');
-
-    _selectedRole = widget.staff['role'] ?? 'staff';
-    _selectedDepartment = _departments.contains(widget.staff['department'])
-        ? widget.staff['department']
-        : 'General';
-  }
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _phoneController.dispose();
-    _designationController.dispose();
-    _staffCodeController.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    if (!_formKey.currentState!.validate()) return;
-
-    Navigator.pop(context, {
-      'name': _nameController.text.trim(),
-      'phone': _phoneController.text.trim(),
-      'designation': _designationController.text.trim(),
-      'staff_code': _staffCodeController.text.trim(),
-      'department': _selectedDepartment,
-      'role': _selectedRole,
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-      ),
-      child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        child: Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: NgamSurfaceTokens.dialogBg(isDark).withValues(alpha: isDark ? 0.95 : 0.98),
-              border: Border(
-                top: BorderSide(color: NgamSurfaceTokens.border(isDark)),
-              ),
-            ),
-            child: Form(
-              key: _formKey,
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                    const SizedBox(height: 12),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'staff.edit_staff'.tr(),
+                          widget.isEdit ? 'staff.edit_staff'.tr() : 'staff.add_staff'.tr(),
                           style: TextStyle(
                             color: NgamSurfaceTokens.textPrimary(isDark),
                             fontSize: 18,
@@ -2283,27 +2322,137 @@ class _EditStaffSheetState extends State<_EditStaffSheet> {
                           ),
                         ),
                         IconButton(
-                          icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: NgamSurfaceTokens.iconMuted(isDark)),
+                          icon: HugeIcon(
+                            icon: HugeIcons.strokeRoundedCancel01,
+                            color: NgamSurfaceTokens.iconMuted(isDark),
+                          ),
                           onPressed: () => Navigator.pop(context),
                         ),
                       ],
                     ),
                     Text(
-                      'Menyunting maklumat untuk ${widget.staff['email']}',
+                      widget.isEdit
+                          ? 'staff.editing_for_email'.tr(args: ['${widget.staff?['email'] ?? ''}'])
+                          : 'staff.auto_link_hint'.tr(),
                       style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 18),
+
+                    // Avatar Picker Row
+                    Center(
+                      child: Column(
+                        children: [
+                          GestureDetector(
+                            onTap: _isUploadingAvatar ? null : _pickAndUploadAvatar,
+                            child: Stack(
+                              alignment: Alignment.bottomRight,
+                              children: [
+                                Container(
+                                  width: 82,
+                                  height: 82,
+                                  clipBehavior: Clip.antiAlias,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: const Color(0xFF42A5F5).withValues(alpha: 0.14),
+                                    border: Border.all(
+                                      color: _avatarUrl.isNotEmpty
+                                          ? const Color(0xFF42A5F5)
+                                          : NgamSurfaceTokens.border(isDark),
+                                      width: 2,
+                                    ),
+                                  ),
+                                  child: _isUploadingAvatar
+                                      ? const Center(
+                                          child: SizedBox(
+                                            width: 22,
+                                            height: 22,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: Color(0xFF42A5F5),
+                                            ),
+                                          ),
+                                        )
+                                      : (_avatarUrl.isNotEmpty
+                                          ? NgamNetworkImage(
+                                              imageUrl: _avatarUrl,
+                                              cacheWidth: 160,
+                                              fit: BoxFit.cover,
+                                              errorBuilder: (_) => const Center(
+                                                child: HugeIcon(
+                                                  icon: HugeIcons.strokeRoundedUser,
+                                                  color: Color(0xFF42A5F5),
+                                                  size: 30,
+                                                ),
+                                              ),
+                                            )
+                                          : const Center(
+                                              child: HugeIcon(
+                                                icon: HugeIcons.strokeRoundedCamera01,
+                                                color: Color(0xFF42A5F5),
+                                                size: 28,
+                                              ),
+                                            )),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF42A5F5),
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: NgamSurfaceTokens.dialogBg(isDark),
+                                      width: 2,
+                                    ),
+                                  ),
+                                  child: const HugeIcon(
+                                    icon: HugeIcons.strokeRoundedImageAdd01,
+                                    color: Colors.white,
+                                    size: 13,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            _avatarUrl.isNotEmpty
+                                ? 'staff.avatar_change'.tr()
+                                : 'staff.avatar_upload'.tr(),
+                            style: TextStyle(
+                              color: NgamSurfaceTokens.textSecondary(isDark),
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 18),
 
                     // Name
                     _buildField(
                       label: '${'staff.staff_name'.tr()} *',
                       controller: _nameController,
-                      hint: 'Nama staf',
-                      validator: (val) => val == null || val.trim().isEmpty ? 'Nama wajib diisi' : null,
+                      hint: 'staff.name_hint'.tr(),
+                      validator: (val) =>
+                          val == null || val.trim().isEmpty ? 'staff.name_required'.tr() : null,
                     ),
                     const SizedBox(height: 14),
 
-                    // Phone & Staff Code
+                    if (!widget.isEdit) ...[
+                      _buildField(
+                        label: '${'staff.staff_email'.tr()} *',
+                        controller: _emailController,
+                        hint: 'staff.email_hint'.tr(),
+                        keyboardType: TextInputType.emailAddress,
+                        validator: (val) {
+                          if (val == null || val.trim().isEmpty) return 'staff.email_required'.tr();
+                          if (!val.contains('@')) return 'staff.email_invalid'.tr();
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 14),
+                    ],
+
                     Row(
                       children: [
                         Expanded(
@@ -2326,14 +2475,13 @@ class _EditStaffSheetState extends State<_EditStaffSheet> {
                     ),
                     const SizedBox(height: 14),
 
-                    // Designation & Department
                     Row(
                       children: [
                         Expanded(
                           child: _buildField(
-                            label: 'Jawatan / Peranan Khusus',
+                            label: 'staff.designation_label'.tr(),
                             controller: _designationController,
-                            hint: 'Juruwang / Barista',
+                            hint: 'staff.designation_hint'.tr(),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -2343,22 +2491,33 @@ class _EditStaffSheetState extends State<_EditStaffSheet> {
                             children: [
                               Padding(
                                 padding: const EdgeInsets.only(left: 4, bottom: 6),
-                                child: Text('Jabatan', style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13)),
+                                child: Text(
+                                  'staff.department_label'.tr(),
+                                  style: TextStyle(
+                                    color: NgamSurfaceTokens.textSecondary(isDark),
+                                    fontSize: 13,
+                                  ),
+                                ),
                               ),
                               DropdownButtonFormField<String>(
                                 value: _selectedDepartment,
-                                dropdownColor: NgamSurfaceTokens.dialogBg(isDark),
+                                dropdownColor: NgamSurfaceTokens.elevatedBg(isDark),
                                 style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
                                 decoration: InputDecoration(
                                   filled: true,
-                                  fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.04),
+                                  fillColor: NgamSurfaceTokens.subtleFill(isDark),
                                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                   enabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
                                   ),
                                 ),
-                                items: _departments.map((d) => DropdownMenuItem(value: d, child: Text(d))).toList(),
+                                items: _kStaffDepartments
+                                    .map((d) => DropdownMenuItem(
+                                          value: d,
+                                          child: Text(_staffDepartmentLabel(d)),
+                                        ))
+                                    .toList(),
                                 onChanged: (val) {
                                   if (val != null) setState(() => _selectedDepartment = val);
                                 },
@@ -2373,7 +2532,10 @@ class _EditStaffSheetState extends State<_EditStaffSheet> {
                     // Role
                     Padding(
                       padding: const EdgeInsets.only(left: 4, bottom: 6),
-                      child: Text('staff.role'.tr(), style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13)),
+                      child: Text(
+                        'staff.role'.tr(),
+                        style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
+                      ),
                     ),
                     Row(
                       children: _roles.map((r) {
@@ -2382,25 +2544,127 @@ class _EditStaffSheetState extends State<_EditStaffSheet> {
                           child: GestureDetector(
                             onTap: () => setState(() => _selectedRole = r['id']!),
                             child: Container(
-                              margin: const EdgeInsets.symmetric(horizontal: 4),
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
                               padding: const EdgeInsets.symmetric(vertical: 10),
                               decoration: BoxDecoration(
                                 color: isSelected
                                     ? const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.2 : 0.14)
-                                    : NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.04, lightAlpha: 0.04),
+                                    : NgamSurfaceTokens.subtleFill(isDark),
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: isSelected ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark),
+                                  color: isSelected
+                                      ? const Color(0xFF42A5F5)
+                                      : NgamSurfaceTokens.border(isDark),
                                 ),
                               ),
                               child: Center(
                                 child: Text(
                                   r['label']!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     color: isSelected
-                                        ? (isDark ? const Color(0xFF42A5F5) : const Color(0xFF0284C7))
+                                        ? (isDark ? const Color(0xFF42A5F5) : const Color(0xFF1976D2))
                                         : NgamSurfaceTokens.textSecondary(isDark),
                                     fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                    fontSize: 11.5,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Bookable Specialist Toggle
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: _isBookable
+                            ? const Color(0xFF10B981).withValues(alpha: isDark ? 0.14 : 0.10)
+                            : NgamSurfaceTokens.subtleFill(isDark),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: _isBookable
+                              ? const Color(0xFF10B981).withValues(alpha: 0.45)
+                              : NgamSurfaceTokens.border(isDark),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'staff.is_bookable_label'.tr(),
+                                  style: TextStyle(
+                                    color: NgamSurfaceTokens.textPrimary(isDark),
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'staff.is_bookable_desc'.tr(),
+                                  style: TextStyle(
+                                    color: NgamSurfaceTokens.textSecondary(isDark),
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          NgamSwitch(
+                            value: _isBookable,
+                            activeColor: const Color(0xFF10B981),
+                            onChanged: (v) => setState(() => _isBookable = v),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Gender selector chips
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4, bottom: 6),
+                      child: Text(
+                        'staff.gender_label'.tr(),
+                        style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
+                      ),
+                    ),
+                    Row(
+                      children: ['male', 'female', 'other'].map((g) {
+                        final isSelected = _selectedGender == g;
+                        return Expanded(
+                          child: GestureDetector(
+                            onTap: () => setState(() {
+                              _selectedGender = isSelected ? null : g;
+                            }),
+                            child: Container(
+                              margin: const EdgeInsets.symmetric(horizontal: 4),
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? const Color(0xFF8B5CF6).withValues(alpha: isDark ? 0.22 : 0.14)
+                                    : NgamSurfaceTokens.subtleFill(isDark),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? const Color(0xFF8B5CF6)
+                                      : NgamSurfaceTokens.border(isDark),
+                                ),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  'staff.gender_$g'.tr(),
+                                  style: TextStyle(
+                                    color: isSelected
+                                        ? (isDark ? const Color(0xFFC4B5FD) : const Color(0xFF6D28D9))
+                                        : NgamSurfaceTokens.textSecondary(isDark),
+                                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                                     fontSize: 12,
                                   ),
                                 ),
@@ -2410,9 +2674,103 @@ class _EditStaffSheetState extends State<_EditStaffSheet> {
                         );
                       }).toList(),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 14),
 
-                    // Submit
+                    // Specialties
+                    _buildField(
+                      label: 'staff.specialties_label'.tr(),
+                      controller: _specialtiesController,
+                      hint: 'staff.specialties_hint'.tr(),
+                      onChanged: (_) => setState(() {}),
+                    ),
+                    if (parsedSpecs.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: parsedSpecs.map((tag) {
+                          return Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF42A5F5).withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(100),
+                              border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.35)),
+                            ),
+                            child: Text(
+                              tag,
+                              style: TextStyle(
+                                color: isDark ? const Color(0xFF93C5FD) : const Color(0xFF1D4ED8),
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                    const SizedBox(height: 14),
+
+                    // Bio
+                    _buildField(
+                      label: 'staff.bio_label'.tr(),
+                      controller: _bioController,
+                      hint: 'staff.bio_hint'.tr(),
+                      maxLines: 2,
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Assigned Services multi-select chips
+                    if (widget.availableServices.isNotEmpty) ...[
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4, bottom: 6),
+                        child: Text(
+                          'staff.assigned_services_label'.tr(),
+                          style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
+                        ),
+                      ),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: widget.availableServices.map((svc) {
+                          final svcId = (svc['id'] ?? '').toString();
+                          final svcName = (svc['name'] ?? '').toString();
+                          final isSelected = _assignedServiceIds.contains(svcId);
+                          return FilterChip(
+                            label: Text(
+                              svcName,
+                              style: TextStyle(
+                                color: isSelected
+                                    ? Colors.white
+                                    : NgamSurfaceTokens.textSecondary(isDark),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            selected: isSelected,
+                            selectedColor: const Color(0xFF10B981),
+                            checkmarkColor: Colors.white,
+                            backgroundColor: NgamSurfaceTokens.subtleFill(isDark),
+                            side: BorderSide(
+                              color: isSelected
+                                  ? const Color(0xFF10B981)
+                                  : NgamSurfaceTokens.border(isDark),
+                            ),
+                            onSelected: (checked) {
+                              setState(() {
+                                if (checked) {
+                                  _assignedServiceIds.add(svcId);
+                                } else {
+                                  _assignedServiceIds.remove(svcId);
+                                }
+                              });
+                            },
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 20),
+                    ] else
+                      const SizedBox(height: 10),
+
                     SizedBox(
                       width: double.infinity,
                       height: 50,
@@ -2424,7 +2782,11 @@ class _EditStaffSheetState extends State<_EditStaffSheet> {
                         ),
                         child: Text(
                           'common.save'.tr(),
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.white),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ),
@@ -2433,6 +2795,7 @@ class _EditStaffSheetState extends State<_EditStaffSheet> {
               ),
             ),
           ),
+        ),
       ),
     );
   }
@@ -2442,6 +2805,8 @@ class _EditStaffSheetState extends State<_EditStaffSheet> {
     required TextEditingController controller,
     String? hint,
     TextInputType? keyboardType,
+    int maxLines = 1,
+    ValueChanged<String>? onChanged,
     String? Function(String?)? validator,
   }) {
     final isDark = context.isDarkMode;
@@ -2455,13 +2820,15 @@ class _EditStaffSheetState extends State<_EditStaffSheet> {
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,
+          maxLines: maxLines,
+          onChanged: onChanged,
           validator: validator,
           style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark)),
             filled: true,
-            fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.04),
+            fillColor: NgamSurfaceTokens.subtleFill(isDark),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -2528,127 +2895,130 @@ class _AddAnnouncementSheetState extends State<_AddAnnouncementSheet> {
       child: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         child: Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: NgamSurfaceTokens.dialogBg(isDark).withValues(alpha: isDark ? 0.95 : 0.98),
-              border: Border(top: BorderSide(color: NgamSurfaceTokens.border(isDark))),
-            ),
-            child: Form(
-              key: _formKey,
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'staff.add_announcement'.tr(),
-                          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 18, fontWeight: FontWeight.bold),
-                        ),
-                        IconButton(
-                          icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: NgamSurfaceTokens.iconMuted(isDark)),
-                          onPressed: () => Navigator.pop(context),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _titleController,
-                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
-                      decoration: InputDecoration(
-                        labelText: 'staff.announcement_title'.tr(),
-                        labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
-                        filled: true,
-                        fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.04),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
-                        ),
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: NgamSurfaceTokens.dialogBg(isDark).withValues(alpha: isDark ? 0.95 : 0.98),
+            border: Border(top: BorderSide(color: NgamSurfaceTokens.border(isDark))),
+          ),
+          child: Form(
+            key: _formKey,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'staff.add_announcement'.tr(),
+                        style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 18, fontWeight: FontWeight.bold),
                       ),
-                      validator: (val) => val == null || val.trim().isEmpty ? 'Wajib diisi' : null,
-                    ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      controller: _contentController,
-                      maxLines: 4,
-                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
-                      decoration: InputDecoration(
-                        labelText: 'staff.announcement_content'.tr(),
-                        labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
-                        filled: true,
-                        fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.04),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
-                        ),
+                      IconButton(
+                        icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: NgamSurfaceTokens.iconMuted(isDark)),
+                        onPressed: () => Navigator.pop(context),
                       ),
-                      validator: (val) => val == null || val.trim().isEmpty ? 'Wajib diisi' : null,
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _titleController,
+                    style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
+                    decoration: InputDecoration(
+                      labelText: 'staff.announcement_title'.tr(),
+                      labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
+                      filled: true,
+                      fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.04),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                      ),
                     ),
-                    const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: DropdownButtonFormField<String>(
-                            value: _priority,
-                            dropdownColor: NgamSurfaceTokens.dialogBg(isDark),
-                            style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
-                            decoration: InputDecoration(
-                              labelText: 'staff.announcement_priority'.tr(),
-                              labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
-                              filled: true,
-                              fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.04),
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
-                              ),
+                    validator: (val) => val == null || val.trim().isEmpty ? 'products.field_required'.tr() : null,
+                  ),
+                  const SizedBox(height: 14),
+                  TextFormField(
+                    controller: _contentController,
+                    maxLines: 4,
+                    style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
+                    decoration: InputDecoration(
+                      labelText: 'staff.announcement_content'.tr(),
+                      labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
+                      filled: true,
+                      fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.04),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
+                      ),
+                    ),
+                    validator: (val) => val == null || val.trim().isEmpty ? 'products.field_required'.tr() : null,
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: DropdownButtonFormField<String>(
+                          value: _priority,
+                          dropdownColor: NgamSurfaceTokens.dialogBg(isDark),
+                          style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
+                          decoration: InputDecoration(
+                            labelText: 'staff.announcement_priority'.tr(),
+                            labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
+                            filled: true,
+                            fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.04),
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
                             ),
-                            items: const [
-                              DropdownMenuItem(value: 'Info', child: Text('Maklumat (Info)')),
-                              DropdownMenuItem(value: 'Important', child: Text('Penting / Mustahak')),
-                              DropdownMenuItem(value: 'Reminder', child: Text('Peringatan')),
-                              DropdownMenuItem(value: 'Notice', child: Text('Notis')),
-                            ],
-                            onChanged: (val) {
-                              if (val != null) setState(() => _priority = val);
-                            },
                           ),
-                        ),
-                        const SizedBox(width: 14),
-                        Row(
-                          children: [
-                            Text('Sematkan', style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13)),
-                            NgamSwitch(
-                              value: _isPinned,
-                              activeColor: const Color(0xFF42A5F5),
-                              onChanged: (val) => setState(() => _isPinned = val),
-                            ),
+                          items: [
+                            DropdownMenuItem(value: 'Info', child: Text('staff.priority_info'.tr())),
+                            DropdownMenuItem(value: 'Important', child: Text('staff.priority_important'.tr())),
+                            DropdownMenuItem(value: 'Reminder', child: Text('staff.priority_reminder'.tr())),
+                            DropdownMenuItem(value: 'Notice', child: Text('staff.priority_notice'.tr())),
                           ],
+                          onChanged: (val) {
+                            if (val != null) setState(() => _priority = val);
+                          },
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 48,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF42A5F5),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        ),
-                        onPressed: _submit,
-                        child: Text('common.submit'.tr(), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
                       ),
+                      const SizedBox(width: 14),
+                      Row(
+                        children: [
+                          Text(
+                            'staff.pin_announcement'.tr(),
+                            style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
+                          ),
+                          NgamSwitch(
+                            value: _isPinned,
+                            activeColor: const Color(0xFF42A5F5),
+                            onChanged: (val) => setState(() => _isPinned = val),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF42A5F5),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      onPressed: _submit,
+                      child: Text('common.submit'.tr(), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
+        ),
       ),
     );
   }

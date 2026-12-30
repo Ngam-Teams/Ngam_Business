@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -374,19 +375,20 @@ class _KdsPageState extends State<KdsPage> {
     final rawId = ticket['rawId']?.toString();
     final ticketId = ticket['id']?.toString() ?? '#';
 
+    final prevStage = stage;
     // 1. Optimistic instant UI transition so kitchen button responds immediately
     setState(() {
       if (stage == KdsStage.incoming) {
         ticket['stage'] = KdsStage.cooking;
         if (rawId != null) _ticketStagesOverride[rawId] = KdsStage.cooking;
-        showGlassToast(context, 'Tiket $ticketId beralih ke Sedang Disediakan');
+        showGlassToast(context, 'kds.toast_preparing'.tr(args: [ticketId]));
       } else if (stage == KdsStage.cooking) {
         ticket['stage'] = KdsStage.ready;
         if (rawId != null) _ticketStagesOverride[rawId] = KdsStage.ready;
         if (_soundEnabled) {
           SoundService.instance.playOrderChime();
         }
-        showGlassToast(context, 'Tiket $ticketId SIAP & dipanggil ke TV Display!');
+        showGlassToast(context, 'kds.toast_ready'.tr(args: [ticketId]));
       } else if (stage == KdsStage.ready) {
         ticket['stage'] = KdsStage.served;
         if (rawId != null) _ticketStagesOverride.remove(rawId);
@@ -395,7 +397,7 @@ class _KdsPageState extends State<KdsPage> {
         } else {
           _liveTickets.remove(ticket);
         }
-        showGlassToast(context, 'Tiket $ticketId selesai!');
+        showGlassToast(context, 'kds.toast_completed'.tr(args: [ticketId]));
       }
     });
 
@@ -410,8 +412,15 @@ class _KdsPageState extends State<KdsPage> {
     }
 
     final success = await _ordersService.updateOrderStatus(rawId, targetStatus);
-    if (!success) {
-      debugPrint('[KDS] Note: Order status update for $rawId ($targetStatus) failed. Running with local stage override.');
+    if (!success && mounted) {
+      setState(() {
+        ticket['stage'] = prevStage;
+        _ticketStagesOverride.remove(rawId);
+        if (prevStage == KdsStage.ready && !_liveTickets.contains(ticket)) {
+          _liveTickets.add(ticket);
+        }
+      });
+      showGlassToast(context, 'kds.update_failed'.tr(), isError: true);
     }
   }
 
@@ -427,7 +436,7 @@ class _KdsPageState extends State<KdsPage> {
       case 'Delivery':
         return 'pos.type_delivery'.tr();
       default:
-        return 'Semua';
+        return 'common.all'.tr();
     }
   }
 
@@ -464,11 +473,11 @@ class _KdsPageState extends State<KdsPage> {
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(child: _buildColumn('NEW ORDERS', incomingTickets, const Color(0xFF42A5F5), KdsStage.incoming)),
+                    Expanded(child: _buildColumn('kds.col_new'.tr(), incomingTickets, const Color(0xFF42A5F5), KdsStage.incoming)),
                     VerticalDivider(width: 1, color: NgamSurfaceTokens.divider(isDark)),
-                    Expanded(child: _buildColumn('IN PREPARATION', cookingTickets, const Color(0xFFF9C80E), KdsStage.cooking)),
+                    Expanded(child: _buildColumn('kds.col_prep'.tr(), cookingTickets, const Color(0xFFF9C80E), KdsStage.cooking)),
                     VerticalDivider(width: 1, color: NgamSurfaceTokens.divider(isDark)),
-                    Expanded(child: _buildColumn('READY FOR PICKUP', readyTickets, const Color(0xFF10B981), KdsStage.ready)),
+                    Expanded(child: _buildColumn('kds.col_ready'.tr(), readyTickets, const Color(0xFF10B981), KdsStage.ready)),
                   ],
                 );
               } else {
@@ -505,18 +514,18 @@ class _KdsPageState extends State<KdsPage> {
                           unselectedLabelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                           splashBorderRadius: BorderRadius.circular(20),
                           tabs: [
-                            Tab(text: 'New (${incomingTickets.length})'),
-                            Tab(text: 'Prep (${cookingTickets.length})'),
-                            Tab(text: 'Ready (${readyTickets.length})'),
+                            Tab(text: 'kds.tab_new'.tr(args: ['${incomingTickets.length}'])),
+                            Tab(text: 'kds.tab_prep'.tr(args: ['${cookingTickets.length}'])),
+                            Tab(text: 'kds.tab_ready'.tr(args: ['${readyTickets.length}'])),
                           ],
                         ),
                       ),
                       Expanded(
                         child: TabBarView(
                           children: [
-                            _buildColumn('NEW ORDERS', incomingTickets, const Color(0xFF42A5F5), KdsStage.incoming),
-                            _buildColumn('IN PREPARATION', cookingTickets, const Color(0xFFF9C80E), KdsStage.cooking),
-                            _buildColumn('READY', readyTickets, const Color(0xFF10B981), KdsStage.ready),
+                            _buildColumn('kds.col_new'.tr(), incomingTickets, const Color(0xFF42A5F5), KdsStage.incoming),
+                            _buildColumn('kds.col_prep'.tr(), cookingTickets, const Color(0xFFF9C80E), KdsStage.cooking),
+                            _buildColumn('kds.col_ready'.tr(), readyTickets, const Color(0xFF10B981), KdsStage.ready),
                           ],
                         ),
                       ),
@@ -624,28 +633,30 @@ class _KdsPageState extends State<KdsPage> {
 
     return GlassScaffold(
       backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
-      title: 'Live Order Board',
-      subtitle: _useDemoData ? 'Mod Demo (${filteredTickets.length} Tiket)' : 'Live (${filteredTickets.length} Tiket)',
+      title: 'kds.title'.tr(),
+      subtitle: _useDemoData
+          ? 'kds.subtitle_demo'.tr(args: ['${filteredTickets.length}'])
+          : 'kds.subtitle_live'.tr(args: ['${filteredTickets.length}']),
       actionItems: [
         GlassNavPillItem(
           icon: HugeIcons.strokeRoundedFilterHorizontal,
-          tooltip: 'Tapis: ${_filterDisplayLabel(_filterType)}',
+          tooltip: 'store_hub.kds_filter_prefix'.tr(args: [_filterDisplayLabel(_filterType)]),
           onTap: () {
             const filters = ['All', 'Dine In', 'Takeaway', 'Delivery'];
             final next = filters[(filters.indexOf(_filterType) + 1) % filters.length];
             setState(() => _filterType = next);
-            showGlassToast(context, 'Tapis pesanan: ${_filterDisplayLabel(next)}');
+            showGlassToast(context, 'store_hub.kds_filter_prefix'.tr(args: [_filterDisplayLabel(next)]));
           },
         ),
         GlassNavPillItem(
           icon: _soundEnabled ? HugeIcons.strokeRoundedNotification03 : HugeIcons.strokeRoundedNotificationOff01,
-          tooltip: _soundEnabled ? 'Bunyi Pesanan Aktif' : 'Bunyi Dimatikan',
+          tooltip: _soundEnabled ? 'store_hub.kds_sound_on'.tr() : 'store_hub.kds_sound_off'.tr(),
           onTap: () {
             setState(() => _soundEnabled = !_soundEnabled);
             if (_soundEnabled) {
               SoundService.instance.playOrderChime();
             }
-            showGlassToast(context, _soundEnabled ? 'Bunyi amaran pesanan diaktifkan' : 'Bunyi amaran dinyahaktifkan');
+            showGlassToast(context, _soundEnabled ? 'store_hub.kds_sound_on'.tr() : 'store_hub.kds_sound_off'.tr());
           },
         ),
       ],
@@ -683,7 +694,7 @@ class _KdsPageState extends State<KdsPage> {
             ),
             const SizedBox(height: 20),
             Text(
-              'Tiada Pesanan Aktif',
+              'kds.empty_title'.tr(),
               style: TextStyle(
                 color: NgamSurfaceTokens.textPrimary(isDark),
                 fontSize: 18,
@@ -692,7 +703,7 @@ class _KdsPageState extends State<KdsPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Pesanan pelanggan baharu dari kaunter atau dalam talian akan dipaparkan serta-merta di sini.',
+              'kds.empty_subtitle'.tr(),
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: NgamSurfaceTokens.textSecondary(isDark),
@@ -700,25 +711,27 @@ class _KdsPageState extends State<KdsPage> {
                 height: 1.4,
               ),
             ),
-            const SizedBox(height: 24),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFF9C80E),
-                    foregroundColor: Colors.black,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            if (kDebugMode) ...[
+              const SizedBox(height: 24),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFF9C80E),
+                      foregroundColor: Colors.black,
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    icon: const HugeIcon(icon: HugeIcons.strokeRoundedPlay, size: 20),
+                    label: Text('kds.load_demo'.tr(), style: const TextStyle(fontWeight: FontWeight.bold)),
+                    onPressed: () {
+                      setState(() => _useDemoData = true);
+                    },
                   ),
-                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedPlay, size: 20),
-                  label: const Text('Muat Data Demo Simulasi', style: TextStyle(fontWeight: FontWeight.bold)),
-                  onPressed: () {
-                    setState(() => _useDemoData = true);
-                  },
-                ),
-              ],
-            ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
@@ -767,7 +780,7 @@ class _KdsPageState extends State<KdsPage> {
             child: tickets.isEmpty
                 ? Center(
                     child: Text(
-                      'No tickets in this stage',
+                      'kds.no_tickets_stage'.tr(),
                       style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13),
                     ),
                   )
@@ -967,14 +980,14 @@ class _KdsPageState extends State<KdsPage> {
                           if (mounted) {
                             showGlassToast(
                               context,
-                              'Pesanan $ticketId dipanggil semula ke TV Display!',
+                              'kds.toast_tv_recalled'.tr(args: [ticketId]),
                               type: GlassToastType.success,
                               color: const Color(0xFFF9C80E),
                             );
                           }
                         },
                         icon: const HugeIcon(icon: HugeIcons.strokeRoundedMegaphone01, size: 18),
-                        label: const Text('Panggil TV', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                        label: Text('kds.btn_call_tv'.tr(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                       ),
                       const SizedBox(width: 8),
                       // Complete Order Button
@@ -989,9 +1002,9 @@ class _KdsPageState extends State<KdsPage> {
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             ),
                             onPressed: () => _progressTicket(ticket),
-                            child: const Text(
-                              'Selesai (Done)',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                            child: Text(
+                              'kds.btn_done'.tr(),
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                             ),
                           ),
                         ),
@@ -1013,8 +1026,8 @@ class _KdsPageState extends State<KdsPage> {
                       onPressed: () => _progressTicket(ticket),
                       child: Text(
                         stage == KdsStage.incoming
-                            ? 'Start Preparing'
-                            : 'Mark as Ready',
+                            ? 'kds.btn_start_prep'.tr()
+                            : 'kds.btn_mark_ready'.tr(),
                         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                       ),
                     ),

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+import 'business_capabilities.dart';
+import 'business_type_catalog.dart';
+
 /// Represents a single mandatory step required before a store can Go Live on Ngam.
 class ReadinessStep {
   final String id;
@@ -37,6 +40,8 @@ class StoreReadinessReport {
   final int listingCount;
   final bool isStayBusiness;
   final bool isPetHotel;
+  final bool isSportsCourts;
+  final bool isAppointmentService;
   final String listingsRoute;
   final List<ReadinessStep> steps;
 
@@ -46,6 +51,8 @@ class StoreReadinessReport {
     required this.listingCount,
     this.isStayBusiness = false,
     this.isPetHotel = false,
+    this.isSportsCourts = false,
+    this.isAppointmentService = false,
     this.listingsRoute = '/product-catalogue',
     required this.steps,
   });
@@ -56,44 +63,7 @@ class StoreReadinessReport {
   double get progress => totalCount == 0 ? 0.0 : completedCount / totalCount;
 
   static String resolveListingsRoute(Map<String, dynamic> profile) {
-    final settings = profile['settings'];
-    final opHours = (settings is Map && settings['operating_hours'] is Map)
-        ? settings['operating_hours'] as Map
-        : null;
-
-    final bType = (profile['business_type'] ?? opHours?['business_type'] ?? '')
-        .toString()
-        .toLowerCase()
-        .trim();
-    final cGroup = (profile['category_group'] ?? opHours?['category_group'] ?? '')
-        .toString()
-        .toLowerCase()
-        .trim();
-    final bMode = (profile['booking_mode'] ?? opHours?['booking_mode'] ?? '')
-        .toString()
-        .toLowerCase()
-        .trim();
-
-    if (bMode == 'overnight' || cGroup == 'stay') {
-      return '/stay-rooms-management';
-    }
-    if (bType == 'futsal_court' ||
-        bType == 'badminton_court' ||
-        bType == 'pickleball_court' ||
-        bType == 'sports_complex') {
-      return '/courts-management';
-    }
-    if (bMode == 'time_slot' ||
-        cGroup == 'beauty' ||
-        cGroup == 'automotive' ||
-        cGroup == 'home_services' ||
-        cGroup == 'health' ||
-        cGroup == 'pets' ||
-        cGroup == 'education' ||
-        cGroup == 'professional') {
-      return '/services-management';
-    }
-    return '/product-catalogue';
+    return BusinessCapabilities.fromProfile(profile).primaryListingsRoute;
   }
 
   factory StoreReadinessReport.evaluate({
@@ -109,27 +79,19 @@ class StoreReadinessReport {
     final bType = (profile['business_type'] ?? opHours?['business_type'] ?? '')
         .toString()
         .trim();
-    final bTypeLower = bType.toLowerCase();
-    final cGroupLower =
-        (profile['category_group'] ?? opHours?['category_group'] ?? '')
-            .toString()
-            .toLowerCase()
-            .trim();
-    final bModeLower =
-        (profile['booking_mode'] ?? opHours?['booking_mode'] ?? '')
-            .toString()
-            .toLowerCase()
-            .trim();
-    final isStayBusiness = bModeLower == 'overnight' || cGroupLower == 'stay';
-    final isPetHotel = bTypeLower == 'pet_hotel';
-    final isWholeUnitStay = bTypeLower == 'homestay' ||
-        bTypeLower == 'chalet' ||
-        bTypeLower == 'glamping';
+    final catalogMatch = BusinessTypeCatalog.findById(bType);
+    final caps = BusinessCapabilities.fromProfile(profile);
+
+    final isStayBusiness = caps.isStayOrPetHotel;
+    final isPetHotel = caps.isPetHotel;
+    final isSportsCourts = caps.isSportsCourts;
+    final isAppointmentService = caps.isAppointmentService;
+    final isWholeUnitStay = caps.isWholeUnitStay;
 
     final hasIdentity = name.isNotEmpty &&
         name.toLowerCase() != 'my business' &&
         handle.isNotEmpty &&
-        bType.isNotEmpty;
+        (bType.isNotEmpty || catalogMatch != null);
 
     final logoUrl = (profile['business_logo_url'] ?? '').toString().trim();
     final coverUrl = (profile['business_cover_url'] ?? '').toString().trim();
@@ -165,26 +127,38 @@ class StoreReadinessReport {
       kycBadgeColor = const Color(0xFFEF4444);
     }
 
-    final listingsRoute = resolveListingsRoute(profile);
-    final listingsTitleKey = isStayBusiness
-        ? (isPetHotel
-            ? 'store_readiness.step_listings_pet_hotel_title'
-            : (isWholeUnitStay
-                ? 'store_readiness.step_listings_homestay_title'
-                : 'store_readiness.step_listings_stay_title'))
-        : 'store_readiness.step_listings_title';
-    final listingsSubKey = isStayBusiness
-        ? (isPetHotel
-            ? 'store_readiness.step_listings_pet_hotel_sub'
-            : (isWholeUnitStay
-                ? 'store_readiness.step_listings_homestay_sub'
-                : 'store_readiness.step_listings_stay_sub'))
-        : 'store_readiness.step_listings_sub';
-    final listingsIcon = isStayBusiness
-        ? (isWholeUnitStay || isPetHotel
-            ? HugeIcons.strokeRoundedHome01
-            : HugeIcons.strokeRoundedHotel01)
-        : HugeIcons.strokeRoundedPackage;
+    final listingsRoute = caps.primaryListingsRoute;
+    final String listingsTitleKey;
+    final String listingsSubKey;
+    final dynamic listingsIcon;
+
+    if (isPetHotel) {
+      listingsTitleKey = 'store_readiness.step_listings_pet_hotel_title';
+      listingsSubKey = 'store_readiness.step_listings_pet_hotel_sub';
+      listingsIcon = HugeIcons.strokeRoundedHome01;
+    } else if (isStayBusiness) {
+      listingsTitleKey = isWholeUnitStay
+          ? 'store_readiness.step_listings_homestay_title'
+          : 'store_readiness.step_listings_stay_title';
+      listingsSubKey = isWholeUnitStay
+          ? 'store_readiness.step_listings_homestay_sub'
+          : 'store_readiness.step_listings_stay_sub';
+      listingsIcon = isWholeUnitStay
+          ? HugeIcons.strokeRoundedHome01
+          : HugeIcons.strokeRoundedHotel01;
+    } else if (isSportsCourts) {
+      listingsTitleKey = 'store_readiness.step_listings_courts_title';
+      listingsSubKey = 'store_readiness.step_listings_courts_sub';
+      listingsIcon = HugeIcons.strokeRoundedFootballPitch;
+    } else if (isAppointmentService) {
+      listingsTitleKey = 'store_readiness.step_listings_services_title';
+      listingsSubKey = 'store_readiness.step_listings_services_sub';
+      listingsIcon = HugeIcons.strokeRoundedCalendarCheckIn01;
+    } else {
+      listingsTitleKey = 'store_readiness.step_listings_item_title';
+      listingsSubKey = 'store_readiness.step_listings_item_sub';
+      listingsIcon = HugeIcons.strokeRoundedPackage;
+    }
 
     final steps = <ReadinessStep>[
       ReadinessStep(
@@ -245,6 +219,8 @@ class StoreReadinessReport {
       listingCount: listingCount,
       isStayBusiness: isStayBusiness,
       isPetHotel: isPetHotel,
+      isSportsCourts: isSportsCourts,
+      isAppointmentService: isAppointmentService,
       listingsRoute: listingsRoute,
       steps: steps,
     );
