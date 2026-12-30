@@ -62,7 +62,8 @@ class NgamErrorReporter {
     // Skip benign image-load / transient network noise
     if (msg.contains('NetworkImageLoadException') ||
         msg.contains('HTTP request failed') ||
-        msg.contains('Failed host lookup')) {
+        msg.contains('Failed host lookup') ||
+        msg.contains('Codec disposed during getNextFrame')) {
       return;
     }
     captureException(

@@ -257,31 +257,9 @@ class MerchantChatService {
         businessId.isNotEmpty &&
         !_healedBusinesses.contains(businessId)) {
       _healedBusinesses.add(businessId);
-      // 1. Ensure owner is also in team_members so legacy is_active_staff_of(business_id) passes
-      try {
-        final member = await _supabase
-            .from('team_members')
-            .select('id, is_active')
-            .eq('business_id', businessId)
-            .eq('user_id', user.id)
-            .limit(1)
-            .maybeSingle();
-        if (member == null) {
-          await _supabase.from('team_members').insert({
-            'business_id': businessId,
-            'user_id': user.id,
-            'full_name': businessName ?? 'Owner',
-            if (user.email != null) 'email': user.email,
-            'role': 'owner',
-            'is_active': true,
-          });
-        } else if (member['is_active'] != true) {
-          await _supabase
-              .from('team_members')
-              .update({'is_active': true})
-              .eq('id', member['id']);
-        }
-      } catch (_) {}
+      // Note: DB helper `is_active_staff_of(business_id)` & `is_business_owner_or_staff`
+      // already authorize `businesses.owner_user_id = auth.uid()` natively without
+      // polluting `team_members`.
 
       // 2. Heal any conversations where user2_id was temporarily set to customer's user1_id
       try {
