@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../widgets/glass_toast.dart';
 import '../../../../widgets/liquid_glass_compat.dart';
 import '../../../../widgets/ngam_network_image.dart';
+import '../../../../widgets/ngam_switch.dart';
 import '../../../integrations/data/easyparcel_service.dart';
 import '../../../settings/data/business_service.dart';
 import '../../../../core/theme/ngam_surface_tokens.dart';
@@ -1316,16 +1317,13 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
             );
           }),
           const SizedBox(height: 6),
-          SwitchListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            activeThumbColor: _epPink,
-            title: Text(
-              _config.isPlatformMode
-                  ? 'easyparcel.auto_pay_platform_label'.tr()
-                  : 'easyparcel.auto_pay_label'.tr(),
-              style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 12.5),
-            ),
+          NgamSwitchTile(
+            contentPadding: const EdgeInsets.symmetric(vertical: 4),
+            activeColor: _epPink,
+            title: _config.isPlatformMode
+                ? 'easyparcel.auto_pay_platform_label'.tr()
+                : 'easyparcel.auto_pay_label'.tr(),
+            titleStyle: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 12.5),
             value: _autoPay,
             onChanged: (v) => setState(() => _autoPay = v),
           ),

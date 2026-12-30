@@ -7,6 +7,7 @@ import 'package:ngam_business/core/config/app_env_urls.dart';
 import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
+import '../../../widgets/ngam_switch.dart';
 import '../data/voucher_service.dart';
 import '../models/voucher_model.dart';
 
@@ -579,18 +580,16 @@ class _VoucherDetailPageState extends State<VoucherDetailPage> {
             ],
           ),
           const SizedBox(height: 10),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(
-              'Aktifkan Baucar',
-              style: TextStyle(
-                color: NgamSurfaceTokens.textPrimary(isDark),
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-              ),
+          NgamSwitchTile(
+            contentPadding: const EdgeInsets.symmetric(vertical: 6),
+            title: 'Aktifkan Baucar',
+            titleStyle: TextStyle(
+              color: NgamSurfaceTokens.textPrimary(isDark),
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
             ),
             value: _isActive,
-            activeThumbColor: const Color(0xFF42A5F5),
+            activeColor: const Color(0xFF42A5F5),
             onChanged: (v) => setState(() => _isActive = v),
           ),
         ],

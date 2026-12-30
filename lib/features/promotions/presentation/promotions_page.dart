@@ -14,6 +14,7 @@ import '../models/voucher_model.dart';
 import '../data/voucher_service.dart';
 import 'voucher_detail_page.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
+import '../../../widgets/ngam_switch.dart';
 
 // =============================================================================
 // PromotionsPage — Pusat Kawalan E-Commerce Vouchers & Promotions
@@ -742,14 +743,11 @@ class _PromotionsPageState extends State<PromotionsPage> {
                             ),
                             SizedBox(
                               height: 26,
-                              child: Transform.scale(
+                              child: NgamSwitch(
+                                value: voucher.isActive,
+                                activeColor: const Color(0xFF42A5F5),
                                 scale: 0.76,
-                                child: Switch(
-                                  value: voucher.isActive,
-                                  activeThumbColor: const Color(0xFF42A5F5),
-                                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                  onChanged: (val) => _toggleVoucher(voucher, val),
-                                ),
+                                onChanged: (val) => _toggleVoucher(voucher, val),
                               ),
                             ),
                             Builder(
@@ -1637,7 +1635,7 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                                     ],
                                   ),
                                 ),
-                                Switch(
+                                NgamSwitch(
                                   value: _hasMaxCap,
                                   activeColor: const Color(0xFF42A5F5),
                                   onChanged: (val) => setState(() => _hasMaxCap = val),
@@ -1705,7 +1703,7 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                                   ],
                                 ),
                               ),
-                              Switch(
+                              NgamSwitch(
                                 value: _hasTotalQuota,
                                 activeColor: const Color(0xFF42A5F5),
                                 onChanged: (val) => setState(() => _hasTotalQuota = val),
@@ -1838,7 +1836,7 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                           'Tetapkan Tarikh Luput Kempen',
                           style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
                         ),
-                        Switch(
+                        NgamSwitch(
                           value: _hasExpiry,
                           activeColor: const Color(0xFF42A5F5),
                           onChanged: (val) {
@@ -1882,7 +1880,7 @@ class _VoucherEditorModalState extends State<_VoucherEditorModal> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        Switch(
+                        NgamSwitch(
                           value: _isActive,
                           activeColor: const Color(0xFF44CF6C),
                           onChanged: (val) => setState(() => _isActive = val),

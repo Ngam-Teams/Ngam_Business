@@ -18,6 +18,7 @@ import '../../promotions/models/voucher_model.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
 import '../../../widgets/ngam_network_image.dart';
+import '../../../widgets/ngam_switch.dart';
 
 // ============================================================
 // QrGeneratorPage — Modern Storefront, Table/Station, WiFi & Promo QR Standee Generator
@@ -1546,12 +1547,9 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
             ),
           ),
           const SizedBox(width: 8),
-          Switch.adaptive(
+          NgamSwitch(
             value: value,
             activeColor: effectiveColor,
-            activeTrackColor: effectiveColor.withValues(alpha: 0.4),
-            inactiveThumbColor: isDark ? Colors.white60 : Colors.grey.shade500,
-            inactiveTrackColor: isDark ? Colors.white12 : Colors.black12,
             onChanged: onChanged,
           ),
         ],

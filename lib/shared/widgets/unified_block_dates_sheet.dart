@@ -9,6 +9,7 @@ import '../../core/theme/ngam_surface_tokens.dart';
 import '../../features/settings/data/business_service.dart';
 import '../../widgets/glass_nav_button.dart';
 import '../../widgets/glass_toast.dart';
+import '../../widgets/ngam_switch.dart';
 
 /// Opens the dedicated, full-screen Ngam-style **Sekat Tarikh** page
 /// ([BlockDatesPage]) used by BOTH `AppointmentsPage` and
@@ -988,9 +989,9 @@ class _BlockDatesPageState extends State<BlockDatesPage> {
                                             ],
                                           ),
                                         ),
-                                        Switch.adaptive(
+                                        NgamSwitch(
                                           value: _blockAllRooms,
-                                          activeThumbColor: const Color(0xFFF59E0B),
+                                          activeColor: const Color(0xFFF59E0B),
                                           onChanged: (v) => setState(() {
                                             _blockAllRooms = v;
                                             _checkIn = null;

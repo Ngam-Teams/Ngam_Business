@@ -4,6 +4,7 @@ import 'package:hugeicons/hugeicons.dart';
 import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
+import '../../../widgets/ngam_switch.dart';
 import '../../integrations/data/easyparcel_service.dart';
 import '../data/business_service.dart';
 
@@ -446,10 +447,9 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                 ),
               ),
               const SizedBox(width: 8),
-              Switch.adaptive(
+              NgamSwitch(
                 value: _isEnabled,
-                activeTrackColor: _emerald,
-                activeThumbColor: Colors.white,
+                activeColor: _emerald,
                 onChanged: (v) => setState(() => _isEnabled = v),
               ),
             ],
@@ -905,25 +905,22 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                         });
                       },
                     ),
-                  Transform.scale(
+                  NgamSwitch(
+                    value: isOn,
+                    activeColor: _emerald,
                     scale: 0.86,
-                    child: Switch.adaptive(
-                      value: isOn,
-                      activeTrackColor: _emerald,
-                      activeThumbColor: Colors.white,
-                      onChanged: (val) {
-                        setState(() {
-                          if (val) {
-                            _disabledCouriers.remove(key);
-                          } else {
-                            _disabledCouriers.add(key);
-                            if (_preferredCourier == key) {
-                              _preferredCourier = '';
-                            }
+                    onChanged: (val) {
+                      setState(() {
+                        if (val) {
+                          _disabledCouriers.remove(key);
+                        } else {
+                          _disabledCouriers.add(key);
+                          if (_preferredCourier == key) {
+                            _preferredCourier = '';
                           }
-                        });
-                      },
-                    ),
+                        }
+                      });
+                    },
                   ),
                 ],
               ),
@@ -1130,10 +1127,9 @@ class _ShippingSettingsPageState extends State<ShippingSettingsPage> {
                     style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12.5),
                   ),
                 ),
-                Switch.adaptive(
+                NgamSwitch(
                   value: _useCustomKey,
-                  activeTrackColor: _epPink,
-                  activeThumbColor: Colors.white,
+                  activeColor: _epPink,
                   onChanged: (v) => setState(() => _useCustomKey = v),
                 ),
               ],

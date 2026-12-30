@@ -20,6 +20,7 @@ import '../../promotions/models/voucher_model.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
 import '../../../widgets/ngam_network_image.dart';
+import '../../../widgets/ngam_switch.dart';
 
 // =============================================================================
 // ReceiptSettingsPage — Thermal Printer & Dynamic Receipt Customizer Studio
@@ -1789,7 +1790,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                   ],
                 ),
               ),
-              Switch(
+              NgamSwitch(
                 value: _includeLogo,
                 activeColor: const Color(0xFF42A5F5),
                 onChanged: (val) => setState(() => _includeLogo = val),
@@ -1924,7 +1925,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(child: Text(title, style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12.5))),
-          Switch(
+          NgamSwitch(
             value: val,
             activeColor: const Color(0xFF42A5F5),
             onChanged: onChanged,
@@ -2008,7 +2009,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                   ],
                 ),
               ),
-              Switch(
+              NgamSwitch(
                 value: _enableWhatsappReceipt,
                 activeColor: const Color(0xFF44CF6C),
                 onChanged: (v) => setState(() => _enableWhatsappReceipt = v),
@@ -2276,7 +2277,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
               Expanded(
                 child: Text('receipt.auto_print_on_order'.tr(), style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12.5)),
               ),
-              Switch(
+              NgamSwitch(
                 value: _autoPrintOnOrder,
                 activeColor: const Color(0xFF42A5F5),
                 onChanged: (val) => setState(() => _autoPrintOnOrder = val),
@@ -2289,7 +2290,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
               Expanded(
                 child: Text('receipt.auto_cut_paper'.tr(), style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12.5)),
               ),
-              Switch(
+              NgamSwitch(
                 value: _autoCutPaper,
                 activeColor: const Color(0xFF42A5F5),
                 onChanged: (val) => setState(() => _autoCutPaper = val),
@@ -2757,9 +2758,9 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                 ),
               ),
             ),
-            Switch(
+            NgamSwitch(
               value: isSelected,
-              activeThumbColor: const Color(0xFF00B0FF),
+              activeColor: const Color(0xFF00B0FF),
               onChanged: (v) {
                 setState(() {
                   if (v) {
@@ -3132,7 +3133,7 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
         const SizedBox(width: 8),
         Tooltip(
           message: value ? 'Papar pada resit' : 'Sembunyi daripada resit',
-          child: Switch(
+          child: NgamSwitch(
             value: value,
             activeColor: const Color(0xFF42A5F5),
             onChanged: onChanged,

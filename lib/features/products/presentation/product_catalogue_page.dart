@@ -16,6 +16,7 @@ import '../../pos/models/product_model.dart';
 import '../data/product_service.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
+import '../../../widgets/ngam_switch.dart';
 
 /// Opens the Add/Edit Product or Service bottom sheet with a specified default item type.
 Future<bool?> showAddProductOrServiceModal(
@@ -838,15 +839,12 @@ class _ProductCataloguePageState extends State<ProductCataloguePage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Transform.scale(
+                          NgamSwitch(
+                            value: item.isAvailable,
+                            onChanged: (_) => _toggleAvailability(item),
+                            activeColor: const Color(0xFF42A5F5),
                             scale: 0.75,
                             alignment: Alignment.centerLeft,
-                            child: Switch(
-                              value: item.isAvailable,
-                              onChanged: (_) => _toggleAvailability(item),
-                              activeColor: const Color(0xFF42A5F5),
-                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
                           ),
                           IconButton(
                             icon: HugeIcon(
@@ -1922,16 +1920,12 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                     const SizedBox(height: 10),
 
                     // Track Inventory Switch
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        'Track Inventory Stock',
-                        style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
-                      ),
-                      subtitle: Text(
-                        'Prevent ordering when item is out of stock',
-                        style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
-                      ),
+                    NgamSwitchTile(
+                      contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                      title: 'Track Inventory Stock',
+                      titleStyle: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
+                      subtitle: 'Prevent ordering when item is out of stock',
+                      subtitleStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
                       value: _trackInventory,
                       activeColor: const Color(0xFF42A5F5),
                       onChanged: (v) => setState(() => _trackInventory = v),
@@ -2011,40 +2005,30 @@ class _AddProductSheetState extends State<_AddProductSheet> {
 
                   // ─── Badges & Flags ──────────────────────────────────────
                   _buildSectionHeader('Badges & Visibility'),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      'Halal Certified (F&B / Salon)',
-                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
-                    ),
-                    subtitle: Text(
-                      'Shows verified green Halal badge on store',
-                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
-                    ),
+                  NgamSwitchTile(
+                    contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                    title: 'Halal Certified (F&B / Salon)',
+                    titleStyle: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
+                    subtitle: 'Shows verified green Halal badge on store',
+                    subtitleStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
                     value: _isHalal,
                     activeColor: const Color(0xFF10B981),
                     onChanged: (v) => setState(() => _isHalal = v),
                   ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      'Featured / Best Seller',
-                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
-                    ),
-                    subtitle: Text(
-                      'Pinned to top of menu for quick ordering',
-                      style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
-                    ),
+                  NgamSwitchTile(
+                    contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                    title: 'Featured / Best Seller',
+                    titleStyle: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
+                    subtitle: 'Pinned to top of menu for quick ordering',
+                    subtitleStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
                     value: _isFeatured,
                     activeColor: const Color(0xFFF59E0B),
                     onChanged: (v) => setState(() => _isFeatured = v),
                   ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      'Active / Available for Order',
-                      style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
-                    ),
+                  NgamSwitchTile(
+                    contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                    title: 'Active / Available for Order',
+                    titleStyle: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                     value: _isAvailable,
                     activeColor: const Color(0xFF42A5F5),
                     onChanged: (v) => setState(() => _isAvailable = v),
@@ -3109,10 +3093,9 @@ class _OptionInputDialogState extends State<_OptionInputDialog> {
                                 ],
                               ),
                             ),
-                            Switch(
+                            NgamSwitch(
                               value: _useSharedStock,
-                              activeThumbColor: Colors.white,
-                              activeTrackColor: const Color(0xFF10B981),
+                              activeColor: const Color(0xFF10B981),
                               onChanged: (v) => setState(() => _useSharedStock = v),
                             ),
                           ],

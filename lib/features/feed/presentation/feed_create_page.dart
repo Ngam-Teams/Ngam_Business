@@ -15,6 +15,7 @@ import '../models/feed_post_model.dart';
 import 'widgets/visual_music_trimmer.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
 import '../../../widgets/ngam_network_image.dart';
+import '../../../widgets/ngam_switch.dart';
 
 /// FeedCreatePage — Halaman Cipta & Muat Naik Video/Post Ala TikTok Studio.
 /// Dilengkapi dengan:
@@ -2454,7 +2455,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                   ),
                 ],
               ),
-              Switch(
+              NgamSwitch(
                 value: _isPinned,
                 activeColor: const Color(0xFF8B5CF6),
                 onChanged: (val) => setState(() => _isPinned = val),

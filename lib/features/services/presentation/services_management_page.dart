@@ -17,6 +17,7 @@ import '../../settings/presentation/courts_management_page.dart';
 import '../../settings/presentation/stay_rooms_management_page.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
 import '../../../widgets/ngam_network_image.dart';
+import '../../../widgets/ngam_switch.dart';
 
 /// Unified, industry-adaptive Services Hub (`/services-management`).
 /// Keeps a consistent header ("Services" / "Perkhidmatan") across all industries
@@ -363,10 +364,9 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                   ],
                 ),
               ),
-              Switch(
+              NgamSwitch(
                 value: active,
-                activeThumbColor: Colors.white,
-                activeTrackColor: _emerald,
+                activeColor: _emerald,
                 onChanged: (_) => _toggleServiceActive(s),
               ),
             ],
