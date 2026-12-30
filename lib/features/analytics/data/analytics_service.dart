@@ -614,7 +614,7 @@ class AnalyticsService {
         safeList(
           _client
               .from('vouchers')
-              .select('id, is_active, used_count')
+              .select('id, is_active, times_used')
               .eq('business_id', businessId),
         ),
       ]).timeout(const Duration(seconds: 12));
@@ -1108,7 +1108,7 @@ class AnalyticsService {
       int totalVoucherRedemptions = 0;
       for (final v in vouchersRaw) {
         if (v['is_active'] == true) activeVouchersCount++;
-        totalVoucherRedemptions += (v['used_count'] as num?)?.toInt() ?? 0;
+        totalVoucherRedemptions += (v['times_used'] as num?)?.toInt() ?? 0;
       }
 
       // -----------------------------------------------------------------------

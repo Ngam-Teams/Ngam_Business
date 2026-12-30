@@ -1,6 +1,6 @@
 {
-  "version": "1.0.316",
-  "build_number": 296,
-  "released_at": "2026-12-29T05:22:30Z",
-  "changelog": "Pembaikan muat naik gambar R2 (padanan tepat Content-Type SigV4, tolak URL S3 peribadi *.r2.cloudflarestorage.com dengan auto-fallback Supabase Storage business-assets) serta pemulihan automatik foto premis bagi unit penginapan sedia ada."
+  "version": "1.0.317",
+  "build_number": 297,
+  "released_at": "2026-12-30T01:49:07Z",
+  "changelog": "Pembaikan ralat HTTP 400 analitik baucar (vouchers.times_used) dan semakan legasi team_members di inbox peniaga, serta penapisan bunyi palsu nyahkod imej Web WASM dalam log ralat klien."
 }
