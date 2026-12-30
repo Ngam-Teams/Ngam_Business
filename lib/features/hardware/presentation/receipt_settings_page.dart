@@ -19,6 +19,7 @@ import '../../promotions/data/voucher_service.dart';
 import '../../promotions/models/voucher_model.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
+import '../../../widgets/ngam_network_image.dart';
 
 // =============================================================================
 // ReceiptSettingsPage — Thermal Printer & Dynamic Receipt Customizer Studio
@@ -1761,10 +1762,12 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                   child: _customLogoBytes != null
                       ? Image.memory(_customLogoBytes!, fit: BoxFit.cover)
                       : _logoUrl.isNotEmpty
-                          ? Image.network(
-                              _logoUrl,
+                          ? NgamNetworkImage(
+                              imageUrl: _logoUrl,
+                              cacheWidth: 180,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => HugeIcon(icon: HugeIcons.strokeRoundedStore01, color: NgamSurfaceTokens.iconMuted(isDark), size: 24), cacheWidth: 600, gaplessPlayback: true
+                              preserveTransparentCutout: true,
+                              errorBuilder: (_) => HugeIcon(icon: HugeIcons.strokeRoundedStore01, color: NgamSurfaceTokens.iconMuted(isDark), size: 24),
                             )
                           : HugeIcon(icon: HugeIcons.strokeRoundedStore01, color: NgamSurfaceTokens.iconMuted(isDark), size: 24),
                 ),
@@ -2360,10 +2363,12 @@ class _ReceiptSettingsPageState extends State<ReceiptSettingsPage> {
                           child: _customLogoBytes != null
                               ? Image.memory(_customLogoBytes!, fit: BoxFit.cover)
                               : _logoUrl.isNotEmpty
-                                  ? Image.network(
-                                      _logoUrl,
+                                  ? NgamNetworkImage(
+                                      imageUrl: _logoUrl,
+                                      cacheWidth: 240,
                                       fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) => const HugeIcon(icon: HugeIcons.strokeRoundedStore01, color: Colors.black87, size: 24), cacheWidth: 600, gaplessPlayback: true
+                                      preserveTransparentCutout: true,
+                                      errorBuilder: (_) => const HugeIcon(icon: HugeIcons.strokeRoundedStore01, color: Colors.black87, size: 24),
                                     )
                                   : const HugeIcon(icon: HugeIcons.strokeRoundedStore01, color: Colors.black87, size: 24),
                         ),

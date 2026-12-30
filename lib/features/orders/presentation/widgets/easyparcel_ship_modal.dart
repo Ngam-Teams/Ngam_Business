@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../widgets/glass_toast.dart';
 import '../../../../widgets/liquid_glass_compat.dart';
+import '../../../../widgets/ngam_network_image.dart';
 import '../../../integrations/data/easyparcel_service.dart';
 import '../../../settings/data/business_service.dart';
 import '../../../../core/theme/ngam_surface_tokens.dart';
@@ -863,13 +864,16 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: _selectedRate!.courierLogo.isNotEmpty
-                          ? Image.network(
-                              _selectedRate!.courierLogo,
+                          ? NgamNetworkImage(
+                              imageUrl: _selectedRate!.courierLogo,
+                              cacheWidth: 160,
                               fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const HugeIcon(icon: HugeIcons.strokeRoundedDeliveryTruck01,
+                              preserveTransparentCutout: true,
+                              errorBuilder: (_) => const HugeIcon(
+                                icon: HugeIcons.strokeRoundedDeliveryTruck01,
                                 color: _epPink,
                                 size: 20,
-                              ), cacheWidth: 600, gaplessPlayback: true
+                              ),
                             )
                           : const HugeIcon(icon: HugeIcons.strokeRoundedDeliveryTruck01, color: _epPink, size: 20),
                     ),
@@ -1259,17 +1263,19 @@ class _EasyParcelShipModalState extends State<EasyParcelShipModal> {
                     if (rate.courierLogo.isNotEmpty)
                       ClipRRect(
                         borderRadius: BorderRadius.circular(8),
-                        child: Image.network(
-                          rate.courierLogo,
+                        child: NgamNetworkImage(
+                          imageUrl: rate.courierLogo,
                           width: 42,
                           height: 42,
+                          cacheWidth: 160,
                           fit: BoxFit.contain,
-                          errorBuilder: (_, __, ___) => Container(
+                          preserveTransparentCutout: true,
+                          errorBuilder: (_) => Container(
                             width: 42,
                             height: 42,
                             color: NgamSurfaceTokens.subtleFill(isDark),
                             child: HugeIcon(icon: HugeIcons.strokeRoundedDeliveryTruck01, color: NgamSurfaceTokens.iconMuted(isDark), size: 20),
-                          ), cacheWidth: 600, gaplessPlayback: true
+                          ),
                         ),
                       ),
                     const SizedBox(width: 10),

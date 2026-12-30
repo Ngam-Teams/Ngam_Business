@@ -14,6 +14,7 @@ import '../data/feed_service.dart';
 import '../models/feed_post_model.dart';
 import 'widgets/visual_music_trimmer.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
+import '../../../widgets/ngam_network_image.dart';
 
 /// FeedCreatePage — Halaman Cipta & Muat Naik Video/Post Ala TikTok Studio.
 /// Dilengkapi dengan:
@@ -1235,7 +1236,18 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                                         else if (item.bytes != null)
                                           Image.memory(item.bytes!, fit: BoxFit.cover)
                                         else if (item.uploadedUrl != null)
-                                          Image.network(item.uploadedUrl!, fit: BoxFit.cover, cacheWidth: 600, gaplessPlayback: true)
+                                          NgamNetworkImage(
+                                            imageUrl: item.uploadedUrl!,
+                                            cacheWidth: 180,
+                                            fit: BoxFit.cover,
+                                            errorBuilder: (_) => Center(
+                                              child: HugeIcon(
+                                                icon: HugeIcons.strokeRoundedImageNotFound01,
+                                                color: NgamSurfaceTokens.iconMuted(isDark),
+                                                size: 20,
+                                              ),
+                                            ),
+                                          )
                                         else
                                           const SizedBox.shrink(),
 
@@ -1579,7 +1591,18 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
               return Image.memory(item.bytes!, fit: BoxFit.contain);
             }
             if (item.uploadedUrl != null) {
-              return Image.network(item.uploadedUrl!, fit: BoxFit.contain, cacheWidth: 600, gaplessPlayback: true);
+              return NgamNetworkImage(
+                imageUrl: item.uploadedUrl!,
+                cacheWidth: 1080,
+                fit: BoxFit.contain,
+                errorBuilder: (_) => const Center(
+                  child: HugeIcon(
+                    icon: HugeIcons.strokeRoundedImageNotFound01,
+                    color: Colors.white54,
+                    size: 42,
+                  ),
+                ),
+              );
             }
             return const SizedBox.shrink();
           },
@@ -1938,7 +1961,18 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                       if (_mediaItems.isNotEmpty && _mediaItems.first.type == 'image' && _mediaItems.first.bytes != null)
                         Image.memory(_mediaItems.first.bytes!, fit: BoxFit.cover)
                       else if (_mediaItems.isNotEmpty && _mediaItems.first.type == 'image' && _mediaItems.first.uploadedUrl != null)
-                        Image.network(_mediaItems.first.uploadedUrl!, fit: BoxFit.cover, cacheWidth: 600, gaplessPlayback: true)
+                        NgamNetworkImage(
+                          imageUrl: _mediaItems.first.uploadedUrl!,
+                          cacheWidth: 240,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_) => Center(
+                            child: HugeIcon(
+                              icon: HugeIcons.strokeRoundedImageNotFound01,
+                              color: NgamSurfaceTokens.iconMuted(isDark),
+                              size: 24,
+                            ),
+                          ),
+                        )
                       else if (_mediaItems.isNotEmpty && _mediaItems.first.videoInitialized && _mediaItems.first.videoController != null)
                         FittedBox(
                           fit: BoxFit.cover,

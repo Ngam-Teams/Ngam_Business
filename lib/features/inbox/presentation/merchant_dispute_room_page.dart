@@ -10,6 +10,7 @@ import '../../../widgets/glass_toast.dart';
 import '../data/merchant_dispute_service.dart';
 import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
+import '../../../widgets/ngam_network_image.dart';
 
 // =============================================================================
 // Ngam Business — Dispute List & 3-Way Mediation Room Screen
@@ -426,11 +427,24 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                                 children: [
                                   ClipRRect(
                                     borderRadius: BorderRadius.circular(12),
-                                    child: Image.network(
-                                      e.value,
+                                    child: NgamNetworkImage(
+                                      imageUrl: e.value,
                                       width: 72,
                                       height: 72,
-                                      fit: BoxFit.cover, cacheWidth: 600, gaplessPlayback: true
+                                      cacheWidth: 240,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_) => Container(
+                                        width: 72,
+                                        height: 72,
+                                        color: NgamSurfaceTokens.subtleFill(isDark),
+                                        child: Center(
+                                          child: HugeIcon(
+                                            icon: HugeIcons.strokeRoundedImageNotFound01,
+                                            color: NgamSurfaceTokens.iconMuted(isDark),
+                                            size: 20,
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                   ),
                                   Positioned(
@@ -772,7 +786,18 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
         child: Stack(
           children: [
             InteractiveViewer(
-              child: Center(child: Image.network(url, fit: BoxFit.contain, cacheWidth: 600, gaplessPlayback: true)),
+              child: Center(
+                child: NgamNetworkImage(
+                  imageUrl: url,
+                  cacheWidth: 1080,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_) => const HugeIcon(
+                    icon: HugeIcons.strokeRoundedImageNotFound01,
+                    color: Colors.white54,
+                    size: 48,
+                  ),
+                ),
+              ),
             ),
             Positioned(
               top: 8,
@@ -1239,7 +1264,28 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(8),
-          child: Image.network(url, width: 44, height: 44, fit: BoxFit.cover, cacheWidth: 600, gaplessPlayback: true),
+          child: NgamNetworkImage(
+            imageUrl: url,
+            width: 44,
+            height: 44,
+            cacheWidth: 160,
+            fit: BoxFit.cover,
+            errorBuilder: (ctx) {
+              final isDark = Theme.of(ctx).brightness == Brightness.dark;
+              return Container(
+                width: 44,
+                height: 44,
+                color: NgamSurfaceTokens.subtleFill(isDark),
+                child: Center(
+                  child: HugeIcon(
+                    icon: HugeIcons.strokeRoundedImageNotFound01,
+                    color: NgamSurfaceTokens.iconMuted(isDark),
+                    size: 18,
+                  ),
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -1391,11 +1437,24 @@ class _MerchantDisputeRoomPageState extends State<MerchantDisputeRoomPage> {
                         onTap: () => _openLightbox(u),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(10),
-                          child: Image.network(
-                            u,
+                          child: NgamNetworkImage(
+                            imageUrl: u,
                             width: 120,
                             height: 120,
-                            fit: BoxFit.cover, cacheWidth: 600, gaplessPlayback: true
+                            cacheWidth: 500,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_) => Container(
+                              width: 120,
+                              height: 120,
+                              color: NgamSurfaceTokens.subtleFill(isDark),
+                              child: Center(
+                                child: HugeIcon(
+                                  icon: HugeIcons.strokeRoundedImageNotFound01,
+                                  color: NgamSurfaceTokens.iconMuted(isDark),
+                                  size: 24,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ),

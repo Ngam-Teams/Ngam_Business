@@ -2504,18 +2504,18 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                         if (item.localBytes != null)
                           Image.memory(item.localBytes!, fit: BoxFit.cover)
                         else if (item.existingUrl != null)
-                          Image.network(
-                            item.existingUrl!,
+                          NgamNetworkImage(
+                            imageUrl: item.existingUrl!,
+                            cacheWidth: 500,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Center(
+                            preserveTransparentCutout: true,
+                            errorBuilder: (_) => Center(
                               child: HugeIcon(
                                 icon: HugeIcons.strokeRoundedImageNotFound01,
                                 color: NgamSurfaceTokens.iconMuted(isDark),
                                 size: 22,
                               ),
                             ),
-                            cacheWidth: 600,
-                            gaplessPlayback: true,
                           ),
                         // Top-right remove button
                         Positioned(
@@ -3500,7 +3500,19 @@ class _TwoTierVariantMatrixDialogState
                           ),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(9),
-                            child: Image.network(url, fit: BoxFit.cover, cacheWidth: 600, gaplessPlayback: true),
+                            child: NgamNetworkImage(
+                              imageUrl: url,
+                              cacheWidth: 200,
+                              fit: BoxFit.cover,
+                              preserveTransparentCutout: true,
+                              errorBuilder: (_) => Center(
+                                child: HugeIcon(
+                                  icon: HugeIcons.strokeRoundedImageNotFound01,
+                                  color: NgamSurfaceTokens.iconMuted(isDark),
+                                  size: 20,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       );

@@ -5,6 +5,7 @@ import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../core/utils/file_saver/file_saver.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
+import '../../../widgets/ngam_network_image.dart';
 import '../../pos/models/product_model.dart';
 import '../../products/data/product_service.dart';
 import '../../settings/data/business_service.dart';
@@ -476,10 +477,12 @@ class _InventoryPageState extends State<InventoryPage> {
                                       width: 52,
                                       height: 52,
                                       child: (product.imageUrl != null && product.imageUrl!.trim().isNotEmpty)
-                                          ? Image.network(
-                                              product.imageUrl!,
+                                          ? NgamNetworkImage(
+                                              imageUrl: product.imageUrl!,
+                                              cacheWidth: 180,
                                               fit: BoxFit.cover,
-                                              errorBuilder: (_, __, ___) => Container(
+                                              preserveTransparentCutout: true,
+                                              errorBuilder: (_) => Container(
                                                 color: NgamSurfaceTokens.subCardBg(isDark),
                                                 child: HugeIcon(
                                                   icon: HugeIcons.strokeRoundedImage01,
@@ -487,8 +490,6 @@ class _InventoryPageState extends State<InventoryPage> {
                                                   size: 22,
                                                 ),
                                               ),
-                                              cacheWidth: 600,
-                                              gaplessPlayback: true,
                                             )
                                           : Container(
                                               color: NgamSurfaceTokens.subCardBg(isDark),

@@ -2878,16 +2878,17 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
                               borderRadius: BorderRadius.circular(14),
                               child: ConstrainedBox(
                                 constraints: const BoxConstraints(maxHeight: 280, maxWidth: 270),
-                                child: Image.network(
-                                  msg.imageUrl!,
+                                child: NgamNetworkImage(
+                                  imageUrl: msg.imageUrl!,
+                                  cacheWidth: 600,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => Padding(
+                                  errorBuilder: (_) => Padding(
                                     padding: const EdgeInsets.all(16),
                                     child: HugeIcon(
                                       icon: HugeIcons.strokeRoundedImageNotFound01,
                                       color: isMerchant ? Colors.white70 : NgamSurfaceTokens.iconMuted(isDark),
                                     ),
-                                  ), cacheWidth: 600, gaplessPlayback: true
+                                  ),
                                 ),
                               ),
                             ),
@@ -3032,7 +3033,19 @@ class _MerchantInboxPageState extends State<MerchantInboxPage> {
             InteractiveViewer(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),
-                child: Image.network(url, fit: BoxFit.contain, cacheWidth: 600, gaplessPlayback: true),
+                child: NgamNetworkImage(
+                  imageUrl: url,
+                  cacheWidth: 1080,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_) => const Padding(
+                    padding: EdgeInsets.all(32),
+                    child: HugeIcon(
+                      icon: HugeIcons.strokeRoundedImageNotFound01,
+                      color: Colors.white54,
+                      size: 48,
+                    ),
+                  ),
+                ),
               ),
             ),
             IconButton(
