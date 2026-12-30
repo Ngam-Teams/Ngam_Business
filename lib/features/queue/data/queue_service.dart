@@ -3,26 +3,27 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../orders/data/orders_service.dart';
 import '../../settings/data/business_service.dart';
+import '../../settings/models/business_capabilities.dart';
 import '../models/queue_ticket_model.dart';
 
 class QueueService {
   final SupabaseClient _client;
   final BusinessService _businessService;
 
-  static int _ticketSequence = 1;
-
-  /// Reset in-memory queue sequence (e.g. on sign out)
-  static void reset() {
-    _ticketSequence = 1;
-  }
+  /// No-op kept for backward compatibility (ticket numbers are now atomic via DB RPC)
+  static void reset() {}
 
   QueueService({SupabaseClient? client, BusinessService? businessService})
       : _client = client ?? Supabase.instance.client,
         _businessService = businessService ?? BusinessService(client: client ?? Supabase.instance.client);
 
-  Future<String?> _getShopId() async {
-    final profile = await _businessService.getBusinessProfile();
-    return profile?['id'];
+  Future<Map<String, dynamic>?> _getProfile() async {
+    return BusinessService.cachedProfile ?? await _businessService.getBusinessProfile();
+  }
+
+  bool _shouldMergePosOrders(Map<String, dynamic>? profile) {
+    final caps = BusinessCapabilities.fromProfile(profile);
+    return caps.isFnb || caps.isRetail;
   }
 
   /// Converts active database order rows into unified QueueTicketModel objects
@@ -61,7 +62,7 @@ class QueueService {
 
       final customerName = (r['customer_name'] != null && r['customer_name'].toString().trim().isNotEmpty)
           ? r['customer_name'].toString().trim()
-          : (r['source'] == 'takeaway' ? 'Pesanan Bungkus' : 'Pesanan Kaunter');
+          : (r['source'] == 'takeaway' ? 'Takeaway Order' : 'Counter Order');
 
       final isReady = status == 'ready';
       final isServing = status == 'preparing' || status == 'in_progress' || status == 'cooking';
@@ -73,7 +74,7 @@ class QueueService {
       } else {
         queueStatus = 'waiting';
       }
-      final stationOrChair = isReady ? 'Sedia Diambil' : 'Sedang Disediakan';
+      final stationOrChair = isReady ? 'Ready' : 'Preparing';
 
       final createdAt = DateTime.tryParse(r['created_at']?.toString() ?? '') ?? DateTime.now();
       final calledAt = isReady
@@ -97,7 +98,7 @@ class QueueService {
     return list;
   }
 
-  /// Streams active queue tickets synchronized with live orders for the current business
+  /// Streams active queue tickets (merges POS orders only for F&B / Retail niches)
   Stream<List<QueueTicketModel>> streamQueueTickets([String? explicitBusinessId]) {
     late StreamController<List<QueueTicketModel>> controller;
     StreamSubscription? queueSub;
@@ -121,11 +122,13 @@ class QueueService {
 
     controller = StreamController<List<QueueTicketModel>>.broadcast(
       onListen: () async {
-        final businessId = explicitBusinessId ?? await _getShopId();
+        final profile = await _getProfile();
+        final businessId = explicitBusinessId ?? profile?['id']?.toString();
         if (businessId == null || businessId.isEmpty) {
           controller.add([]);
           return;
         }
+        final includeOrders = _shouldMergePosOrders(profile);
 
         // 1. Listen to walk-in queue tickets
         try {
@@ -156,24 +159,26 @@ class QueueService {
           emitMerged();
         }
 
-        // 2. Listen to live orders from POS / KDS / Ngam App in real-time
-        try {
-          orderSub = _client
-              .from('orders')
-              .stream(primaryKey: ['id'])
-              .eq('business_id', businessId)
-              .order('created_at', ascending: true)
-              .listen(
-                (rows) {
-                  latestOrderTickets = _convertOrdersToQueueTickets(rows, businessId);
-                  emitMerged();
-                },
-                onError: (err) {
-                  debugPrint('[QueueService] Orders stream error: $err');
-                },
-              );
-        } catch (e) {
-          debugPrint('[QueueService] Orders stream setup error: $e');
+        // 2. Listen to live orders ONLY for F&B / Retail so service queues stay clean
+        if (includeOrders) {
+          try {
+            orderSub = _client
+                .from('orders')
+                .stream(primaryKey: ['id'])
+                .eq('business_id', businessId)
+                .order('created_at', ascending: true)
+                .listen(
+                  (rows) {
+                    latestOrderTickets = _convertOrdersToQueueTickets(rows, businessId);
+                    emitMerged();
+                  },
+                  onError: (err) {
+                    debugPrint('[QueueService] Orders stream error: $err');
+                  },
+                );
+          } catch (e) {
+            debugPrint('[QueueService] Orders stream setup error: $e');
+          }
         }
       },
       onCancel: () {
@@ -185,10 +190,11 @@ class QueueService {
     return controller.stream;
   }
 
-  /// Fetches queue tickets for today merged with active live orders
+  /// Fetches queue tickets for today (merges active POS orders only for F&B / Retail)
   Future<List<QueueTicketModel>> fetchQueueTickets([String? explicitBusinessId]) async {
     try {
-      final businessId = explicitBusinessId ?? await _getShopId();
+      final profile = await _getProfile();
+      final businessId = explicitBusinessId ?? profile?['id']?.toString();
       if (businessId == null || businessId.isEmpty) return [];
 
       final List<QueueTicketModel> result = [];
@@ -213,17 +219,19 @@ class QueueService {
         debugPrint('[QueueService] Fetch queue tickets error: $e');
       }
 
-      // Fetch active orders
-      try {
-        final ordersRes = await _client
-            .from('orders')
-            .select()
-            .eq('business_id', businessId)
-            .inFilter('status', ['pending', 'preparing', 'in_progress', 'cooking', 'ready'])
-            .order('created_at', ascending: true);
-        result.addAll(_convertOrdersToQueueTickets((ordersRes as List).cast<Map<String, dynamic>>(), businessId));
-      } catch (e) {
-        debugPrint('[QueueService] Fetch orders error: $e');
+      // Fetch active orders only for F&B / Retail
+      if (_shouldMergePosOrders(profile)) {
+        try {
+          final ordersRes = await _client
+              .from('orders')
+              .select()
+              .eq('business_id', businessId)
+              .inFilter('status', ['pending', 'preparing', 'in_progress', 'cooking', 'ready'])
+              .order('created_at', ascending: true);
+          result.addAll(_convertOrdersToQueueTickets((ordersRes as List).cast<Map<String, dynamic>>(), businessId));
+        } catch (e) {
+          debugPrint('[QueueService] Fetch orders error: $e');
+        }
       }
 
       result.sort((a, b) => a.createdAt.compareTo(b.createdAt));
@@ -233,7 +241,7 @@ class QueueService {
     }
   }
 
-  /// Issues a new walk-in ticket
+  /// Issues a new walk-in ticket atomically via `join_walkin_queue` RPC (zero duplicate A001s)
   Future<QueueTicketModel> issueTicket({
     required String customerName,
     String? phoneNumber,
@@ -247,79 +255,40 @@ class QueueService {
     final profile = await _businessService.getBusinessProfile();
     final businessId = profile?['id']?.toString();
     if (businessId == null || businessId.isEmpty) {
-      throw Exception('Profil perniagaan tidak dijumpai.');
+      throw Exception('Business profile not found.');
     }
 
-    int baseWaitMins = 15;
-    int totalChairs = 1;
-    if (profile?['settings'] is Map) {
-      final settings = profile!['settings'] as Map;
-      totalChairs = (settings['total_chairs'] as num?)?.toInt() ?? 1;
-      if (totalChairs < 1) totalChairs = 1;
-      final op = settings['operating_hours'];
-      if (op is Map && op['estimated_wait_minutes'] != null) {
-        baseWaitMins = (op['estimated_wait_minutes'] as num?)?.toInt() ?? 15;
+    final rpcRes = await _client.rpc(
+      'join_walkin_queue',
+      params: {
+        'p_business_id': businessId,
+        'p_customer_name': customerName.trim(),
+        if (phoneNumber != null && phoneNumber.trim().isNotEmpty) 'p_phone_number': phoneNumber.trim(),
+        if (serviceName != null && serviceName.trim().isNotEmpty) 'p_service_name': serviceName.trim(),
+        if (serviceId != null && serviceId.trim().isNotEmpty) 'p_service_id': serviceId.trim(),
+        if (assignedStaffId != null && assignedStaffId.trim().isNotEmpty) 'p_assigned_staff_id': assignedStaffId.trim(),
+        if (assignedStaffName != null && assignedStaffName.trim().isNotEmpty) 'p_assigned_staff_name': assignedStaffName.trim(),
+        if (notes != null && notes.trim().isNotEmpty) 'p_notes': notes.trim(),
+        'p_is_on_premise_qr': true,
+      },
+    );
+
+    final rowMap = Map<String, dynamic>.from(rpcRes as Map);
+    final insertedId = rowMap['id']?.toString();
+    final cleanStation = stationOrChair?.trim();
+    if (insertedId != null && insertedId.isNotEmpty && cleanStation != null && cleanStation.isNotEmpty) {
+      try {
+        await _client
+            .from('queue_tickets')
+            .update({'station_or_chair': cleanStation})
+            .eq('id', insertedId);
+        rowMap['station_or_chair'] = cleanStation;
+      } catch (e) {
+        debugPrint('[QueueService] station_or_chair post-update error: $e');
       }
     }
 
-    int nextSeq = _ticketSequence;
-    int activeWaitingCount = 0;
-
-    try {
-      final now = DateTime.now();
-      final startOfTodayIso = DateTime(now.year, now.month, now.day).toUtc().toIso8601String();
-      final todayRows = await _client
-          .from('queue_tickets')
-          .select('ticket_number, status')
-          .eq('business_id', businessId)
-          .gte('created_at', startOfTodayIso);
-
-      final list = todayRows as List;
-      int maxNum = list.length;
-      for (final r in list) {
-        final st = r['status']?.toString() ?? '';
-        if (st == 'waiting' || st == 'calling') {
-          activeWaitingCount++;
-        }
-        final tNum = (r['ticket_number']?.toString() ?? '').replaceAll(RegExp(r'[^0-9]'), '');
-        final parsed = int.tryParse(tNum);
-        if (parsed != null && parsed > maxNum) {
-          maxNum = parsed;
-        }
-      }
-      nextSeq = maxNum + 1;
-      _ticketSequence = nextSeq + 1;
-    } catch (_) {
-      nextSeq = _ticketSequence++;
-    }
-
-    // Generate next ticket number (e.g. A001, A002)
-    final numStr = nextSeq.toString().padLeft(3, '0');
-    final ticketNumber = 'A$numStr';
-    final estimatedWait = ((activeWaitingCount ~/ totalChairs) + 1) * baseWaitMins;
-
-    final newTicketData = {
-      'business_id': businessId,
-      'ticket_number': ticketNumber,
-      'customer_name': customerName,
-      if (phoneNumber != null && phoneNumber.isNotEmpty) 'phone_number': phoneNumber,
-      if (serviceName != null && serviceName.isNotEmpty) 'service_name': serviceName,
-      if (serviceId != null) 'service_id': serviceId,
-      if (stationOrChair != null) 'station_or_chair': stationOrChair,
-      if (assignedStaffId != null) 'assigned_staff_id': assignedStaffId,
-      if (assignedStaffName != null) 'assigned_staff_name': assignedStaffName,
-      if (notes != null && notes.isNotEmpty) 'notes': notes,
-      'status': 'waiting',
-      'estimated_wait_minutes': estimatedWait,
-      'created_at': DateTime.now().toIso8601String(),
-    };
-
-    final response = await _client
-        .from('queue_tickets')
-        .insert(newTicketData)
-        .select()
-        .single();
-    return QueueTicketModel.fromJson(response);
+    return QueueTicketModel.fromJson(rowMap);
   }
 
   /// Calls a ticket or live order to station / pickup counter

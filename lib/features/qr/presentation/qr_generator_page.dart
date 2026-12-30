@@ -13,6 +13,7 @@ import '../../../core/utils/business_industry_helper.dart';
 import '../../../core/utils/file_saver/file_saver.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../settings/data/business_service.dart';
+import '../../settings/models/business_capabilities.dart';
 import '../../promotions/data/voucher_service.dart';
 import '../../promotions/models/voucher_model.dart';
 import '../../../widgets/glass_nav_button.dart';
@@ -126,10 +127,8 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
   String get _pwaBaseUrl => AppEnvUrls.customerOrigin;
 
   String _defaultStationLabelType() {
-    if (_isFnb) return 'meja';
-    if (_vertical == BusinessVertical.beauty) return 'kerusi';
-    if (_vertical == BusinessVertical.retail) return 'kaunter';
-    return 'stesen';
+    final caps = BusinessCapabilities.fromProfile(BusinessService.cachedProfile);
+    return caps.defaultStationType;
   }
 
   // Active Vouchers from Promotions (so QR Promo only uses real active vouchers)

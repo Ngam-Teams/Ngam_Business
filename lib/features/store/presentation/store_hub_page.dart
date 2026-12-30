@@ -15,6 +15,7 @@ import '../../orders/presentation/orders_page.dart';
 import '../../pos/presentation/pos_page.dart';
 import '../../queue/presentation/queue_page.dart';
 import '../../settings/data/business_service.dart';
+import '../../settings/models/business_capabilities.dart';
 import '../../settings/models/business_type_catalog.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
 import '../../../widgets/ngam_switch.dart';
@@ -49,6 +50,8 @@ class StoreHubPage extends StatefulWidget {
 class _StoreHubPageState extends State<StoreHubPage> {
   final BusinessService _businessService = BusinessService();
 
+  BusinessCapabilities _caps =
+      BusinessCapabilities.fromProfile(BusinessService.cachedProfile);
   bool _enableOrdersTab = true;
   bool _enablePos = true;
   bool _enableWalkIn = false;
@@ -130,11 +133,13 @@ class _StoreHubPageState extends State<StoreHubPage> {
   void _syncFromProfile(Map<String, dynamic>? profile) {
     if (profile == null) return;
 
+    final caps = BusinessCapabilities.fromProfile(profile);
     bool walkIn = false;
     bool booking = false;
-    bool legacyOrder = true;
+    bool legacyOrder = caps.defaultShowOrdersTab;
     bool hasExplicit = false;
     bool? explicitOrdersTab;
+    bool? explicitPos;
     bool? explicitKds;
 
     String? granularType = profile['business_type']?.toString();
@@ -145,6 +150,9 @@ class _StoreHubPageState extends State<StoreHubPage> {
         granularType ??= op['business_type']?.toString();
         if (op.containsKey('enable_orders_tab')) {
           explicitOrdersTab = op['enable_orders_tab'] == true;
+        }
+        if (op.containsKey('enable_pos')) {
+          explicitPos = op['enable_pos'] == true;
         }
         if (op.containsKey('enable_kds')) {
           explicitKds = op['enable_kds'] == true;
@@ -168,36 +176,38 @@ class _StoreHubPageState extends State<StoreHubPage> {
       }
     }
 
+    final rec = BusinessTypeCatalog.recommendedServiceModes(
+      granularType ?? (caps.businessType.isNotEmpty ? caps.businessType : null),
+    );
     if (!hasExplicit) {
-      final rec = BusinessTypeCatalog.recommendedServiceModes(granularType);
-      walkIn = rec.walkIn;
-      booking = rec.booking;
-      legacyOrder = rec.order;
+      walkIn = rec.walkIn && caps.defaultShowWalkInQueue;
+      booking = rec.booking || caps.isBookingCore;
+      legacyOrder = rec.order && caps.defaultShowOrdersTab;
     }
 
-    final coreMode = _resolveCoreMode(profile, granularType);
-    bool pos = true;
-    final rawSettings = profile['settings'];
-    if (rawSettings is Map && rawSettings['operating_hours'] is Map) {
-      final opMap = rawSettings['operating_hours'] as Map;
-      if (opMap.containsKey('enable_pos')) {
-        pos = opMap['enable_pos'] == true;
-      }
-    }
+    final coreMode = _resolveCoreMode(profile, granularType, caps);
+
+    // POS is core for F&B/Retail; for Booking-core niches (Stay, Pet Hotel,
+    // Sports Courts, Barbershop/Services), default OFF unless explicitly enabled.
+    bool pos = explicitPos ?? (coreMode == StoreHubMode.pos || caps.defaultShowPosTab);
     if (coreMode == StoreHubMode.pos) pos = true;
     if (coreMode == StoreHubMode.booking) booking = true;
 
-    final isFnb = BusinessIndustryHelper.isFnbFromProfile(profile);
-    // Orders tab is enabled by default for every business unless explicitly toggled off
-    final ordersTab = explicitOrdersTab ?? true;
-    // KDS / Live Prep Board defaults to enabled for F&B (or legacy explicit KDS)
-    final kdsTab = explicitKds ?? (isFnb && legacyOrder);
+    final isFnb = caps.isFnb || BusinessIndustryHelper.isFnbFromProfile(profile);
+    // Orders tab defaults ON only for POS-core / order-recommended businesses
+    // unless explicitly toggled in settings.
+    final ordersTab = explicitOrdersTab ??
+        (coreMode == StoreHubMode.pos ||
+            (hasExplicit ? legacyOrder : (rec.order && caps.defaultShowOrdersTab)));
+    // KDS / Live Prep Board defaults ON for F&B (or explicit KDS override)
+    final kdsTab = explicitKds ?? (caps.defaultShowKdsTab && ordersTab);
     final bizId = profile['id']?.toString();
 
     final needsResub = bizId != null && bizId.isNotEmpty && bizId != _businessId;
     final pendingReq = StoreHubPage.requestedModeNotifier.value;
 
     setState(() {
+      _caps = caps;
       _coreMode = coreMode;
       _enableOrdersTab = ordersTab;
       _enablePos = pos;
@@ -233,7 +243,15 @@ class _StoreHubPageState extends State<StoreHubPage> {
   /// Tentukan mod TERAS berdasarkan kategori induk (parent category) perniagaan.
   /// Perniagaan berasaskan tempahan/servis (Sukan, Penginapan, Salun/Spa, Klinik, Bengkel, Haiwan, Studio, dll.)
   /// menjadikan Tempahan sebagai TERAS; F&B dan Runcit mengekalkan POS & Pesanan sebagai TERAS.
-  StoreHubMode _resolveCoreMode(Map<String, dynamic> profile, String? granularType) {
+  StoreHubMode _resolveCoreMode(
+    Map<String, dynamic> profile,
+    String? granularType,
+    BusinessCapabilities caps,
+  ) {
+    if (caps.businessType.isNotEmpty || caps.categoryGroup.isNotEmpty) {
+      return caps.isBookingCore ? StoreHubMode.booking : StoreHubMode.pos;
+    }
+
     final blob = [
       profile['business_industry'],
       profile['category'],
@@ -247,6 +265,7 @@ class _StoreHubPageState extends State<StoreHubPage> {
 
     const bookingParentKeywords = [
       'sport', 'futsal', 'badminton', 'court', 'gym', 'fitness', 'pickleball',
+      'padel', 'tennis', 'squash', 'gelanggang', 'sukan', 'padang', 'arena',
       'stay', 'hotel', 'homestay', 'resort', 'chalet', 'hospitality', 'penginapan',
       'salon', 'salun', 'spa', 'beauty', 'barber', 'gunting', 'wellness', 'kecantikan',
       'clinic', 'klinik', 'dental', 'pergigian', 'medical', 'health', 'kesihatan', 'physio',
@@ -676,18 +695,19 @@ class _StoreHubPageState extends State<StoreHubPage> {
                         value: walkIn,
                         onChanged: (v) => toggleMode(nextWalkIn: v),
                       ),
-                      const SizedBox(height: 8),
-
-                      // Live Prep / KDS Toggle
-                      _buildModeToggleCard(
-                        isDark: isDark,
-                        icon: HugeIcons.strokeRoundedTask01,
-                        accent: const Color(0xFFA855F7),
-                        title: 'store_hub.kds_mode_title'.tr(),
-                        subtitle: 'store_hub.kds_mode_desc'.tr(),
-                        value: kds,
-                        onChanged: (v) => toggleMode(nextKds: v),
-                      ),
+                      // Live Prep / KDS Toggle (hidden for Stay/Pet Hotel/Sports Courts unless already enabled)
+                      if (_caps.showKdsModeOption || kds) ...[
+                        const SizedBox(height: 8),
+                        _buildModeToggleCard(
+                          isDark: isDark,
+                          icon: HugeIcons.strokeRoundedTask01,
+                          accent: const Color(0xFFA855F7),
+                          title: 'store_hub.kds_mode_title'.tr(),
+                          subtitle: 'store_hub.kds_mode_desc'.tr(),
+                          value: kds,
+                          onChanged: (v) => toggleMode(nextKds: v),
+                        ),
+                      ],
 
                       const SizedBox(height: 20),
 
@@ -708,13 +728,47 @@ class _StoreHubPageState extends State<StoreHubPage> {
                           final cols = c.maxWidth >= 480 ? 3 : 2;
                           const spacing = 10.0;
                           final itemW = (c.maxWidth - (spacing * (cols - 1))) / cols;
+                          final primaryTool = _caps.isPetHotel
+                              ? (
+                                  icon: HugeIcons.strokeRoundedHome01,
+                                  label: 'store_hub.tool_pet_cabins'.tr(),
+                                  color: const Color(0xFF8B5CF6),
+                                  route: '/stay-rooms-management',
+                                )
+                              : _caps.isStayOrPetHotel
+                                  ? (
+                                      icon: _caps.isWholeUnitStay
+                                          ? HugeIcons.strokeRoundedHome01
+                                          : HugeIcons.strokeRoundedHotel01,
+                                      label: _caps.isWholeUnitStay
+                                          ? 'store_hub.tool_stay_units'.tr()
+                                          : 'store_hub.tool_stay_rooms'.tr(),
+                                      color: const Color(0xFF8B5CF6),
+                                      route: '/stay-rooms-management',
+                                    )
+                                  : _caps.isSportsCourts
+                                      ? (
+                                          icon: HugeIcons.strokeRoundedFootballPitch,
+                                          label: 'store_hub.tool_courts'.tr(),
+                                          color: const Color(0xFF10B981),
+                                          route: '/courts-management',
+                                        )
+                                      : _caps.isAppointmentService
+                                          ? (
+                                              icon: HugeIcons.strokeRoundedSparkles,
+                                              label: 'store_hub.tool_services'.tr(),
+                                              color: const Color(0xFF38BDF8),
+                                              route: '/services-management',
+                                            )
+                                          : (
+                                              icon: HugeIcons.strokeRoundedPackage,
+                                              label: 'store_hub.tool_catalogue'.tr(),
+                                              color: const Color(0xFF38BDF8),
+                                              route: '/product-catalogue',
+                                            );
+
                           final tools = <({dynamic icon, String label, Color color, String route})>[
-                            (
-                              icon: HugeIcons.strokeRoundedPackage,
-                              label: 'store_hub.tool_catalogue'.tr(),
-                              color: const Color(0xFF38BDF8),
-                              route: '/product-catalogue',
-                            ),
+                            primaryTool,
                             (
                               icon: HugeIcons.strokeRoundedQrCode,
                               label: 'store_hub.tool_qr'.tr(),
@@ -728,21 +782,30 @@ class _StoreHubPageState extends State<StoreHubPage> {
                                 color: const Color(0xFFF59E0B),
                                 route: '/queue/tv',
                               ),
+                            if (_caps.showCashDrawerQuickAction || pos)
+                              (
+                                icon: HugeIcons.strokeRoundedMoneyBag02,
+                                label: 'store_hub.tool_cash_drawer'.tr(),
+                                color: const Color(0xFF10B981),
+                                route: '/cash-drawer',
+                              ),
+                            if (_caps.isFnb || _caps.isRetail || ordersTab || pos)
+                              (
+                                icon: HugeIcons.strokeRoundedPackageDelivered,
+                                label: 'store_hub.tool_inventory'.tr(),
+                                color: const Color(0xFF8B5CF6),
+                                route: '/inventory',
+                              ),
+                            if (_caps.isBookingCore)
+                              (
+                                icon: HugeIcons.strokeRoundedClock01,
+                                label: 'store_hub.tool_hours'.tr(),
+                                color: const Color(0xFF26C6DA),
+                                route: '/operating-hours',
+                              ),
                             (
-                              icon: HugeIcons.strokeRoundedMoneyBag02,
-                              label: 'store_hub.tool_cash_drawer'.tr(),
-                              color: const Color(0xFF10B981),
-                              route: '/cash-drawer',
-                            ),
-                            (
-                              icon: HugeIcons.strokeRoundedPackageDelivered,
-                              label: 'store_hub.tool_inventory'.tr(),
-                              color: const Color(0xFF8B5CF6),
-                              route: '/inventory',
-                            ),
-                            (
-                              icon: HugeIcons.strokeRoundedClock01,
-                              label: 'store_hub.tool_profile'.tr(),
+                              icon: HugeIcons.strokeRoundedStore01,
+                              label: 'store_hub.tool_store_profile'.tr(),
                               color: const Color(0xFF6366F1),
                               route: '/business-profile',
                             ),

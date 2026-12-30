@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../widgets/glass_toast.dart';
 import '../../../settings/data/business_service.dart';
+import '../../../settings/models/business_capabilities.dart';
 import '../../data/queue_service.dart';
 import '../../models/queue_ticket_model.dart';
 import '../../../../core/theme/ngam_surface_tokens.dart';
@@ -33,8 +34,8 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
   final _formKey = GlobalKey<FormState>();
   final _nameCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
-  final _serviceCtrl = TextEditingController(text: 'Haircut & Styling');
-  final _chairCtrl = TextEditingController(text: 'Kerusi 1');
+  final _serviceCtrl = TextEditingController();
+  final _chairCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
   bool _submitting = false;
 
@@ -42,26 +43,58 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
   String? _selectedStaffId;
   String? _selectedStaffName;
 
-  List<String> _popularServices = [
-    'Haircut & Styling',
-    'Beard Trim & Shave',
-    'Hair Wash & Massage',
-    'Full Grooming Package',
-    'Kids Haircut',
-  ];
+  List<Map<String, dynamic>> _serviceItems = [];
+  String? _selectedServiceId;
 
-  List<String> _stationOptions = [
-    'Kerusi 1',
-    'Kerusi 2',
-    'Kerusi 3',
-    'Kerusi 4',
-    'Kaunter Utama',
-  ];
+  List<String> _stationOptions = [];
+  String _stationSectionTitleKey = 'queue.station_chair_choice';
 
   @override
   void initState() {
     super.initState();
+    _stationOptions = [
+      'queue.chair_prefix'.tr(args: ['1']),
+      'queue.chair_prefix'.tr(args: ['2']),
+      'queue.chair_prefix'.tr(args: ['3']),
+      'queue.chair_prefix'.tr(args: ['4']),
+      'queue.station_main_counter'.tr(),
+    ];
+    _chairCtrl.text = _stationOptions.first;
     _loadStoreServicesAndChairs();
+  }
+
+  String _stationLabelForIndex(String stationType, int index) {
+    switch (stationType) {
+      case 'bay':
+        return 'queue.bay_prefix'.tr(args: ['$index']);
+      case 'bilik':
+        return 'queue.room_prefix'.tr(args: ['$index']);
+      case 'meja':
+        return 'queue.table_prefix'.tr(args: ['$index']);
+      case 'gelanggang':
+        return 'queue.court_prefix'.tr(args: ['$index']);
+      case 'kaunter':
+        return 'queue.counter_prefix'.tr(args: ['$index']);
+      default:
+        return 'queue.chair_prefix'.tr(args: ['$index']);
+    }
+  }
+
+  String _stationHeaderKeyForType(String stationType) {
+    switch (stationType) {
+      case 'bay':
+        return 'queue.station_bay_choice';
+      case 'bilik':
+        return 'queue.station_room_choice';
+      case 'meja':
+        return 'queue.station_table_choice';
+      case 'gelanggang':
+        return 'queue.station_court_choice';
+      case 'kaunter':
+        return 'queue.station_counter_choice';
+      default:
+        return 'queue.station_chair_choice';
+    }
   }
 
   Future<void> _loadStoreServicesAndChairs() async {
@@ -69,54 +102,67 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
       final profile = BusinessService.cachedProfile ?? await BusinessService().getBusinessProfile();
       if (profile == null) return;
       final shopId = profile['id']?.toString();
+      final caps = BusinessCapabilities.fromProfile(profile);
+      final stationType = caps.defaultStationType;
 
-      // 1. Dynamic chairs based on total_chairs in settings
+      // 1. Niche-adaptive station list based on total_chairs in settings
+      int totalStations = 4;
       if (profile['settings'] is Map) {
         final settings = profile['settings'] as Map;
-        final totalChairs = (settings['total_chairs'] as num?)?.toInt() ?? 0;
-        if (totalChairs > 0) {
-          final chairs = List.generate(
-            totalChairs.clamp(1, 12),
-            (i) => 'queue.chair_prefix'.tr(args: [(i + 1).toString()]),
-          );
-          chairs.add('Kaunter Utama');
-          if (mounted) {
-            setState(() {
-              _stationOptions = chairs;
-              _chairCtrl.text = chairs.first;
-            });
-          }
-        }
+        final configured = (settings['total_chairs'] as num?)?.toInt() ?? 0;
+        if (configured > 0) totalStations = configured.clamp(1, 12);
+      }
+      final stations = List.generate(
+        totalStations,
+        (i) => _stationLabelForIndex(stationType, i + 1),
+      )..add('queue.station_main_counter'.tr());
+
+      if (mounted) {
+        setState(() {
+          _stationOptions = stations;
+          _stationSectionTitleKey = _stationHeaderKeyForType(stationType);
+          _chairCtrl.text = stations.first;
+        });
       }
 
-      // 2. Dynamic services from business_products
       if (shopId != null && shopId.isNotEmpty) {
+        // 2. Dynamic services filtered to item_type = 'service' (fallback to active items if none)
         final rows = await Supabase.instance.client
             .from('business_products')
-            .select('name, is_active')
+            .select('id, name, item_type, is_active, price, duration_minutes')
             .eq('shop_id', shopId)
+            .eq('is_active', true)
             .order('created_at', ascending: true);
-        final names = (rows as List)
-            .where((r) => r['is_active'] != false && (r['name']?.toString().trim().isNotEmpty ?? false))
-            .map((r) => r['name'].toString().trim())
-            .toSet()
+        final allActive = (rows as List)
+            .map((e) => Map<String, dynamic>.from(e as Map))
+            .where((r) => (r['name']?.toString().trim().isNotEmpty ?? false))
             .toList();
-        if (names.isNotEmpty && mounted) {
+        final servicesOnly = allActive
+            .where((r) => (r['item_type']?.toString().toLowerCase() ?? '') == 'service')
+            .toList();
+        final pickedList = servicesOnly.isNotEmpty ? servicesOnly : allActive;
+
+        if (pickedList.isNotEmpty && mounted) {
           setState(() {
-            _popularServices = names;
-            _serviceCtrl.text = names.first;
+            _serviceItems = pickedList;
+            _selectedServiceId = pickedList.first['id']?.toString();
+            _serviceCtrl.text = pickedList.first['name'].toString().trim();
           });
         }
 
-        // 3. Dynamic staff members from team_members
+        // 3. Dynamic bookable staff members (include both active & pending_invite)
         final staffRows = await Supabase.instance.client
             .from('team_members')
-            .select('id, user_id, role, name, email, status')
+            .select('id, user_id, role, name, email, status, is_bookable')
             .eq('business_id', shopId)
-            .eq('status', 'active');
+            .inFilter('status', ['active', 'pending_invite']);
+        final bookableStaff = (staffRows as List)
+            .map((e) => Map<String, dynamic>.from(e as Map))
+            .where((r) => r['is_bookable'] != false && (r['name']?.toString().trim().isNotEmpty ?? false))
+            .toList();
         if (mounted) {
           setState(() {
-            _staffMembers = (staffRows as List).cast<Map<String, dynamic>>();
+            _staffMembers = bookableStaff;
           });
         }
       }
@@ -142,6 +188,7 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
         customerName: _nameCtrl.text.trim(),
         phoneNumber: _phoneCtrl.text.trim(),
         serviceName: _serviceCtrl.text.trim(),
+        serviceId: _selectedServiceId,
         stationOrChair: _chairCtrl.text.trim(),
         assignedStaffId: _selectedStaffId,
         assignedStaffName: _selectedStaffName,
@@ -157,7 +204,7 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
       Navigator.pop(context, ticket);
     } catch (e) {
       if (!mounted) return;
-      showGlassToast(context, 'Ralat: $e', isError: true);
+      showGlassToast(context, 'common.error_prefix'.tr(args: ['$e']), isError: true);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -280,7 +327,7 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
                           children: [
                             ChoiceChip(
                               label: Text(
-                                'Mana-mana Krew',
+                                'queue.any_staff'.tr(),
                                 style: TextStyle(
                                   color: _selectedStaffId == null ? Colors.white : NgamSurfaceTokens.textSecondary(isDark),
                                   fontSize: 12,
@@ -301,7 +348,7 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
                             ),
                             ..._staffMembers.map((sm) {
                               final staffId = sm['id']?.toString() ?? '';
-                              final staffName = sm['name']?.toString() ?? 'Krew';
+                              final staffName = sm['name']?.toString() ?? 'queue.staff_default'.tr();
                               final isSel = _selectedStaffId == staffId;
                               return ChoiceChip(
                                 label: Text(staffName, style: TextStyle(color: isSel ? Colors.white : NgamSurfaceTokens.textSecondary(isDark), fontSize: 12)),
@@ -330,28 +377,45 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
                         style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: _popularServices.map((srv) {
-                          final isSel = _serviceCtrl.text == srv;
-                          return ChoiceChip(
-                            label: Text(srv, style: TextStyle(color: isSel ? Colors.white : NgamSurfaceTokens.textSecondary(isDark), fontSize: 12)),
-                            selected: isSel,
-                            selectedColor: const Color(0xFF42A5F5),
-                            backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
-                            side: BorderSide(color: isSel ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark)),
-                            onSelected: (val) {
-                              if (val) setState(() => _serviceCtrl.text = srv);
-                            },
-                          );
-                        }).toList(),
-                      ),
-                      const SizedBox(height: 10),
+                      if (_serviceItems.isNotEmpty) ...[
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: _serviceItems.map((srv) {
+                            final srvId = srv['id']?.toString();
+                            final srvName = srv['name']?.toString().trim() ?? '';
+                            final dur = (srv['duration_minutes'] as num?)?.toInt();
+                            final isSel = _selectedServiceId == srvId || (_selectedServiceId == null && _serviceCtrl.text == srvName);
+                            final chipLabel = (dur != null && dur > 0) ? '$srvName (${dur}m)' : srvName;
+                            return ChoiceChip(
+                              label: Text(chipLabel, style: TextStyle(color: isSel ? Colors.white : NgamSurfaceTokens.textSecondary(isDark), fontSize: 12)),
+                              selected: isSel,
+                              selectedColor: const Color(0xFF42A5F5),
+                              backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
+                              side: BorderSide(color: isSel ? const Color(0xFF42A5F5) : NgamSurfaceTokens.border(isDark)),
+                              onSelected: (val) {
+                                if (val) {
+                                  setState(() {
+                                    _selectedServiceId = srvId;
+                                    _serviceCtrl.text = srvName;
+                                  });
+                                }
+                              },
+                            );
+                          }).toList(),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
                       TextFormField(
                         controller: _serviceCtrl,
                         style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
-                        onChanged: (_) => setState(() {}),
+                        onChanged: (v) {
+                          final trimmed = v.trim().toLowerCase();
+                          final match = _serviceItems.where((s) => (s['name']?.toString().trim().toLowerCase() ?? '') == trimmed);
+                          setState(() {
+                            _selectedServiceId = match.isNotEmpty ? match.first['id']?.toString() : null;
+                          });
+                        },
                         decoration: InputDecoration(
                           hintText: 'queue.custom_service_hint'.tr(),
                           hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
@@ -363,9 +427,9 @@ class _IssueTicketModalState extends State<IssueTicketModal> {
                       ),
                       const SizedBox(height: 16),
 
-                      // Target station / chair
+                      // Target station (niche-adaptive)
                       Text(
-                        'queue.station_chair_choice'.tr(),
+                        _stationSectionTitleKey.tr(),
                         style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 8),

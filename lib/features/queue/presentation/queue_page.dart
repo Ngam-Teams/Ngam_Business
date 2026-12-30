@@ -3,12 +3,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../data/queue_service.dart';
 import '../models/queue_ticket_model.dart';
 import 'widgets/issue_ticket_modal.dart';
+import '../../pos/presentation/widgets/payment_terminal_modal.dart';
+import '../../settings/data/business_service.dart';
 import '../../../widgets/glass_toast.dart';
+import '../../../widgets/ngam_switch.dart';
 import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_nav_button.dart';
 
@@ -22,8 +26,11 @@ class QueuePage extends StatefulWidget {
 
 class _QueuePageState extends State<QueuePage> {
   final QueueService _queueService = QueueService();
+  final BusinessService _businessService = BusinessService();
   List<QueueTicketModel> _tickets = [];
   bool _loading = true;
+  bool _allowRemoteJoin = true;
+  bool _savingRemoteSetting = false;
   String _selectedTab = 'waiting'; // 'all' | 'waiting' | 'calling' | 'serving' | 'completed'
   StreamSubscription<List<QueueTicketModel>>? _subscription;
 
@@ -31,12 +38,60 @@ class _QueuePageState extends State<QueuePage> {
   void initState() {
     super.initState();
     _initStream();
+    _loadQueueSettings();
   }
 
   @override
   void dispose() {
     _subscription?.cancel();
     super.dispose();
+  }
+
+  Future<void> _loadQueueSettings() async {
+    try {
+      final profile = BusinessService.cachedProfile ?? await _businessService.getBusinessProfile();
+      final settings = profile?['settings'];
+      final op = (settings is Map && settings['operating_hours'] is Map)
+          ? settings['operating_hours'] as Map
+          : null;
+      if (op != null && op.containsKey('allow_remote_queue_join') && mounted) {
+        setState(() => _allowRemoteJoin = op['allow_remote_queue_join'] != false);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _toggleAllowRemoteJoin(bool value) async {
+    if (_savingRemoteSetting) return;
+    final previous = _allowRemoteJoin;
+    setState(() {
+      _allowRemoteJoin = value;
+      _savingRemoteSetting = true;
+    });
+    try {
+      final profile = await _businessService.getBusinessProfile();
+      final settings = profile?['settings'] is Map
+          ? Map<String, dynamic>.from(profile!['settings'] as Map)
+          : <String, dynamic>{};
+      final op = settings['operating_hours'] is Map
+          ? Map<String, dynamic>.from(settings['operating_hours'] as Map)
+          : <String, dynamic>{};
+      final bizId = profile?['id']?.toString() ?? '';
+      if (bizId.isEmpty) return;
+      op['allow_remote_queue_join'] = value;
+      await _businessService.saveBusinessSettings(bizId, {'operating_hours': op});
+      if (!mounted) return;
+      showGlassToast(
+        context,
+        value ? 'queue.remote_join_enabled_toast'.tr() : 'queue.remote_join_qr_only_toast'.tr(),
+        customColor: const Color(0xFF42A5F5),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _allowRemoteJoin = previous);
+      showGlassToast(context, 'common.error_prefix'.tr(args: ['$e']), isError: true);
+    } finally {
+      if (mounted) setState(() => _savingRemoteSetting = false);
+    }
   }
 
   void _initStream() {
@@ -68,28 +123,33 @@ class _QueuePageState extends State<QueuePage> {
     return waiting.isNotEmpty ? waiting.first : null;
   }
 
+  Future<void> _callSpecificTicket(QueueTicketModel ticket, {bool isRecall = false}) async {
+    try {
+      await _queueService.callTicket(ticket.id);
+      if (!mounted) return;
+      showGlassToast(
+        context,
+        isRecall
+            ? 'queue.recalled_toast'.tr(args: [ticket.ticketNumber])
+            : 'queue.calling_toast'.tr(args: [ticket.ticketNumber, ticket.customerName]),
+        customColor: const Color(0xFF42A5F5),
+      );
+      if (!isRecall && ticket.phoneNumber != null && ticket.phoneNumber!.isNotEmpty) {
+        _sendWhatsAppReminder(ticket);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      showGlassToast(context, 'common.error_prefix'.tr(args: ['$e']), isError: true);
+    }
+  }
+
   Future<void> _callNextTicket() async {
     final next = _nextWaitingTicket;
     if (next == null) {
       showGlassToast(context, 'queue.no_waiting_title'.tr());
       return;
     }
-
-    try {
-      await _queueService.callTicket(next.id);
-      if (!mounted) return;
-      showGlassToast(
-        context,
-        'queue.calling_toast'.tr(args: [next.ticketNumber, next.customerName]),
-        customColor: const Color(0xFF42A5F5),
-      );
-      if (next.phoneNumber != null && next.phoneNumber!.isNotEmpty) {
-        _sendWhatsAppReminder(next);
-      }
-    } catch (e) {
-      if (!mounted) return;
-      showGlassToast(context, 'Ralat: $e', isError: true);
-    }
+    await _callSpecificTicket(next);
   }
 
   Future<void> _startServing(QueueTicketModel ticket) async {
@@ -103,7 +163,7 @@ class _QueuePageState extends State<QueuePage> {
       );
     } catch (e) {
       if (!mounted) return;
-      showGlassToast(context, 'Ralat: $e', isError: true);
+      showGlassToast(context, 'common.error_prefix'.tr(args: ['$e']), isError: true);
     }
   }
 
@@ -118,8 +178,110 @@ class _QueuePageState extends State<QueuePage> {
       );
     } catch (e) {
       if (!mounted) return;
-      showGlassToast(context, 'Ralat: $e', isError: true);
+      showGlassToast(context, 'common.error_prefix'.tr(args: ['$e']), isError: true);
     }
+  }
+
+  Future<void> _completeAndPayPos(QueueTicketModel ticket) async {
+    double amount = 0.0;
+    try {
+      if (ticket.serviceId != null && ticket.serviceId!.isNotEmpty) {
+        final row = await Supabase.instance.client
+            .from('business_products')
+            .select('price')
+            .eq('id', ticket.serviceId!)
+            .maybeSingle();
+        amount = (row?['price'] as num?)?.toDouble() ?? 0.0;
+      } else if (ticket.serviceName != null && ticket.serviceName!.isNotEmpty) {
+        final row = await Supabase.instance.client
+            .from('business_products')
+            .select('price')
+            .eq('shop_id', ticket.businessId)
+            .ilike('name', ticket.serviceName!.trim())
+            .maybeSingle();
+        amount = (row?['price'] as num?)?.toDouble() ?? 0.0;
+      }
+    } catch (_) {}
+
+    if (!mounted) return;
+
+    // Ask merchant to confirm or enter service price if RM 0
+    if (amount <= 0) {
+      final ctrl = TextEditingController();
+      final entered = await showDialog<double>(
+        context: context,
+        builder: (ctx) {
+          final isDark = Theme.of(ctx).brightness == Brightness.dark;
+          return AlertDialog(
+            backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+            title: Text(
+              'queue.pos_enter_amount_title'.tr(),
+              style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontWeight: FontWeight.bold, fontSize: 16),
+            ),
+            content: TextField(
+              controller: ctrl,
+              autofocus: true,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark)),
+              decoration: InputDecoration(
+                prefixText: 'RM ',
+                hintText: '0.00',
+                filled: true,
+                fillColor: NgamSurfaceTokens.subCardBg(isDark),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text('common.cancel'.tr()),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  final parsed = double.tryParse(ctrl.text.trim()) ?? 0.0;
+                  Navigator.pop(ctx, parsed);
+                },
+                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF42A5F5), foregroundColor: Colors.white),
+                child: Text('common.continue'.tr()),
+              ),
+            ],
+          );
+        },
+      );
+      ctrl.dispose();
+      if (entered == null || entered <= 0 || !mounted) return;
+      amount = entered;
+    }
+
+    final result = await PaymentTerminalModal.show(
+      context: context,
+      amount: amount,
+      orderTitle: '${'queue.title'.tr()} ${ticket.ticketNumber} (${ticket.serviceName ?? "queue.service_general".tr()})',
+      customerName: ticket.customerName,
+      reference: ticket.ticketNumber,
+      itemLines: ['1x ${ticket.serviceName ?? "queue.service_general".tr()} | RM ${amount.toStringAsFixed(2)}'],
+    );
+
+    if (result == null || !result.isSuccess || !mounted) return;
+
+    try {
+      await Supabase.instance.client.from('orders').insert({
+        'business_id': ticket.businessId,
+        'customer_name': ticket.customerName,
+        'source': 'pos',
+        'status': 'completed',
+        'payment_status': 'paid',
+        'payment_method': result.paymentMethod,
+        'total_amount': amount,
+        'paid_at': DateTime.now().toUtc().toIso8601String(),
+        'notes': 'Queue ${ticket.ticketNumber} • ${ticket.serviceName ?? ""}',
+      });
+    } catch (e) {
+      debugPrint('[QueuePage] POS order insert warning: $e');
+    }
+
+    await _completeTicket(ticket);
   }
 
   Future<void> _cancelTicket(QueueTicketModel ticket, {bool isNoShow = false}) async {
@@ -133,7 +295,7 @@ class _QueuePageState extends State<QueuePage> {
       );
     } catch (e) {
       if (!mounted) return;
-      showGlassToast(context, 'Ralat: $e', isError: true);
+      showGlassToast(context, 'common.error_prefix'.tr(args: ['$e']), isError: true);
     }
   }
 
@@ -146,9 +308,9 @@ class _QueuePageState extends State<QueuePage> {
     String phone = ticket.phoneNumber!.replaceAll(RegExp(r'[^0-9]'), '');
     if (phone.startsWith('0')) phone = '6$phone';
 
-    final chairInfo = ticket.stationOrChair != null ? ' di ${ticket.stationOrChair}' : '';
+    final chairInfo = ticket.stationOrChair != null ? ' (${ticket.stationOrChair})' : '';
     final message = Uri.encodeComponent(
-      'Salam ${ticket.customerName}! Nombor giliran anda *${ticket.ticketNumber}*$chairInfo telah dipanggil. Sila masuk ke kedai sekarang.',
+      'queue.wa_reminder_template'.tr(args: [ticket.customerName, ticket.ticketNumber, chairInfo]),
     );
     final url = Uri.parse('https://wa.me/$phone?text=$message');
 
@@ -158,6 +320,63 @@ class _QueuePageState extends State<QueuePage> {
       if (!mounted) return;
       showGlassToast(context, 'queue.wa_open_failed'.tr(), isError: true);
     }
+  }
+
+  Widget _buildRemoteJoinToggleCard(bool isDark) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: NgamSurfaceTokens.cardBg(isDark),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.16 : 0.12),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: HugeIcon(
+              icon: _allowRemoteJoin ? HugeIcons.strokeRoundedSmartPhone01 : HugeIcons.strokeRoundedQrCode,
+              color: const Color(0xFF42A5F5),
+              size: 18,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'queue.remote_join_title'.tr(),
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  _allowRemoteJoin ? 'queue.remote_join_desc_on'.tr() : 'queue.remote_join_desc_off'.tr(),
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textMuted(isDark),
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          NgamSwitch(
+            value: _allowRemoteJoin,
+            activeColor: const Color(0xFF42A5F5),
+            onChanged: _savingRemoteSetting ? null : _toggleAllowRemoteJoin,
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -214,6 +433,10 @@ class _QueuePageState extends State<QueuePage> {
 
                   // Metrics Row
                   _buildMetricsGrid(),
+                  const SizedBox(height: 12),
+
+                  // Remote Join vs On-Premise QR Toggle
+                  _buildRemoteJoinToggleCard(isDark),
                   const SizedBox(height: 14),
 
                   // Call Next Hero Banner
@@ -629,7 +852,12 @@ class _QueuePageState extends State<QueuePage> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${ticket.serviceName ?? "queue.service_general".tr()} • ${ticket.stationOrChair ?? "queue.station_counter".tr()}',
+                      [
+                        ticket.serviceName ?? 'queue.service_general'.tr(),
+                        if (ticket.assignedStaffName != null && ticket.assignedStaffName!.isNotEmpty)
+                          ticket.assignedStaffName!,
+                        ticket.stationOrChair ?? 'queue.station_counter'.tr(),
+                      ].join(' • '),
                       style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 13),
                     ),
                   ],
@@ -647,7 +875,7 @@ class _QueuePageState extends State<QueuePage> {
                     ),
                   ),
                   Text(
-                    DateFormat('hh:mm a').format(ticket.createdAt),
+                    DateFormat('HH:mm').format(ticket.createdAt),
                     style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                   ),
                 ],
@@ -664,7 +892,7 @@ class _QueuePageState extends State<QueuePage> {
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
-                'Nota: ${ticket.notes}',
+                'queue.note_prefix'.tr(args: [ticket.notes!]),
                 style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
               ),
             ),
@@ -673,37 +901,33 @@ class _QueuePageState extends State<QueuePage> {
           Divider(height: 20, color: NgamSurfaceTokens.divider(isDark)),
 
           // Action Buttons Bar
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
             children: [
               // WhatsApp reminder
               if (ticket.phoneNumber != null && ticket.phoneNumber!.isNotEmpty)
                 IconButton(
                   icon: const HugeIcon(icon: HugeIcons.strokeRoundedWhatsapp, color: Color(0xFF25D366), size: 20),
-                  tooltip: 'WhatsApp Pelanggan',
+                  tooltip: 'queue.wa_customer_tooltip'.tr(),
                   onPressed: () => _sendWhatsAppReminder(ticket),
                 ),
-
-              const Spacer(),
 
               // Contextual stage buttons
               if (ticket.status == 'waiting') ...[
                 OutlinedButton(
-                  onPressed: () => _cancelTicket(ticket, isNoShow: true),
+                  onPressed: () => _cancelTicket(ticket, isNoShow: false),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.redAccent,
                     side: const BorderSide(color: Colors.redAccent),
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   ),
-                  child: Text('queue.mark_no_show_action'.tr(), style: const TextStyle(fontSize: 12)),
+                  child: Text('common.cancel'.tr(), style: const TextStyle(fontSize: 12)),
                 ),
-                const SizedBox(width: 8),
                 ElevatedButton.icon(
-                  onPressed: () async {
-                    await _queueService.callTicket(ticket.id);
-                    if (ticket.phoneNumber != null && ticket.phoneNumber!.isNotEmpty) {
-                      _sendWhatsAppReminder(ticket);
-                    }
-                  },
+                  onPressed: () => _callSpecificTicket(ticket),
                   icon: const HugeIcon(icon: HugeIcons.strokeRoundedMegaphone01, size: 16),
                   label: Text('queue.call_action'.tr(), style: const TextStyle(fontSize: 12)),
                   style: ElevatedButton.styleFrom(
@@ -714,15 +938,23 @@ class _QueuePageState extends State<QueuePage> {
                 ),
               ] else if (ticket.status == 'calling') ...[
                 OutlinedButton(
-                  onPressed: () => _queueService.callTicket(ticket.id),
+                  onPressed: () => _cancelTicket(ticket, isNoShow: true),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.redAccent,
+                    side: const BorderSide(color: Colors.redAccent),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  ),
+                  child: Text('queue.mark_no_show_action'.tr(), style: const TextStyle(fontSize: 12)),
+                ),
+                OutlinedButton(
+                  onPressed: () => _callSpecificTicket(ticket, isRecall: true),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: const Color(0xFF42A5F5),
                     side: const BorderSide(color: Color(0xFF42A5F5)),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   ),
                   child: Text('queue.recall_action'.tr(), style: const TextStyle(fontSize: 12)),
                 ),
-                const SizedBox(width: 8),
                 ElevatedButton.icon(
                   onPressed: () => _startServing(ticket),
                   icon: const HugeIcon(icon: HugeIcons.strokeRoundedScissor01, size: 16),
@@ -734,6 +966,16 @@ class _QueuePageState extends State<QueuePage> {
                   ),
                 ),
               ] else if (ticket.status == 'serving') ...[
+                OutlinedButton.icon(
+                  onPressed: () => _completeAndPayPos(ticket),
+                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedCashier, size: 16),
+                  label: Text('queue.complete_pay_pos'.tr(), style: const TextStyle(fontSize: 12)),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF42A5F5),
+                    side: const BorderSide(color: Color(0xFF42A5F5)),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  ),
+                ),
                 ElevatedButton.icon(
                   onPressed: () => _completeTicket(ticket),
                   icon: const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, size: 16),
@@ -741,12 +983,12 @@ class _QueuePageState extends State<QueuePage> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF44CF6C),
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   ),
                 ),
               ] else ...[
                 Text(
-                  'queue.completed_at'.tr(args: [ticket.completedAt != null ? DateFormat("hh:mm a").format(ticket.completedAt!) : "-"]),
+                  'queue.completed_at'.tr(args: [ticket.completedAt != null ? DateFormat("HH:mm").format(ticket.completedAt!) : "-"]),
                   style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11),
                 ),
               ],
@@ -779,7 +1021,7 @@ class _QueuePageState extends State<QueuePage> {
           ),
           const SizedBox(height: 16),
           OutlinedButton.icon(
-            onPressed: () => context.push('/qr'),
+            onPressed: () => context.push('/qr-generator'),
             icon: const HugeIcon(icon: HugeIcons.strokeRoundedQrCode, color: Color(0xFF42A5F5), size: 16),
             label: Text(
               'queue.qr_standee'.tr(),

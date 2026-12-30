@@ -894,10 +894,14 @@ class BusinessService {
         : null;
     if (opHours != null) {
       if (opHours['rooms'] is List) {
-        listingCount += (opHours['rooms'] as List).length;
+        listingCount += (opHours['rooms'] as List)
+            .where((r) => r is Map && r['is_active'] != false)
+            .length;
       }
       if (opHours['courts'] is List) {
-        listingCount += (opHours['courts'] as List).length;
+        listingCount += (opHours['courts'] as List)
+            .where((c) => c is Map && c['is_active'] != false)
+            .length;
       }
     }
 
@@ -907,7 +911,8 @@ class BusinessService {
         final rows = await _client
             .from('business_products')
             .select('id')
-            .eq('business_id', bizId)
+            .eq('shop_id', bizId)
+            .eq('is_active', true)
             .limit(1);
         if (rows.isNotEmpty) {
           listingCount += rows.length;

@@ -1200,21 +1200,50 @@ class _AddProductSheetState extends State<_AddProductSheet> {
         return sum + (s < 0 ? 0 : s);
       });
 
+  void _applyServiceVariantPreset(List<String> presetNames) {
+    final basePrice = double.tryParse(_priceController.text.trim()) ?? 0.0;
+    final startPrice = basePrice > 0 ? basePrice : 25.0;
+    final existingLower = _variants
+        .map((v) => (v['name'] ?? '').toString().trim().toLowerCase())
+        .toSet();
+    int added = 0;
+    setState(() {
+      for (int i = 0; i < presetNames.length; i++) {
+        final name = presetNames[i];
+        if (existingLower.contains(name.toLowerCase())) continue;
+        final suggestedPrice = startPrice + (i * 10.0);
+        _variants.add({
+          'name': name,
+          'price': suggestedPrice,
+        });
+        existingLower.add(name.toLowerCase());
+        added++;
+      }
+    });
+    if (added > 0) {
+      showGlassToast(
+        context,
+        'services_hub.preset_added_toast'.tr(args: ['$added']),
+      );
+    }
+  }
+
   void _addVariantDialog() {
+    final isService = _itemType == 'service';
     showDialog(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.45),
       builder: (ctx) => _OptionInputDialog(
-        title: 'products.add_variant'.tr(),
-        nameLabel: 'products.variant_name'.tr(),
+        title: isService ? 'services_hub.add_tier_title'.tr() : 'products.add_variant'.tr(),
+        nameLabel: isService ? 'services_hub.tier_name_label'.tr() : 'products.variant_name'.tr(),
         priceLabel: 'products.variant_price'.tr(),
         initialPrice: (double.tryParse(_priceController.text.trim()) ?? 0) > 0
             ? _priceController.text.trim()
             : '',
         submitLabel: 'common.add'.tr(),
-        showStockAndWeight: _itemType == 'product',
+        showStockAndWeight: !isService,
         requirePositivePrice: true,
-        onAdd: (name, pr, stock, weightKg, packQty, useSharedStock) {
+        onAdd: (name, pr, stock, weightKg, packQty, useSharedStock, _) {
           setState(() {
             _variants.add({
               'name': name,
@@ -1231,6 +1260,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
   }
 
   void _editVariantDialog(int index) {
+    final isService = _itemType == 'service';
     final item = _variants[index];
     final currentName = (item['name'] ?? '').toString();
     final currentPrice = ((item['price'] as num?)?.toDouble() ??
@@ -1253,8 +1283,8 @@ class _AddProductSheetState extends State<_AddProductSheet> {
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.45),
       builder: (ctx) => _OptionInputDialog(
-        title: 'products.edit_variant'.tr(),
-        nameLabel: 'products.variant_name'.tr(),
+        title: isService ? 'services_hub.edit_tier_title'.tr() : 'products.edit_variant'.tr(),
+        nameLabel: isService ? 'services_hub.tier_name_label'.tr() : 'products.variant_name'.tr(),
         priceLabel: 'products.variant_price'.tr(),
         initialName: currentName,
         initialPrice: currentPrice,
@@ -1263,9 +1293,9 @@ class _AddProductSheetState extends State<_AddProductSheet> {
         initialPackQty: currentPackQty,
         initialUseSharedStock: currentUseShared,
         submitLabel: 'common.save'.tr(),
-        showStockAndWeight: _itemType == 'product',
+        showStockAndWeight: !isService,
         requirePositivePrice: true,
-        onAdd: (name, pr, stock, weightKg, packQty, useSharedStock) {
+        onAdd: (name, pr, stock, weightKg, packQty, useSharedStock, _) {
           setState(() {
             _variants[index] = {
               ...item,
@@ -1305,18 +1335,24 @@ class _AddProductSheetState extends State<_AddProductSheet> {
   }
 
   void _addModifierDialog() {
+    final isService = _itemType == 'service';
     showDialog(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.45),
       builder: (ctx) => _OptionInputDialog(
-        title: 'products.add_modifier'.tr(),
-        nameLabel: 'products.modifier_name'.tr(),
+        title: isService ? 'services_hub.add_addon_title'.tr() : 'products.add_modifier'.tr(),
+        nameLabel: isService ? 'services_hub.addon_name_label'.tr() : 'products.modifier_name'.tr(),
         priceLabel: 'products.modifier_price'.tr(),
         initialPrice: '0.00',
         submitLabel: 'common.add'.tr(),
-        onAdd: (name, pr, _, __, ___, ____) {
+        showDurationMinutes: isService,
+        onAdd: (name, pr, _, __, ___, ____, durationMins) {
           setState(() {
-            _modifiers.add({'name': name, 'price': pr});
+            _modifiers.add({
+              'name': name,
+              'price': pr,
+              if (durationMins != null && durationMins > 0) 'duration_minutes': durationMins,
+            });
           });
         },
       ),
@@ -1324,22 +1360,33 @@ class _AddProductSheetState extends State<_AddProductSheet> {
   }
 
   void _editModifierDialog(int index) {
+    final isService = _itemType == 'service';
     final item = _modifiers[index];
     final currentName = (item['name'] ?? '').toString();
     final currentPrice = ((item['price'] as num?) ?? 0.0).toStringAsFixed(2);
+    final rawDur = item['duration_minutes'];
+    final currentDur = rawDur is num
+        ? (rawDur.toInt() > 0 ? rawDur.toInt().toString() : '')
+        : (rawDur?.toString() ?? '');
     showDialog(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.45),
       builder: (ctx) => _OptionInputDialog(
-        title: 'products.edit_modifier'.tr(),
-        nameLabel: 'products.modifier_name'.tr(),
+        title: isService ? 'services_hub.edit_addon_title'.tr() : 'products.edit_modifier'.tr(),
+        nameLabel: isService ? 'services_hub.addon_name_label'.tr() : 'products.modifier_name'.tr(),
         priceLabel: 'products.modifier_price'.tr(),
         initialName: currentName,
         initialPrice: currentPrice,
+        initialDurationMinutes: currentDur,
         submitLabel: 'common.save'.tr(),
-        onAdd: (name, pr, _, __, ___, ____) {
+        showDurationMinutes: isService,
+        onAdd: (name, pr, _, __, ___, ____, durationMins) {
           setState(() {
-            _modifiers[index] = {'name': name, 'price': pr};
+            _modifiers[index] = {
+              'name': name,
+              'price': pr,
+              if (durationMins != null && durationMins > 0) 'duration_minutes': durationMins,
+            };
           });
         },
       ),
@@ -1474,15 +1521,20 @@ class _AddProductSheetState extends State<_AddProductSheet> {
 
     if (mounted) {
       if (success) {
+        final isService = _itemType == 'service';
         showGlassToast(
           context,
           widget.existingProduct != null
-              ? '${_itemType == 'service' ? 'Service' : 'Product'} updated successfully'
-              : '${_itemType == 'service' ? 'Service' : 'Product'} added successfully',
+              ? (isService
+                  ? 'services_hub.service_updated_toast'.tr()
+                  : 'products.save_success'.tr())
+              : (isService
+                  ? 'services_hub.service_added_toast'.tr()
+                  : 'products.save_success'.tr()),
         );
         Navigator.pop(context, true);
       } else {
-        final errText = _service.lastError ?? 'Failed to save item';
+        final errText = _service.lastError ?? 'products.save_failed'.tr();
         setState(() {
           _isSaving = false;
           _saveError = errText;
@@ -2003,23 +2055,26 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                     const SizedBox(height: 16),
                   ],
 
-                  // ─── Badges & Flags ──────────────────────────────────────
-                  _buildSectionHeader('Badges & Visibility'),
+                  // ─── Badges & Visibility ──────────────────────────────────
+                  _buildSectionHeader('products.badges_visibility'.tr()),
+                  if (_itemType != 'service')
+                    NgamSwitchTile(
+                      contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                      title: 'products.halal_certified'.tr(),
+                      titleStyle: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
+                      subtitle: 'products.halal_certified_desc'.tr(),
+                      subtitleStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
+                      value: _isHalal,
+                      activeColor: const Color(0xFF10B981),
+                      onChanged: (v) => setState(() => _isHalal = v),
+                    ),
                   NgamSwitchTile(
                     contentPadding: const EdgeInsets.symmetric(vertical: 6),
-                    title: 'Halal Certified (F&B / Salon)',
+                    title: 'products.featured_item'.tr(),
                     titleStyle: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
-                    subtitle: 'Shows verified green Halal badge on store',
-                    subtitleStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
-                    value: _isHalal,
-                    activeColor: const Color(0xFF10B981),
-                    onChanged: (v) => setState(() => _isHalal = v),
-                  ),
-                  NgamSwitchTile(
-                    contentPadding: const EdgeInsets.symmetric(vertical: 6),
-                    title: 'Featured / Best Seller',
-                    titleStyle: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
-                    subtitle: 'Pinned to top of menu for quick ordering',
+                    subtitle: _itemType == 'service'
+                        ? 'services_hub.featured_service_desc'.tr()
+                        : 'products.featured_item_desc'.tr(),
                     subtitleStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11),
                     value: _isFeatured,
                     activeColor: const Color(0xFFF59E0B),
@@ -2027,7 +2082,9 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                   ),
                   NgamSwitchTile(
                     contentPadding: const EdgeInsets.symmetric(vertical: 6),
-                    title: 'Active / Available for Order',
+                    title: _itemType == 'service'
+                        ? 'services_hub.active_bookable'.tr()
+                        : 'products.active_available'.tr(),
                     titleStyle: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13),
                     value: _isAvailable,
                     activeColor: const Color(0xFF42A5F5),
@@ -2035,8 +2092,12 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                   ),
                   const SizedBox(height: 16),
 
-                  // ─── Variants (Size / Flavor / 2-Tier Matrix) ────────────
-                  _buildSectionHeader('Variants & Options (${_variants.length})'),
+                  // ─── Variants (Size / Tier / 2-Tier Matrix) ──────────────
+                  _buildSectionHeader(
+                    _itemType == 'service'
+                        ? 'services_hub.tiers_header'.tr(args: ['${_variants.length}'])
+                        : 'products.variants_header'.tr(args: ['${_variants.length}']),
+                  ),
                   Wrap(
                     spacing: 8,
                     runSpacing: 6,
@@ -2050,7 +2111,7 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                         ),
                         icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Color(0xFF42A5F5), size: 15),
                         label: Text(
-                          'products.add_variant'.tr(),
+                          _itemType == 'service' ? 'services_hub.add_tier_title'.tr() : 'products.add_variant'.tr(),
                           style: const TextStyle(color: Color(0xFF42A5F5), fontSize: 12, fontWeight: FontWeight.w600),
                         ),
                       ),
@@ -2068,19 +2129,70 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                             style: TextStyle(color: violetReadable, fontSize: 12, fontWeight: FontWeight.w600),
                           ),
                         ),
+                      if (_itemType == 'service') ...[
+                        TextButton.icon(
+                          onPressed: () => _applyServiceVariantPreset(
+                            ['Motorcycle', 'Hatchback', 'Sedan', 'SUV', 'MPV', '4x4'],
+                          ),
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            backgroundColor: const Color(0xFF8B5CF6).withValues(alpha: isDark ? 0.16 : 0.12),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          ),
+                          icon: HugeIcon(icon: HugeIcons.strokeRoundedCar01, color: violetReadable, size: 14),
+                          label: Text(
+                            'services_hub.preset_vehicle_size'.tr(),
+                            style: TextStyle(color: violetReadable, fontSize: 11.5, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: () => _applyServiceVariantPreset(
+                            ['Short', 'Medium', 'Long', 'Extra Long'],
+                          ),
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            backgroundColor: const Color(0xFFEC4899).withValues(alpha: isDark ? 0.16 : 0.12),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          ),
+                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedScissor01, color: Color(0xFFEC4899), size: 14),
+                          label: Text(
+                            'services_hub.preset_hair_length'.tr(),
+                            style: const TextStyle(color: Color(0xFFEC4899), fontSize: 11.5, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: () => _applyServiceVariantPreset(
+                            ['Small (< 5kg)', 'Medium (5–15kg)', 'Large (15–30kg)', 'Extra Large (> 30kg)'],
+                          ),
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            backgroundColor: const Color(0xFF10B981).withValues(alpha: isDark ? 0.16 : 0.12),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          ),
+                          icon: HugeIcon(icon: HugeIcons.strokeRoundedFavourite, color: greenReadable, size: 14),
+                          label: Text(
+                            'services_hub.preset_pet_size'.tr(),
+                            style: TextStyle(color: greenReadable, fontSize: 11.5, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                   const SizedBox(height: 6),
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Text(
-                      'products.variants_section_hint'.tr(),
+                      _itemType == 'service'
+                          ? 'services_hub.tiers_section_hint'.tr()
+                          : 'products.variants_section_hint'.tr(),
                       style: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 11.5),
                     ),
                   ),
                   if (_variants.isEmpty)
                     Text(
-                      'No variants added (e.g. Regular, Large)',
+                      _itemType == 'service'
+                          ? 'services_hub.no_tiers_hint'.tr()
+                          : 'products.no_variants_hint'.tr(),
                       style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                     )
                   else
@@ -2107,13 +2219,13 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                         final parts = <String>[
                           '${v['name'] ?? ''}',
                           'RM ${vPrice.toStringAsFixed(2)}',
-                          if (vUseShared && vPackQty > 1)
+                          if (_itemType != 'service' && vUseShared && vPackQty > 1)
                             'products.pack_qty_short'.tr(args: ['$vPackQty'])
-                          else if (vUseShared)
+                          else if (_itemType != 'service' && vUseShared)
                             'products.shared_stock_badge'.tr()
-                          else if (vStock != null)
+                          else if (_itemType != 'service' && vStock != null)
                             'products.variant_stock_short'.tr(args: ['$vStock']),
-                          if (vWeight != null && vWeight > 0)
+                          if (_itemType != 'service' && vWeight != null && vWeight > 0)
                             '${vWeight % 1 == 0 ? vWeight.toStringAsFixed(0) : vWeight.toString()}kg',
                         ];
                         return _buildEditableOptionChip(
@@ -2130,17 +2242,26 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _buildSectionHeader('Toppings & Add-ons (${_modifiers.length})'),
+                      _buildSectionHeader(
+                        _itemType == 'service'
+                            ? 'services_hub.addons_header'.tr(args: ['${_modifiers.length}'])
+                            : 'products.addons_header'.tr(args: ['${_modifiers.length}']),
+                      ),
                       TextButton.icon(
                         onPressed: _addModifierDialog,
                         icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Color(0xFF42A5F5), size: 16),
-                        label: const Text('Add Add-on', style: TextStyle(color: Color(0xFF42A5F5), fontSize: 12)),
+                        label: Text(
+                          'products.add_addon'.tr(),
+                          style: const TextStyle(color: Color(0xFF42A5F5), fontSize: 12),
+                        ),
                       ),
                     ],
                   ),
                   if (_modifiers.isEmpty)
                     Text(
-                      'No add-ons added (e.g. Extra Cheese +RM2.00)',
+                      _itemType == 'service'
+                          ? 'services_hub.no_addons_hint'.tr()
+                          : 'products.no_addons_hint'.tr(),
                       style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                     )
                   else
@@ -2149,8 +2270,11 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                       runSpacing: 8,
                       children: List.generate(_modifiers.length, (i) {
                         final m = _modifiers[i];
+                        final mPrice = (m['price'] as num?)?.toDouble() ?? 0.0;
+                        final mDur = (m['duration_minutes'] as num?)?.toInt() ?? 0;
+                        final durSuffix = mDur > 0 ? ' • +${mDur}m' : '';
                         return _buildEditableOptionChip(
-                          label: '${m['name']} (+RM ${(m['price'] as num).toStringAsFixed(2)})',
+                          label: '${m['name']} (+RM ${mPrice.toStringAsFixed(2)}$durSuffix)',
                           onTap: () => _editModifierDialog(i),
                           onDelete: () => setState(() => _modifiers.removeAt(i)),
                           isDark: isDark,
@@ -2214,8 +2338,12 @@ class _AddProductSheetState extends State<_AddProductSheet> {
                             )
                           : Text(
                               widget.existingProduct != null
-                                  ? 'Save ${_itemType == 'service' ? 'Service' : 'Product'} Changes'
-                                  : 'Create ${_itemType == 'service' ? 'Service' : 'Product'}',
+                                  ? (_itemType == 'service'
+                                      ? 'services_hub.save_service_changes'.tr()
+                                      : 'products.save_product_changes'.tr())
+                                  : (_itemType == 'service'
+                                      ? 'services_hub.create_service'.tr()
+                                      : 'products.create_product'.tr()),
                               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
                             ),
                     ),
@@ -2824,10 +2952,12 @@ class _OptionInputDialog extends StatefulWidget {
   final String initialPrice;
   final String initialStock;
   final String initialWeight;
+  final String initialDurationMinutes;
   final int initialPackQty;
   final bool initialUseSharedStock;
   final String submitLabel;
   final bool showStockAndWeight;
+  final bool showDurationMinutes;
   final bool requirePositivePrice;
   final void Function(
     String name,
@@ -2836,6 +2966,7 @@ class _OptionInputDialog extends StatefulWidget {
     double? weightKg,
     int packQty,
     bool useSharedStock,
+    int? durationMinutes,
   ) onAdd;
 
   const _OptionInputDialog({
@@ -2846,10 +2977,12 @@ class _OptionInputDialog extends StatefulWidget {
     required this.initialPrice,
     this.initialStock = '',
     this.initialWeight = '',
+    this.initialDurationMinutes = '',
     this.initialPackQty = 1,
     this.initialUseSharedStock = false,
     required this.submitLabel,
     this.showStockAndWeight = false,
+    this.showDurationMinutes = false,
     this.requirePositivePrice = false,
     required this.onAdd,
   });
@@ -2863,6 +2996,7 @@ class _OptionInputDialogState extends State<_OptionInputDialog> {
   late final TextEditingController _priceCtrl;
   late final TextEditingController _stockCtrl;
   late final TextEditingController _weightCtrl;
+  late final TextEditingController _durationCtrl;
   late final TextEditingController _packQtyCtrl;
   late bool _useSharedStock;
   bool _weightEditedManually = false;
@@ -2875,6 +3009,7 @@ class _OptionInputDialogState extends State<_OptionInputDialog> {
     _priceCtrl = TextEditingController(text: widget.initialPrice);
     _stockCtrl = TextEditingController(text: widget.initialStock);
     _weightCtrl = TextEditingController(text: widget.initialWeight);
+    _durationCtrl = TextEditingController(text: widget.initialDurationMinutes);
     _packQtyCtrl = TextEditingController(
       text: (widget.initialPackQty < 1 ? 1 : widget.initialPackQty).toString(),
     );
@@ -2907,6 +3042,7 @@ class _OptionInputDialogState extends State<_OptionInputDialog> {
     _priceCtrl.dispose();
     _stockCtrl.dispose();
     _weightCtrl.dispose();
+    _durationCtrl.dispose();
     _packQtyCtrl.dispose();
     super.dispose();
   }
@@ -2965,6 +3101,9 @@ class _OptionInputDialogState extends State<_OptionInputDialog> {
     final weightKg = widget.showStockAndWeight && _weightCtrl.text.trim().isNotEmpty
         ? double.tryParse(_weightCtrl.text.trim())
         : null;
+    final durationMins = widget.showDurationMinutes && _durationCtrl.text.trim().isNotEmpty
+        ? int.tryParse(_durationCtrl.text.trim())
+        : null;
     final parsedPack = widget.showStockAndWeight && _useSharedStock
         ? (int.tryParse(_packQtyCtrl.text.trim()) ?? 1)
         : 1;
@@ -2976,6 +3115,7 @@ class _OptionInputDialogState extends State<_OptionInputDialog> {
       weightKg != null && weightKg > 0 ? weightKg : null,
       safePackQty,
       widget.showStockAndWeight && _useSharedStock,
+      durationMins != null && durationMins > 0 ? durationMins : null,
     );
     Navigator.pop(context);
   }
@@ -3053,6 +3193,22 @@ class _OptionInputDialogState extends State<_OptionInputDialog> {
                       ),
                       decoration: _glassFieldDecoration(widget.priceLabel, isDark),
                     ),
+                    if (widget.showDurationMinutes) ...[
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _durationCtrl,
+                        keyboardType: TextInputType.number,
+                        style: TextStyle(
+                          color: isDark ? Colors.white : Colors.black87,
+                          fontSize: 14,
+                        ),
+                        decoration: _glassFieldDecoration(
+                          'services_hub.addon_duration_label'.tr(),
+                          isDark,
+                          helperText: 'services_hub.addon_duration_hint'.tr(),
+                        ),
+                      ),
+                    ],
                     if (widget.showStockAndWeight) ...[
                       const SizedBox(height: 12),
                       Container(

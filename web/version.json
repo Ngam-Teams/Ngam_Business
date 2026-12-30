@@ -1,6 +1,6 @@
 {
-  "version": "1.0.320",
-  "build_number": 300,
-  "released_at": "2026-12-30T03:39:36Z",
-  "changelog": "Auto-isi E-mel Perniagaan daripada e-mel akaun log masuk, baiki pepijat pengesahan borang profil (amaran tepat ikut ruangan gagal + auto-tatal, selaraskan format handle bertitik & auto-isi alamat dari pin peta/GPS), serta pulihkan kesan Liquid Glassmorphism sebenar pada toast, bottom sheet, menu popover/dropdown & banner notifikasi."
+  "version": "1.0.321",
+  "build_number": 301,
+  "released_at": "2026-12-30T14:00:19Z",
+  "changelog": "Rombakan menyeluruh 5 gelombang sedia pelancaran: enjin BusinessCapabilities adaptif mengikut 6 niche perniagaan (Penginapan, Hotel Haiwan, Gelanggang Sukan, Servis Janji Temu, Kafe F&B, Runcit), pembaikan gerbang penerbitan kedai bagi sukan/servis, pengurusan gelanggang gaya Playtomic (selang 30/60 minit, kadar malam/hujung minggu, katalog sewa peralatan), pengurusan servis gaya Fresha (peringkat harga, tambahan tempoh, deposit, masa rehat), profil staf boleh tempah dengan tugasan servis, kalendar jadual tempahan dengan sekat slot/tukar jadual/tukar gelanggang/imbas QR, giliran pintar & KDS masa nyata, serta penyeragaman penuh Liquid Glassmorphism, HugeIcons dan terjemahan 1:1 EN/MS."
 }
