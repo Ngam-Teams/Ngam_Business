@@ -20,6 +20,7 @@ import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_popover_menu.dart';
 import 'feed_create_page.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
+import '../../../widgets/ngam_network_image.dart';
 
 /// FeedManagementPage — Ngam Feed & Post Studio (Gaya TikTok & IG Creator).
 /// Top header dikekalkan dengan GlassScaffold; susunan video 9:16, tab Siaran/Draf/Statistik,
@@ -409,7 +410,13 @@ class _FeedManagementPageState extends State<FeedManagementPage> {
                 padding: const EdgeInsets.all(2),
                 child: ClipOval(
                   child: avatarUrl.isNotEmpty
-                      ? Image.network(avatarUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _buildAvatarFallback(shopName, isDark), cacheWidth: 600, gaplessPlayback: true)
+                      ? NgamNetworkImage(
+                          imageUrl: avatarUrl,
+                          cacheWidth: 200,
+                          fit: BoxFit.cover,
+                          preserveTransparentCutout: true,
+                          errorBuilder: (_) => _buildAvatarFallback(shopName, isDark),
+                        )
                       : _buildAvatarFallback(shopName, isDark),
                 ),
               ),
@@ -1293,22 +1300,20 @@ class _FeedPostCardThumbnailState extends State<_FeedPostCardThumbnail> {
     return SizedBox(
       height: widget.height,
       width: double.infinity,
-      child: Image.network(
-        widget.post.primaryMediaUrl,
+      child: NgamNetworkImage(
+        imageUrl: widget.post.primaryMediaUrl,
+        cacheWidth: 600,
         fit: BoxFit.cover,
-        loadingBuilder: (ctx, child, progress) {
-          if (progress == null) return child;
-          return Container(
-            color: Colors.white.withValues(alpha: 0.05),
-            child: const Center(child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFEC4899))),
-          );
-        },
-        errorBuilder: (_, __, ___) => Container(
+        placeholderBuilder: (_) => Container(
+          color: Colors.white.withValues(alpha: 0.05),
+          child: const Center(child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFEC4899))),
+        ),
+        errorBuilder: (_) => Container(
           color: const Color(0xFF1E1E2E),
           child: const Center(
             child: HugeIcon(icon: HugeIcons.strokeRoundedImageNotFound01, color: Colors.white38, size: 40),
           ),
-        ), cacheWidth: 600, gaplessPlayback: true
+        ),
       ),
     );
   }
@@ -2434,7 +2439,21 @@ class _CreateEditPostDialogState extends State<_CreateEditPostDialog> {
                 child: _selectedFileBytes != null
                     ? Image.memory(_selectedFileBytes!, fit: BoxFit.cover)
                     : (_existingMediaUrl != null
-                        ? Image.network(_existingMediaUrl!, fit: BoxFit.cover, cacheWidth: 600, gaplessPlayback: true)
+                        ? NgamNetworkImage(
+                            imageUrl: _existingMediaUrl!,
+                            cacheWidth: 600,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_) => Container(
+                              color: NgamSurfaceTokens.subCardBg(isDark),
+                              child: Center(
+                                child: HugeIcon(
+                                  icon: HugeIcons.strokeRoundedImageNotFound01,
+                                  color: NgamSurfaceTokens.iconMuted(isDark),
+                                  size: 32,
+                                ),
+                              ),
+                            ),
+                          )
                         : const SizedBox()),
               ),
             ),
@@ -2790,14 +2809,12 @@ class _PhoneMockupPreviewDialogState extends State<_PhoneMockupPreviewDialog> {
                         );
                       }
 
-                      return Image.network(
-                        item.url,
+                      return NgamNetworkImage(
+                        imageUrl: item.url,
+                        cacheWidth: 1080,
                         fit: BoxFit.contain,
-                        loadingBuilder: (ctx, child, progress) {
-                          if (progress == null) return child;
-                          return Container(color: const Color(0xFF1E1E2E));
-                        },
-                        errorBuilder: (_, __, ___) => Container(color: Colors.grey.shade900), cacheWidth: 600, gaplessPlayback: true
+                        placeholderBuilder: (_) => Container(color: const Color(0xFF1E1E2E)),
+                        errorBuilder: (_) => Container(color: Colors.grey.shade900),
                       );
                     },
                   ),
@@ -2918,10 +2935,12 @@ class _PhoneMockupPreviewDialogState extends State<_PhoneMockupPreviewDialog> {
                         ),
                         child: ClipOval(
                           child: logoUrl != null && logoUrl.isNotEmpty
-                              ? Image.network(
-                                  logoUrl,
+                              ? NgamNetworkImage(
+                                  imageUrl: logoUrl,
+                                  cacheWidth: 160,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => Container(color: const Color(0xFFEC4899)), cacheWidth: 600, gaplessPlayback: true
+                                  preserveTransparentCutout: true,
+                                  errorBuilder: (_) => Container(color: const Color(0xFFEC4899)),
                                 )
                               : Container(
                                   color: const Color(0xFFEC4899),
@@ -3354,17 +3373,17 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
       ),
       child: ClipOval(
         child: cleanUrl.isNotEmpty
-            ? Image.network(
-                cleanUrl,
+            ? NgamNetworkImage(
+                imageUrl: cleanUrl,
+                cacheWidth: 160,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
+                preserveTransparentCutout: isOwner,
+                errorBuilder: (_) => Container(
                   color: const Color(0xFF1E293B),
                   child: Center(
                     child: Text(initial, style: TextStyle(color: Colors.white, fontSize: size * 0.42, fontWeight: FontWeight.bold)),
                   ),
                 ),
-                cacheWidth: 600,
-                gaplessPlayback: true,
               )
             : Container(
                 color: isOwner ? const Color(0xFFFE2C55) : (isDark ? const Color(0xFF1E293B) : const Color(0xFF64748B)),
@@ -3645,12 +3664,11 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
                                                   borderRadius: BorderRadius.circular(10),
                                                   child: ConstrainedBox(
                                                     constraints: const BoxConstraints(maxWidth: 132, maxHeight: 144),
-                                                    child: Image.network(
-                                                      imageUrl,
+                                                    child: NgamNetworkImage(
+                                                      imageUrl: imageUrl,
+                                                      cacheWidth: 500,
                                                       fit: BoxFit.cover,
-                                                      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                                                      cacheWidth: 600,
-                                                      gaplessPlayback: true,
+                                                      errorBuilder: (_) => const SizedBox.shrink(),
                                                     ),
                                                   ),
                                                 ),
@@ -3804,12 +3822,11 @@ class _OwnerPostCommentsSheetState extends State<_OwnerPostCommentsSheet> {
                                                             borderRadius: BorderRadius.circular(10),
                                                             child: ConstrainedBox(
                                                               constraints: const BoxConstraints(maxWidth: 120, maxHeight: 132),
-                                                              child: Image.network(
-                                                                rParsed.imageUrl,
+                                                              child: NgamNetworkImage(
+                                                                imageUrl: rParsed.imageUrl,
+                                                                cacheWidth: 500,
                                                                 fit: BoxFit.cover,
-                                                                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                                                                cacheWidth: 600,
-                                                                gaplessPlayback: true,
+                                                                errorBuilder: (_) => const SizedBox.shrink(),
                                                               ),
                                                             ),
                                                           ),

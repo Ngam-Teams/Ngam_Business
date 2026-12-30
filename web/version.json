@@ -1,6 +1,6 @@
 {
-  "version": "1.0.317",
-  "build_number": 297,
-  "released_at": "2026-12-30T01:49:07Z",
-  "changelog": "Pembaikan ralat HTTP 400 analitik baucar (vouchers.times_used) dan semakan legasi team_members di inbox peniaga, serta penapisan bunyi palsu nyahkod imej Web WASM dalam log ralat klien."
+  "version": "1.0.318",
+  "build_number": 298,
+  "released_at": "2026-12-30T02:18:31Z",
+  "changelog": "Naik taraf penuh baki 28 imej rangkaian merentas 11 skrin (katalog, inventori, suapan, inbox, pertikaian, resit & QR) kepada NgamNetworkImage dengan cacheWidth tersuai dan pemulihan WebGL/PWA automatik."
 }

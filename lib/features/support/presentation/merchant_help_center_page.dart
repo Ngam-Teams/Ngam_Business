@@ -11,6 +11,7 @@ import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_pill_tab_bar.dart';
 import '../../../widgets/glass_toast.dart';
+import '../../../widgets/ngam_network_image.dart';
 import '../../settings/data/business_service.dart';
 import '../data/merchant_support_service.dart';
 
@@ -192,7 +193,20 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
           backgroundColor: Colors.transparent,
           body: Stack(
             children: [
-              Center(child: InteractiveViewer(child: Image.network(url, fit: BoxFit.contain, cacheWidth: 600, gaplessPlayback: true))),
+              Center(
+                child: InteractiveViewer(
+                  child: NgamNetworkImage(
+                    imageUrl: url,
+                    cacheWidth: 1080,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_) => const HugeIcon(
+                      icon: HugeIcons.strokeRoundedImageNotFound01,
+                      color: Colors.white54,
+                      size: 48,
+                    ),
+                  ),
+                ),
+              ),
               Positioned(
                 top: 24,
                 right: 20,
@@ -1208,7 +1222,25 @@ class _MerchantHelpCenterPageState extends State<MerchantHelpCenterPage> {
                             onTap: () => _openImageViewer(url),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(10),
-                              child: Image.network(url, width: 60, height: 60, fit: BoxFit.cover, cacheWidth: 600, gaplessPlayback: true),
+                              child: NgamNetworkImage(
+                                imageUrl: url,
+                                width: 60,
+                                height: 60,
+                                cacheWidth: 200,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_) => Container(
+                                  width: 60,
+                                  height: 60,
+                                  color: NgamSurfaceTokens.subtleFill(isDark),
+                                  child: Center(
+                                    child: HugeIcon(
+                                      icon: HugeIcons.strokeRoundedImageNotFound01,
+                                      color: NgamSurfaceTokens.iconMuted(isDark),
+                                      size: 20,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
                           );
                         },

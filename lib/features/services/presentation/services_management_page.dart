@@ -16,6 +16,7 @@ import '../../settings/models/stay_profile_config.dart';
 import '../../settings/presentation/courts_management_page.dart';
 import '../../settings/presentation/stay_rooms_management_page.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
+import '../../../widgets/ngam_network_image.dart';
 
 /// Unified, industry-adaptive Services Hub (`/services-management`).
 /// Keeps a consistent header ("Services" / "Perkhidmatan") across all industries
@@ -292,7 +293,19 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: s.imageUrl != null && s.imageUrl!.isNotEmpty
-                    ? Image.network(s.imageUrl!, fit: BoxFit.cover, cacheWidth: 600, gaplessPlayback: true)
+                    ? NgamNetworkImage(
+                        imageUrl: s.imageUrl!,
+                        cacheWidth: 160,
+                        fit: BoxFit.cover,
+                        preserveTransparentCutout: true,
+                        errorBuilder: (_) => const Center(
+                          child: HugeIcon(
+                            icon: HugeIcons.strokeRoundedSparkles,
+                            color: _blue,
+                            size: 22,
+                          ),
+                        ),
+                      )
                     : const Center(
                         child: HugeIcon(
                           icon: HugeIcons.strokeRoundedSparkles,

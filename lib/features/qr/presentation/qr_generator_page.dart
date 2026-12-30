@@ -17,6 +17,7 @@ import '../../promotions/data/voucher_service.dart';
 import '../../promotions/models/voucher_model.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
+import '../../../widgets/ngam_network_image.dart';
 
 // ============================================================
 // QrGeneratorPage — Modern Storefront, Table/Station, WiFi & Promo QR Standee Generator
@@ -1157,10 +1158,12 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
                               ],
                             ),
                             child: ClipOval(
-                              child: Image.network(
-                                _storeLogoUrl!,
+                              child: NgamNetworkImage(
+                                imageUrl: _storeLogoUrl!,
+                                cacheWidth: 240,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => const SizedBox.shrink(), cacheWidth: 600, gaplessPlayback: true
+                                preserveTransparentCutout: true,
+                                errorBuilder: (_) => const SizedBox.shrink(),
                               ),
                             ),
                           ),
