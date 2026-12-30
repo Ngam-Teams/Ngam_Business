@@ -7,7 +7,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../widgets/glass_toast.dart';
 import '../../auth/data/auth_service.dart';
+import '../../home/presentation/widgets/store_readiness_card.dart';
 import '../data/business_service.dart';
+import '../models/store_readiness.dart';
 import '../../../core/services/app_update_service.dart';
 import '../../../core/services/web_image_recovery.dart';
 import '../../../core/theme/ngam_surface_tokens.dart';
@@ -29,6 +31,7 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _signingOut = false;
   bool _loadingBusiness = true;
   Map<String, dynamic>? _businessProfile;
+  StoreReadinessReport? _readinessReport;
 
   String get _userEmail =>
       _client.auth.currentUser?.email ?? 'Unknown';
@@ -47,13 +50,28 @@ class _SettingsPageState extends State<SettingsPage> {
 
   void _onProfileUpdated() {
     if (mounted) {
+      final updated = BusinessService.profileNotifier.value;
       setState(() {
-        _businessProfile = BusinessService.profileNotifier.value;
+        _businessProfile = updated;
         if (_businessProfile != null) {
           _loadingBusiness = false;
         }
       });
+      if (updated != null && updated['is_published'] != true) {
+        _refreshReadiness(updated);
+      } else if (updated != null && updated['is_published'] == true) {
+        setState(() => _readinessReport = null);
+      }
     }
+  }
+
+  Future<void> _refreshReadiness(Map<String, dynamic> profile) async {
+    try {
+      final report = await _businessService.evaluateStoreReadiness(profile);
+      if (mounted) {
+        setState(() => _readinessReport = report);
+      }
+    } catch (_) {}
   }
 
   bool _isCheckingUpdate = false;
@@ -67,12 +85,17 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _loadBusiness() async {
-    final profile = await _businessService.getBusinessProfile();
+    final profile = await _businessService.getBusinessProfile(forceRefresh: true);
     if (mounted) {
       setState(() {
         _businessProfile = profile;
         _loadingBusiness = false;
       });
+      if (profile != null && profile['is_published'] != true) {
+        await _refreshReadiness(profile);
+      } else {
+        setState(() => _readinessReport = null);
+      }
     }
   }
 
@@ -375,6 +398,34 @@ class _SettingsPageState extends State<SettingsPage> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bizId = profile['id']?.toString() ?? '';
     final isLive = profile['is_published'] == true;
+
+    if (!isLive && _readinessReport != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 8, bottom: 8),
+            child: Text(
+              'store_readiness.visibility_title'.tr().toUpperCase(),
+              style: TextStyle(
+                color: NgamSurfaceTokens.textSecondary(isDark),
+                fontSize: 11.5,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1.2,
+              ),
+            ),
+          ),
+          StoreReadinessCard(
+            profile: profile,
+            report: _readinessReport!,
+            onRefreshNeeded: _loadBusiness,
+            compactDefault: true,
+            margin: EdgeInsets.zero,
+          ),
+        ],
+      );
+    }
+
     final statusColor = NgamSurfaceTokens.readableAccent(
       isLive ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
       isDark,

@@ -364,6 +364,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
     final childAspectRatio = isMobile ? 1.48 : (isTablet ? 2.1 : 1.78);
 
     return GridView.count(
+      padding: EdgeInsets.zero,
       crossAxisCount: crossAxisCount,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -481,6 +482,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
           ),
         ),
         GridView.builder(
+          padding: EdgeInsets.zero,
           itemCount: opsCards.length,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),

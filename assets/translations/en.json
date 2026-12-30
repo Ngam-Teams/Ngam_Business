@@ -3768,7 +3768,7 @@
   "store_readiness": {
     "manage_hours_title": "Operating Hours & Rush Hour",
     "manage_hours_sub": "Set daily opening hours, off days & peak hours",
-    "draft_badge": "DRAFT • Hidden from Ngam",
+    "draft_badge": "DRAFT",
     "live_badge": "LIVE on Ngam",
     "card_title": "Complete Setup to Go Live",
     "card_ready_title": "Your Store is Ready to Launch!",
