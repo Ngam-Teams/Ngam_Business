@@ -33,10 +33,19 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
   final _service = BusinessService();
   final _formKey = GlobalKey<FormState>();
 
+  // Section/field keys for accurate auto-scroll on validation failure
+  final _nameFieldKey = GlobalKey();
+  final _handleFieldKey = GlobalKey();
+  final _phoneFieldKey = GlobalKey();
+  final _emailFieldKey = GlobalKey();
+  final _addressFieldKey = GlobalKey();
+  final _mapSectionKey = GlobalKey();
+
   bool _isLoading = true;
   bool _isSaving = false;
   bool _detectingGps = false;
   bool _importingGps = false;
+  bool _emailAutoFilledFromAccount = false;
   String? _businessId;
 
   // Identity Controllers
@@ -169,7 +178,21 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
     _regNoController.text = data['business_registration_number'] ?? '';
     _sstNoController.text = data['sst_number'] ?? '';
     _phoneController.text = data['business_phone'] ?? '';
-    _emailController.text = data['business_email'] ?? '';
+
+    final savedEmail = (data['business_email'] as String?)?.trim() ?? '';
+    final accountEmail = _service.currentAccountEmail ?? '';
+    if (savedEmail.isNotEmpty) {
+      _emailController.text = savedEmail;
+      _emailAutoFilledFromAccount =
+          accountEmail.isNotEmpty && savedEmail.toLowerCase() == accountEmail.toLowerCase();
+    } else if (accountEmail.isNotEmpty) {
+      _emailController.text = accountEmail;
+      _emailAutoFilledFromAccount = true;
+    } else {
+      _emailController.text = '';
+      _emailAutoFilledFromAccount = false;
+    }
+
     _websiteController.text = data['business_website'] ?? '';
 
     _addressLineController.text = data['address_line'] ?? '';
@@ -258,6 +281,30 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
     }
   }
 
+  static bool _isValidHandleChars(String handle) {
+    if (handle.isEmpty) return false;
+    if (!RegExp(r'^[a-z0-9._-]+$').hasMatch(handle)) return false;
+    if (handle.startsWith('.') || handle.endsWith('.') || handle.contains('..')) {
+      return false;
+    }
+    return true;
+  }
+
+  static bool _isValidEmail(String email) {
+    return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
+  }
+
+  void _scrollToKey(GlobalKey key) {
+    final targetContext = key.currentContext;
+    if (targetContext == null) return;
+    Scrollable.ensureVisible(
+      targetContext,
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+      alignment: 0.22,
+    );
+  }
+
   Future<void> _loadProfile() async {
     // 1. Tunjuk data cache profil serta-merta jika ada (0 saat / sifar loading)
     final cached = BusinessService.cachedProfile ?? await BusinessService.loadCachedProfile();
@@ -265,6 +312,11 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
       _populateProfile(cached);
       setState(() => _isLoading = false);
     } else if (mounted) {
+      final accountEmail = _service.currentAccountEmail;
+      if (accountEmail != null && _emailController.text.trim().isEmpty) {
+        _emailController.text = accountEmail;
+        _emailAutoFilledFromAccount = true;
+      }
       setState(() => _isLoading = true);
     }
 
@@ -273,6 +325,12 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
       final data = await _service.getBusinessProfile(autoCreate: false, forceRefresh: true);
       if (mounted && data != null) {
         _populateProfile(data);
+      } else if (mounted && _emailController.text.trim().isEmpty) {
+        final accountEmail = _service.currentAccountEmail;
+        if (accountEmail != null) {
+          _emailController.text = accountEmail;
+          _emailAutoFilledFromAccount = true;
+        }
       }
     } catch (e) {
       debugPrint('[BusinessProfilePage] Error loading profile: $e');
@@ -290,30 +348,71 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
   }
 
   Future<void> _saveProfile() async {
+    // Auto-fill business email from signed-in account if user left it empty
+    final accountEmail = _service.currentAccountEmail ?? '';
+    if (_emailController.text.trim().isEmpty && accountEmail.isNotEmpty) {
+      _emailController.text = accountEmail;
+      _emailAutoFilledFromAccount = true;
+    }
+
+    final cleanHandle =
+        _handleController.text.trim().replaceAll('@', '').toLowerCase();
+    final emailText = _emailController.text.trim();
+
     if (!_formKey.currentState!.validate()) {
-      final msg = _nameController.text.trim().isEmpty
-          ? 'business_profile.business_name_required'.tr()
-          : (_phoneController.text.trim().isEmpty
-              ? 'business_profile.phone_required'.tr()
-              : 'business_profile.address_required'.tr());
+      String msg;
+      GlobalKey? targetKey;
+
+      if (_nameController.text.trim().isEmpty) {
+        msg = 'business_profile.business_name_required'.tr();
+        targetKey = _nameFieldKey;
+      } else if (cleanHandle.isEmpty) {
+        msg = 'business_profile.handle_empty_error'.tr();
+        targetKey = _handleFieldKey;
+      } else if (cleanHandle.length < 3 || cleanHandle.length > 30) {
+        msg = 'business_profile.handle_length_error'.tr();
+        targetKey = _handleFieldKey;
+      } else if (!_isValidHandleChars(cleanHandle)) {
+        msg = 'business_profile.handle_chars_error'.tr();
+        targetKey = _handleFieldKey;
+      } else if (_phoneController.text.trim().isEmpty) {
+        msg = 'business_profile.phone_required'.tr();
+        targetKey = _phoneFieldKey;
+      } else if (emailText.isNotEmpty && !_isValidEmail(emailText)) {
+        msg = 'business_profile.email_invalid'.tr();
+        targetKey = _emailFieldKey;
+      } else if (_addressLineController.text.trim().isEmpty) {
+        msg = 'business_profile.address_required'.tr();
+        targetKey = _addressFieldKey;
+      } else {
+        msg = 'business_profile.check_highlighted_fields'.tr();
+      }
+
+      if (targetKey != null) {
+        _scrollToKey(targetKey);
+      }
       showGlassToast(context, msg, isError: true);
       return;
     }
+
     if (_latitude == null || _longitude == null) {
+      _scrollToKey(_mapSectionKey);
       showGlassToast(context, 'business_profile.map_pin_required'.tr(), isError: true);
       return;
     }
 
-    final cleanHandle = _handleController.text.trim().replaceAll('@', '').toLowerCase();
     if (cleanHandle.isEmpty) {
+      _scrollToKey(_handleFieldKey);
       showGlassToast(context, 'business_profile.handle_empty_error'.tr(), isError: true);
       return;
     }
     if (cleanHandle.length < 3 || cleanHandle.length > 30) {
+      _scrollToKey(_handleFieldKey);
       showGlassToast(context, 'business_profile.handle_length_error'.tr(), isError: true);
       return;
     }
-    if (!RegExp(r'^[a-z0-9_-]+$').hasMatch(cleanHandle)) {
+    if (!_isValidHandleChars(cleanHandle)) {
+      _scrollToKey(_handleFieldKey);
       showGlassToast(context, 'business_profile.handle_chars_error'.tr(), isError: true);
       return;
     }
@@ -325,6 +424,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
     if (!isAvailable) {
       setState(() => _isSaving = false);
       if (mounted) {
+        _scrollToKey(_handleFieldKey);
         showGlassToast(context, 'business_profile.handle_taken_error'.tr(args: [cleanHandle]), isError: true);
       }
       return;
@@ -336,6 +436,8 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
         : null;
     final categoryGroup = selectedTypeItem?.categoryGroup;
     final bookingMode = selectedTypeItem?.bookingMode;
+
+    final resolvedEmail = emailText.isNotEmpty ? emailText : accountEmail;
 
     final businessData = <String, dynamic>{
       'business_name': _nameController.text.trim(),
@@ -349,7 +451,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
           : 'PENDING-REG',
       'sst_number': _sstNoController.text.trim(),
       'business_phone': _phoneController.text.trim(),
-      'business_email': _emailController.text.trim(),
+      'business_email': resolvedEmail,
       'business_website': _websiteController.text.trim(),
       'address_line': _addressLineController.text.trim(),
       'postcode': _postcodeController.text.trim(),
@@ -561,22 +663,28 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                         const SizedBox(height: 16),
                         _buildCardContainer([
                           // Business Name (Required)
-                          _buildTextField(
-                            label: 'business_profile.business_name_label'.tr(),
-                            controller: _nameController,
-                            icon: HugeIcons.strokeRoundedStore01,
-                            hint: 'business_profile.business_name_hint'.tr(),
-                            validator: (val) {
-                              if (val == null || val.trim().isEmpty) {
-                                return 'business_profile.business_name_required'.tr();
-                              }
-                              return null;
-                            },
+                          KeyedSubtree(
+                            key: _nameFieldKey,
+                            child: _buildTextField(
+                              label: 'business_profile.business_name_label'.tr(),
+                              controller: _nameController,
+                              icon: HugeIcons.strokeRoundedStore01,
+                              hint: 'business_profile.business_name_hint'.tr(),
+                              validator: (val) {
+                                if (val == null || val.trim().isEmpty) {
+                                  return 'business_profile.business_name_required'.tr();
+                                }
+                                return null;
+                              },
+                            ),
                           ),
                           const SizedBox(height: 16),
 
                           // Business Handle (@handle for unique URL and QR standees)
-                          _buildHandleField(),
+                          KeyedSubtree(
+                            key: _handleFieldKey,
+                            child: _buildHandleField(),
+                          ),
 
                           const SizedBox(height: 16),
 
@@ -667,34 +775,74 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                         ),
                         const SizedBox(height: 16),
                         _buildCardContainer([
-                          _buildTextField(
-                            label: '${'business_profile.phone_label'.tr()} *',
-                            controller: _phoneController,
-                            icon: HugeIcons.strokeRoundedCall02,
-                            keyboardType: TextInputType.phone,
-                            hint: 'business_profile.phone_hint'.tr(),
-                            validator: (val) {
-                              if (val == null || val.trim().isEmpty) {
-                                return 'business_profile.phone_required'.tr();
-                              }
-                              return null;
-                            },
+                          KeyedSubtree(
+                            key: _phoneFieldKey,
+                            child: _buildTextField(
+                              label: '${'business_profile.phone_label'.tr()} *',
+                              controller: _phoneController,
+                              icon: HugeIcons.strokeRoundedCall02,
+                              keyboardType: TextInputType.phone,
+                              hint: 'business_profile.phone_hint'.tr(),
+                              validator: (val) {
+                                if (val == null || val.trim().isEmpty) {
+                                  return 'business_profile.phone_required'.tr();
+                                }
+                                return null;
+                              },
+                            ),
                           ),
                           const SizedBox(height: 16),
-                          _buildTextField(
-                            label: '${'business_profile.email_label'.tr()} *',
-                            controller: _emailController,
-                            icon: HugeIcons.strokeRoundedMail01,
-                            keyboardType: TextInputType.emailAddress,
-                            hint: 'business_profile.email_hint'.tr(),
-                            validator: (val) {
-                              final t = (val ?? '').trim();
-                              if (t.isEmpty) return 'business_profile.email_required'.tr();
-                              if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(t)) {
-                                return 'business_profile.email_invalid'.tr();
-                              }
-                              return null;
-                            },
+                          KeyedSubtree(
+                            key: _emailFieldKey,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _buildTextField(
+                                  label: 'business_profile.email_label'.tr(),
+                                  controller: _emailController,
+                                  icon: HugeIcons.strokeRoundedMail01,
+                                  keyboardType: TextInputType.emailAddress,
+                                  hint: _service.currentAccountEmail ??
+                                      'business_profile.email_hint'.tr(),
+                                  validator: (val) {
+                                    final t = (val ?? '').trim();
+                                    if (t.isNotEmpty && !_isValidEmail(t)) {
+                                      return 'business_profile.email_invalid'.tr();
+                                    }
+                                    return null;
+                                  },
+                                ),
+                                if (_emailAutoFilledFromAccount &&
+                                    (_service.currentAccountEmail?.isNotEmpty ?? false)) ...[
+                                  const SizedBox(height: 6),
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 4),
+                                    child: Row(
+                                      children: [
+                                        HugeIcon(
+                                          icon: HugeIcons.strokeRoundedCheckmarkCircle02,
+                                          size: 13,
+                                          color: NgamSurfaceTokens.readableAccent(
+                                            const Color(0xFF10B981),
+                                            isDark,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Expanded(
+                                          child: Text(
+                                            'business_profile.email_auto_account_hint'.tr(),
+                                            style: TextStyle(
+                                              color: NgamSurfaceTokens.textSecondary(isDark),
+                                              fontSize: 11.5,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
                           ),
                         ]),
 
@@ -710,17 +858,20 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                         _buildCardContainer([
                           _buildGoogleMapsImportBox(),
                           const SizedBox(height: 16),
-                          _buildTextField(
-                            label: '${'business_profile.street_label'.tr()} *',
-                            controller: _addressLineController,
-                            icon: HugeIcons.strokeRoundedLocation01,
-                            hint: 'business_profile.street_hint'.tr(),
-                            validator: (val) {
-                              if (val == null || val.trim().isEmpty) {
-                                return 'business_profile.address_required'.tr();
-                              }
-                              return null;
-                            },
+                          KeyedSubtree(
+                            key: _addressFieldKey,
+                            child: _buildTextField(
+                              label: 'business_profile.street_label'.tr(),
+                              controller: _addressLineController,
+                              icon: HugeIcons.strokeRoundedLocation01,
+                              hint: 'business_profile.street_hint'.tr(),
+                              validator: (val) {
+                                if (val == null || val.trim().isEmpty) {
+                                  return 'business_profile.address_required'.tr();
+                                }
+                                return null;
+                              },
+                            ),
                           ),
                           const SizedBox(height: 16),
                           Row(
@@ -753,7 +904,10 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                           Divider(color: NgamSurfaceTokens.divider(isDark), height: 1),
                           const SizedBox(height: 16),
                           // Map Picker
-                          _buildMapSection(),
+                          KeyedSubtree(
+                            key: _mapSectionKey,
+                            child: _buildMapSection(),
+                          ),
                         ]),
 
                         const SizedBox(height: 28),
@@ -1153,7 +1307,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final rawHandle = _handleController.text.trim().replaceAll('@', '').toLowerCase();
     final isValidLength = rawHandle.length >= 3 && rawHandle.length <= 30;
-    final isValidFormat = RegExp(r'^[a-z0-9_-]+$').hasMatch(rawHandle);
+    final isValidFormat = _isValidHandleChars(rawHandle);
     final isValid = isValidLength && isValidFormat;
     final validColor = NgamSurfaceTokens.readableAccent(const Color(0xFF10B981), isDark);
     final warnColor = NgamSurfaceTokens.readableAccent(const Color(0xFFFBBF24), isDark);
@@ -1227,7 +1381,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
             final clean = (val ?? '').trim().replaceAll('@', '').toLowerCase();
             if (clean.isEmpty) return 'business_profile.handle_empty_error'.tr();
             if (clean.length < 3 || clean.length > 30) return 'business_profile.handle_length_error'.tr();
-            if (!RegExp(r'^[a-z0-9_-]+$').hasMatch(clean)) {
+            if (!_isValidHandleChars(clean)) {
               return 'business_profile.handle_chars_error'.tr();
             }
             return null;
@@ -2192,10 +2346,26 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
         });
       }
 
+      if (_addressLineController.text.trim().isEmpty) {
+        await _reverseGeocodeAndFill(
+          currentPos.latitude,
+          currentPos.longitude,
+          overwriteExisting: false,
+        );
+      }
+
       if (_businessId != null) {
         await _service.updateBusinessProfile(_businessId!, {
           'latitude': _latitude,
           'longitude': _longitude,
+          if (_addressLineController.text.trim().isNotEmpty)
+            'address_line': _addressLineController.text.trim(),
+          if (_postcodeController.text.trim().isNotEmpty)
+            'postcode': _postcodeController.text.trim(),
+          if (_cityController.text.trim().isNotEmpty)
+            'business_city': _cityController.text.trim(),
+          if (_selectedState != null && _selectedState!.isNotEmpty)
+            'state': _selectedState,
         });
       }
 
@@ -2446,50 +2616,11 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
         _longitude = coords.longitude;
       });
 
-      bool addressFilled = false;
-      try {
-        final revUri = Uri.parse(
-          'https://nominatim.openstreetmap.org/reverse?lat=${coords.latitude}&lon=${coords.longitude}&format=json&addressdetails=1',
-        );
-        final revRes = await http
-            .get(
-              revUri,
-              headers: kIsWeb ? null : const {'User-Agent': 'NgamBusiness/1.0 (contact@ngam.dev)'},
-            )
-            .timeout(const Duration(seconds: 5));
-
-        if (revRes.statusCode == 200 && mounted) {
-          final data = json.decode(utf8.decode(revRes.bodyBytes)) as Map<String, dynamic>;
-          final addr = data['address'] as Map<String, dynamic>? ?? {};
-          final houseNo = addr['house_number']?.toString() ?? '';
-          final road = addr['road']?.toString() ?? '';
-          final suburb = addr['suburb']?.toString() ?? addr['neighbourhood']?.toString() ?? '';
-          final postcode = addr['postcode']?.toString() ?? '';
-          final city = (addr['city'] ?? addr['town'] ?? addr['county'] ?? '').toString();
-          final stateRaw = (addr['state'] ?? '').toString();
-          final country = (addr['country'] ?? '').toString();
-
-          final streetParts = [
-            if (houseNo.isNotEmpty) houseNo,
-            if (road.isNotEmpty) road,
-            if (suburb.isNotEmpty && suburb != road) suburb,
-          ];
-          setState(() {
-            if (streetParts.isNotEmpty) {
-              _addressLineController.text = streetParts.join(', ');
-              addressFilled = true;
-            } else if ((data['display_name']?.toString() ?? '').isNotEmpty) {
-              _addressLineController.text = data['display_name'].toString().split(',').take(2).join(',').trim();
-              addressFilled = true;
-            }
-            if (postcode.isNotEmpty) _postcodeController.text = postcode;
-            if (city.isNotEmpty) _cityController.text = city;
-            final matchedState = _matchMalaysianState(stateRaw);
-            if (matchedState != null) _selectedState = matchedState;
-            if (country.isNotEmpty) _countryController.text = country;
-          });
-        }
-      } catch (_) {}
+      final addressFilled = await _reverseGeocodeAndFill(
+        coords.latitude,
+        coords.longitude,
+        overwriteExisting: true,
+      );
 
       if (_businessId != null) {
         await _service.updateBusinessProfile(_businessId!, {
@@ -2521,6 +2652,74 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
     } finally {
       if (mounted) setState(() => _importingGps = false);
     }
+  }
+
+  Future<bool> _reverseGeocodeAndFill(
+    double lat,
+    double lng, {
+    bool overwriteExisting = false,
+  }) async {
+    bool addressFilled = false;
+    try {
+      final revUri = Uri.parse(
+        'https://nominatim.openstreetmap.org/reverse?lat=$lat&lon=$lng&format=json&addressdetails=1',
+      );
+      final revRes = await http
+          .get(
+            revUri,
+            headers: kIsWeb ? null : const {'User-Agent': 'NgamBusiness/1.0 (contact@ngam.dev)'},
+          )
+          .timeout(const Duration(seconds: 5));
+
+      if (revRes.statusCode == 200 && mounted) {
+        final data = json.decode(utf8.decode(revRes.bodyBytes)) as Map<String, dynamic>;
+        final addr = data['address'] as Map<String, dynamic>? ?? {};
+        final houseNo = addr['house_number']?.toString() ?? '';
+        final road = addr['road']?.toString() ?? '';
+        final suburb = addr['suburb']?.toString() ?? addr['neighbourhood']?.toString() ?? '';
+        final postcode = addr['postcode']?.toString() ?? '';
+        final city = (addr['city'] ?? addr['town'] ?? addr['county'] ?? '').toString();
+        final stateRaw = (addr['state'] ?? '').toString();
+        final country = (addr['country'] ?? '').toString();
+
+        final streetParts = [
+          if (houseNo.isNotEmpty) houseNo,
+          if (road.isNotEmpty) road,
+          if (suburb.isNotEmpty && suburb != road) suburb,
+        ];
+        final candidateStreet = streetParts.isNotEmpty
+            ? streetParts.join(', ')
+            : ((data['display_name']?.toString() ?? '').isNotEmpty
+                ? data['display_name'].toString().split(',').take(2).join(',').trim()
+                : '');
+
+        setState(() {
+          if (candidateStreet.isNotEmpty &&
+              (overwriteExisting || _addressLineController.text.trim().isEmpty)) {
+            _addressLineController.text = candidateStreet;
+            addressFilled = true;
+          }
+          if (postcode.isNotEmpty &&
+              (overwriteExisting || _postcodeController.text.trim().isEmpty)) {
+            _postcodeController.text = postcode;
+          }
+          if (city.isNotEmpty &&
+              (overwriteExisting || _cityController.text.trim().isEmpty)) {
+            _cityController.text = city;
+          }
+          final matchedState = _matchMalaysianState(stateRaw);
+          if (matchedState != null &&
+              (overwriteExisting || (_selectedState ?? '').isEmpty)) {
+            _selectedState = matchedState;
+          }
+          if (country.isNotEmpty &&
+              (overwriteExisting || _countryController.text.trim().isEmpty)) {
+            _countryController.text = country;
+          }
+        });
+      }
+    } catch (_) {}
+    return addressFilled;
   }
 
   Widget _buildMapSection() {
@@ -2558,10 +2757,25 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
                   _latitude = selectedLoc.latitude;
                   _longitude = selectedLoc.longitude;
                 });
+                if (_addressLineController.text.trim().isEmpty) {
+                  await _reverseGeocodeAndFill(
+                    selectedLoc.latitude,
+                    selectedLoc.longitude,
+                    overwriteExisting: false,
+                  );
+                }
                 if (_businessId != null) {
                   await _service.updateBusinessProfile(_businessId!, {
                     'latitude': _latitude,
                     'longitude': _longitude,
+                    if (_addressLineController.text.trim().isNotEmpty)
+                      'address_line': _addressLineController.text.trim(),
+                    if (_postcodeController.text.trim().isNotEmpty)
+                      'postcode': _postcodeController.text.trim(),
+                    if (_cityController.text.trim().isNotEmpty)
+                      'business_city': _cityController.text.trim(),
+                    if (_selectedState != null && _selectedState!.isNotEmpty)
+                      'state': _selectedState,
                   });
                 }
                 if (mounted) {

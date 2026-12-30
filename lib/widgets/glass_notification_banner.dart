@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:ui' as ui;
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import '../core/router/app_router.dart';
@@ -189,21 +190,21 @@ class _GlassNotificationBannerWidgetState
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                         decoration: BoxDecoration(
                           color: isDark
-                              ? const Color(0xFF0C0C0C).withValues(alpha: 0.55)
-                              : Colors.white.withValues(alpha: 0.76),
+                              ? const Color(0xFF121216).withValues(alpha: 0.34)
+                              : Colors.white.withValues(alpha: 0.68),
                           borderRadius: BorderRadius.circular(22),
                           border: Border.all(
-                            color: catColor.withValues(alpha: isDark ? 0.35 : 0.28),
+                            color: catColor.withValues(alpha: isDark ? 0.40 : 0.30),
                             width: 1.2,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: catColor.withValues(alpha: isDark ? 0.15 : 0.10),
+                              color: catColor.withValues(alpha: isDark ? 0.16 : 0.10),
                               blurRadius: 24,
                               offset: const Offset(0, 8),
                             ),
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: isDark ? 0.50 : 0.12),
+                              color: Colors.black.withValues(alpha: isDark ? 0.36 : 0.10),
                               blurRadius: 18,
                               offset: const Offset(0, 4),
                             ),
@@ -255,7 +256,7 @@ class _GlassNotificationBannerWidgetState
                                         ),
                                       ),
                                       Text(
-                                        'Sekarang',
+                                        'common.now'.tr(),
                                         style: TextStyle(
                                           color: mutedColor,
                                           fontSize: 10.5,
