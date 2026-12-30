@@ -394,72 +394,116 @@ class _CustomerInfoHubViewState extends State<CustomerInfoHubView> {
             builder: (context, constraints) {
               final cols = constraints.maxWidth >= 600 ? 3 : 2;
               const spacing = 10.0;
-              final itemW = (constraints.maxWidth - (spacing * (cols - 1))) / cols;
-              return Wrap(
-                spacing: spacing,
-                runSpacing: spacing,
-                children: tools.map((t) {
-                  final effColor = NgamSurfaceTokens.readableAccent(t.color, isDark);
-                  return SizedBox(
-                    width: itemW,
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: () => context.push(t.route),
-                        borderRadius: BorderRadius.circular(16),
-                        child: Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: NgamSurfaceTokens.cardDecoration(
-                            isDark: isDark,
-                            radius: 16,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                width: 38,
-                                height: 38,
-                                decoration: BoxDecoration(
-                                  color: effColor.withValues(alpha: isDark ? 0.18 : 0.12),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                alignment: Alignment.center,
-                                child: HugeIcon(
-                                  icon: t.icon,
-                                  color: effColor,
-                                  size: 19,
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                t.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: NgamSurfaceTokens.textPrimary(isDark),
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                t.subtitle,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: NgamSurfaceTokens.textMuted(isDark),
-                                  fontSize: 11.5,
-                                  height: 1.3,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+              final rows = <Widget>[];
+              for (int i = 0; i < tools.length; i += cols) {
+                final rowItems = tools.sublist(
+                  i,
+                  (i + cols > tools.length) ? tools.length : i + cols,
+                );
+                rows.add(
+                  Padding(
+                    padding: EdgeInsets.only(
+                      bottom: (i + cols < tools.length) ? spacing : 0,
+                    ),
+                    child: IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (int j = 0; j < cols; j++) ...[
+                            if (j > 0) const SizedBox(width: spacing),
+                            Expanded(
+                              child: j < rowItems.length
+                                  ? Builder(
+                                      builder: (context) {
+                                        final t = rowItems[j];
+                                        final effColor =
+                                            NgamSurfaceTokens.readableAccent(
+                                          t.color,
+                                          isDark,
+                                        );
+                                        return Material(
+                                          color: Colors.transparent,
+                                          child: InkWell(
+                                            onTap: () => context.push(t.route),
+                                            borderRadius:
+                                                BorderRadius.circular(16),
+                                            child: Container(
+                                              padding: const EdgeInsets.all(14),
+                                              decoration: NgamSurfaceTokens
+                                                  .cardDecoration(
+                                                isDark: isDark,
+                                                radius: 16,
+                                              ),
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Container(
+                                                    width: 38,
+                                                    height: 38,
+                                                    decoration: BoxDecoration(
+                                                      color: effColor
+                                                          .withValues(
+                                                        alpha: isDark
+                                                            ? 0.18
+                                                            : 0.12,
+                                                      ),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                        12,
+                                                      ),
+                                                    ),
+                                                    alignment: Alignment.center,
+                                                    child: HugeIcon(
+                                                      icon: t.icon,
+                                                      color: effColor,
+                                                      size: 19,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(height: 10),
+                                                  Text(
+                                                    t.title,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: TextStyle(
+                                                      color: NgamSurfaceTokens
+                                                          .textPrimary(isDark),
+                                                      fontSize: 13.5,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(height: 2),
+                                                  Text(
+                                                    t.subtitle,
+                                                    maxLines: 2,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: TextStyle(
+                                                      color: NgamSurfaceTokens
+                                                          .textMuted(isDark),
+                                                      fontSize: 11.5,
+                                                      height: 1.3,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
-                  );
-                }).toList(),
-              );
+                  ),
+                );
+              }
+              return Column(children: rows);
             },
           ),
 

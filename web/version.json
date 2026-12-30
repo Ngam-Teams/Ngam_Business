@@ -1,6 +1,6 @@
 {
-  "version": "1.0.321",
-  "build_number": 301,
-  "released_at": "2026-12-30T14:00:19Z",
-  "changelog": "Rombakan menyeluruh 5 gelombang sedia pelancaran: enjin BusinessCapabilities adaptif mengikut 6 niche perniagaan (Penginapan, Hotel Haiwan, Gelanggang Sukan, Servis Janji Temu, Kafe F&B, Runcit), pembaikan gerbang penerbitan kedai bagi sukan/servis, pengurusan gelanggang gaya Playtomic (selang 30/60 minit, kadar malam/hujung minggu, katalog sewa peralatan), pengurusan servis gaya Fresha (peringkat harga, tambahan tempoh, deposit, masa rehat), profil staf boleh tempah dengan tugasan servis, kalendar jadual tempahan dengan sekat slot/tukar jadual/tukar gelanggang/imbas QR, giliran pintar & KDS masa nyata, serta penyeragaman penuh Liquid Glassmorphism, HugeIcons dan terjemahan 1:1 EN/MS."
+  "version": "1.0.322",
+  "build_number": 302,
+  "released_at": "2026-12-30T14:41:32Z",
+  "changelog": "Baiki ruang kosong besar pada halaman Analisis (heightFactor: 1.0 pada BottomNav & padding: EdgeInsets.zero pada GridView), seragamkan ketinggian semua kad Alat Penglibatan & Hebahan, guna pakai kad interaktif StoreReadinessCard di Tetapan > Keterlihatan Kedai, serta kemas kini StoreReadinessCard (tema oren Hotel Haiwan, lencana DRAF ringkas, dan butang chevron rata ke kanan)."
 }

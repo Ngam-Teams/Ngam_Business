@@ -16,6 +16,7 @@ class StoreReadinessCard extends StatefulWidget {
   final StoreReadinessReport report;
   final VoidCallback onRefreshNeeded;
   final bool compactDefault;
+  final EdgeInsetsGeometry? margin;
 
   const StoreReadinessCard({
     super.key,
@@ -23,6 +24,7 @@ class StoreReadinessCard extends StatefulWidget {
     required this.report,
     required this.onRefreshNeeded,
     this.compactDefault = true,
+    this.margin,
   });
 
   @override
@@ -85,7 +87,9 @@ class _StoreReadinessCardState extends State<StoreReadinessCard> {
     final accent = NgamSurfaceTokens.readableAccent(
       report.isReadyToPublish
           ? const Color(0xFF10B981)
-          : const Color(0xFFF59E0B),
+          : (report.isPetHotel
+              ? const Color(0xFFF97316)
+              : const Color(0xFFF59E0B)),
       isDark,
     );
     final primaryText = NgamSurfaceTokens.textPrimary(isDark);
@@ -94,7 +98,7 @@ class _StoreReadinessCardState extends State<StoreReadinessCard> {
     final subCard = NgamSurfaceTokens.subCardBg(isDark);
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 14),
+      margin: widget.margin ?? const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: NgamSurfaceTokens.cardDecoration(
         isDark: isDark,
@@ -112,7 +116,7 @@ class _StoreReadinessCardState extends State<StoreReadinessCard> {
               children: [
                 Flexible(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: accent.withValues(alpha: isDark ? 0.16 : 0.12),
                       borderRadius: BorderRadius.circular(10),
@@ -145,7 +149,8 @@ class _StoreReadinessCardState extends State<StoreReadinessCard> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 12),
+                const Spacer(),
                 Text(
                   'store_readiness.progress_label'.tr(
                     args: ['${report.completedCount}', '${report.totalCount}'],
@@ -156,7 +161,7 @@ class _StoreReadinessCardState extends State<StoreReadinessCard> {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 10),
                 Container(
                   width: 28,
                   height: 28,
@@ -209,11 +214,13 @@ class _StoreReadinessCardState extends State<StoreReadinessCard> {
             const SizedBox(height: 12),
             Builder(
               builder: (context) {
-                final Color ctaBaseColor = report.isStayBusiness
-                    ? const Color(0xFF8B5CF6)
-                    : (report.isSportsCourts
-                        ? const Color(0xFF10B981)
-                        : const Color(0xFF3B82F6));
+                final Color ctaBaseColor = report.isPetHotel
+                    ? const Color(0xFFF97316)
+                    : (report.isStayBusiness
+                        ? const Color(0xFF8B5CF6)
+                        : (report.isSportsCourts
+                            ? const Color(0xFF10B981)
+                            : const Color(0xFF3B82F6)));
                 final ctaColor =
                     NgamSurfaceTokens.readableAccent(ctaBaseColor, isDark);
                 final dynamic ctaIcon = report.isStayBusiness
