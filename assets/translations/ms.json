@@ -52,7 +52,8 @@
     "date": "Tarikh",
     "time": "Masa",
     "retry": "Cuba Semula",
-    "component_load_error": "Ralat Memuatkan Komponen"
+    "component_load_error": "Ralat Memuatkan Komponen",
+    "now": "Sekarang"
   },
   "nav": {
     "overview": "Ringkasan",
@@ -1340,10 +1341,10 @@
     "handle_hint": "pisangkrispy",
     "handle_valid_format": "Format Sah",
     "handle_length_rule": "3-30 aksara",
-    "handle_chars_rule": "a-z, 0-9, -, _ sahaja",
+    "handle_chars_rule": "a-z, 0-9, ., -, _ sahaja",
     "handle_empty_error": "Sila masukkan business handle untuk kedai anda.",
     "handle_length_error": "Business handle mesti antara 3 hingga 30 aksara.",
-    "handle_chars_error": "Business handle hanya boleh mengandungi huruf kecil, nombor, tanda tolak (-) dan garis bawah (_).",
+    "handle_chars_error": "Handle perniagaan hanya boleh mengandungi huruf kecil, nombor, titik (.), sengkang (-) dan garis bawah (_).",
     "handle_taken_error": "Handle \"@{}\" telah digunakan oleh peniaga lain. Sila pilih handle lain.",
     "handle_regen_tooltip": "Jana semula dari nama kedai",
     "store_link_prefix": "Pautan Kedai: ",
@@ -1421,7 +1422,9 @@
     "gmaps_short_link_web_error": "Pautan pendek (maps.app.goo.gl) disekat oleh pelayar web. Buka pautan itu & salin URL penuh, atau guna Pin Lokasi di Peta.",
     "gmaps_not_found_error": "Koordinat tidak ditemui dalam pautan tersebut. Cuba URL penuh Google Maps atau Pin Lokasi di Peta.",
     "email_required": "Emel wajib diisi",
-    "email_invalid": "Masukkan alamat emel yang sah"
+    "email_invalid": "Masukkan alamat emel yang sah",
+    "email_auto_account_hint": "Diisi automatik daripada e-mel akaun anda. Anda boleh tukar jika kedai guna e-mel berlainan.",
+    "check_highlighted_fields": "Sila semak ruangan yang bertanda merah"
   },
   "operating_hours": {
     "title": "Waktu Operasi",

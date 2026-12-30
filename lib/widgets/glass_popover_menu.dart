@@ -70,24 +70,24 @@ Future<void> showGlassPopoverMenu({
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(20.0),
                   child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
+                    filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
                     child: Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
                         color: resolvedDark
-                            ? const Color(0xFF0C0C0C).withValues(alpha: 0.40)
-                            : Colors.white.withValues(alpha: 0.72),
+                            ? const Color(0xFF141418).withValues(alpha: 0.38)
+                            : Colors.white.withValues(alpha: 0.66),
                         borderRadius: BorderRadius.circular(20.0),
                         border: Border.all(
                           color: resolvedDark
-                              ? Colors.white.withValues(alpha: 0.20)
-                              : Colors.black.withValues(alpha: 0.10),
+                              ? Colors.white.withValues(alpha: 0.22)
+                              : Colors.black.withValues(alpha: 0.09),
                           width: 1.0,
                         ),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black
-                                .withValues(alpha: resolvedDark ? 0.30 : 0.10),
+                                .withValues(alpha: resolvedDark ? 0.28 : 0.10),
                             blurRadius: 24,
                             offset: const Offset(0, 10),
                           ),
@@ -240,24 +240,24 @@ Future<T?> showGlassDropdownMenu<T>({
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(20.0),
                   child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
+                    filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
                     child: Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
                         color: resolvedDark
-                            ? const Color(0xFF0C0C0C).withValues(alpha: 0.40)
-                            : Colors.white.withValues(alpha: 0.72),
+                            ? const Color(0xFF141418).withValues(alpha: 0.38)
+                            : Colors.white.withValues(alpha: 0.66),
                         borderRadius: BorderRadius.circular(20.0),
                         border: Border.all(
                           color: resolvedDark
-                              ? Colors.white.withValues(alpha: 0.20)
-                              : Colors.black.withValues(alpha: 0.10),
+                              ? Colors.white.withValues(alpha: 0.22)
+                              : Colors.black.withValues(alpha: 0.09),
                           width: 1.0,
                         ),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black
-                                .withValues(alpha: resolvedDark ? 0.30 : 0.10),
+                                .withValues(alpha: resolvedDark ? 0.28 : 0.10),
                             blurRadius: 24,
                             offset: const Offset(0, 10),
                           ),

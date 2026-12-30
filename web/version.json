@@ -1,6 +1,6 @@
 {
-  "version": "1.0.319",
-  "build_number": 299,
-  "released_at": "2026-12-30T02:56:02Z",
-  "changelog": "Naik taraf penuh Pengurusan Hotel Haiwan (inklusif semua 7 spesies, saiz haiwan, mod Ruang Bebas, galeri fasiliti haiwan, panduan daftar hantar & penerimaan tanpa PIN/Wi-Fi, masa hantar/ambil khas), header glassmorphism terapung aliran bawah penuh pada pengurusan bilik, serta penyeragaman penuh NgamSwitch (gaya Profil Tetapan Ngam) di seluruh aplikasi."
+  "version": "1.0.320",
+  "build_number": 300,
+  "released_at": "2026-12-30T03:39:36Z",
+  "changelog": "Auto-isi E-mel Perniagaan daripada e-mel akaun log masuk, baiki pepijat pengesahan borang profil (amaran tepat ikut ruangan gagal + auto-tatal, selaraskan format handle bertitik & auto-isi alamat dari pin peta/GPS), serta pulihkan kesan Liquid Glassmorphism sebenar pada toast, bottom sheet, menu popover/dropdown & banner notifikasi."
 }

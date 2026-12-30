@@ -809,12 +809,19 @@ class _QuickBusinessOnboardingSheetState
         return;
       }
 
+      final existingEmail =
+          widget.profile?['business_email']?.toString().trim() ?? '';
+      final accountEmail = bizService.currentAccountEmail ?? '';
+      final resolvedEmail =
+          existingEmail.isNotEmpty ? existingEmail : accountEmail;
+
       String bizId;
       if (existingBizId == null || existingBizId.isEmpty) {
         final created = await bizService.createBusinessProfile(
           businessName: name,
           businessHandle: finalHandle,
           businessIndustry: dbIndustry,
+          email: resolvedEmail.isNotEmpty ? resolvedEmail : null,
           phone: phone,
           addressLine: address,
           city: city,
@@ -835,6 +842,7 @@ class _QuickBusinessOnboardingSheetState
         'business_type': _selectedTypeId!,
         'booking_mode': bookingMode,
         'business_phone': phone,
+        if (resolvedEmail.isNotEmpty) 'business_email': resolvedEmail,
         'address_line': address,
         if (postcode.isNotEmpty) 'postcode': postcode,
         'business_city': city,

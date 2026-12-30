@@ -52,7 +52,8 @@
     "date": "Date",
     "time": "Time",
     "retry": "Retry",
-    "component_load_error": "Error Loading Component"
+    "component_load_error": "Error Loading Component",
+    "now": "Now"
   },
   "nav": {
     "overview": "Overview",
@@ -1340,10 +1341,10 @@
     "handle_hint": "pisangkrispy",
     "handle_valid_format": "Valid Format",
     "handle_length_rule": "3-30 characters",
-    "handle_chars_rule": "a-z, 0-9, -, _ only",
+    "handle_chars_rule": "a-z, 0-9, ., -, _ only",
     "handle_empty_error": "Please enter a business handle for your store.",
     "handle_length_error": "Business handle must be between 3 and 30 characters.",
-    "handle_chars_error": "Business handle can only contain lowercase letters, numbers, hyphens (-) and underscores (_).",
+    "handle_chars_error": "Business handle can only contain lowercase letters, numbers, dots (.), hyphens (-) and underscores (_).",
     "handle_taken_error": "Handle \"@{}\" is already in use by another merchant. Please choose a different handle.",
     "handle_regen_tooltip": "Regenerate from business name",
     "store_link_prefix": "Store Link: ",
@@ -1421,7 +1422,9 @@
     "gmaps_short_link_web_error": "Short links (maps.app.goo.gl) cannot be expanded in browser. Open the link and copy the full URL or tap Pin Location on Map.",
     "gmaps_not_found_error": "Could not extract coordinates from that link. Try the full Google Maps URL or Pin Location on Map.",
     "email_required": "Email is required",
-    "email_invalid": "Enter a valid email address"
+    "email_invalid": "Enter a valid email address",
+    "email_auto_account_hint": "Auto-filled from your account email. You can change it if your store uses a different email.",
+    "check_highlighted_fields": "Please check the highlighted fields"
   },
   "operating_hours": {
     "title": "Operating Hours",

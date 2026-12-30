@@ -390,12 +390,15 @@ class BusinessService {
           ? BusinessTypeCatalog.toDbIndustry(matchedType.id)
           : 'services';
 
+      final accountEmail = user.email?.trim();
       Map<String, dynamic>? newProfile;
       final insertPayload = <String, dynamic>{
         'owner_user_id': user.id,
         'business_name': cleanName,
         'business_handle': initialHandle,
         'business_industry': dbIndustry,
+        if (accountEmail != null && accountEmail.isNotEmpty)
+          'business_email': accountEmail,
         if (matchedType != null) ...{
           'business_type': matchedType.id,
           'category_group': matchedType.categoryGroup,
@@ -433,6 +436,12 @@ class BusinessService {
       debugPrint('Error in getBusinessProfile: $e');
       return null;
     }
+  }
+
+  /// Returns the signed-in user's account email (used to auto-prefill business_email).
+  String? get currentAccountEmail {
+    final email = _client.auth.currentUser?.email?.trim();
+    return (email != null && email.isNotEmpty) ? email : null;
   }
 
   /// Returns all businesses owned by current user (for multi-business owners)
@@ -510,8 +519,11 @@ class BusinessService {
     if (sstNumber != null && sstNumber.trim().isNotEmpty) {
       payload['sst_number'] = sstNumber.trim();
     }
-    if (email != null && email.trim().isNotEmpty) {
-      payload['business_email'] = email.trim();
+    final resolvedEmail = (email != null && email.trim().isNotEmpty)
+        ? email.trim()
+        : (user.email?.trim() ?? '');
+    if (resolvedEmail.isNotEmpty) {
+      payload['business_email'] = resolvedEmail;
     }
     if (phone != null && phone.trim().isNotEmpty) {
       payload['business_phone'] = phone.trim();
