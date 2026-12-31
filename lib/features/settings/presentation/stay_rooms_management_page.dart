@@ -1994,6 +1994,27 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
       nameCtrl.clear();
     }
 
+    String? photoError;
+    String? nameError;
+    String? rateError;
+    final photoSectionKey = GlobalKey();
+    final nameSectionKey = GlobalKey();
+    final rateSectionKey = GlobalKey();
+
+    void scrollToKey(GlobalKey key) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final targetCtx = key.currentContext;
+        if (targetCtx != null) {
+          Scrollable.ensureVisible(
+            targetCtx,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOutCubic,
+            alignment: 0.15,
+          );
+        }
+      });
+    }
+
     final saved = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
       isScrollControlled: true,
@@ -2026,11 +2047,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                 : (unitMode == 'whole_unit'
                     ? 'stay_rooms.unit_photo_label'.tr()
                     : 'stay_rooms.room_photo_label'.tr());
-            final String fallbackPhoto = _propertyFallbackPhoto;
-            final String displayPhoto =
-                imageUrl.isNotEmpty ? imageUrl : fallbackPhoto;
-            final bool usingPropertyFallback =
-                imageUrl.isEmpty && fallbackPhoto.isNotEmpty;
+            final String displayPhoto = imageUrl;
             return Padding(
               padding: EdgeInsets.only(
                 bottom: MediaQuery.of(ctx).viewInsets.bottom,
@@ -2149,228 +2166,251 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                             ),
                             const SizedBox(height: 16),
 
-                            _fieldLabel(photoLabel),
-                            const SizedBox(height: 8),
-                            GestureDetector(
-                              onTap: isUploadingImg
-                                  ? null
-                                  : () async {
-                                      try {
-                                        final picked = await ImagePicker()
-                                            .pickImage(
-                                          source: ImageSource.gallery,
-                                        );
-                                        if (picked == null) return;
-                                        final bytes =
-                                            await picked.readAsBytes();
-                                        setModalState(
-                                            () => isUploadingImg = true);
-                                        final lower = picked.name.toLowerCase();
-                                        final mime = lower.endsWith('.png')
-                                            ? 'image/png'
-                                            : (lower.endsWith('.webp')
-                                                ? 'image/webp'
-                                                : 'image/jpeg');
-                                        final url =
-                                            await R2StorageService()
-                                                .uploadMedia(
-                                          bytes: bytes,
-                                          fileName: picked.name,
-                                          folder: 'stay_rooms',
-                                          mimeType: mime,
-                                        );
-                                        setModalState(() {
-                                          imageUrl = url;
-                                          isUploadingImg = false;
-                                        });
-                                      } catch (_) {
-                                        setModalState(
-                                            () => isUploadingImg = false);
-                                        if (ctx.mounted) {
-                                          showGlassToast(
-                                            ctx,
-                                            'stay_rooms.photo_upload_failed'
-                                                .tr(),
-                                            isError: true,
-                                          );
-                                        }
-                                      }
-                                    },
-                              child: Container(
-                                width: double.infinity,
-                                height: 140,
-                                decoration: BoxDecoration(
-                                  color: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.04, lightAlpha: 0.04),
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(
-                                    color: displayPhoto.isNotEmpty
-                                        ? _accent.withValues(alpha: 0.55)
-                                        : NgamSurfaceTokens.border(isDark),
-                                  ),
-                                ),
-                                clipBehavior: Clip.antiAlias,
-                                child: Stack(
-                                  fit: StackFit.expand,
-                                  children: [
-                                    if (displayPhoto.isNotEmpty)
-                                      NgamNetworkImage(
-                                        imageUrl: displayPhoto,
-                                        cacheWidth: 600,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (_) => Column(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            HugeIcon(
-                                              icon: HugeIcons
-                                                  .strokeRoundedImageAdd01,
-                                              color: _accent,
-                                              size: 28,
+                            KeyedSubtree(
+                              key: photoSectionKey,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _fieldLabel('$photoLabel *'),
+                                  const SizedBox(height: 8),
+                                  GestureDetector(
+                                    onTap: isUploadingImg
+                                        ? null
+                                        : () async {
+                                            try {
+                                              final picked = await ImagePicker()
+                                                  .pickImage(
+                                                source: ImageSource.gallery,
+                                              );
+                                              if (picked == null) return;
+                                              final bytes =
+                                                  await picked.readAsBytes();
+                                              setModalState(
+                                                  () => isUploadingImg = true);
+                                              final lower =
+                                                  picked.name.toLowerCase();
+                                              final mime = lower.endsWith('.png')
+                                                  ? 'image/png'
+                                                  : (lower.endsWith('.webp')
+                                                      ? 'image/webp'
+                                                      : 'image/jpeg');
+                                              final url =
+                                                  await R2StorageService()
+                                                      .uploadMedia(
+                                                bytes: bytes,
+                                                fileName: picked.name,
+                                                folder: 'stay_rooms',
+                                                mimeType: mime,
+                                              );
+                                              setModalState(() {
+                                                imageUrl = url;
+                                                if (url.isNotEmpty) {
+                                                  photoError = null;
+                                                }
+                                                isUploadingImg = false;
+                                              });
+                                            } catch (_) {
+                                              setModalState(
+                                                  () => isUploadingImg = false);
+                                              if (ctx.mounted) {
+                                                showGlassToast(
+                                                  ctx,
+                                                  'stay_rooms.photo_upload_failed'
+                                                      .tr(),
+                                                  isError: true,
+                                                );
+                                              }
+                                            }
+                                          },
+                                    child: Container(
+                                      width: double.infinity,
+                                      height: 140,
+                                      decoration: BoxDecoration(
+                                        color: photoError != null
+                                            ? const Color(0xFFEF4444)
+                                                .withValues(alpha: isDark ? 0.08 : 0.05)
+                                            : NgamSurfaceTokens.subtleFill(
+                                                isDark,
+                                                darkAlpha: 0.04,
+                                                lightAlpha: 0.04,
+                                              ),
+                                        borderRadius: BorderRadius.circular(16),
+                                        border: Border.all(
+                                          color: photoError != null
+                                              ? const Color(0xFFEF4444)
+                                              : (displayPhoto.isNotEmpty
+                                                  ? _accent.withValues(alpha: 0.55)
+                                                  : NgamSurfaceTokens.border(isDark)),
+                                          width: photoError != null ? 1.4 : 1.0,
+                                        ),
+                                      ),
+                                      clipBehavior: Clip.antiAlias,
+                                      child: Stack(
+                                        fit: StackFit.expand,
+                                        children: [
+                                          if (displayPhoto.isNotEmpty)
+                                            NgamNetworkImage(
+                                              imageUrl: displayPhoto,
+                                              cacheWidth: 600,
+                                              fit: BoxFit.cover,
+                                              errorBuilder: (_) => Column(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  HugeIcon(
+                                                    icon: HugeIcons
+                                                        .strokeRoundedImageAdd01,
+                                                    color: _accent,
+                                                    size: 28,
+                                                  ),
+                                                  const SizedBox(height: 8),
+                                                  Text(
+                                                    'stay_rooms.photo_upload_hint'
+                                                        .tr(),
+                                                    style: TextStyle(
+                                                      color: NgamSurfaceTokens
+                                                          .textSecondary(isDark),
+                                                      fontSize: 12.5,
+                                                      fontWeight: FontWeight.w700,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            )
+                                          else
+                                            Column(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                HugeIcon(
+                                                  icon: HugeIcons
+                                                      .strokeRoundedImageAdd01,
+                                                  color: photoError != null
+                                                      ? const Color(0xFFEF4444)
+                                                      : _accent,
+                                                  size: 28,
+                                                ),
+                                                const SizedBox(height: 8),
+                                                Text(
+                                                  'stay_rooms.photo_upload_hint'
+                                                      .tr(),
+                                                  style: TextStyle(
+                                                    color: NgamSurfaceTokens
+                                                        .textSecondary(isDark),
+                                                    fontSize: 12.5,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                                ),
+                                              ],
                                             ),
-                                            const SizedBox(height: 8),
-                                            Text(
-                                              'stay_rooms.photo_upload_hint'
-                                                  .tr(),
-                                              style: TextStyle(
-                                                color: NgamSurfaceTokens
-                                                    .textSecondary(isDark),
-                                                fontSize: 12.5,
-                                                fontWeight: FontWeight.w700,
+                                          if (imageUrl.isNotEmpty && !isUploadingImg)
+                                            Positioned(
+                                              right: 8,
+                                              top: 8,
+                                              child: GestureDetector(
+                                                onTap: () => setModalState(
+                                                  () => imageUrl = '',
+                                                ),
+                                                child: Container(
+                                                  padding: const EdgeInsets.all(5),
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.black
+                                                        .withValues(alpha: 0.68),
+                                                    shape: BoxShape.circle,
+                                                  ),
+                                                  child: const HugeIcon(
+                                                    icon: HugeIcons
+                                                        .strokeRoundedCancel01,
+                                                    color: Colors.white,
+                                                    size: 14,
+                                                  ),
+                                                ),
                                               ),
                                             ),
-                                          ],
-                                        ),
-                                      )
-                                    else
-                                      Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          HugeIcon(
-                                            icon: HugeIcons
-                                                .strokeRoundedImageAdd01,
-                                            color: _accent,
-                                            size: 28,
-                                          ),
-                                          const SizedBox(height: 8),
-                                          Text(
-                                            'stay_rooms.photo_upload_hint'.tr(),
-                                            style: TextStyle(
-                                              color: NgamSurfaceTokens.textSecondary(isDark),
-                                              fontSize: 12.5,
-                                              fontWeight: FontWeight.w700,
+                                          if (isUploadingImg)
+                                            Container(
+                                              color: Colors.black
+                                                  .withValues(alpha: 0.6),
+                                              alignment: Alignment.center,
+                                              child: Column(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  SizedBox(
+                                                    width: 22,
+                                                    height: 22,
+                                                    child:
+                                                        CircularProgressIndicator(
+                                                      strokeWidth: 2,
+                                                      color: _accent,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(height: 8),
+                                                  Text(
+                                                    'stay_rooms.photo_uploading'
+                                                        .tr(),
+                                                    style: const TextStyle(
+                                                      color: Colors.white,
+                                                      fontSize: 12,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            )
+                                          else if (displayPhoto.isNotEmpty)
+                                            Positioned(
+                                              right: 8,
+                                              bottom: 8,
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                  horizontal: 10,
+                                                  vertical: 5,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.black
+                                                      .withValues(alpha: 0.65),
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                ),
+                                                child: Text(
+                                                  'stay_rooms.photo_change_hint'
+                                                      .tr(),
+                                                  style: const TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                                ),
+                                              ),
                                             ),
-                                          ),
                                         ],
                                       ),
-                                    if (usingPropertyFallback && !isUploadingImg)
-                                      Positioned(
-                                        left: 8,
-                                        top: 8,
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 9,
-                                            vertical: 4,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: Colors.black
-                                                .withValues(alpha: 0.65),
-                                            borderRadius:
-                                                BorderRadius.circular(10),
-                                          ),
+                                    ),
+                                  ),
+                                  if (photoError != null) ...[
+                                    const SizedBox(height: 6),
+                                    Row(
+                                      children: [
+                                        const HugeIcon(
+                                          icon: HugeIcons.strokeRoundedAlertCircle,
+                                          color: Color(0xFFEF4444),
+                                          size: 14,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Expanded(
                                           child: Text(
-                                            'stay_rooms.using_property_photo_badge'
-                                                .tr(),
+                                            photoError!,
                                             style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 10.5,
-                                              fontWeight: FontWeight.w700,
+                                              color: Color(0xFFEF4444),
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w600,
                                             ),
                                           ),
                                         ),
-                                      ),
-                                    if (imageUrl.isNotEmpty && !isUploadingImg)
-                                      Positioned(
-                                        right: 8,
-                                        top: 8,
-                                        child: GestureDetector(
-                                          onTap: () => setModalState(
-                                            () => imageUrl = '',
-                                          ),
-                                          child: Container(
-                                            padding: const EdgeInsets.all(5),
-                                            decoration: BoxDecoration(
-                                              color: Colors.black
-                                                  .withValues(alpha: 0.68),
-                                              shape: BoxShape.circle,
-                                            ),
-                                            child: const HugeIcon(
-                                              icon: HugeIcons
-                                                  .strokeRoundedCancel01,
-                                              color: Colors.white,
-                                              size: 14,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    if (isUploadingImg)
-                                      Container(
-                                        color:
-                                            Colors.black.withValues(alpha: 0.6),
-                                        alignment: Alignment.center,
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            SizedBox(
-                                              width: 22,
-                                              height: 22,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                                color: _accent,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 8),
-                                            Text(
-                                              'stay_rooms.photo_uploading'.tr(),
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      )
-                                    else if (displayPhoto.isNotEmpty)
-                                      Positioned(
-                                        right: 8,
-                                        bottom: 8,
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 5,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: Colors.black
-                                                .withValues(alpha: 0.65),
-                                            borderRadius:
-                                                BorderRadius.circular(10),
-                                          ),
-                                          child: Text(
-                                            usingPropertyFallback
-                                                ? 'stay_rooms.photo_override_hint'
-                                                    .tr()
-                                                : 'stay_rooms.photo_change_hint'
-                                                    .tr(),
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
+                                      ],
+                                    ),
                                   ],
-                                ),
+                                ],
                               ),
                             ),
                             const SizedBox(height: 16),
@@ -2601,18 +2641,33 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                 ),
                               ],
                             ] else ...[
-                              _fieldLabel(
-                                (_profile.isPetHotel
-                                        ? _profile.fieldNameKey
-                                        : (unitMode == 'whole_unit'
-                                            ? 'stay_rooms.unit_name_label'
-                                            : 'stay_rooms.room_name_label'))
-                                    .tr(),
-                              ),
-                              const SizedBox(height: 6),
-                              _buildDarkInput(
-                                controller: nameCtrl,
-                                hint: activeModeOption.nameHintKey.tr(),
+                              KeyedSubtree(
+                                key: nameSectionKey,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    _fieldLabel(
+                                      '${(_profile.isPetHotel
+                                              ? _profile.fieldNameKey
+                                              : (unitMode == 'whole_unit'
+                                                  ? 'stay_rooms.unit_name_label'
+                                                  : 'stay_rooms.room_name_label'))
+                                          .tr()} *',
+                                    ),
+                                    const SizedBox(height: 6),
+                                    _buildDarkInput(
+                                      controller: nameCtrl,
+                                      hint: activeModeOption.nameHintKey.tr(),
+                                      errorText: nameError,
+                                      onChanged: (v) {
+                                        if (nameError != null &&
+                                            v.trim().isNotEmpty) {
+                                          setModalState(() => nameError = null);
+                                        }
+                                      },
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                             const SizedBox(height: 14),
@@ -2706,48 +2761,64 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                             ],
                             const SizedBox(height: 16),
 
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      _fieldLabel(
-                                          'stay_rooms.field_night_rate'.tr()),
-                                      const SizedBox(height: 6),
-                                      _buildDarkInput(
-                                        controller: nightRateCtrl,
-                                        hint: _defaultRateText(unitMode),
-                                        prefixText: 'RM ',
-                                        keyboardType: const TextInputType
-                                            .numberWithOptions(decimal: true),
-                                      ),
-                                    ],
+                            KeyedSubtree(
+                              key: rateSectionKey,
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        _fieldLabel(
+                                          '${'stay_rooms.field_night_rate'.tr()} *',
+                                        ),
+                                        const SizedBox(height: 6),
+                                        _buildDarkInput(
+                                          controller: nightRateCtrl,
+                                          hint: _defaultRateText(unitMode),
+                                          prefixText: 'RM ',
+                                          keyboardType: const TextInputType
+                                              .numberWithOptions(decimal: true),
+                                          errorText: rateError,
+                                          onChanged: (v) {
+                                            final parsed =
+                                                double.tryParse(v.trim()) ?? 0;
+                                            if (rateError != null &&
+                                                parsed > 0) {
+                                              setModalState(
+                                                  () => rateError = null);
+                                            }
+                                          },
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      _fieldLabel(
-                                          'stay_rooms.field_weekend_rate'.tr()),
-                                      const SizedBox(height: 6),
-                                      _buildDarkInput(
-                                        controller: weekendRateCtrl,
-                                        hint: _profile.isPetHotel
-                                            ? '80'
-                                            : '220',
-                                        prefixText: 'RM ',
-                                        keyboardType: const TextInputType
-                                            .numberWithOptions(decimal: true),
-                                      ),
-                                    ],
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        _fieldLabel(
+                                            'stay_rooms.field_weekend_rate'
+                                                .tr()),
+                                        const SizedBox(height: 6),
+                                        _buildDarkInput(
+                                          controller: weekendRateCtrl,
+                                          hint: _profile.isPetHotel
+                                              ? '80'
+                                              : '220',
+                                          prefixText: 'RM ',
+                                          keyboardType: const TextInputType
+                                              .numberWithOptions(decimal: true),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                             const SizedBox(height: 16),
 
@@ -3585,15 +3656,42 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                       (optionalWholeUnit && !showCustomUnitName)
                                           ? ''
                                           : nameCtrl.text.trim();
-                                  if (!optionalWholeUnit &&
-                                      rawTypedName.isEmpty) {
-                                    showGlassToast(
-                                      ctx,
-                                      _profile.nameRequiredKey.tr(),
-                                      isError: true,
-                                    );
+                                  final nightRate = double.tryParse(
+                                          nightRateCtrl.text.trim()) ??
+                                      0.0;
+
+                                  final String? nextPhotoErr =
+                                      imageUrl.trim().isEmpty
+                                          ? 'stay_rooms.err_photo_required'.tr()
+                                          : null;
+                                  final String? nextNameErr =
+                                      (!optionalWholeUnit &&
+                                              rawTypedName.isEmpty)
+                                          ? _profile.nameRequiredKey.tr()
+                                          : null;
+                                  final String? nextRateErr = nightRate <= 0
+                                      ? 'stay_rooms.err_rate_required'.tr()
+                                      : null;
+
+                                  if (nextPhotoErr != null ||
+                                      nextNameErr != null ||
+                                      nextRateErr != null) {
+                                    setModalState(() {
+                                      photoError = nextPhotoErr;
+                                      nameError = nextNameErr;
+                                      rateError = nextRateErr;
+                                    });
+                                    HapticFeedback.lightImpact();
+                                    if (nextPhotoErr != null) {
+                                      scrollToKey(photoSectionKey);
+                                    } else if (nextNameErr != null) {
+                                      scrollToKey(nameSectionKey);
+                                    } else {
+                                      scrollToKey(rateSectionKey);
+                                    }
                                     return;
                                   }
+
                                   final String fallbackName =
                                       _businessName.isNotEmpty
                                           ? _businessName
@@ -3614,9 +3712,6 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                       bedCtrl.text.trim().isEmpty) {
                                     syncBedsFromChildRooms();
                                   }
-                                  final nightRate = double.tryParse(
-                                          nightRateCtrl.text.trim()) ??
-                                      0.0;
                                   final weekendRate = double.tryParse(
                                           weekendRateCtrl.text.trim()) ??
                                       0.0;
@@ -3943,44 +4038,96 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     required String hint,
     String? prefixText,
     TextInputType? keyboardType,
+    String? errorText,
+    ValueChanged<String>? onChanged,
   }) {
     final isDark = context.isDarkMode;
-    return TextField(
-      controller: controller,
-      keyboardType: keyboardType,
-      style: TextStyle(
-        color: NgamSurfaceTokens.textPrimary(isDark),
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-      ),
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 13.5),
-        prefixText: prefixText,
-        prefixStyle: TextStyle(
-          color: _accent,
-          fontWeight: FontWeight.w800,
-          fontSize: 14,
+    final hasError = errorText != null && errorText.trim().isNotEmpty;
+    const errColor = Color(0xFFEF4444);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TextField(
+          controller: controller,
+          keyboardType: keyboardType,
+          onChanged: onChanged,
+          style: TextStyle(
+            color: NgamSurfaceTokens.textPrimary(isDark),
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: TextStyle(
+              color: NgamSurfaceTokens.textMuted(isDark),
+              fontSize: 13.5,
+            ),
+            prefixText: prefixText,
+            prefixStyle: TextStyle(
+              color: _accent,
+              fontWeight: FontWeight.w800,
+              fontSize: 14,
+            ),
+            filled: true,
+            fillColor: hasError
+                ? errColor.withValues(alpha: isDark ? 0.08 : 0.05)
+                : NgamSurfaceTokens.subtleFill(
+                    isDark,
+                    darkAlpha: 0.05,
+                    lightAlpha: 0.045,
+                  ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 13,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(
+                color: hasError ? errColor : NgamSurfaceTokens.border(isDark),
+                width: hasError ? 1.4 : 1.0,
+              ),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(
+                color: hasError ? errColor : NgamSurfaceTokens.border(isDark),
+                width: hasError ? 1.4 : 1.0,
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(
+                color: hasError ? errColor : _accent,
+                width: 1.5,
+              ),
+            ),
+          ),
         ),
-        filled: true,
-        fillColor: NgamSurfaceTokens.subtleFill(isDark, darkAlpha: 0.05, lightAlpha: 0.045),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 13,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: _accent, width: 1.4),
-        ),
-      ),
+        if (hasError) ...[
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              const HugeIcon(
+                icon: HugeIcons.strokeRoundedAlertCircle,
+                color: errColor,
+                size: 14,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  errorText,
+                  style: const TextStyle(
+                    color: errColor,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
     );
   }
 

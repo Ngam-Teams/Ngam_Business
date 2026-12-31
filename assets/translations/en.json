@@ -2655,7 +2655,8 @@
     "update_available_tap": "Update v{} available",
     "version_footer": "Ngam Business v{}",
     "check_updates_tooltip": "Check for updates & release info",
-    "fallback_changelog": "Bug fixes and stability improvements."
+    "fallback_changelog": "Bug fixes and stability improvements.",
+    "whats_new_title": "What's New"
   },
   "ngam_teams": {
     "title": "Ngam Teams Ecosystem",
@@ -3519,7 +3520,9 @@
     "amenity_pet_outdoor_run": "Outdoor Play Yard",
     "amenity_pet_cage_free": "Cage-Free Option",
     "amenity_pet_taxi": "Pet Taxi Pickup",
-    "amenity_pet_medication_support": "Medication Care"
+    "amenity_pet_medication_support": "Medication Care",
+    "err_photo_required": "Please upload at least 1 photo",
+    "err_rate_required": "Please enter a valid nightly rate"
   },
   "checkin_guide": {
     "section_title": "Check-in Method & Guide",

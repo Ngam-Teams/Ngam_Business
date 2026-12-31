@@ -319,7 +319,7 @@ class _AppShellState extends State<_AppShell> {
     int unreadChatCount,
   ) =>
       [
-        (icon: HugeIcons.strokeRoundedHome11, label: 'nav.overview'.tr(), badgeCount: 0),
+        (icon: HugeIcons.strokeRoundedHome01, label: 'nav.overview'.tr(), badgeCount: 0),
         (
           icon: HugeIcons.strokeRoundedChatting01,
           label: 'nav.customers'.tr(),

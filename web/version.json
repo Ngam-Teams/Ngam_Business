@@ -1,6 +1,6 @@
 {
-  "version": "1.0.322",
-  "build_number": 302,
-  "released_at": "2026-12-30T14:41:32Z",
-  "changelog": "Baiki ruang kosong besar pada halaman Analisis (heightFactor: 1.0 pada BottomNav & padding: EdgeInsets.zero pada GridView), seragamkan ketinggian semua kad Alat Penglibatan & Hebahan, guna pakai kad interaktif StoreReadinessCard di Tetapan > Keterlihatan Kedai, serta kemas kini StoreReadinessCard (tema oren Hotel Haiwan, lencana DRAF ringkas, dan butang chevron rata ke kanan)."
+  "version": "1.0.323",
+  "build_number": 303,
+  "released_at": "2026-12-31T04:08:28Z",
+  "changelog": "• Ikon Ringkasan (Home) dikemas kini dengan rekaan baharu yang seragam\n• Susunan bar kemajuan dan butang kembang pada kad Kesiapsiagaan Kedai kini sejajar kemas ke kanan\n• Paparan 'Apa yang Baharu' pada kemas kini aplikasi kini lebih tersusun dan mudah dibaca\n• Borang tambah bilik/kabin kini mewajibkan muat naik foto sebenar tanpa gambar gantian premis\n• Pengesahan borang kini memaparkan ralat terus pada ruangan input dengan tatal automatik, serta notifikasi sentiasa muncul di atas modal"
 }

@@ -2655,7 +2655,8 @@
     "update_available_tap": "Kemas kini v{} tersedia",
     "version_footer": "Ngam Business v{}",
     "check_updates_tooltip": "Semak kemas kini & info versi terkini",
-    "fallback_changelog": "Pembaikan pepijat dan peningkatan kestabilan."
+    "fallback_changelog": "Pembaikan pepijat dan peningkatan kestabilan.",
+    "whats_new_title": "Apa yang Baharu"
   },
   "ngam_teams": {
     "title": "Ekosistem Ngam Teams",
@@ -3519,7 +3520,9 @@
     "amenity_pet_outdoor_run": "Laman Bermain Luar",
     "amenity_pet_cage_free": "Pilihan Tanpa Sangkar",
     "amenity_pet_taxi": "Teksi Haiwan",
-    "amenity_pet_medication_support": "Penjagaan Ubat"
+    "amenity_pet_medication_support": "Penjagaan Ubat",
+    "err_photo_required": "Sila muat naik sekurang-kurangnya 1 foto",
+    "err_rate_required": "Sila masukkan kadar semalam yang sah"
   },
   "checkin_guide": {
     "section_title": "Kaedah & Panduan Daftar Masuk",
