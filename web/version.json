@@ -1,6 +1,6 @@
 {
-  "version": "1.0.323",
-  "build_number": 303,
-  "released_at": "2026-12-31T04:08:28Z",
-  "changelog": "• Ikon Ringkasan (Home) dikemas kini dengan rekaan baharu yang seragam\n• Susunan bar kemajuan dan butang kembang pada kad Kesiapsiagaan Kedai kini sejajar kemas ke kanan\n• Paparan 'Apa yang Baharu' pada kemas kini aplikasi kini lebih tersusun dan mudah dibaca\n• Borang tambah bilik/kabin kini mewajibkan muat naik foto sebenar tanpa gambar gantian premis\n• Pengesahan borang kini memaparkan ralat terus pada ruangan input dengan tatal automatik, serta notifikasi sentiasa muncul di atas modal"
+  "version": "1.0.324",
+  "build_number": 304,
+  "released_at": "2026-12-31T07:57:19Z",
+  "changelog": "• Menyelaraskan jidar kiri dan kanan halaman Analisis supaya seragam dan kemas seperti halaman Tetapan"
 }
