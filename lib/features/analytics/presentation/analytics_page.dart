@@ -96,12 +96,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
           color: const Color(0xFF42A5F5),
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(
-              isMobile ? 16 : 28,
-              isMobile ? 14 : 24,
-              isMobile ? 16 : 28,
-              110,
-            ),
+            padding: const EdgeInsets.only(bottom: 120),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
