@@ -1895,7 +1895,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
                       ),
                       maxLength: 80,
                       decoration: InputDecoration(
-                        hintText: 'Tajuk menarik (cth: Promo Kopi RM5)...',
+                        hintText: 'Tajuk menarik (Promo Kopi RM5)...',
                         hintStyle: TextStyle(
                           color: NgamSurfaceTokens.textMuted(isDark),
                           fontSize: 13.5,
@@ -2396,7 +2396,7 @@ class _FeedCreatePageState extends State<FeedCreatePage> {
           decoration: InputDecoration(
             labelText: 'Tag Produk / Servis & Harga (Pilihan)',
             labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
-            hintText: 'Cth: Set Burger Special • RM14.90',
+            hintText: 'Set Burger Special • RM14.90',
             hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
             prefixIcon: HugeIcon(icon: HugeIcons.strokeRoundedTag01, color: cyanReadable, size: 18),
             filled: true,

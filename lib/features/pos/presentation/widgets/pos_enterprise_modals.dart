@@ -483,7 +483,7 @@ class _PosItemModifierModalState extends State<PosItemModifierModal> {
                             controller: _customModNameCtrl,
                             style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 12),
                             decoration: InputDecoration(
-                              hintText: 'Tambah pilihan lain (cth: Sos Lebih)',
+                              hintText: 'Tambah pilihan lain (Sos Lebih)',
                               hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 11.5),
                               isDense: true,
                               filled: true,
