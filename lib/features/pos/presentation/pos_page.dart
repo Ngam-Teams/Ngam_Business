@@ -1005,7 +1005,7 @@ class _PosPageState extends State<PosPage> {
                 decoration: InputDecoration(
                   labelText: 'Nama / No. Telefon Pelanggan',
                   labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark), fontSize: 12),
-                  hintText: 'Cth: En. Khairul / 012-3456789',
+                  hintText: 'En. Khairul / 012-3456789',
                   hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark)),
                   filled: true,
                   fillColor: NgamSurfaceTokens.subCardBg(isDark),

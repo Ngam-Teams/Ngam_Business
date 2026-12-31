@@ -1,6 +1,6 @@
 {
-  "version": "1.0.324",
-  "build_number": 304,
-  "released_at": "2026-12-31T07:57:19Z",
-  "changelog": "• Menyelaraskan jidar kiri dan kanan halaman Analisis supaya seragam dan kemas seperti halaman Tetapan"
+  "version": "1.0.325",
+  "build_number": 305,
+  "released_at": "2026-12-31T10:47:05Z",
+  "changelog": "• Label RM kini sentiasa dipaparkan pada ruangan harga biasa, hujung minggu & deposit\n• Penjajaran label & ketinggian kotak harga biasa dan hujung minggu kini sekata\n• Semua petunjuk ruangan harga diseragamkan bermula daripada 0.00 dan teks petunjuk dibersihkan tanpa awalan \"cth.\""
 }

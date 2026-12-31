@@ -3046,7 +3046,7 @@ Terima kasih!
                     style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
                     decoration: InputDecoration(
                       labelText: 'Nama Pelanggan *',
-                      hintText: 'Cth: Amirul Hakim / Syarikat ABC',
+                      hintText: 'Amirul Hakim / Syarikat ABC',
                       hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                       labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
                       filled: true,
@@ -3064,7 +3064,7 @@ Terima kasih!
                     style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 14),
                     decoration: InputDecoration(
                       labelText: 'Nombor Telefon WhatsApp *',
-                      hintText: 'Cth: 01115892468',
+                      hintText: '01115892468',
                       hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12),
                       labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
                       prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedCall, color: Color(0xFF25D366), size: 18),

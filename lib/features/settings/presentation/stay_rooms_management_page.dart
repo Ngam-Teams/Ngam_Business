@@ -1347,18 +1347,6 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
     }
   }
 
-  String _defaultRateText(String mode) {
-    switch (mode) {
-      case 'whole_unit':
-        return '280';
-      case 'pet_suite':
-        return '120';
-      case 'pet_cabin':
-        return '55';
-      default:
-        return '150';
-    }
-  }
 
   int _defaultCapacity(String mode) {
     switch (mode) {
@@ -1825,8 +1813,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
 
     final nightRateCtrl = TextEditingController(
       text: target != null && target['night_rate'] != null
-          ? _fmtMoney((target['night_rate'] as num?) ?? 150)
-          : _defaultRateText(unitMode),
+          ? _fmtMoney((target['night_rate'] as num?) ?? 0)
+          : '',
     );
     final weekendRateCtrl = TextEditingController(
       text: target != null &&
@@ -2150,8 +2138,6 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                             bathrooms =
                                                 newMode == 'whole_unit' ? 2 : 0;
                                           }
-                                          nightRateCtrl.text =
-                                              _defaultRateText(newMode);
                                         }
                                         if (_profile.showBedroomsAndBathrooms &&
                                             newMode == 'whole_unit') {
@@ -2777,7 +2763,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                         const SizedBox(height: 6),
                                         _buildDarkInput(
                                           controller: nightRateCtrl,
-                                          hint: _defaultRateText(unitMode),
+                                          hint: '0.00',
                                           prefixText: 'RM ',
                                           keyboardType: const TextInputType
                                               .numberWithOptions(decimal: true),
@@ -2807,9 +2793,7 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                                         const SizedBox(height: 6),
                                         _buildDarkInput(
                                           controller: weekendRateCtrl,
-                                          hint: _profile.isPetHotel
-                                              ? '80'
-                                              : '220',
+                                          hint: '0.00',
                                           prefixText: 'RM ',
                                           keyboardType: const TextInputType
                                               .numberWithOptions(decimal: true),
@@ -3506,7 +3490,8 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                             const SizedBox(height: 6),
                             _buildDarkInput(
                               controller: securityDepositCtrl,
-                              hint: 'stay_rooms.field_security_deposit_hint'.tr(),
+                              hint: '0.00',
+                              prefixText: 'RM ',
                               keyboardType: const TextInputType.numberWithOptions(
                                 decimal: true,
                               ),
@@ -4063,12 +4048,21 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
               color: NgamSurfaceTokens.textMuted(isDark),
               fontSize: 13.5,
             ),
-            prefixText: prefixText,
-            prefixStyle: TextStyle(
-              color: _accent,
-              fontWeight: FontWeight.w800,
-              fontSize: 14,
-            ),
+            prefixIcon: prefixText != null && prefixText.trim().isNotEmpty
+                ? Padding(
+                    padding: const EdgeInsets.only(left: 14, right: 6),
+                    child: Text(
+                      prefixText.trim(),
+                      style: TextStyle(
+                        color: _accent,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 14,
+                      ),
+                    ),
+                  )
+                : null,
+            prefixIconConstraints:
+                const BoxConstraints(minWidth: 0, minHeight: 0),
             filled: true,
             fillColor: hasError
                 ? errColor.withValues(alpha: isDark ? 0.08 : 0.05)
@@ -4077,9 +4071,11 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
                     darkAlpha: 0.05,
                     lightAlpha: 0.045,
                   ),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 13,
+            contentPadding: EdgeInsets.fromLTRB(
+              prefixText != null && prefixText.trim().isNotEmpty ? 0 : 14,
+              13,
+              14,
+              13,
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),

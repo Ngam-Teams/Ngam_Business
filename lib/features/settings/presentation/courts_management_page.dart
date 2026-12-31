@@ -903,6 +903,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
 
                             // Weekday Day & Night Rates
                             Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Expanded(
                                   child: Column(
@@ -912,7 +913,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                                       const SizedBox(height: 6),
                                       _buildDarkInput(
                                         controller: dayRateCtrl,
-                                        hint: '80',
+                                        hint: '0.00',
                                         prefixText: 'RM ',
                                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                         isDark: isDark,
@@ -929,7 +930,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                                       const SizedBox(height: 6),
                                       _buildDarkInput(
                                         controller: nightRateCtrl,
-                                        hint: 'courts.optional_hint'.tr(),
+                                        hint: '0.00',
                                         prefixText: 'RM ',
                                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                         isDark: isDark,
@@ -943,6 +944,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
 
                             // Weekend / Public Holiday Peak Rates
                             Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Expanded(
                                   child: Column(
@@ -952,7 +954,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                                       const SizedBox(height: 6),
                                       _buildDarkInput(
                                         controller: weekendRateCtrl,
-                                        hint: 'courts.optional_hint'.tr(),
+                                        hint: '0.00',
                                         prefixText: 'RM ',
                                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                         isDark: isDark,
@@ -969,7 +971,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                                       const SizedBox(height: 6),
                                       _buildDarkInput(
                                         controller: weekendNightRateCtrl,
-                                        hint: 'courts.optional_hint'.tr(),
+                                        hint: '0.00',
                                         prefixText: 'RM ',
                                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                         isDark: isDark,
@@ -1337,7 +1339,7 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
                             const SizedBox(height: 6),
                             _buildDarkInput(
                               controller: priceCtrl,
-                              hint: '10',
+                              hint: '0.00',
                               prefixText: 'RM ',
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
                               isDark: isDark,
@@ -1535,15 +1537,28 @@ class CourtsManagementBodyState extends State<CourtsManagementBody> {
           color: NgamSurfaceTokens.textMuted(isDark),
           fontSize: 13.5,
         ),
-        prefixText: prefixText,
-        prefixStyle: TextStyle(
-          color: isDark ? _emerald : _emeraldDark,
-          fontWeight: FontWeight.w800,
-          fontSize: 14,
-        ),
+        prefixIcon: prefixText != null && prefixText.trim().isNotEmpty
+            ? Padding(
+                padding: const EdgeInsets.only(left: 14, right: 6),
+                child: Text(
+                  prefixText.trim(),
+                  style: TextStyle(
+                    color: isDark ? _emerald : _emeraldDark,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14,
+                  ),
+                ),
+              )
+            : null,
+        prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
         filled: true,
         fillColor: NgamSurfaceTokens.subCardBg(isDark),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        contentPadding: EdgeInsets.fromLTRB(
+          prefixText != null && prefixText.trim().isNotEmpty ? 0 : 14,
+          13,
+          14,
+          13,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: NgamSurfaceTokens.border(isDark)),

@@ -1779,7 +1779,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
           decoration: InputDecoration(
             labelText: 'Nama Penuh Pelanggan *',
             labelStyle: const TextStyle(color: Colors.white60, fontSize: 12),
-            hintText: 'Cth: Encik Faizal',
+            hintText: 'Encik Faizal',
             hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3)),
             filled: true,
             fillColor: Colors.white.withValues(alpha: 0.05),
@@ -1794,7 +1794,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
           decoration: InputDecoration(
             labelText: 'No. Telefon Bimbit *',
             labelStyle: const TextStyle(color: Colors.white60, fontSize: 12),
-            hintText: 'Cth: 0191234567',
+            hintText: '0191234567',
             hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3)),
             filled: true,
             fillColor: Colors.white.withValues(alpha: 0.05),

@@ -338,7 +338,7 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                       decoration: InputDecoration(
                         labelText: 'Nama Perayaan / Cuti',
                         labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
-                        hintText: 'Cth: Hari Raya Aidilfitri',
+                        hintText: 'Hari Raya Aidilfitri',
                         hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark)),
                         filled: true,
                         fillColor: NgamSurfaceTokens.subCardBg(isDark),
@@ -435,7 +435,7 @@ class _OperatingHoursPageState extends State<OperatingHoursPage> {
                       decoration: InputDecoration(
                         labelText: 'Catatan / Waktu Khas',
                         labelStyle: TextStyle(color: NgamSurfaceTokens.textSecondary(isDark)),
-                        hintText: 'Cth: Tutup 2 hari sempena Aidilfitri',
+                        hintText: 'Tutup 2 hari sempena Aidilfitri',
                         hintStyle: TextStyle(color: NgamSurfaceTokens.textMuted(isDark)),
                         filled: true,
                         fillColor: NgamSurfaceTokens.subCardBg(isDark),
