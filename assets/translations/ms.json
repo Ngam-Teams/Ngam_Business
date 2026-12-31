@@ -1834,7 +1834,8 @@
     "tooltip_payroll": "Gaji Staf",
     "tooltip_qr": "QR Staf",
     "tooltip_teams_hub": "Hab Ngam Teams",
-    "update_failed": "Gagal mengemas kini staf: {}"
+    "update_failed": "Gagal mengemas kini staf: {}",
+    "phone_already_exists": "Nombor telefon ini sudah digunakan oleh staf lain dalam perniagaan ini."
   },
   "subscription": {
     "title": "Pelan Langganan",

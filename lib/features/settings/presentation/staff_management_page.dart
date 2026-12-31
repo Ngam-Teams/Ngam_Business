@@ -192,6 +192,33 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
     }
   }
 
+  String? _normalizeMyPhone(String? raw) {
+    if (raw == null) return null;
+    var digits = raw.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.length < 8) return null;
+    if (digits.startsWith('0060')) {
+      digits = digits.substring(2);
+    } else if (digits.startsWith('0')) {
+      digits = '6$digits';
+    }
+    return digits;
+  }
+
+  bool _hasDuplicateStaffPhone(String? rawPhone, {String? excludeStaffId}) {
+    final norm = _normalizeMyPhone(rawPhone);
+    if (norm == null) return false;
+    for (final s in _staffList) {
+      final sid = s['id']?.toString();
+      if (excludeStaffId != null && sid == excludeStaffId) continue;
+      final status = (s['status'] ?? '').toString().toLowerCase();
+      if (status == 'terminated') continue;
+      if (_normalizeMyPhone(s['phone']?.toString()) == norm) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   Future<void> _addStaff(Map<String, dynamic> staffData) async {
     if (_businessId == null) {
       showGlassToast(context, 'common.error'.tr(), isError: true);
@@ -200,6 +227,14 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
 
     try {
       final email = (staffData['email'] as String).trim();
+      final phone = (staffData['phone'] ?? '').toString().trim();
+
+      if (_hasDuplicateStaffPhone(phone)) {
+        if (mounted) {
+          showGlassToast(context, 'staff.phone_already_exists'.tr(), isError: true);
+        }
+        return;
+      }
 
       // Guard duplicate email in team_members
       final existingMember = await _client
@@ -312,6 +347,19 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
         );
         _loadStaff();
       }
+    } on PostgrestException catch (e) {
+      if (mounted) {
+        final isDupPhone = e.code == '23505' &&
+            (e.message.contains('idx_team_members_unique_business_phone') ||
+                e.message.contains('phone'));
+        showGlassToast(
+          context,
+          isDupPhone
+              ? 'staff.phone_already_exists'.tr()
+              : 'staff.add_failed'.tr(args: [e.message]),
+          isError: true,
+        );
+      }
     } catch (e) {
       if (mounted) {
         showGlassToast(context, 'staff.add_failed'.tr(args: ['$e']), isError: true);
@@ -321,6 +369,17 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
 
   Future<void> _updateStaff(String staffId, Map<String, dynamic> updates) async {
     try {
+      if (updates.containsKey('phone') &&
+          _hasDuplicateStaffPhone(
+            updates['phone']?.toString(),
+            excludeStaffId: staffId,
+          )) {
+        if (mounted) {
+          showGlassToast(context, 'staff.phone_already_exists'.tr(), isError: true);
+        }
+        return;
+      }
+
       Map<String, dynamic>? before;
       try {
         final row = await _client.from('team_members').select().eq('id', staffId).maybeSingle();
@@ -351,6 +410,19 @@ class _StaffManagementPageState extends State<StaffManagementPage> with SingleTi
       if (mounted) {
         showGlassToast(context, 'staff.staff_saved'.tr());
         _loadStaff();
+      }
+    } on PostgrestException catch (e) {
+      if (mounted) {
+        final isDupPhone = e.code == '23505' &&
+            (e.message.contains('idx_team_members_unique_business_phone') ||
+                e.message.contains('phone'));
+        showGlassToast(
+          context,
+          isDupPhone
+              ? 'staff.phone_already_exists'.tr()
+              : 'staff.update_failed'.tr(args: [e.message]),
+          isError: true,
+        );
       }
     } catch (e) {
       if (mounted) {
