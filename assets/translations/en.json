@@ -1834,7 +1834,8 @@
     "tooltip_payroll": "Payroll",
     "tooltip_qr": "Staff QR",
     "tooltip_teams_hub": "Ngam Teams Hub",
-    "update_failed": "Failed to update staff: {}"
+    "update_failed": "Failed to update staff: {}",
+    "phone_already_exists": "This phone number is already registered for another staff member in this business."
   },
   "subscription": {
     "title": "Subscription Plans",
