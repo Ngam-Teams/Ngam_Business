@@ -74,7 +74,6 @@ class _SettingsPageState extends State<SettingsPage> {
     } catch (_) {}
   }
 
-  bool _isCheckingUpdate = false;
   final TextEditingController _searchCtrl = TextEditingController();
   String _searchQuery = '';
 
@@ -346,7 +345,9 @@ class _SettingsPageState extends State<SettingsPage> {
                       _buildSubscriptionCard(),
                       const SizedBox(height: 24),
                       _buildAppInfoPanel(),
-                      const SizedBox(height: 32),
+                      const SizedBox(height: 16),
+                      _buildVersionFooter(),
+                      const SizedBox(height: 28),
                       _buildSignOutButton(),
                       const SizedBox(height: 12),
                       _buildDeleteAccountButton(),
@@ -379,7 +380,9 @@ class _SettingsPageState extends State<SettingsPage> {
               _buildSubscriptionCard(),
               const SizedBox(height: 24),
               _buildAppInfoPanel(),
-              const SizedBox(height: 32),
+              const SizedBox(height: 16),
+              _buildVersionFooter(),
+              const SizedBox(height: 28),
               _buildSignOutButton(),
               const SizedBox(height: 12),
               _buildDeleteAccountButton(),
@@ -890,130 +893,275 @@ class _SettingsPageState extends State<SettingsPage> {
             icon: HugeIcons.strokeRoundedGlobe02,
             onTap: () => _showLanguageModal(context),
           ),
-          ValueListenableBuilder<String>(
-            valueListenable: AppUpdateService.versionNotifier,
-            builder: (context, ver, _) {
+          ValueListenableBuilder<AppReleaseInfo?>(
+            valueListenable: AppUpdateService.availableUpdateNotifier,
+            builder: (context, update, _) {
               final isDark = Theme.of(context).brightness == Brightness.dark;
-              return ValueListenableBuilder<AppReleaseInfo?>(
-                valueListenable: AppUpdateService.availableUpdateNotifier,
-                builder: (context, update, _) {
-                  final hasUpdate = update != null;
-                  final Color badgeColor =
-                      hasUpdate ? Colors.amberAccent : const Color(0xFF44CF6C);
-
-                  return InkWell(
-                    onTap: _isCheckingUpdate
-                        ? null
-                        : () async {
-                            if (update != null) {
-                              AppUpdateService.showUpdateDialog(context, update);
-                            } else {
-                              setState(() => _isCheckingUpdate = true);
-                              try {
-                                await AppUpdateService.checkManually(context);
-                              } finally {
-                                if (mounted) {
-                                  setState(() => _isCheckingUpdate = false);
-                                }
-                              }
-                            }
-                          },
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
-                      child: Row(
-                        children: [
-                          HugeIcon(
-                            icon: HugeIcons.strokeRoundedCode,
+              return InkWell(
+                onTap: () => _showAppUpdateSheet(context),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
+                  child: Row(
+                    children: [
+                      HugeIcon(
+                        icon: HugeIcons.strokeRoundedCloudDownload,
+                        color: NgamSurfaceTokens.textPrimary(isDark),
+                        size: 20,
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Text(
+                          'settings.check_updates'.tr(),
+                          style: TextStyle(
                             color: NgamSurfaceTokens.textPrimary(isDark),
-                            size: 20,
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w600,
                           ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'settings.app_version'.tr(),
-                                  style: TextStyle(
-                                    color: NgamSurfaceTokens.textPrimary(isDark),
-                                    fontSize: 14.5,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  'v$ver',
-                                  style: TextStyle(
-                                    color: badgeColor,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
+                        ),
+                      ),
+                      if (update != null) ...[
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: const BoxDecoration(
+                            color: Colors.amber,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      const HugeIcon(
+                        icon: HugeIcons.strokeRoundedArrowRight01,
+                        color: Colors.grey,
+                        size: 17,
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildVersionFooter() {
+    return Center(
+      child: ValueListenableBuilder<String>(
+        valueListenable: AppUpdateService.versionNotifier,
+        builder: (context, ver, _) {
+          return Text(
+            'app_update.version_footer'.tr(args: [ver]),
+            style: TextStyle(
+              color: Colors.grey.withValues(alpha: 0.55),
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  void _showAppUpdateSheet(BuildContext parentContext) {
+    final isDark = Theme.of(parentContext).brightness == Brightness.dark;
+    bool checking = false;
+
+    showModalBottomSheet(
+      context: parentContext,
+      backgroundColor: NgamSurfaceTokens.cardBg(isDark),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (sheetCtx) => StatefulBuilder(
+        builder: (sheetCtx, setSheetState) {
+          return SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
+              child: ValueListenableBuilder<String>(
+                valueListenable: AppUpdateService.versionNotifier,
+                builder: (_, ver, __) {
+                  return ValueListenableBuilder<AppReleaseInfo?>(
+                    valueListenable: AppUpdateService.availableUpdateNotifier,
+                    builder: (_, update, __) {
+                      final hasUpdate = update != null;
+                      final accent = hasUpdate
+                          ? Colors.amber
+                          : const Color(0xFF10B981);
+
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.18)
+                                  : Colors.black.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(2),
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(height: 20),
+                          HugeIcon(
+                            icon: hasUpdate
+                                ? HugeIcons.strokeRoundedCloudDownload
+                                : HugeIcons.strokeRoundedCheckmarkCircle02,
+                            color: accent,
+                            size: 38,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            hasUpdate
+                                ? 'app_update.update_available'.tr()
+                                : 'settings.check_updates'.tr(),
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              color: isDark ? Colors.white : Colors.black87,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            hasUpdate
+                                ? 'app_update.update_pill'.tr(args: [update.version])
+                                : 'app_update.latest_version'.tr(args: ['v$ver']),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              color: isDark ? Colors.white60 : Colors.black54,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: badgeColor.withValues(alpha: 0.16),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: badgeColor.withValues(alpha: hasUpdate ? 0.45 : 0.25),
-                              ),
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            decoration: NgamSurfaceTokens.subCardDecoration(
+                              isDark: isDark,
+                              radius: 14,
                             ),
                             child: Row(
-                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                if (_isCheckingUpdate) ...[
-                                  SizedBox(
-                                    width: 12,
-                                    height: 12,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: badgeColor,
-                                    ),
+                                Text(
+                                  'app_update.current_version_label'
+                                      .tr(args: [ver]),
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: isDark
+                                        ? Colors.white70
+                                        : Colors.black87,
                                   ),
-                                  const SizedBox(width: 6),
-                                ],
+                                ),
                                 Text(
                                   hasUpdate
-                                      ? 'app_update.update_pill'.tr(args: [update.version])
-                                      : 'settings.check_updates'.tr(),
+                                      ? 'v${update.version}'
+                                      : 'app_update.latest_badge'.tr(),
                                   style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                    color: badgeColor,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: hasUpdate
+                                        ? (isDark
+                                            ? Colors.amberAccent
+                                            : Colors.amber.shade800)
+                                        : (isDark
+                                            ? const Color(0xFF34D399)
+                                            : const Color(0xFF059669)),
                                   ),
                                 ),
                               ],
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 48,
+                            child: ElevatedButton(
+                              onPressed: checking
+                                  ? null
+                                  : () async {
+                                      if (hasUpdate) {
+                                        Navigator.pop(sheetCtx);
+                                        if (parentContext.mounted) {
+                                          await AppUpdateService.showUpdateDialog(
+                                            parentContext,
+                                            update,
+                                          );
+                                        }
+                                        return;
+                                      }
+                                      setSheetState(() => checking = true);
+                                      try {
+                                        final found = await AppUpdateService.checkForUpdate();
+                                        if (found != null) {
+                                          if (sheetCtx.mounted) {
+                                            Navigator.pop(sheetCtx);
+                                          }
+                                          if (parentContext.mounted) {
+                                            await AppUpdateService.showUpdateDialog(
+                                              parentContext,
+                                              found,
+                                            );
+                                          }
+                                        } else if (parentContext.mounted) {
+                                          showGlassToast(
+                                            parentContext,
+                                            'app_update.latest_version'.tr(args: ['v$ver']),
+                                          );
+                                        }
+                                      } finally {
+                                        if (sheetCtx.mounted) {
+                                          setSheetState(() => checking = false);
+                                        }
+                                      }
+                                    },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF2196F3),
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                padding: EdgeInsets.zero,
+                                alignment: Alignment.center,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                              ),
+                              child: checking
+                                  ? const SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : Text(
+                                      hasUpdate
+                                          ? 'app_update.update_now'.tr()
+                                          : 'settings.check_updates'.tr(),
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        fontSize: 14.5,
+                                        fontWeight: FontWeight.w700,
+                                        height: 1.0,
+                                      ),
+                                    ),
                             ),
                           ),
                         ],
-                      ),
-                    ),
+                      );
+                    },
                   );
                 },
-              );
-            },
-          ),
-          ValueListenableBuilder<String>(
-            valueListenable: AppUpdateService.versionNotifier,
-            builder: (context, ver, _) {
-              return _buildInfoRow(
-                label: 'settings.build_label'.tr(),
-                value: 'v$ver',
-                icon: HugeIcons.strokeRoundedCalendar03,
-                valueColor: const Color(0xFF42A5F5),
-              );
-            },
-          ),
-          _buildInfoRow(
-            label: 'settings.platform_label'.tr(),
-            value: 'Ngam Business',
-            icon: HugeIcons.strokeRoundedBuilding03,
-          ),
-        ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -1329,7 +1477,7 @@ class _SettingsPageState extends State<SettingsPage> {
             style: TextStyle(
               color: primaryText,
               fontSize: 14.5,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const Spacer(),
@@ -1342,7 +1490,7 @@ class _SettingsPageState extends State<SettingsPage> {
               style: TextStyle(
                 color: valueColor ?? secondaryText,
                 fontSize: 13.5,
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -1902,7 +2050,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     style: TextStyle(
                       color: primaryText,
                       fontSize: 14.5,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   if (subtitle != null) ...[
@@ -1919,10 +2067,10 @@ class _SettingsPageState extends State<SettingsPage> {
                 ],
               ),
             ),
-            HugeIcon(
+            const HugeIcon(
               icon: HugeIcons.strokeRoundedArrowRight01,
-              color: secondaryText,
-              size: 18,
+              color: Colors.grey,
+              size: 17,
             ),
           ],
         ),

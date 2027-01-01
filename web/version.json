@@ -1,6 +1,6 @@
 {
-  "version": "1.0.326",
-  "build_number": 306,
-  "released_at": "2026-12-31T13:52:40Z",
-  "changelog": "• Pengesahan nombor telefon unik bagi setiap staf dalam perniagaan yang sama bagi mengelakkan rekod bertindih\n• Nombor telefon kedai kekal fleksibel dan boleh dikongsi oleh pemilik merentas cawangan"
+  "version": "1.0.327",
+  "build_number": 307,
+  "released_at": "2027-01-01T00:27:54Z",
+  "changelog": "• Helaian baharu Semak Kemas Kini Aplikasi dalam Tetapan menggantikan paparan Versi & Build lama\n• Tipografi, ketebalan tulisan dan gaya senarai Tetapan diseragamkan dengan aplikasi Ngam"
 }
