@@ -356,16 +356,18 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
     ];
 
     final crossAxisCount = isMobile ? 2 : (isTablet ? 2 : 4);
-    final childAspectRatio = isMobile ? 1.48 : (isTablet ? 2.1 : 1.78);
+    final double cardExtent = isMobile ? 132 : 128;
 
-    return GridView.count(
+    return GridView(
       padding: EdgeInsets.zero,
-      crossAxisCount: crossAxisCount,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      crossAxisSpacing: 12,
-      mainAxisSpacing: 12,
-      childAspectRatio: childAspectRatio,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: crossAxisCount,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
+        mainAxisExtent: cardExtent,
+      ),
       children: cards,
     );
   }
@@ -485,7 +487,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
             crossAxisCount: cols,
             crossAxisSpacing: 12,
             mainAxisSpacing: 12,
-            childAspectRatio: isMobile ? 1.62 : 2.35,
+            mainAxisExtent: isMobile ? 114 : 116,
           ),
           itemBuilder: (context, idx) =>
               _buildOwnerOpCard(opsCards[idx], isDark),
