@@ -17,6 +17,7 @@ import 'widgets/dynamic_pos_scanner_modal.dart';
 import 'widgets/pos_enterprise_modals.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../../widgets/modal_sheet.dart';
+import '../../../core/services/chip_payment_service.dart';
 import '../../../core/services/sound_service.dart';
 import '../../../core/utils/business_industry_helper.dart';
 import '../../../core/utils/ngam_ref.dart';
@@ -3461,22 +3462,18 @@ class _PosPageState extends State<PosPage> {
           // 4. Bar Pintasan Kaedah Bayaran (Quick Payment Methods Bar)
           Row(
             children: [
-              _quickMethodBtn(
-                'DuitNow',
-                HugeIcons.strokeRoundedQrCode,
-                _cart.isEmpty ? null : () => _openPaymentTerminal(initialStep: TerminalStep.showQr),
-              ),
-              const SizedBox(width: 6),
+              if (ChipPaymentService.onlinePaymentEnabled) ...[
+                _quickMethodBtn(
+                  'DuitNow',
+                  HugeIcons.strokeRoundedQrCode,
+                  _cart.isEmpty ? null : () => _openPaymentTerminal(initialStep: TerminalStep.showQr),
+                ),
+                const SizedBox(width: 6),
+              ],
               _quickMethodBtn(
                 'pos.quick_cash'.tr(),
                 HugeIcons.strokeRoundedMoney03,
                 _cart.isEmpty ? null : () => _openPaymentTerminal(initialStep: TerminalStep.cashTender),
-              ),
-              const SizedBox(width: 6),
-              _quickMethodBtn(
-                'pos.quick_card'.tr(),
-                HugeIcons.strokeRoundedCreditCard,
-                _cart.isEmpty ? null : () => _openPaymentTerminal(initialStep: TerminalStep.cardPayment),
               ),
               const SizedBox(width: 6),
               _quickMethodBtn(

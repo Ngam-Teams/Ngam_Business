@@ -29,6 +29,11 @@ class ChipPaymentService {
   static final ChipPaymentService instance = ChipPaymentService._internal();
   ChipPaymentService._internal();
 
+  /// Online payment / dynamic DuitNow QR is OFF until the payment gateway is connected
+  /// and build opts in via `--dart-define=ENABLE_ONLINE_PAYMENT=true`.
+  static const bool onlinePaymentEnabled =
+      bool.fromEnvironment('ENABLE_ONLINE_PAYMENT', defaultValue: false);
+
   String get _supabaseUrl => dotenv.env['SUPABASE_URL'] ?? 'https://rsueaoglsdxhzpupjljd.supabase.co';
   String get _edgeFunctionUrl => '$_supabaseUrl/functions/v1/payment-webhook';
 
