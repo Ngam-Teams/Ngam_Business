@@ -448,6 +448,42 @@ class _QuickBusinessOnboardingSheetState
         if (mounted) _scheduleHandleAvailabilityCheck();
       });
     }
+
+    // Self-healing guard: if this merchant already has a completed business
+    // (e.g. landed on /onboarding from a stale URL or transient fetch blip),
+    // immediately return them to /home.
+    _verifyNotAlreadyOnboarded();
+  }
+
+  Future<void> _verifyNotAlreadyOnboarded() async {
+    if (widget.profile != null &&
+        !QuickBusinessOnboardingSheet.needsQuickSetup(widget.profile)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) context.go('/home');
+      });
+      return;
+    }
+
+    final cached = BusinessService.cachedProfile;
+    if (cached != null && !QuickBusinessOnboardingSheet.needsQuickSetup(cached)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) context.go('/home');
+      });
+      return;
+    }
+
+    try {
+      final fresh = await BusinessService().getBusinessProfile(
+        autoCreate: false,
+        forceRefresh: true,
+      );
+      if (mounted &&
+          fresh != null &&
+          !QuickBusinessOnboardingSheet.needsQuickSetup(fresh)) {
+        await _clearDraft();
+        if (mounted) context.go('/home');
+      }
+    } catch (_) {}
   }
 
   @override

@@ -15,6 +15,10 @@ class BusinessService {
   // In-flight request deduplication to prevent parallel calls creating race-condition duplicates
   static Future<Map<String, dynamic>?>? _inflightFetch;
 
+  /// True when the most recent network fetch failed/timed out (distinguishes
+  /// transient network/JWT errors from a confirmed "no business row exists").
+  static bool lastFetchFailed = false;
+
   // Persistent in-memory cache and notifier for reactive instant UI updates
   static Map<String, dynamic>? _cachedProfile;
   static final ValueNotifier<Map<String, dynamic>?> profileNotifier =
@@ -103,6 +107,7 @@ class BusinessService {
   static void clearCache() {
     _cachedProfile = null;
     _inflightFetch = null;
+    lastFetchFailed = false;
     profileNotifier.value = null;
     SharedPreferences.getInstance()
         .then((prefs) => prefs.remove(_storageKey))
@@ -112,6 +117,7 @@ class BusinessService {
   static Future<void> clearCacheAsync() async {
     _cachedProfile = null;
     _inflightFetch = null;
+    lastFetchFailed = false;
     profileNotifier.value = null;
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -182,8 +188,13 @@ class BusinessService {
     // If cache exists and belongs to current user, and not forcing refresh, return immediately and trigger silent refresh
     if (!forceRefresh && _cachedProfile != null && _isCacheForUser(_cachedProfile, user.id)) {
       if (_inflightFetch == null) {
-        _inflightFetch = _doGetBusinessProfile(autoCreate: autoCreate)
-            .timeout(const Duration(seconds: 8), onTimeout: () => _cachedProfile);
+        _inflightFetch = _doGetBusinessProfile(autoCreate: autoCreate).timeout(
+          const Duration(seconds: 10),
+          onTimeout: () {
+            lastFetchFailed = true;
+            return _cachedProfile;
+          },
+        );
         _inflightFetch!.whenComplete(() => _inflightFetch = null);
       }
       return _cachedProfile;
@@ -192,9 +203,10 @@ class BusinessService {
     if (_inflightFetch != null) {
       try {
         return await _inflightFetch!.timeout(
-          const Duration(seconds: 8),
+          const Duration(seconds: 10),
           onTimeout: () {
             _inflightFetch = null;
+            lastFetchFailed = true;
             return _cachedProfile;
           },
         );
@@ -202,8 +214,13 @@ class BusinessService {
         _inflightFetch = null;
       }
     }
-    _inflightFetch = _doGetBusinessProfile(autoCreate: autoCreate)
-        .timeout(const Duration(seconds: 8), onTimeout: () => _cachedProfile);
+    _inflightFetch = _doGetBusinessProfile(autoCreate: autoCreate).timeout(
+      const Duration(seconds: 10),
+      onTimeout: () {
+        lastFetchFailed = true;
+        return _cachedProfile;
+      },
+    );
     try {
       return await _inflightFetch!;
     } finally {
@@ -218,16 +235,32 @@ class BusinessService {
       return null;
     }
 
+    lastFetchFailed = false;
+
     try {
       // Query businesses for this owner, newest first.
-      // We avoid .maybeSingle() because if an owner has multiple businesses (e.g. branches),
-      // PostgREST maybeSingle() throws error PGRST116 (multiple rows returned).
-      final response = await _client
-          .from('businesses')
-          .select()
-          .eq('owner_user_id', user.id)
-          .order('created_at', ascending: false)
-          .timeout(const Duration(seconds: 7));
+      // If the access token just expired on PWA cold open, refresh session & retry once
+      // so an existing onboarded merchant is never misclassified as having 0 businesses.
+      dynamic response;
+      try {
+        response = await _client
+            .from('businesses')
+            .select()
+            .eq('owner_user_id', user.id)
+            .order('created_at', ascending: false)
+            .timeout(const Duration(seconds: 8));
+      } catch (firstErr) {
+        debugPrint('[BusinessService] First profile fetch failed ($firstErr); refreshing session & retrying...');
+        try {
+          await _client.auth.refreshSession().timeout(const Duration(seconds: 5));
+        } catch (_) {}
+        response = await _client
+            .from('businesses')
+            .select()
+            .eq('owner_user_id', user.id)
+            .order('created_at', ascending: false)
+            .timeout(const Duration(seconds: 8));
+      }
 
       final list = (response as List).cast<Map<String, dynamic>>();
 
@@ -434,7 +467,8 @@ class BusinessService {
       return null;
     } catch (e) {
       debugPrint('Error in getBusinessProfile: $e');
-      return null;
+      lastFetchFailed = true;
+      return _isCacheForUser(_cachedProfile, user.id) ? _cachedProfile : null;
     }
   }
 

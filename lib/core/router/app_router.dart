@@ -274,14 +274,39 @@ class _AppShellState extends State<_AppShell> {
 
   Future<void> _initOrderAlerts() async {
     try {
-      final profile = await BusinessService().getBusinessProfile(
+      final cachedBefore = BusinessService.cachedProfile;
+      final cachedAlreadyOnboarded =
+          cachedBefore != null && !QuickBusinessOnboardingSheet.needsQuickSetup(cachedBefore);
+
+      var profile = await BusinessService().getBusinessProfile(
         autoCreate: false,
         forceRefresh: true,
       );
-      if (mounted && QuickBusinessOnboardingSheet.needsQuickSetup(profile)) {
-        context.go('/onboarding', extra: profile);
-        return;
+
+      // Never kick a merchant to /onboarding if the network/auth fetch failed transiently
+      if (BusinessService.lastFetchFailed) {
+        if (mounted && _checkingOnboarding) {
+          setState(() => _checkingOnboarding = false);
+        }
+        profile ??= cachedBefore;
+      } else if (QuickBusinessOnboardingSheet.needsQuickSetup(profile)) {
+        // Double-check once if we previously had a completed business in cache
+        // (protects against momentary RLS / token race on PWA update reload)
+        if (cachedAlreadyOnboarded && profile == null) {
+          await Future.delayed(const Duration(milliseconds: 1200));
+          profile = await BusinessService().getBusinessProfile(
+            autoCreate: false,
+            forceRefresh: true,
+          );
+        }
+        if (mounted &&
+            !BusinessService.lastFetchFailed &&
+            QuickBusinessOnboardingSheet.needsQuickSetup(profile)) {
+          context.go('/onboarding', extra: profile);
+          return;
+        }
       }
+
       if (mounted && _checkingOnboarding) {
         setState(() => _checkingOnboarding = false);
       }

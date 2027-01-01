@@ -1,6 +1,6 @@
 {
-  "version": "1.0.333",
-  "build_number": 313,
-  "released_at": "2027-01-01T16:38:20Z",
-  "changelog": "• Pengurusan penuh 3 mod kesetiaan: beri & tebus Mata Ganjaran kedai, rekod lawatan Kelab Ahli serta urus tahap VIP\n• Pengimbas QR Pas Ahli Ngam terbina terus pada halaman Kesetiaan dan kaunter POS (auto-daftar pelanggan baharu)\n• Carian pantas ahli mengikut nama, nombor telefon atau ID ahli di kesemua mod"
+  "version": "1.0.334",
+  "build_number": 314,
+  "released_at": "2027-01-01T17:20:44Z",
+  "changelog": "• Pembaikan pepijat halaman pendaftaran kedai (onboarding) yang muncul semula apabila sambungan perlahan atau sesi sedang dimuat semula\n• Pengurusan penuh 3 mod kesetiaan (Kad Cop, Mata Ganjaran & Kelab Ahli) dengan pengimbas QR Pas Ahli Ngam"
 }
