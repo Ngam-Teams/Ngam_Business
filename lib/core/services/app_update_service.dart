@@ -432,36 +432,6 @@ class AppUpdateService {
                                       ],
                                     ),
                                   ),
-                                  if (kIsWeb && update.releaseUrl.isNotEmpty)
-                                    InkWell(
-                                      borderRadius: BorderRadius.circular(100),
-                                      onTap: isReloading ? null : () => launchDownload(update.releaseUrl),
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                                        decoration: BoxDecoration(
-                                          color: isDark
-                                              ? Colors.white.withValues(alpha: 0.06)
-                                              : NgamSurfaceTokens.subCardBg(false),
-                                          borderRadius: BorderRadius.circular(100),
-                                          border: Border.all(color: NgamSurfaceTokens.borderStrong(isDark)),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            HugeIcon(icon: HugeIcons.strokeRoundedLinkSquare02, size: 13, color: accentSky),
-                                            const SizedBox(width: 5),
-                                            Text(
-                                              'app_update.view_release'.tr(),
-                                              style: TextStyle(
-                                                fontSize: 11.5,
-                                                fontWeight: FontWeight.w600,
-                                                color: accentSky,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
                                 ],
                               ),
                               const SizedBox(height: 14),
