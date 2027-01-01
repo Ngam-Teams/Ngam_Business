@@ -53,7 +53,8 @@ class DashboardScaffold extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isLandscape = constraints.maxWidth > constraints.maxHeight;
+        // Require width >= 600 so mobile virtual keyboard shrinking maxHeight never triggers sidebar
+        final isLandscape = constraints.maxWidth >= 600 && constraints.maxWidth > constraints.maxHeight;
         final isShortHeight = constraints.maxHeight < 520;
         final useSidebar = constraints.maxWidth >= 768 || isLandscape;
 

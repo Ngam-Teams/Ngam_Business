@@ -1,6 +1,6 @@
 {
-  "version": "1.0.334",
-  "build_number": 314,
-  "released_at": "2027-01-01T17:20:44Z",
-  "changelog": "• Pembaikan pepijat halaman pendaftaran kedai (onboarding) yang muncul semula apabila sambungan perlahan atau sesi sedang dimuat semula\n• Pengurusan penuh 3 mod kesetiaan (Kad Cop, Mata Ganjaran & Kelab Ahli) dengan pengimbas QR Pas Ahli Ngam"
+  "version": "1.0.335",
+  "build_number": 315,
+  "released_at": "2027-01-01T17:23:24Z",
+  "changelog": "• Pembaikan pepijat panel bayaran POS yang terkeluar secara tidak sengaja apabila membuka papan kekunci carian pada telefon\n• Butang Imbas QR Ahli kini diletakkan terus di sebelah carian POS dan di bar atas halaman Kesetiaan untuk imbasan pantas\n• Pembaikan pepijat onboarding yang muncul semula apabila sesi sedang dimuat semula"
 }

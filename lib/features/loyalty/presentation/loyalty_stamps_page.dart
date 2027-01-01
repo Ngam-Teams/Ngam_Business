@@ -927,6 +927,17 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
       title: 'loyalty.page_title'.tr(),
       subtitle: 'loyalty.page_subtitle'.tr(),
       actionItems: [
+        if (_enableMembership)
+          GlassNavPillItem(
+            icon: HugeIcons.strokeRoundedQrCode,
+            tooltip: 'loyalty.scan_customer_qr_btn'.tr(),
+            onTap: () {
+              final target = _membershipMode == 'points'
+                  ? _pointsIdentifierCtrl
+                  : (_membershipMode == 'member_only' ? _checkinIdentifierCtrl : _phoneCtrl);
+              _openCustomerQrScanner(target);
+            },
+          ),
         if (_enableMembership && _membershipMode == 'stamps')
           GlassNavPillItem(
             icon: HugeIcons.strokeRoundedSettings01,
@@ -1109,7 +1120,16 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
                     HugeIcon(
                       icon: HugeIcons.strokeRoundedQrCode,
                       color: accentColor,
-                      size: 20,
+                      size: 18,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'loyalty.scan_customer_qr_btn'.tr(),
+                      style: TextStyle(
+                        color: accentColor,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ],
                 ),

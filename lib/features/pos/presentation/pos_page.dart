@@ -1305,8 +1305,10 @@ class _PosPageState extends State<PosPage> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isLandscape = constraints.maxWidth > constraints.maxHeight;
-        final isWide = constraints.maxWidth >= 650 || isLandscape;
+        // Never use maxWidth > maxHeight here: when the mobile soft keyboard opens,
+        // maxHeight shrinks below maxWidth on portrait phones and falsely triggers
+        // the desktop side-by-side cart/payment panel.
+        final isWide = constraints.maxWidth >= 680;
 
         if (isWide) {
           final double cartWidth = constraints.maxWidth >= 1100
@@ -1362,60 +1364,121 @@ class _PosPageState extends State<PosPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Search + category filters
-        Container(
-          height: 48,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: NgamSurfaceTokens.cardBg(isDark),
-            borderRadius: BorderRadius.circular(26),
-            border: Border.all(
-              color: NgamSurfaceTokens.border(isDark),
-              width: 1.0,
-            ),
-            boxShadow: isDark
-                ? null
-                : [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
-                      blurRadius: 10,
-                      offset: const Offset(0, 2),
+        // Search bar + Quick Member/Voucher QR Scanner button
+        Row(
+          children: [
+            Expanded(
+              child: Container(
+                height: 48,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  color: NgamSurfaceTokens.cardBg(isDark),
+                  borderRadius: BorderRadius.circular(26),
+                  border: Border.all(
+                    color: NgamSurfaceTokens.border(isDark),
+                    width: 1.0,
+                  ),
+                  boxShadow: isDark
+                      ? null
+                      : [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.04),
+                            blurRadius: 10,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                ),
+                child: Row(
+                  children: [
+                    HugeIcon(
+                      icon: HugeIcons.strokeRoundedSearch01,
+                      color: NgamSurfaceTokens.iconMuted(isDark),
+                      size: 19,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: TextField(
+                        controller: _searchController,
+                        style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13.5),
+                        decoration: InputDecoration(
+                          hintText: 'pos.search_product'.tr(),
+                          hintStyle: TextStyle(
+                            color: NgamSurfaceTokens.textMuted(isDark),
+                            fontSize: 13.5,
+                          ),
+                          filled: false,
+                          fillColor: Colors.transparent,
+                          isDense: true,
+                          contentPadding: EdgeInsets.zero,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          errorBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          focusedErrorBorder: InputBorder.none,
+                        ),
+                      ),
                     ),
                   ],
-          ),
-          child: Row(
-            children: [
-              HugeIcon(
-                icon: HugeIcons.strokeRoundedSearch01,
-                color: NgamSurfaceTokens.iconMuted(isDark),
-                size: 19,
+                ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextField(
-                  controller: _searchController,
-                  style: TextStyle(color: NgamSurfaceTokens.textPrimary(isDark), fontSize: 13.5),
-                  decoration: InputDecoration(
-                    hintText: 'pos.search_product'.tr(),
-                    hintStyle: TextStyle(
-                      color: NgamSurfaceTokens.textMuted(isDark),
-                      fontSize: 13.5,
+            ),
+            const SizedBox(width: 8),
+            Tooltip(
+              message: 'loyalty.scan_customer_qr_btn'.tr(),
+              child: Material(
+                color: _selectedMember != null
+                    ? const Color(0xFF10B981).withValues(alpha: isDark ? 0.22 : 0.14)
+                    : NgamSurfaceTokens.cardBg(isDark),
+                borderRadius: BorderRadius.circular(24),
+                child: InkWell(
+                  onTap: _showDynamicScanner,
+                  borderRadius: BorderRadius.circular(24),
+                  child: Container(
+                    height: 48,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: _selectedMember != null
+                            ? const Color(0xFF10B981)
+                            : const Color(0xFF42A5F5).withValues(alpha: 0.45),
+                        width: 1.1,
+                      ),
                     ),
-                    filled: false,
-                    fillColor: Colors.transparent,
-                    isDense: true,
-                    contentPadding: EdgeInsets.zero,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    errorBorder: InputBorder.none,
-                    disabledBorder: InputBorder.none,
-                    focusedErrorBorder: InputBorder.none,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        HugeIcon(
+                          icon: HugeIcons.strokeRoundedQrCode,
+                          color: _selectedMember != null
+                              ? const Color(0xFF10B981)
+                              : const Color(0xFF42A5F5),
+                          size: 20,
+                        ),
+                        if (_selectedMember != null) ...[
+                          const SizedBox(width: 6),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 72),
+                            child: Text(
+                              _selectedMember!.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Color(0xFF10B981),
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
         const SizedBox(height: 14),
 
