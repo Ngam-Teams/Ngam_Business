@@ -39,29 +39,51 @@ class CustomerMember {
   String get tierBadge {
     switch (tier) {
       case 'Gold VIP':
-       return'Gold VIP';
+        return 'Gold VIP';
       case 'Silver VIP':
         return '⭐ Silver VIP';
       case 'Regular':
-       return'Pelanggan Biasa';
+        return 'Pelanggan Biasa';
       default:
-       return'Ahli Ngam';
+        return 'Ahli Ngam';
     }
   }
 
+  static String _sanitizePhone(dynamic raw) {
+    final s = (raw ?? '').toString().trim();
+    final lower = s.toLowerCase();
+    if (lower.isEmpty ||
+        lower == 'n/a' ||
+        lower == 'na' ||
+        lower == 'null' ||
+        lower == 'none' ||
+        lower == '-' ||
+        lower == 'undefined') {
+      return '';
+    }
+    return s;
+  }
+
   factory CustomerMember.fromJson(Map<String, dynamic> json) {
+    final rawId = json['id']?.toString() ?? '';
+    final shortId = rawId.length >= 8 ? rawId.substring(0, 8) : rawId;
+    final code = json['member_code']?.toString().trim();
     return CustomerMember(
-      id: json['id']?.toString() ?? '',
+      id: rawId,
       name: json['customer_name']?.toString() ?? json['name']?.toString() ?? 'Pelanggan',
-      phone: json['customer_phone']?.toString() ?? json['phone']?.toString() ?? '',
+      phone: _sanitizePhone(json['customer_phone'] ?? json['phone']),
       tier: json['tier']?.toString() ?? 'Member',
       stamps: (json['current_stamps'] as num?)?.toInt() ?? (json['stamps'] as num?)?.toInt() ?? 0,
       totalStampsRequired: (json['total_stamps_required'] as num?)?.toInt() ?? 5,
-      points: (json['points'] as num?)?.toInt() ?? 0,
-      visits: (json['visits'] as num?)?.toInt() ?? (json['total_visits'] as num?)?.toInt() ?? 1,
-      totalSpent: (json['totalSpent'] as num?)?.toDouble() ?? (json['total_spent'] as num?)?.toDouble() ?? 0.0,
+      points: (json['points_balance'] as num?)?.toInt() ?? (json['points'] as num?)?.toInt() ?? 0,
+      visits: (json['total_visits'] as num?)?.toInt() ?? (json['visits'] as num?)?.toInt() ?? 0,
+      totalSpent: (json['total_spent'] as num?)?.toDouble() ??
+          (json['totalSpent'] as num?)?.toDouble() ??
+          0.0,
       lastVisit: json['lastVisit']?.toString() ?? json['last_stamped_at']?.toString(),
-      qrCode: json['qr_code']?.toString() ?? 'NGAM-MEM-${json['id']?.toString().substring(0, 8)}',
+      qrCode: (code != null && code.isNotEmpty)
+          ? code
+          : (json['qr_code']?.toString() ?? 'NGAM-MEM-$shortId'),
     );
   }
 
@@ -72,7 +94,9 @@ class CustomerMember {
     'tier': tier,
     'current_stamps': stamps,
     'total_stamps_required': totalStampsRequired,
+    'points_balance': points,
     'points': points,
+    'total_visits': visits,
     'visits': visits,
     'total_spent': totalSpent,
     'qr_code': qrCode,
@@ -87,7 +111,8 @@ class MembershipService {
   static final MembershipService instance = MembershipService._internal();
   MembershipService._internal({SupabaseClient? client, BusinessService? businessService})
       : _client = client ?? Supabase.instance.client,
-        _businessService = businessService ?? BusinessService(client: client ?? Supabase.instance.client);
+        _businessService =
+            businessService ?? BusinessService(client: client ?? Supabase.instance.client);
 
   factory MembershipService() => instance;
 
@@ -120,7 +145,9 @@ class MembershipService {
           .eq('business_id', businessId)
           .order('created_at', ascending: false)
           .limit(50);
-      return (rows as List).map((r) => CustomerMember.fromJson(r as Map<String, dynamic>)).toList();
+      return (rows as List)
+          .map((r) => CustomerMember.fromJson(Map<String, dynamic>.from(r as Map)))
+          .toList();
     } catch (e) {
       if (kDebugMode) {
         print('[MembershipService] getLoyaltyMembers error: $e');
@@ -132,27 +159,60 @@ class MembershipService {
   /// For backwards compatibility: returns empty list
   List<CustomerMember> getAllPresetMembers() => const [];
 
-  /// Find member by phone, QR code, or member ID
+  /// Find member by phone, Universal Ngam QR (`NGAM-USER:<uuid>`), `NGM-` code, or member name
   Future<CustomerMember?> findMember(String input) async {
     final cleanInput = input.trim();
     if (cleanInput.isEmpty) return null;
 
+    final upper = cleanInput.toUpperCase();
     final normPhone = normalizePhone(cleanInput);
+    final isUniversalQrOrCode = upper.startsWith('NGAM-USER:') ||
+        upper.startsWith('NGAM:USER:') ||
+        upper.startsWith('NGAM-MEM:') ||
+        upper.startsWith('NGM-');
 
-    // Query Supabase customer_loyalty_cards table
     try {
       final businessId = await _getBusinessId();
       if (businessId == null || businessId.isEmpty) return null;
+
+      // 1. Universal QR / NGM code -> resolve or auto-enroll via server RPC
+      if (isUniversalQrOrCode) {
+        try {
+          final rpcRes = await _client.rpc(
+            'merchant_resolve_or_enroll_member',
+            params: {
+              'p_business_id': businessId,
+              'p_identifier': cleanInput,
+            },
+          );
+          if (rpcRes is Map) {
+            return CustomerMember.fromJson(Map<String, dynamic>.from(rpcRes));
+          }
+        } catch (e) {
+          if (kDebugMode) {
+            print('[MembershipService] RPC resolve fallback: $e');
+          }
+        }
+      }
+
+      // 2. Direct table lookup by phone, member_code, or name
+      final filters = <String>[
+        if (normPhone.isNotEmpty) 'customer_phone.eq.$normPhone',
+        'customer_phone.eq.$cleanInput',
+        'member_code.ilike.$cleanInput',
+        'customer_name.ilike.%$cleanInput%',
+      ];
 
       final res = await _client
           .from('customer_loyalty_cards')
           .select()
           .eq('business_id', businessId)
-          .or('customer_phone.eq.$normPhone,customer_phone.eq.$cleanInput,id.eq.$cleanInput,customer_name.ilike.%$cleanInput%')
+          .or(filters.join(','))
+          .limit(1)
           .maybeSingle();
 
       if (res != null) {
-        return CustomerMember.fromJson(res);
+        return CustomerMember.fromJson(Map<String, dynamic>.from(res));
       }
     } catch (e) {
       if (kDebugMode) {
@@ -176,67 +236,59 @@ class MembershipService {
       throw Exception('Profil perniagaan tidak dijumpai.');
     }
 
-    // Find or create default program_id
-    final progRes = await _client
-        .from('loyalty_programs')
-        .select('id')
-        .eq('business_id', businessId)
-        .limit(1)
-        .maybeSingle();
-
-    String? programId = progRes?['id']?.toString();
-    if (programId == null || programId.isEmpty) {
-      final newProg = await _client.from('loyalty_programs').insert({
-        'business_id': businessId,
-        'title': 'Kad Cop Kesetiaan Ngam',
-        'total_stamps': 5,
-        'reward_title': 'Ganjaran Percuma',
-        'min_spend_per_stamp': 10.0,
-      }).select('id').single();
-      programId = newProg['id']?.toString();
-    }
+    try {
+      final rpcRes = await _client.rpc(
+        'merchant_resolve_or_enroll_member',
+        params: {
+          'p_business_id': businessId,
+          'p_identifier': normPhone.isNotEmpty ? normPhone : phone.trim(),
+          if (cleanName.isNotEmpty) 'p_customer_name': cleanName,
+        },
+      );
+      if (rpcRes is Map) {
+        return CustomerMember.fromJson(Map<String, dynamic>.from(rpcRes));
+      }
+    } catch (_) {}
 
     final inserted = await _client.from('customer_loyalty_cards').insert({
-      'program_id': programId,
       'business_id': businessId,
       'customer_name': cleanName.isNotEmpty ? cleanName : 'Pelanggan Baru',
       'customer_phone': normPhone.isNotEmpty ? normPhone : phone,
-      'current_stamps': 1,
+      'current_stamps': 0,
       'total_stamps_required': 5,
     }).select().single();
 
-    return CustomerMember.fromJson(inserted);
+    return CustomerMember.fromJson(Map<String, dynamic>.from(inserted));
   }
 
-  /// Records visit / stamp after payment
+  /// Records POS visit & spend automatically honoring the merchant's loyalty mode
+  /// (`stamps` -> +1 stamp if min spend met, `points` -> +RM*points_per_rm, `member_only` -> visit + VIP tier)
   Future<void> recordVisit({
     required String phone,
     required double amountSpent,
+    String? memberId,
   }) async {
-    final norm = normalizePhone(phone);
     final businessId = await _getBusinessId();
-    if (businessId == null || businessId.isEmpty || norm.isEmpty) return;
+    if (businessId == null || businessId.isEmpty) return;
+
+    final cleanId = (memberId ?? '').trim();
+    final norm = normalizePhone(phone);
+    final identifier = cleanId.isNotEmpty ? cleanId : norm;
+    if (identifier.isEmpty) return;
 
     try {
-      final existing = await _client
-          .from('customer_loyalty_cards')
-          .select()
-          .eq('business_id', businessId)
-          .eq('customer_phone', norm)
-          .maybeSingle();
-      if (existing != null) {
-        final curStamps = (existing['current_stamps'] as num?)?.toInt() ?? 0;
-        final reqStamps = (existing['total_stamps_required'] as num?)?.toInt() ?? 5;
-        final nextStamps = (curStamps + 1) > reqStamps ? 1 : (curStamps + 1);
-        await _client
-            .from('customer_loyalty_cards')
-            .update({
-              'current_stamps': nextStamps,
-              'last_stamped_at': DateTime.now().toUtc().toIso8601String(),
-            })
-            .eq('id', existing['id'])
-            .eq('business_id', businessId);
+      await _client.rpc(
+        'merchant_record_member_visit',
+        params: {
+          'p_business_id': businessId,
+          'p_identifier': identifier,
+          'p_spend_rm': amountSpent,
+        },
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        print('[MembershipService] recordVisit error: $e');
       }
-    } catch (_) {}
+    }
   }
 }

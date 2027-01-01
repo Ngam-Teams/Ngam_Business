@@ -673,6 +673,7 @@ class _PosPageState extends State<PosPage> {
         try {
           await MembershipService().recordVisit(
             phone: _selectedMember!.phone,
+            memberId: _selectedMember!.id,
             amountSpent: result.total,
           );
         } catch (_) {}
@@ -757,6 +758,7 @@ class _PosPageState extends State<PosPage> {
         try {
           await MembershipService().recordVisit(
             phone: _selectedMember!.phone,
+            memberId: _selectedMember!.id,
             amountSpent: result.amount,
           );
         } catch (_) {}
@@ -939,6 +941,7 @@ class _PosPageState extends State<PosPage> {
         try {
           await MembershipService().recordVisit(
             phone: _selectedMember!.phone,
+            memberId: _selectedMember!.id,
             amountSpent: grandTotal,
           );
         } catch (_) {}

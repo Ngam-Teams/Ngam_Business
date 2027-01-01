@@ -1,6 +1,6 @@
 {
-  "version": "1.0.332",
-  "build_number": 312,
-  "released_at": "2027-01-01T15:48:00Z",
-  "changelog": "• Menyembunyikan pautan Info Pelepasan luaran pada dialog kemas kini aplikasi\n• Penyelarasan data masa nyata lebih pantas pada halaman Utama dan Analisis\n• Pembaikan ralat pertukaran tempoh (Hari Ini, 7H, 1B, 1T) pada Analisis"
+  "version": "1.0.333",
+  "build_number": 313,
+  "released_at": "2027-01-01T16:38:20Z",
+  "changelog": "• Pengurusan penuh 3 mod kesetiaan: beri & tebus Mata Ganjaran kedai, rekod lawatan Kelab Ahli serta urus tahap VIP\n• Pengimbas QR Pas Ahli Ngam terbina terus pada halaman Kesetiaan dan kaunter POS (auto-daftar pelanggan baharu)\n• Carian pantas ahli mengikut nama, nombor telefon atau ID ahli di kesemua mod"
 }

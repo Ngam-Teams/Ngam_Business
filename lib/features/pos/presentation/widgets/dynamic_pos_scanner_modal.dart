@@ -344,10 +344,15 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
         }
       }
 
-      // 1. Semak jika ia adalah KEAHLIAN PELANGGAN (Phone No. atau Kod Ahli)
-      // Cth: '01123456789', '+6011...', 'MEM-xxxx', 'CUST-01', 'NGAM-MEM-...'
+      // 1. Semak jika ia adalah KEAHLIAN PELANGGAN (Phone No., Universal QR, atau Kod Ahli)
+      // Cth: '01123456789', '+6011...', 'NGAM-USER:<uuid>', 'NGM-XXXX', 'MEM-xxxx', 'NGAM-MEM-...'
       final isLikelyPhone = digitsOnly.length >= 9 && (digitsOnly.startsWith('01') || digitsOnly.startsWith('601'));
-      final isMemberQr = upperQuery.startsWith('NGAM-MEM') || upperQuery.startsWith('MEM-') || upperQuery.startsWith('CUST-');
+      final isMemberQr = upperQuery.startsWith('NGAM-USER:') ||
+          upperQuery.startsWith('NGAM:USER:') ||
+          upperQuery.startsWith('NGM-') ||
+          upperQuery.startsWith('NGAM-MEM') ||
+          upperQuery.startsWith('MEM-') ||
+          upperQuery.startsWith('CUST-');
 
       if (isLikelyPhone || isMemberQr) {
         final member = await _memberService.findMember(query);
