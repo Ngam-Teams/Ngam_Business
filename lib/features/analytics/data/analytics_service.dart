@@ -11,14 +11,118 @@ class AnalyticsService {
   final SupabaseClient _client;
   final BusinessService _businessService;
 
+  static String? _cachedBusinessId;
   static Map<String, dynamic>? _cachedOverviewStats;
   static Map<String, dynamic>? get cachedOverviewStats => _cachedOverviewStats;
 
+  static Map<String, dynamic>? getCachedOverviewStatsForBusiness(
+      String? businessId) {
+    if (businessId != null &&
+        businessId.isNotEmpty &&
+        _cachedBusinessId != businessId) {
+      return null;
+    }
+    return _cachedOverviewStats;
+  }
+
   static final Map<AnalyticsPeriod, AnalyticsPeriodData> _cachedPeriodData = {};
-  static AnalyticsPeriodData? getCachedPeriodData(AnalyticsPeriod period) =>
-      _cachedPeriodData[period];
+  static AnalyticsPeriodData? getCachedPeriodData(
+    AnalyticsPeriod period, {
+    String? businessId,
+  }) {
+    if (businessId != null &&
+        businessId.isNotEmpty &&
+        _cachedBusinessId != businessId) {
+      return null;
+    }
+    return _cachedPeriodData[period];
+  }
+
+  /// Increments whenever orders or bookings change in real time for the active business.
+  static final ValueNotifier<int> liveUpdateNotifier = ValueNotifier<int>(0);
+
+  static RealtimeChannel? _realtimeChannel;
+  static String? _realtimeBusinessId;
+  static Timer? _realtimeDebounce;
+
+  static void _ensureCacheForBusiness(String businessId) {
+    if (_cachedBusinessId != businessId) {
+      _cachedBusinessId = businessId;
+      _cachedOverviewStats = null;
+      _cachedPeriodData.clear();
+    }
+  }
+
+  static void invalidateCache() {
+    _cachedOverviewStats = null;
+    _cachedPeriodData.clear();
+  }
+
+  static void _scheduleRealtimeRefresh() {
+    _realtimeDebounce?.cancel();
+    _realtimeDebounce = Timer(const Duration(milliseconds: 350), () {
+      invalidateCache();
+      liveUpdateNotifier.value++;
+    });
+  }
+
+  /// Ensures a single shared Realtime channel is listening to `orders` and `bookings`
+  /// for [businessId], so Home & Analytics stay synced live without duplicate sockets.
+  static void ensureRealtimeSync(String? businessId) {
+    final bizId = businessId?.trim() ?? '';
+    if (bizId.isEmpty) return;
+    if (_realtimeBusinessId == bizId && _realtimeChannel != null) return;
+
+    stopRealtimeSync();
+    _realtimeBusinessId = bizId;
+    try {
+      final client = Supabase.instance.client;
+      _realtimeChannel = client
+          .channel('analytics_live_$bizId')
+          .onPostgresChanges(
+            event: PostgresChangeEvent.all,
+            schema: 'public',
+            table: 'orders',
+            filter: PostgresChangeFilter(
+              type: PostgresChangeFilterType.eq,
+              column: 'business_id',
+              value: bizId,
+            ),
+            callback: (_) => _scheduleRealtimeRefresh(),
+          )
+          .onPostgresChanges(
+            event: PostgresChangeEvent.all,
+            schema: 'public',
+            table: 'bookings',
+            filter: PostgresChangeFilter(
+              type: PostgresChangeFilterType.eq,
+              column: 'business_id',
+              value: bizId,
+            ),
+            callback: (_) => _scheduleRealtimeRefresh(),
+          )
+          .subscribe();
+    } catch (e) {
+      debugPrint('[AnalyticsService] ensureRealtimeSync error: $e');
+    }
+  }
+
+  static void stopRealtimeSync() {
+    _realtimeDebounce?.cancel();
+    _realtimeDebounce = null;
+    final ch = _realtimeChannel;
+    _realtimeChannel = null;
+    _realtimeBusinessId = null;
+    if (ch != null) {
+      try {
+        Supabase.instance.client.removeChannel(ch);
+      } catch (_) {}
+    }
+  }
 
   static void reset() {
+    stopRealtimeSync();
+    _cachedBusinessId = null;
     _cachedOverviewStats = null;
     _cachedPeriodData.clear();
   }
@@ -513,7 +617,10 @@ class AnalyticsService {
         'pendingOrdersSparkline': pendingOrdersSparkline,
       };
 
-      _cachedOverviewStats = stats;
+      if (_cachedBusinessId == null || _cachedBusinessId == businessId) {
+        _cachedBusinessId = businessId;
+        _cachedOverviewStats = stats;
+      }
       return stats;
     } catch (e) {
       debugPrint('[AnalyticsService] fetchOverviewStats error: $e');
@@ -529,6 +636,10 @@ class AnalyticsService {
     AnalyticsPeriod period, {
     bool forceRefresh = false,
   }) async {
+    final activeBizId = BusinessService.cachedProfile?['id']?.toString();
+    if (activeBizId != null && activeBizId.isNotEmpty) {
+      _ensureCacheForBusiness(activeBizId);
+    }
     if (!forceRefresh && _cachedPeriodData.containsKey(period)) {
       final cached = _cachedPeriodData[period]!;
       if (DateTime.now().difference(cached.fetchedAt).inSeconds < 25) {
@@ -544,6 +655,7 @@ class AnalyticsService {
         return _cachedPeriodData[period] ??
             AnalyticsPeriodData.empty(period, businessName: businessName);
       }
+      _ensureCacheForBusiness(businessId);
 
       final now = DateTime.now();
       final currentRange = period.currentRange(now);
@@ -1374,7 +1486,9 @@ class AnalyticsService {
         insights: insights,
       );
 
-      _cachedPeriodData[period] = result;
+      if (_cachedBusinessId == businessId) {
+        _cachedPeriodData[period] = result;
+      }
       return result;
     } catch (e) {
       debugPrint('[AnalyticsService] fetchPeriodAnalytics error: $e');

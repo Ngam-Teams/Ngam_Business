@@ -1,6 +1,6 @@
 {
-  "version": "1.0.330",
-  "build_number": 310,
-  "released_at": "2027-01-01T15:14:55Z",
-  "changelog": "• Rekaan baharu kad statistik di halaman Utama & Analisis dengan graf mini di bahagian atas kanan\n• Nilai angka kini mendapat ruang penuh supaya lebih jelas dan kemas dibaca\n• Ketinggian kad statistik di halaman Analisis dikemaskan tanpa ruang kosong berlebihan"
+  "version": "1.0.331",
+  "build_number": 311,
+  "released_at": "2027-01-01T15:38:03Z",
+  "changelog": "• Penyelarasan data masa nyata lebih pantas pada halaman Utama dan Analisis setiap kali pesanan atau tempahan baharu direkodkan\n• Pembaikan ralat pertukaran tempoh (Hari Ini, 7H, 1B, 1T) pada Analisis supaya angka sentiasa tepat dan tidak bertukar-tukar\n• Cache statistik kini diasingkan mengikut kedai bagi mengelakkan paparan data kedai lain"
 }

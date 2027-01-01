@@ -23,48 +23,90 @@ class AnalyticsPage extends StatefulWidget {
   State<AnalyticsPage> createState() => _AnalyticsPageState();
 }
 
-class _AnalyticsPageState extends State<AnalyticsPage> {
+class _AnalyticsPageState extends State<AnalyticsPage>
+    with WidgetsBindingObserver {
   final AnalyticsService _service = AnalyticsService();
   AnalyticsPeriod _selectedPeriod = AnalyticsPeriod.sevenDays;
   AnalyticsPeriodData? _data;
   bool _isLoading = true;
   int? _selectedBarIndex;
+  int _loadSeq = 0;
+
+  String? get _activeBusinessId =>
+      BusinessService.cachedProfile?['id']?.toString();
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     BusinessService.profileNotifier.addListener(_onProfileChanged);
-    _data = AnalyticsService.getCachedPeriodData(_selectedPeriod);
+    AnalyticsService.liveUpdateNotifier.addListener(_onLiveDataChanged);
+    AnalyticsService.ensureRealtimeSync(_activeBusinessId);
+    _data = AnalyticsService.getCachedPeriodData(
+      _selectedPeriod,
+      businessId: _activeBusinessId,
+    );
     _isLoading = _data == null;
-    _loadData(forceRefresh: true);
+    _loadData(period: _selectedPeriod, forceRefresh: true);
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     BusinessService.profileNotifier.removeListener(_onProfileChanged);
+    AnalyticsService.liveUpdateNotifier.removeListener(_onLiveDataChanged);
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      AnalyticsService.ensureRealtimeSync(_activeBusinessId);
+      _loadData(period: _selectedPeriod, forceRefresh: true);
+    }
   }
 
   void _onProfileChanged() {
     if (!mounted) return;
-    _loadData(forceRefresh: true);
+    final bizId = _activeBusinessId;
+    AnalyticsService.ensureRealtimeSync(bizId);
+    setState(() {
+      _data = AnalyticsService.getCachedPeriodData(
+        _selectedPeriod,
+        businessId: bizId,
+      );
+      _isLoading = _data == null;
+    });
+    _loadData(period: _selectedPeriod, forceRefresh: true);
   }
 
-  Future<void> _loadData({bool forceRefresh = false}) async {
+  void _onLiveDataChanged() {
+    if (!mounted) return;
+    _loadData(period: _selectedPeriod, forceRefresh: true);
+  }
+
+  Future<void> _loadData({
+    AnalyticsPeriod? period,
+    bool forceRefresh = false,
+  }) async {
+    final targetPeriod = period ?? _selectedPeriod;
+    final reqSeq = ++_loadSeq;
     if (mounted && _data == null) {
       setState(() => _isLoading = true);
     }
     final fresh = await _service.fetchPeriodAnalytics(
-      _selectedPeriod,
+      targetPeriod,
       forceRefresh: forceRefresh,
     );
-    if (mounted) {
-      setState(() {
-        _data = fresh;
-        _isLoading = false;
-        _selectedBarIndex = null;
-      });
+    // Discard stale/out-of-order responses when user switched period or refreshed again.
+    if (!mounted || reqSeq != _loadSeq || targetPeriod != _selectedPeriod) {
+      return;
     }
+    setState(() {
+      _data = fresh;
+      _isLoading = false;
+      _selectedBarIndex = null;
+    });
   }
 
   void _onPeriodChanged(AnalyticsPeriod period) {
@@ -72,10 +114,13 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
     setState(() {
       _selectedPeriod = period;
       _selectedBarIndex = null;
-      _data = AnalyticsService.getCachedPeriodData(period);
+      _data = AnalyticsService.getCachedPeriodData(
+        period,
+        businessId: _activeBusinessId,
+      );
       _isLoading = _data == null;
     });
-    _loadData(forceRefresh: true);
+    _loadData(period: period, forceRefresh: true);
   }
 
   String _periodQuery() => _selectedPeriod.queryValue;

@@ -45,7 +45,10 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
   int _todayBookingsCount = 0;
   int _pendingBookingsCount = 0;
   bool _loadingBookingKpis = false;
-  late Future<Map<String, dynamic>> _overviewFuture;
+  Map<String, dynamic>? _overviewData;
+  bool _loadingOverview = true;
+  int _overviewSeq = 0;
+  int _bookingKpiSeq = 0;
   String? _lastLoadedBusinessId;
   Timer? _autoRefreshTimer;
 
@@ -60,21 +63,24 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
     _businessProfile = BusinessService.cachedProfile;
     _loadingBusiness = _businessProfile == null;
     _lastLoadedBusinessId = _businessProfile?['id']?.toString();
-    if (_lastLoadedBusinessId != null &&
-        _lastLoadedBusinessId!.isNotEmpty &&
-        _caps.isBookingCore) {
-      _loadBookingKpis(_lastLoadedBusinessId!);
+    _overviewData =
+        AnalyticsService.getCachedOverviewStatsForBusiness(_lastLoadedBusinessId);
+    _loadingOverview = _overviewData == null;
+    if (_lastLoadedBusinessId != null && _lastLoadedBusinessId!.isNotEmpty) {
+      AnalyticsService.ensureRealtimeSync(_lastLoadedBusinessId);
+      if (_caps.isBookingCore) {
+        _loadBookingKpis(_lastLoadedBusinessId!);
+      }
     }
-    _overviewFuture = _analytics.fetchOverviewStats(forceRefresh: true);
+    _loadOverviewStats(forceRefresh: true);
 
     BusinessService.profileNotifier.addListener(_onProfileUpdated);
+    AnalyticsService.liveUpdateNotifier.addListener(_onLiveDataChanged);
     _loadBusinessProfile();
     _checkWebNotificationPermission();
     _autoRefreshTimer = Timer.periodic(const Duration(seconds: 30), (_) {
       if (mounted) {
-        setState(() {
-          _overviewFuture = _analytics.fetchOverviewStats(forceRefresh: true);
-        });
+        _loadOverviewStats(forceRefresh: true);
         final bizId = _lastLoadedBusinessId;
         if (bizId != null && bizId.isNotEmpty && _caps.isBookingCore) {
           _loadBookingKpis(bizId);
@@ -88,6 +94,42 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
         }
       });
     });
+  }
+
+  void _onLiveDataChanged() {
+    if (!mounted) return;
+    _loadOverviewStats(forceRefresh: true);
+    final bizId = _lastLoadedBusinessId;
+    if (bizId != null && bizId.isNotEmpty && _caps.isBookingCore) {
+      _loadBookingKpis(bizId);
+    }
+  }
+
+  Future<void> _loadOverviewStats({bool forceRefresh = false}) async {
+    final reqSeq = ++_overviewSeq;
+    final expectedBizId = _lastLoadedBusinessId;
+    if (mounted && _overviewData == null && !_loadingOverview) {
+      setState(() => _loadingOverview = true);
+    }
+    try {
+      final data = await _analytics.fetchOverviewStats(
+        forceRefresh: forceRefresh,
+      );
+      if (!mounted || reqSeq != _overviewSeq) return;
+      if (expectedBizId != null &&
+          _lastLoadedBusinessId != null &&
+          expectedBizId != _lastLoadedBusinessId) {
+        return;
+      }
+      setState(() {
+        _overviewData = data;
+        _loadingOverview = false;
+      });
+    } catch (e) {
+      debugPrint('[HomeDashboard] Load overview stats failed: $e');
+      if (!mounted || reqSeq != _overviewSeq) return;
+      setState(() => _loadingOverview = false);
+    }
   }
 
   Future<void> _checkWebNotificationPermission() async {
@@ -128,9 +170,12 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && mounted) {
       _loadBusinessProfile();
-      setState(() {
-        _overviewFuture = _analytics.fetchOverviewStats(forceRefresh: true);
-      });
+      AnalyticsService.ensureRealtimeSync(_lastLoadedBusinessId);
+      _loadOverviewStats(forceRefresh: true);
+      final bizId = _lastLoadedBusinessId;
+      if (bizId != null && bizId.isNotEmpty && _caps.isBookingCore) {
+        _loadBookingKpis(bizId);
+      }
     }
   }
 
@@ -149,10 +194,16 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
           _todayBookingsCount = 0;
           _pendingBookingsCount = 0;
           _lastLoadedBusinessId = newId;
-          _overviewFuture = _analytics.fetchOverviewStats(forceRefresh: true);
+          _overviewData =
+              AnalyticsService.getCachedOverviewStatsForBusiness(newId);
+          _loadingOverview = _overviewData == null;
         }
       });
+      if (idChanged) {
+        _loadOverviewStats(forceRefresh: true);
+      }
       if (newId != null && newId.isNotEmpty) {
+        AnalyticsService.ensureRealtimeSync(newId);
         if (updatedProfile != null) {
           _refreshReadiness(updatedProfile);
           if (BusinessCapabilities.fromProfile(updatedProfile).isBookingCore) {
@@ -168,6 +219,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
     WidgetsBinding.instance.removeObserver(this);
     _autoRefreshTimer?.cancel();
     BusinessService.profileNotifier.removeListener(_onProfileUpdated);
+    AnalyticsService.liveUpdateNotifier.removeListener(_onLiveDataChanged);
     super.dispose();
   }
 
@@ -183,6 +235,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
   }
 
   Future<void> _loadBookingKpis(String businessId) async {
+    final reqSeq = ++_bookingKpiSeq;
     if (mounted && !_loadingBookingKpis) {
       setState(() => _loadingBookingKpis = true);
     }
@@ -240,7 +293,9 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
         }
       }
 
-      if (!mounted || _lastLoadedBusinessId != businessId) return;
+      if (!mounted || reqSeq != _bookingKpiSeq || _lastLoadedBusinessId != businessId) {
+        return;
+      }
       setState(() {
         _todayBookingsCount = todayCount;
         _pendingBookingsCount = pendingCount;
@@ -248,7 +303,7 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
       });
     } catch (e) {
       debugPrint('[HomeDashboard] Load booking KPIs failed: $e');
-      if (mounted) {
+      if (mounted && reqSeq == _bookingKpiSeq) {
         setState(() => _loadingBookingKpis = false);
       }
     }
@@ -267,10 +322,16 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
           _todayBookingsCount = 0;
           _pendingBookingsCount = 0;
           _lastLoadedBusinessId = newId;
-          _overviewFuture = _analytics.fetchOverviewStats(forceRefresh: true);
+          _overviewData =
+              AnalyticsService.getCachedOverviewStatsForBusiness(newId);
+          _loadingOverview = _overviewData == null;
         }
       });
+      if (idChanged) {
+        _loadOverviewStats(forceRefresh: true);
+      }
       if (newId != null && newId.isNotEmpty && profile != null) {
+        AnalyticsService.ensureRealtimeSync(newId);
         MerchantChatService.refreshUnreadCount(newId);
         _refreshReadiness(profile);
         if (BusinessCapabilities.fromProfile(profile).isBookingCore) {
@@ -283,22 +344,20 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
   @override
   Widget build(BuildContext context) {
     final caps = _caps;
-    return FutureBuilder<Map<String, dynamic>>(
-      future: _overviewFuture,
-      builder: (context, snapshot) {
-        final data = snapshot.data ?? AnalyticsService.cachedOverviewStats;
-        final fmt = NumberFormat.currency(locale: 'ms_MY', symbol: 'RM ');
+    final data = _overviewData ??
+        AnalyticsService.getCachedOverviewStatsForBusiness(_lastLoadedBusinessId);
+    final fmt = NumberFormat.currency(locale: 'ms_MY', symbol: 'RM ');
 
-        final double todayRev = (data?['todayRevenue'] as num?)?.toDouble() ?? 0.0;
-        final int todayOrders = (data?['todayOrders'] as num?)?.toInt() ?? 0;
-        final int pendingOrders = (data?['pendingOrders'] as num?)?.toInt() ?? 0;
-        final double monthlyRev = (data?['monthlyRevenue'] as num?)?.toDouble() ?? 0.0;
+    final double todayRev = (data?['todayRevenue'] as num?)?.toDouble() ?? 0.0;
+    final int todayOrders = (data?['todayOrders'] as num?)?.toInt() ?? 0;
+    final int pendingOrders = (data?['pendingOrders'] as num?)?.toInt() ?? 0;
+    final double monthlyRev = (data?['monthlyRevenue'] as num?)?.toDouble() ?? 0.0;
 
-        final loading = (snapshot.connectionState == ConnectionState.waiting) && data == null;
+    final loading = _loadingOverview && data == null;
 
-        final todayRevSpark = (data?['todayRevenueSparkline'] as List?)
-            ?.map((e) => (e as num).toDouble())
-            .toList();
+    final todayRevSpark = (data?['todayRevenueSparkline'] as List?)
+        ?.map((e) => (e as num).toDouble())
+        .toList();
         final todayOrdSpark = (data?['todayOrdersSparkline'] as List?)
             ?.map((e) => (e as num).toDouble())
             .toList();
@@ -482,13 +541,12 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
             // Mobile portrait layout (vertical phone) with Pull-to-Refresh
             return RefreshIndicator(
               onRefresh: () async {
-                final f = _analytics.fetchOverviewStats(forceRefresh: true);
-                setState(() {
-                  _overviewFuture = f;
-                });
+                final bizId = _lastLoadedBusinessId;
                 await Future.wait([
-                  f,
+                  _loadOverviewStats(forceRefresh: true),
                   _loadBusinessProfile(forceRefresh: true),
+                  if (bizId != null && bizId.isNotEmpty && caps.isBookingCore)
+                    _loadBookingKpis(bizId),
                 ]);
               },
               color: const Color(0xFF2196F3),
@@ -521,8 +579,6 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
             );
           },
         );
-      },
-    );
   }
 
   Widget _buildNotificationOptInBanner(BuildContext context) {

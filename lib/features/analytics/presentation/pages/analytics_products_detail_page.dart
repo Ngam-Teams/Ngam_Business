@@ -33,29 +33,43 @@ class _AnalyticsProductsDetailPageState
   late String _tab;
   AnalyticsPeriodData? _data;
   bool _isLoading = true;
+  int _loadSeq = 0;
 
   @override
   void initState() {
     super.initState();
     _period = widget.initialPeriod;
     _tab = widget.initialTab;
+    AnalyticsService.liveUpdateNotifier.addListener(_onLiveDataChanged);
     _data = AnalyticsService.getCachedPeriodData(_period);
     _isLoading = _data == null;
-    _load(forceRefresh: _data == null);
+    _load(period: _period, forceRefresh: true);
   }
 
-  Future<void> _load({bool forceRefresh = false}) async {
+  @override
+  void dispose() {
+    AnalyticsService.liveUpdateNotifier.removeListener(_onLiveDataChanged);
+    super.dispose();
+  }
+
+  void _onLiveDataChanged() {
+    if (!mounted) return;
+    _load(period: _period, forceRefresh: true);
+  }
+
+  Future<void> _load({AnalyticsPeriod? period, bool forceRefresh = false}) async {
+    final targetPeriod = period ?? _period;
+    final reqSeq = ++_loadSeq;
     if (mounted && _data == null) setState(() => _isLoading = true);
     final res = await _service.fetchPeriodAnalytics(
-      _period,
+      targetPeriod,
       forceRefresh: forceRefresh,
     );
-    if (mounted) {
-      setState(() {
-        _data = res;
-        _isLoading = false;
-      });
-    }
+    if (!mounted || reqSeq != _loadSeq || targetPeriod != _period) return;
+    setState(() {
+      _data = res;
+      _isLoading = false;
+    });
   }
 
   void _onPeriodChanged(AnalyticsPeriod p) {
@@ -65,7 +79,7 @@ class _AnalyticsProductsDetailPageState
       _data = AnalyticsService.getCachedPeriodData(p);
       _isLoading = _data == null;
     });
-    _load();
+    _load(period: p, forceRefresh: true);
   }
 
   @override
