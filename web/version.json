@@ -1,6 +1,6 @@
 {
-  "version": "1.0.329",
-  "build_number": 309,
-  "released_at": "2027-01-01T02:07:05Z",
-  "changelog": "• Pengesahan tempahan penginapan kini memerlukan rekod deposit tempahan atau bayaran penuh terlebih dahulu\n• Daftar masuk tetamu dan daftar keluar kini menyekat tempahan yang belum dijelaskan bayaran penuh\n• Sokongan pengurusan Deposit Keselamatan (kutipan sebelum masuk & pengesahan pemulangan semasa daftar keluar)\n• Label bayaran dan nota tempahan penginapan dikemas kini supaya lebih jelas dan tepat"
+  "version": "1.0.330",
+  "build_number": 310,
+  "released_at": "2027-01-01T02:25:37Z",
+  "changelog": "• Kaedah bayaran POS dikemas kini supaya hanya memaparkan Tunai Kaunter buat masa ini dan DuitNow QR setelah gerbang pembayaran disambungkan\n• Pilihan Kad Bank dan E-Wallet/SPayLater yang belum aktif dibuang daripada terminal POS dan bayaran berasingan"
 }

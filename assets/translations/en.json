@@ -464,7 +464,15 @@
     "scanner_resolving": "Verifying code...",
     "scanner_gallery_no_qr": "No QR code detected in this image.",
     "scanner_manual_hint": "Enter phone number, voucher code, or QR...",
-    "scanner_process_btn": "Apply"
+    "scanner_process_btn": "Apply",
+    "method_cash_title": "Counter Cash",
+    "method_cash_sub": "Calculate cash received & change",
+    "method_cash_badge": "Available",
+    "method_duitnow_title": "DuitNow QR",
+    "method_duitnow_sub": "Scan with MAE, TNG, CIMB & all banks",
+    "method_duitnow_badge": "Instant",
+    "method_duitnow_pending_sub": "Available once payment gateway is connected",
+    "gateway_coming_soon_badge": "Coming Soon"
   },
   "queue": {
     "title": "Queue Management",

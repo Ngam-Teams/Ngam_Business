@@ -464,7 +464,15 @@
     "scanner_resolving": "Mengesahkan kod...",
     "scanner_gallery_no_qr": "Tiada kod QR dikesan dalam gambar ini.",
     "scanner_manual_hint": "Taip no. telefon, kod baucar atau QR...",
-    "scanner_process_btn": "Proses"
+    "scanner_process_btn": "Proses",
+    "method_cash_title": "Tunai Kaunter",
+    "method_cash_sub": "Kira duit diterima & baki pulangan",
+    "method_cash_badge": "Aktif",
+    "method_duitnow_title": "DuitNow QR",
+    "method_duitnow_sub": "Imbas guna MAE, TNG, CIMB & semua bank",
+    "method_duitnow_badge": "Pantas",
+    "method_duitnow_pending_sub": "Aktif setelah gerbang pembayaran disambungkan",
+    "gateway_coming_soon_badge": "Akan Datang"
   },
   "queue": {
     "title": "Pengurusan Giliran",

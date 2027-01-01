@@ -201,7 +201,7 @@ class PaymentTerminalModal extends StatefulWidget {
 class _PaymentTerminalModalState extends State<PaymentTerminalModal>
     with SingleTickerProviderStateMixin {
   late TerminalStep _currentStep;
-  String _selectedMethod = 'duitnow';
+  String _selectedMethod = ChipPaymentService.onlinePaymentEnabled ? 'duitnow' : 'cash';
 
   // DuitNow CHIP state
   ChipPurchaseResult? _purchase;
@@ -218,7 +218,13 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
   @override
   void initState() {
     super.initState();
-    _currentStep = widget.initialStep;
+    if (widget.initialStep == TerminalStep.cardPayment ||
+        (!ChipPaymentService.onlinePaymentEnabled &&
+            widget.initialStep == TerminalStep.showQr)) {
+      _currentStep = TerminalStep.chooseMethod;
+    } else {
+      _currentStep = widget.initialStep;
+    }
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1400),
@@ -228,7 +234,8 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
     _cashTenderedCtrl.text = widget.amount.toStringAsFixed(2);
     _calculateChange();
 
-    if (_currentStep == TerminalStep.showQr) {
+    if (_currentStep == TerminalStep.showQr &&
+        ChipPaymentService.onlinePaymentEnabled) {
       _initiateDuitNowPayment();
     }
   }
@@ -483,46 +490,12 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
         ],
         const SizedBox(height: 24),
 
-        // Option 1: DuitNow QR (Recommended & Highlighted)
+        // Option 1: Tunai Kaunter (Cash — always available)
         _buildMethodCard(
           isDark: isDark,
-          title: 'DuitNow QR',
-          subtitle: 'Imbas guna MAE, TNG, CIMB & semua bank',
-          badgeText: 'Pantas ⭐',
-          badgeColor: const Color(0xFFED1164),
-          iconWidget: Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: const Color(0xFFED1164).withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFED1164).withValues(alpha: 0.3)),
-            ),
-            child: const Center(
-              child: HugeIcon(
-                icon: HugeIcons.strokeRoundedQrCode,
-                color: Color(0xFFED1164),
-                size: 22,
-                strokeWidth: 2.2,
-              ),
-            ),
-          ),
-          onTap: () {
-            setState(() {
-              _selectedMethod = 'duitnow';
-              _currentStep = TerminalStep.showQr;
-            });
-            _initiateDuitNowPayment();
-          },
-        ),
-        const SizedBox(height: 12),
-
-        // Option 2: Tunai (Cash)
-        _buildMethodCard(
-          isDark: isDark,
-          title: 'Tunai Kaunter',
-          subtitle: 'Kira duit diterima & baki pulangan',
-          badgeText: 'Kaunter',
+          title: 'pos.method_cash_title'.tr(),
+          subtitle: 'pos.method_cash_sub'.tr(),
+          badgeText: 'pos.method_cash_badge'.tr(),
           badgeColor: const Color(0xFF10B981),
           iconWidget: Container(
             width: 42,
@@ -550,70 +523,56 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
         ),
         const SizedBox(height: 12),
 
-        // Option 3: Kad Bank (Debit / Kredit)
+        // Option 2: DuitNow QR (Active only when payment gateway is connected)
         _buildMethodCard(
           isDark: isDark,
-          title: 'Kad Bank Tap to Pay',
-          subtitle: 'Visa, Mastercard & MyDebit',
-          badgeText: 'Kad',
-          badgeColor: const Color(0xFF42A5F5),
+          enabled: ChipPaymentService.onlinePaymentEnabled,
+          title: 'pos.method_duitnow_title'.tr(),
+          subtitle: ChipPaymentService.onlinePaymentEnabled
+              ? 'pos.method_duitnow_sub'.tr()
+              : 'pos.method_duitnow_pending_sub'.tr(),
+          badgeText: ChipPaymentService.onlinePaymentEnabled
+              ? 'pos.method_duitnow_badge'.tr()
+              : 'pos.gateway_coming_soon_badge'.tr(),
+          badgeColor: ChipPaymentService.onlinePaymentEnabled
+              ? const Color(0xFFED1164)
+              : const Color(0xFFF59E0B),
           iconWidget: Container(
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: const Color(0xFF42A5F5).withValues(alpha: 0.15),
+              color: (ChipPaymentService.onlinePaymentEnabled
+                      ? const Color(0xFFED1164)
+                      : const Color(0xFFF59E0B))
+                  .withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.3)),
+              border: Border.all(
+                color: (ChipPaymentService.onlinePaymentEnabled
+                        ? const Color(0xFFED1164)
+                        : const Color(0xFFF59E0B))
+                    .withValues(alpha: 0.3),
+              ),
             ),
-            child: const Center(
+            child: Center(
               child: HugeIcon(
-                icon: HugeIcons.strokeRoundedCreditCard,
-                color: Color(0xFF42A5F5),
+                icon: HugeIcons.strokeRoundedQrCode,
+                color: ChipPaymentService.onlinePaymentEnabled
+                    ? const Color(0xFFED1164)
+                    : const Color(0xFFF59E0B),
                 size: 22,
                 strokeWidth: 2.2,
               ),
             ),
           ),
-          onTap: () {
-            setState(() {
-              _selectedMethod = 'card';
-              _currentStep = TerminalStep.cardPayment;
-            });
-          },
-        ),
-        const SizedBox(height: 12),
-
-        // Option 4: E-Wallet & SPayLater (via CHIP)
-        _buildMethodCard(
-          isDark: isDark,
-          title: 'E-Wallet & SPayLater',
-          subtitle: 'Touch n Go, GrabPay & ShopeePay',
-          badgeText: 'Online',
-          badgeColor: const Color(0xFF8B5CF6),
-          iconWidget: Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: const Color(0xFF8B5CF6).withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.3)),
-            ),
-            child: const Center(
-              child: HugeIcon(
-                icon: HugeIcons.strokeRoundedWallet01,
-                color: Color(0xFF8B5CF6),
-                size: 22,
-                strokeWidth: 2.2,
-              ),
-            ),
-          ),
-          onTap: () {
-            setState(() {
-              _selectedMethod = 'ewallet';
-              _currentStep = TerminalStep.showQr;
-            });
-            _initiateDuitNowPayment();
-          },
+          onTap: ChipPaymentService.onlinePaymentEnabled
+              ? () {
+                  setState(() {
+                    _selectedMethod = 'duitnow';
+                    _currentStep = TerminalStep.showQr;
+                  });
+                  _initiateDuitNowPayment();
+                }
+              : null,
         ),
       ],
     );
@@ -624,7 +583,8 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
     required String title,
     required String subtitle,
     required Widget iconWidget,
-    required VoidCallback onTap,
+    required VoidCallback? onTap,
+    bool enabled = true,
     String? badgeText,
     Color? badgeColor,
   }) {
@@ -632,73 +592,82 @@ class _PaymentTerminalModalState extends State<PaymentTerminalModal>
       badgeColor ?? const Color(0xFF42A5F5),
       isDark,
     );
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(
-            color: NgamSurfaceTokens.subCardBg(isDark),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: NgamSurfaceTokens.border(isDark)),
-          ),
-          child: Row(
-            children: [
-              iconWidget,
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          title,
-                          style: TextStyle(
-                            color: NgamSurfaceTokens.textPrimary(isDark),
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        if (badgeText != null) ...[
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: (badgeColor ?? const Color(0xFF42A5F5)).withValues(alpha: 0.16),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
+    return Opacity(
+      opacity: enabled ? 1.0 : 0.55,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: enabled ? onTap : null,
+          borderRadius: BorderRadius.circular(18),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(
+              color: NgamSurfaceTokens.subCardBg(isDark),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: NgamSurfaceTokens.border(isDark)),
+            ),
+            child: Row(
+              children: [
+                iconWidget,
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
                             child: Text(
-                              badgeText,
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                color: resolvedBadgeColor,
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.bold,
+                                color: NgamSurfaceTokens.textPrimary(isDark),
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
+                          if (badgeText != null) ...[
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: (badgeColor ?? const Color(0xFF42A5F5)).withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                badgeText,
+                                style: TextStyle(
+                                  color: resolvedBadgeColor,
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        color: NgamSurfaceTokens.textMuted(isDark),
-                        fontSize: 11.5,
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 3),
+                      Text(
+                        subtitle,
+                        style: TextStyle(
+                          color: NgamSurfaceTokens.textMuted(isDark),
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              HugeIcon(
-                icon: HugeIcons.strokeRoundedArrowRight01,
-                color: NgamSurfaceTokens.iconMuted(isDark),
-                size: 14,
-              ),
-            ],
+                HugeIcon(
+                  icon: enabled
+                      ? HugeIcons.strokeRoundedArrowRight01
+                      : HugeIcons.strokeRoundedLockKey,
+                  color: NgamSurfaceTokens.textMuted(isDark),
+                  size: enabled ? 18 : 16,
+                ),
+              ],
+            ),
           ),
         ),
       ),

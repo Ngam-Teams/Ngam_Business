@@ -7,6 +7,7 @@ import '../../../../widgets/glass_toast.dart';
 import 'dynamic_qr_modal.dart';
 import '../../../promotions/data/voucher_service.dart';
 import '../../../../widgets/glass_bottom_sheet.dart';
+import '../../../../core/services/chip_payment_service.dart';
 import '../../../../core/theme/ngam_surface_tokens.dart';
 
 class SplitPaymentResult {
@@ -767,12 +768,10 @@ class _SplitPaymentSheetState extends State<SplitPaymentSheet> {
         Row(
           children: [
             Expanded(child: _buildMethodButton('cash', 'Tunai', HugeIcons.strokeRoundedMoney01, isDark)),
-            const SizedBox(width: 8),
-            Expanded(child: _buildMethodButton('duitnow', 'DuitNow', HugeIcons.strokeRoundedQrCode, isDark)),
-            const SizedBox(width: 8),
-            Expanded(child: _buildMethodButton('card', 'Kad', HugeIcons.strokeRoundedCreditCard, isDark)),
-            const SizedBox(width: 8),
-            Expanded(child: _buildMethodButton('ewallet', 'E-Wallet', HugeIcons.strokeRoundedWallet01, isDark)),
+            if (ChipPaymentService.onlinePaymentEnabled) ...[
+              const SizedBox(width: 8),
+              Expanded(child: _buildMethodButton('duitnow', 'DuitNow QR', HugeIcons.strokeRoundedQrCode, isDark)),
+            ],
           ],
         ),
       ],
