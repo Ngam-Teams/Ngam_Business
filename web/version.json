@@ -1,6 +1,6 @@
 {
-  "version": "1.0.331",
-  "build_number": 311,
-  "released_at": "2027-01-01T15:38:03Z",
+  "version": "1.0.332",
+  "build_number": 312,
+  "released_at": "2027-01-01T15:48:00Z",
   "changelog": "• Menyembunyikan pautan Info Pelepasan luaran pada dialog kemas kini aplikasi\n• Penyelarasan data masa nyata lebih pantas pada halaman Utama dan Analisis\n• Pembaikan ralat pertukaran tempoh (Hari Ini, 7H, 1B, 1T) pada Analisis"
 }
