@@ -1,6 +1,6 @@
 {
-  "version": "1.0.328",
-  "build_number": 308,
-  "released_at": "2027-01-01T00:51:22Z",
-  "changelog": "• Ketinggian kad Analisis & Ringkasan Operasi pada paparan desktop dikemas kini supaya lebih padat dan seimbang"
+  "version": "1.0.329",
+  "build_number": 309,
+  "released_at": "2027-01-01T02:07:05Z",
+  "changelog": "• Pengesahan tempahan penginapan kini memerlukan rekod deposit tempahan atau bayaran penuh terlebih dahulu\n• Daftar masuk tetamu dan daftar keluar kini menyekat tempahan yang belum dijelaskan bayaran penuh\n• Sokongan pengurusan Deposit Keselamatan (kutipan sebelum masuk & pengesahan pemulangan semasa daftar keluar)\n• Label bayaran dan nota tempahan penginapan dikemas kini supaya lebih jelas dan tepat"
 }

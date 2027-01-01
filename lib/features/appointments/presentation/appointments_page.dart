@@ -232,12 +232,19 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
       }
     }
 
+    final rawCheckIn = (meta['check_in_date'] ?? b['booking_date'] ?? '').toString().trim();
+    final rawCheckOut = (meta['check_out_date'] ?? '').toString().trim();
+    final nightsMeta = int.tryParse((meta['nights_count'] ?? '').toString()) ?? 0;
+    final bool isStayMetaRow = rawCheckOut.isNotEmpty ||
+        nightsMeta > 0 ||
+        (meta['stay_kind'] ?? '').toString().trim().isNotEmpty;
+
     final List<String> noteParts = [];
     final String rawNotes = meta['notes']?.toString().trim() ?? '';
     if (rawNotes.isNotEmpty) {
       noteParts.add(rawNotes);
     }
-    if (meta['estimated_duration_mins'] != null) {
+    if (!isStayMetaRow && meta['estimated_duration_mins'] != null) {
       noteParts.add('${'appointments.duration_prefix'.tr()}: ~${meta['estimated_duration_mins']}m');
     }
     if (meta['payment_method'] != null) {
@@ -253,9 +260,6 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
         ? rawMetaBookingRef.toUpperCase()
         : NgamRef.booking(b['id']?.toString(), bookingCreatedDt);
 
-    final rawCheckIn = (meta['check_in_date'] ?? b['booking_date'] ?? '').toString().trim();
-    final rawCheckOut = (meta['check_out_date'] ?? '').toString().trim();
-    final nightsMeta = int.tryParse((meta['nights_count'] ?? '').toString()) ?? 0;
     String formattedDateTime;
     if (rawCheckIn.isNotEmpty && (rawCheckOut.isNotEmpty || nightsMeta > 0)) {
       final inDt = DateTime.tryParse(rawCheckIn.length >= 10 ? rawCheckIn.substring(0, 10) : rawCheckIn);
@@ -741,9 +745,975 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
     }
   }
 
-  Future<void> _payAppointmentAtPos(Map<String, dynamic> appt) async {
+  double _securityDepositAmount(Map<String, dynamic> appt) {
+    final rawMeta = appt['raw_meta'] is Map ? appt['raw_meta'] as Map : const {};
+    final depRaw = (rawMeta['security_deposit'] ?? '').toString().trim();
+    return double.tryParse(depRaw.replaceAll(RegExp(r'[^0-9.]'), '')) ?? 0.0;
+  }
+
+  String _securityDepositStatus(Map<String, dynamic> appt) {
+    final rawMeta = appt['raw_meta'] is Map ? appt['raw_meta'] as Map : const {};
+    return (rawMeta['security_deposit_status'] ?? 'pending')
+        .toString()
+        .toLowerCase()
+        .trim();
+  }
+
+  String _securityDepositStatusLabel(String st) {
+    switch (st) {
+      case 'collected':
+        return 'appointments.sec_dep_status_collected'.tr();
+      case 'refunded':
+        return 'appointments.sec_dep_status_refunded'.tr();
+      case 'forfeited':
+        return 'appointments.sec_dep_status_forfeited'.tr();
+      default:
+        return 'appointments.sec_dep_status_pending'.tr();
+    }
+  }
+
+  Future<void> _handleAcceptBooking(Map<String, dynamic> appt) async {
+    final isStay = _isStayAppt(appt);
+    final paySt = (appt['payment_status'] ?? 'unpaid').toString().toLowerCase().trim();
+    final price = (appt['price'] as num?)?.toDouble() ?? 0.0;
+
+    // Non-stay bookings or stays that already have deposit/full payment confirm directly.
+    if (!isStay || paySt == 'paid' || paySt == 'deposit_paid' || price <= 0) {
+      await _updateStatus(appt, AppointmentStatus.confirmed);
+      return;
+    }
+
+    final secDep = _securityDepositAmount(appt);
+    final defaultDep = ((price * 0.30) / 5).round() * 5.0;
+    final initialDep = defaultDep > 0 && defaultDep < price
+        ? defaultDep
+        : double.parse((price * 0.30).toStringAsFixed(2));
+    final depositCtrl = TextEditingController(
+      text: initialDep == initialDep.roundToDouble()
+          ? initialDep.toInt().toString()
+          : initialDep.toStringAsFixed(2),
+    );
+    bool isFullMode = false;
+    String selectedMethod = 'bank_transfer';
+    bool collectSecDepNow = secDep > 0;
+
+    final result = await showDialog<Map<String, dynamic>>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogCtx) {
+        final isDark = Theme.of(dialogCtx).brightness == Brightness.dark;
+        final textPrimary = NgamSurfaceTokens.textPrimary(isDark);
+        final textSecondary = NgamSurfaceTokens.textSecondary(isDark);
+        return StatefulBuilder(
+          builder: (ctx, setModalState) {
+            Widget methodChip(String code, String label) {
+              final active = selectedMethod == code;
+              return ChoiceChip(
+                label: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: active ? Colors.white : textSecondary,
+                  ),
+                ),
+                selected: active,
+                selectedColor: const Color(0xFF42A5F5),
+                backgroundColor: NgamSurfaceTokens.subCardBg(isDark),
+                side: BorderSide(
+                  color: active
+                      ? const Color(0xFF42A5F5)
+                      : NgamSurfaceTokens.divider(isDark),
+                ),
+                onSelected: (_) => setModalState(() => selectedMethod = code),
+              );
+            }
+
+            return AlertDialog(
+              backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(22),
+              ),
+              title: Text(
+                'appointments.confirm_stay_payment_title'.tr(),
+                style: TextStyle(
+                  color: textPrimary,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'appointments.confirm_stay_payment_desc'.tr(),
+                      style: TextStyle(
+                        color: textSecondary,
+                        fontSize: 13,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: NgamSurfaceTokens.subCardDecoration(
+                        isDark: isDark,
+                        radius: 14,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            '${appt['id']} • ${appt['customerName']}',
+                            style: TextStyle(
+                              color: textSecondary,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            'RM ${price.toStringAsFixed(2)}',
+                            style: TextStyle(
+                              color: textPrimary,
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: () => setModalState(() => isFullMode = false),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: !isFullMode
+                                    ? const Color(0xFF42A5F5).withValues(alpha: 0.16)
+                                    : NgamSurfaceTokens.subCardBg(isDark),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: !isFullMode
+                                      ? const Color(0xFF42A5F5)
+                                      : NgamSurfaceTokens.divider(isDark),
+                                ),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  'appointments.mode_booking_deposit'.tr(),
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: !isFullMode
+                                        ? const Color(0xFF42A5F5)
+                                        : textSecondary,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: () => setModalState(() => isFullMode = true),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isFullMode
+                                    ? const Color(0xFF10B981).withValues(alpha: 0.16)
+                                    : NgamSurfaceTokens.subCardBg(isDark),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: isFullMode
+                                      ? const Color(0xFF10B981)
+                                      : NgamSurfaceTokens.divider(isDark),
+                                ),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  'appointments.mode_full_payment'.tr(),
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: isFullMode
+                                        ? const Color(0xFF10B981)
+                                        : textSecondary,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (!isFullMode) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        'appointments.deposit_amount_label'.tr(),
+                        style: TextStyle(
+                          color: textSecondary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      TextField(
+                        controller: depositCtrl,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        style: TextStyle(
+                          color: textPrimary,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 15,
+                        ),
+                        decoration: InputDecoration(
+                          prefixText: 'RM ',
+                          filled: true,
+                          fillColor: NgamSurfaceTokens.subCardBg(isDark),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: NgamSurfaceTokens.divider(isDark)),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: NgamSurfaceTokens.divider(isDark)),
+                          ),
+                        ),
+                      ),
+                    ] else if (secDep > 0) ...[
+                      const SizedBox(height: 10),
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        activeColor: const Color(0xFF10B981),
+                        value: collectSecDepNow,
+                        onChanged: (v) =>
+                            setModalState(() => collectSecDepNow = v ?? false),
+                        title: Text(
+                          'appointments.also_collect_sec_dep'
+                              .tr(args: [secDep.toStringAsFixed(2)]),
+                          style: TextStyle(
+                            color: textPrimary,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 12),
+                    Text(
+                      'appointments.payment_method_label'.tr(),
+                      style: TextStyle(
+                        color: textSecondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        methodChip('bank_transfer', 'appointments.method_bank_transfer'.tr()),
+                        methodChip('duitnow_qr', 'appointments.method_duitnow_qr'.tr()),
+                        methodChip('cash', 'appointments.method_cash'.tr()),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogCtx),
+                  child: Text(
+                    'common.cancel'.tr(),
+                    style: TextStyle(color: textSecondary),
+                  ),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: isFullMode
+                        ? const Color(0xFF10B981)
+                        : const Color(0xFF42A5F5),
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: () {
+                    double depVal = price;
+                    if (!isFullMode) {
+                      depVal = double.tryParse(depositCtrl.text.trim()) ?? 0.0;
+                      if (depVal <= 0 || depVal >= price) {
+                        showGlassToast(
+                          context,
+                          'appointments.deposit_invalid_toast'.tr(),
+                          isError: true,
+                        );
+                        return;
+                      }
+                    }
+                    Navigator.pop(dialogCtx, {
+                      'isFull': isFullMode,
+                      'depositAmount': depVal,
+                      'method': selectedMethod,
+                      'collectSecDep': isFullMode && secDep > 0 && collectSecDepNow,
+                    });
+                  },
+                  child: Text(
+                    'appointments.confirm_record_btn'.tr(),
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    depositCtrl.dispose();
+    if (result == null || !mounted) return;
+
+    final bool isFull = result['isFull'] == true;
+    final double paidAmt = (result['depositAmount'] as num).toDouble();
+    final double balAmt = (price - paidAmt).clamp(0.0, double.infinity);
+    final String methodCode = (result['method'] ?? 'bank_transfer').toString();
+    final bool secDepCollected = result['collectSecDep'] == true;
+    final String methodLabel = methodCode == 'duitnow_qr'
+        ? 'appointments.method_duitnow_qr'.tr()
+        : (methodCode == 'cash'
+            ? 'appointments.method_cash'.tr()
+            : 'appointments.method_bank_transfer'.tr());
+    final String newPayStatus = isFull ? 'paid' : 'deposit_paid';
+    final String nowIso = DateTime.now().toUtc().toIso8601String();
+    final String bookingRef = (appt['id'] ?? '').toString();
+
+    final rawMeta = (appt['raw_meta'] is Map)
+        ? Map<String, dynamic>.from(appt['raw_meta'] as Map)
+        : <String, dynamic>{};
+    final updatedMeta = <String, dynamic>{
+      ...rawMeta,
+      'payment_status': newPayStatus,
+      'payment_method': methodLabel,
+      'deposit_paid_cents': (paidAmt * 100).round(),
+      'balance_due_cents': isFull ? 0 : (balAmt * 100).round(),
+      if (isFull) 'paid_cents': (price * 100).round(),
+      if (isFull) 'paid_at': nowIso else 'deposit_paid_at': nowIso,
+      if (secDepCollected) 'security_deposit_status': 'collected',
+      if (secDepCollected) 'security_deposit_collected_at': nowIso,
+    };
+
+    final oldStatus = appt['status'] as AppointmentStatus?;
+    final oldPayStatus = (appt['payment_status'] ?? 'unpaid').toString();
+    final oldDeposit = appt['deposit'];
+    final oldMethod = appt['payment_method'];
+
+    setState(() {
+      appt['status'] = AppointmentStatus.confirmed;
+      appt['payment_status'] = newPayStatus;
+      appt['deposit'] = paidAmt;
+      appt['payment_method'] = methodLabel;
+      appt['raw_meta'] = updatedMeta;
+    });
+
+    final dbId = appt['db_id'];
+    if (dbId != null) {
+      try {
+        var query = Supabase.instance.client.from('bookings').update({
+          'status': 'confirmed',
+          'total_price': price,
+          'booking_metadata': updatedMeta,
+        }).eq('id', dbId);
+        if (_businessId != null && _businessId!.isNotEmpty) {
+          query = query.eq('business_id', _businessId!);
+        }
+        await query;
+
+        final changes = AuditService.computeDiff(
+          {
+            'status': _appointmentStatusToDb(oldStatus),
+            'payment_status': oldPayStatus,
+          },
+          {
+            'status': 'confirmed',
+            'payment_status': newPayStatus,
+          },
+        );
+        unawaited(AuditService.log(
+          action: 'BOOKING_CONFIRMED_WITH_PAYMENT',
+          severity: 'info',
+          targetType: 'booking',
+          targetId: dbId.toString(),
+          description:
+              'Tempahan $bookingRef disahkan (RM ${paidAmt.toStringAsFixed(2)}, $methodLabel).',
+          metadata: {
+            'target_label': bookingRef,
+            'booking_ref': bookingRef,
+            'changes': changes,
+          },
+        ));
+
+        final bizName =
+            (BusinessService.cachedProfile?['business_name'] ?? 'Ngam').toString().trim();
+        unawaited(_notifyCustomerBookingStatus(
+          appt,
+          title: 'Tempahan Disahkan • $bizName',
+          message: isFull
+              ? 'Bayaran penuh RM ${price.toStringAsFixed(2)} untuk $bookingRef diterima dan tempahan disahkan.'
+              : 'Deposit RM ${paidAmt.toStringAsFixed(2)} untuk $bookingRef diterima dan tempahan disahkan. Baki RM ${balAmt.toStringAsFixed(2)} perlu dijelaskan sebelum daftar masuk.',
+        ));
+      } catch (e) {
+        if (mounted) {
+          setState(() {
+            appt['status'] = oldStatus;
+            appt['payment_status'] = oldPayStatus;
+            appt['deposit'] = oldDeposit;
+            appt['payment_method'] = oldMethod;
+            appt['raw_meta'] = rawMeta;
+          });
+          showGlassToast(context, 'Gagal mengemas kini tempahan: $e', isError: true);
+        }
+        return;
+      }
+    }
+
+    if (!mounted) return;
+    showGlassToast(
+      context,
+      isFull
+          ? 'appointments.stay_confirmed_paid_toast'.tr(args: [bookingRef])
+          : 'appointments.stay_confirmed_deposit_toast'
+              .tr(args: [bookingRef, paidAmt.toStringAsFixed(2)]),
+      customColor: const Color(0xFF10B981),
+    );
+  }
+
+  Future<void> _handleCheckInTap(Map<String, dynamic> appt) async {
+    final isStay = _isStayAppt(appt);
+    if (!isStay) {
+      await _updateStatus(appt, AppointmentStatus.inProgress);
+      return;
+    }
+
+    final paySt = (appt['payment_status'] ?? 'unpaid').toString().toLowerCase().trim();
+    final price = (appt['price'] as num?)?.toDouble() ?? 0.0;
+    final deposit = (appt['deposit'] as num?)?.toDouble() ?? 0.0;
+    final balanceDue = (price - deposit).clamp(0.0, double.infinity);
+    final secDep = _securityDepositAmount(appt);
+    final secDepStatus = _securityDepositStatus(appt);
+
+    final bool needsRentPayment = paySt != 'paid' && balanceDue > 0.009;
+    final bool needsSecDep = secDep > 0 && secDepStatus != 'collected';
+
+    if (!needsRentPayment && !needsSecDep) {
+      await _updateStatus(appt, AppointmentStatus.inProgress);
+      return;
+    }
+
+    bool secDepConfirmed = !needsSecDep;
+    final action = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogCtx) {
+        final isDark = Theme.of(dialogCtx).brightness == Brightness.dark;
+        final textPrimary = NgamSurfaceTokens.textPrimary(isDark);
+        final textSecondary = NgamSurfaceTokens.textSecondary(isDark);
+        return StatefulBuilder(
+          builder: (ctx, setModalState) {
+            return AlertDialog(
+              backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(22),
+              ),
+              title: Text(
+                'appointments.checkin_payment_required_title'.tr(),
+                style: TextStyle(
+                  color: textPrimary,
+                  fontSize: 16.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'appointments.checkin_payment_required_desc'.tr(),
+                    style: TextStyle(
+                      color: textSecondary,
+                      fontSize: 13,
+                      height: 1.45,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: NgamSurfaceTokens.subCardDecoration(
+                      isDark: isDark,
+                      radius: 14,
+                    ),
+                    child: Column(
+                      children: [
+                        if (needsRentPayment)
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'appointments.outstanding_balance_label'.tr(),
+                                style: TextStyle(
+                                  color: textSecondary,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                'RM ${balanceDue.toStringAsFixed(2)}',
+                                style: const TextStyle(
+                                  color: Color(0xFFF59E0B),
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ],
+                          ),
+                        if (needsRentPayment && needsSecDep)
+                          const SizedBox(height: 8),
+                        if (needsSecDep)
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'appointments.sec_dep_required_label'.tr(),
+                                style: TextStyle(
+                                  color: textSecondary,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                'RM ${secDep.toStringAsFixed(2)}',
+                                style: TextStyle(
+                                  color: isDark
+                                      ? Colors.amberAccent
+                                      : const Color(0xFFB45309),
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (needsSecDep) ...[
+                    const SizedBox(height: 10),
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      activeColor: const Color(0xFF10B981),
+                      value: secDepConfirmed,
+                      onChanged: (v) =>
+                          setModalState(() => secDepConfirmed = v ?? false),
+                      title: Text(
+                        'appointments.sec_dep_confirm_checkbox'
+                            .tr(args: [secDep.toStringAsFixed(2)]),
+                        style: TextStyle(
+                          color: textPrimary,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogCtx),
+                  child: Text(
+                    'common.cancel'.tr(),
+                    style: TextStyle(color: textSecondary),
+                  ),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFED1164),
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: () {
+                    if (needsSecDep && !secDepConfirmed) {
+                      showGlassToast(
+                        context,
+                        'appointments.sec_dep_must_confirm_toast'.tr(),
+                        isError: true,
+                      );
+                      return;
+                    }
+                    Navigator.pop(
+                      dialogCtx,
+                      needsRentPayment ? 'pay_and_checkin' : 'sec_dep_only_checkin',
+                    );
+                  },
+                  child: Text(
+                    needsRentPayment
+                        ? 'appointments.collect_and_checkin_btn'.tr()
+                        : 'appointments.confirm_sec_dep_and_checkin_btn'.tr(),
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    if (action == null || !mounted) return;
+
+    if (action == 'pay_and_checkin') {
+      await _payAppointmentAtPos(
+        appt,
+        targetStatus: AppointmentStatus.inProgress,
+        collectSecurityDeposit: needsSecDep,
+      );
+      return;
+    }
+
+    // Rent already paid full; mark security deposit collected and check in!
+    final nowIso = DateTime.now().toUtc().toIso8601String();
+    final rawMeta = (appt['raw_meta'] is Map)
+        ? Map<String, dynamic>.from(appt['raw_meta'] as Map)
+        : <String, dynamic>{};
+    final updatedMeta = <String, dynamic>{
+      ...rawMeta,
+      'security_deposit_status': 'collected',
+      'security_deposit_collected_at': nowIso,
+    };
+    setState(() {
+      appt['raw_meta'] = updatedMeta;
+      appt['status'] = AppointmentStatus.inProgress;
+    });
+    final dbId = appt['db_id'];
+    if (dbId != null) {
+      try {
+        var query = Supabase.instance.client.from('bookings').update({
+          'status': 'in_progress',
+          'booking_metadata': updatedMeta,
+        }).eq('id', dbId);
+        if (_businessId != null && _businessId!.isNotEmpty) {
+          query = query.eq('business_id', _businessId!);
+        }
+        await query;
+      } catch (e) {
+        if (mounted) {
+          showGlassToast(context, 'Gagal merekod deposit & daftar masuk: $e', isError: true);
+        }
+        return;
+      }
+    }
+    if (!mounted) return;
+    showGlassToast(
+      context,
+      'stay_mgmt.checkin_success_toast'.tr(args: [(appt['id'] ?? '').toString()]),
+      customColor: const Color(0xFF10B981),
+    );
+  }
+
+  Future<void> _handleCompleteOrCheckoutTap(Map<String, dynamic> appt) async {
+    final isStay = _isStayAppt(appt);
+    final paySt = (appt['payment_status'] ?? 'unpaid').toString().toLowerCase().trim();
+    final price = (appt['price'] as num?)?.toDouble() ?? 0.0;
+    final deposit = (appt['deposit'] as num?)?.toDouble() ?? 0.0;
+    final balanceDue = (price - deposit).clamp(0.0, double.infinity);
+
+    // STRICT: Zero unpaid completion for both Stay and Services!
+    if (paySt != 'paid' && balanceDue > 0.009) {
+      final proceedPay = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogCtx) {
+          final isDark = Theme.of(dialogCtx).brightness == Brightness.dark;
+          final textPrimary = NgamSurfaceTokens.textPrimary(isDark);
+          final textSecondary = NgamSurfaceTokens.textSecondary(isDark);
+          return AlertDialog(
+            backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(22),
+            ),
+            title: Text(
+              'appointments.checkout_payment_required_title'.tr(),
+              style: TextStyle(
+                color: textPrimary,
+                fontSize: 16.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            content: Text(
+              'appointments.checkout_payment_required_desc'
+                  .tr(args: [balanceDue.toStringAsFixed(2)]),
+              style: TextStyle(
+                color: textSecondary,
+                fontSize: 13.5,
+                height: 1.45,
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogCtx, false),
+                child: Text(
+                  'common.cancel'.tr(),
+                  style: TextStyle(color: textSecondary),
+                ),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFED1164),
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () => Navigator.pop(dialogCtx, true),
+                child: Text(
+                  'appointments.collect_and_complete_btn'.tr(),
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ),
+            ],
+          );
+        },
+      );
+      if (proceedPay == true && mounted) {
+        await _payAppointmentAtPos(
+          appt,
+          targetStatus: AppointmentStatus.completed,
+          promptSecurityDepositRefundIfCollected: isStay,
+        );
+      }
+      return;
+    }
+
+    final secDep = _securityDepositAmount(appt);
+    final secDepStatus = _securityDepositStatus(appt);
+    if (isStay && secDep > 0 && secDepStatus == 'collected') {
+      await _promptSecurityDepositRefundAndComplete(appt);
+      return;
+    }
+
+    await _updateStatus(appt, AppointmentStatus.completed);
+  }
+
+  Future<void> _promptSecurityDepositRefundAndComplete(Map<String, dynamic> appt) async {
+    final secDep = _securityDepositAmount(appt);
+    bool isRefundFull = true;
+    final reasonCtrl = TextEditingController();
+
+    final choice = await showDialog<Map<String, dynamic>>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogCtx) {
+        final isDark = Theme.of(dialogCtx).brightness == Brightness.dark;
+        final textPrimary = NgamSurfaceTokens.textPrimary(isDark);
+        final textSecondary = NgamSurfaceTokens.textSecondary(isDark);
+        return StatefulBuilder(
+          builder: (ctx, setModalState) {
+            return AlertDialog(
+              backgroundColor: NgamSurfaceTokens.dialogBg(isDark),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(22),
+              ),
+              title: Text(
+                'appointments.sec_dep_refund_title'.tr(),
+                style: TextStyle(
+                  color: textPrimary,
+                  fontSize: 16.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'appointments.sec_dep_refund_desc'
+                          .tr(args: [secDep.toStringAsFixed(2)]),
+                      style: TextStyle(
+                        color: textSecondary,
+                        fontSize: 13,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    RadioListTile<bool>(
+                      contentPadding: EdgeInsets.zero,
+                      activeColor: const Color(0xFF10B981),
+                      value: true,
+                      groupValue: isRefundFull,
+                      onChanged: (v) => setModalState(() => isRefundFull = v ?? true),
+                      title: Text(
+                        'appointments.sec_dep_refund_full'.tr(),
+                        style: TextStyle(
+                          color: textPrimary,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    RadioListTile<bool>(
+                      contentPadding: EdgeInsets.zero,
+                      activeColor: const Color(0xFFF59E0B),
+                      value: false,
+                      groupValue: isRefundFull,
+                      onChanged: (v) => setModalState(() => isRefundFull = v ?? false),
+                      title: Text(
+                        'appointments.sec_dep_forfeit_option'.tr(),
+                        style: TextStyle(
+                          color: textPrimary,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    if (!isRefundFull) ...[
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: reasonCtrl,
+                        maxLines: 2,
+                        style: TextStyle(color: textPrimary, fontSize: 13),
+                        decoration: InputDecoration(
+                          hintText: 'appointments.sec_dep_forfeit_reason_hint'.tr(),
+                          hintStyle: TextStyle(color: textSecondary, fontSize: 12),
+                          filled: true,
+                          fillColor: NgamSurfaceTokens.subCardBg(isDark),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: NgamSurfaceTokens.divider(isDark)),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogCtx),
+                  child: Text('common.cancel'.tr(), style: TextStyle(color: textSecondary)),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF10B981),
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  onPressed: () => Navigator.pop(dialogCtx, {
+                    'status': isRefundFull ? 'refunded' : 'forfeited',
+                    'note': reasonCtrl.text.trim(),
+                  }),
+                  child: Text(
+                    'appointments.sec_dep_complete_checkout_btn'.tr(),
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    reasonCtrl.dispose();
+    if (choice == null || !mounted) return;
+
+    final String depOutcome = (choice['status'] ?? 'refunded').toString();
+    final String depNote = (choice['note'] ?? '').toString();
+    final String nowIso = DateTime.now().toUtc().toIso8601String();
+    final String bookingRef = (appt['id'] ?? '').toString();
+    final rawMeta = (appt['raw_meta'] is Map)
+        ? Map<String, dynamic>.from(appt['raw_meta'] as Map)
+        : <String, dynamic>{};
+    final updatedMeta = <String, dynamic>{
+      ...rawMeta,
+      'security_deposit_status': depOutcome,
+      'security_deposit_settled_at': nowIso,
+      if (depNote.isNotEmpty) 'security_deposit_note': depNote,
+    };
+
+    setState(() {
+      appt['raw_meta'] = updatedMeta;
+      appt['status'] = AppointmentStatus.completed;
+    });
+
+    final dbId = appt['db_id'];
+    if (dbId != null) {
+      try {
+        var query = Supabase.instance.client.from('bookings').update({
+          'status': 'completed',
+          'booking_metadata': updatedMeta,
+        }).eq('id', dbId);
+        if (_businessId != null && _businessId!.isNotEmpty) {
+          query = query.eq('business_id', _businessId!);
+        }
+        await query;
+        final bizName =
+            (BusinessService.cachedProfile?['business_name'] ?? 'Ngam').toString().trim();
+        unawaited(_notifyCustomerBookingStatus(
+          appt,
+          title: 'Daftar Keluar Selesai • $bizName',
+          message: depOutcome == 'refunded'
+              ? 'Daftar keluar $bookingRef selesai dan deposit keselamatan RM ${secDep.toStringAsFixed(2)} telah disahkan dipulangkan. Terima kasih!'
+              : 'Daftar keluar $bookingRef selesai. Deposit keselamatan RM ${secDep.toStringAsFixed(2)} ditahan${depNote.isNotEmpty ? ' ($depNote)' : ''}.',
+        ));
+      } catch (e) {
+        if (mounted) {
+          showGlassToast(context, 'Gagal mengemas kini daftar keluar: $e', isError: true);
+        }
+        return;
+      }
+    }
+
+    if (!mounted) return;
+    showGlassToast(
+      context,
+      'stay_mgmt.checkout_success_toast'.tr(args: [bookingRef]),
+      customColor: const Color(0xFF44CF6C),
+    );
+  }
+
+  Future<void> _payAppointmentAtPos(
+    Map<String, dynamic> appt, {
+    AppointmentStatus? targetStatus,
+    bool collectSecurityDeposit = false,
+    bool promptSecurityDepositRefundIfCollected = false,
+  }) async {
     if (appt['payment_status'] == 'paid') {
-      showGlassToast(context, 'Tempahan ini sudah dibayar penuh secara atas talian.');
+      showGlassToast(context, 'Tempahan ini sudah dibayar penuh.');
       return;
     }
     final price = (appt['price'] as num?)?.toDouble() ?? 0.0;
@@ -767,15 +1737,31 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
 
     try {
       final isStay = _isStayAppt(appt);
-      final oldStatusStr = _appointmentStatusToDb(appt['status'] as AppointmentStatus?);
+      final oldStatus = appt['status'] as AppointmentStatus?;
+      final oldStatusStr = _appointmentStatusToDb(oldStatus);
       final oldPaymentStatus = (appt['payment_status'] ?? 'unpaid').toString();
       final oldPaymentMethod = appt['payment_method']?.toString();
       final newPaymentMethod = 'POS (${result.paymentMethod.toUpperCase()})';
       final bookingRef = (appt['id'] ?? '').toString();
-      // Stay bookings advance to Checked-In (in_progress) when paid at front desk, NOT completed!
-      final AppointmentStatus nextStatus =
-          isStay ? AppointmentStatus.inProgress : AppointmentStatus.completed;
-      final String nextStatusDb = isStay ? 'in_progress' : 'completed';
+      final nowIso = DateTime.now().toUtc().toIso8601String();
+      final secDep = _securityDepositAmount(appt);
+      final secDepStatus = _securityDepositStatus(appt);
+
+      // Determine next status:
+      // - Respect explicit targetStatus if provided (e.g. completed from checkout, or inProgress from check-in)
+      // - Never regress an already-completed booking back to inProgress!
+      // - If Stay still needs security deposit collected and wasn't confirmed in this step, keep confirmed until collected.
+      final bool stayStillNeedsSecDep =
+          isStay && secDep > 0 && secDepStatus != 'collected' && !collectSecurityDeposit;
+      final AppointmentStatus nextStatus = targetStatus ??
+          (oldStatus == AppointmentStatus.completed
+              ? AppointmentStatus.completed
+              : (isStay
+                  ? (stayStillNeedsSecDep
+                      ? AppointmentStatus.confirmed
+                      : AppointmentStatus.inProgress)
+                  : AppointmentStatus.completed));
+      final String nextStatusDb = _appointmentStatusToDb(nextStatus);
 
       final rawMeta = (appt['raw_meta'] is Map)
           ? Map<String, dynamic>.from(appt['raw_meta'] as Map)
@@ -784,6 +1770,11 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
         ...rawMeta,
         'payment_status': 'paid',
         'payment_method': newPaymentMethod,
+        'paid_cents': (price * 100).round(),
+        'balance_due_cents': 0,
+        'paid_at': nowIso,
+        if (collectSecurityDeposit) 'security_deposit_status': 'collected',
+        if (collectSecurityDeposit) 'security_deposit_collected_at': nowIso,
       };
 
       setState(() {
@@ -819,11 +1810,14 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
             },
           );
           unawaited(AuditService.log(
-            action: isStay ? 'BOOKING_PAID_CHECKED_IN' : 'BOOKING_COMPLETED',
+            action: nextStatus == AppointmentStatus.inProgress
+                ? 'BOOKING_PAID_CHECKED_IN'
+                : 'BOOKING_COMPLETED',
             severity: 'info',
             targetType: 'booking',
             targetId: dbId.toString(),
-            description: 'Tempahan $bookingRef selesai dibayar (RM ${amount.toStringAsFixed(2)}): ${AuditService.summarizeChanges(changes)}.',
+            description:
+                'Tempahan $bookingRef selesai dibayar (RM ${amount.toStringAsFixed(2)}): ${AuditService.summarizeChanges(changes)}.',
             metadata: {
               'target_label': bookingRef,
               'booking_ref': bookingRef,
@@ -834,21 +1828,32 @@ class _AppointmentsPageState extends State<AppointmentsPage> with WidgetsBinding
               },
             },
           ));
-          final bizName = (BusinessService.cachedProfile?['business_name'] ?? 'Ngam').toString().trim();
+          final bizName =
+              (BusinessService.cachedProfile?['business_name'] ?? 'Ngam').toString().trim();
           unawaited(_notifyCustomerBookingStatus(
             appt,
-            title: isStay ? 'Bayaran & Daftar Masuk • $bizName' : 'Bayaran Diterima • $bizName',
-            message: isStay
-                ? 'Bayaran RM ${amount.toStringAsFixed(2)} untuk tempahan $bookingRef diterima dan anda telah didaftar masuk.'
+            title: nextStatus == AppointmentStatus.inProgress
+                ? 'Bayaran & Daftar Masuk • $bizName'
+                : 'Bayaran Diterima • $bizName',
+            message: nextStatus == AppointmentStatus.inProgress
+                ? 'Bayaran penuh RM ${amount.toStringAsFixed(2)} untuk tempahan $bookingRef diterima dan anda telah didaftar masuk.'
                 : 'Bayaran RM ${amount.toStringAsFixed(2)} untuk tempahan $bookingRef telah selesai. Terima kasih!',
           ));
         } catch (_) {}
       }
 
       if (!mounted) return;
+      if (promptSecurityDepositRefundIfCollected &&
+          isStay &&
+          secDep > 0 &&
+          _securityDepositStatus(appt) == 'collected') {
+        await _promptSecurityDepositRefundAndComplete(appt);
+        return;
+      }
+
       showGlassToast(
         context,
-        isStay
+        nextStatus == AppointmentStatus.inProgress
             ? 'stay_mgmt.paid_checked_in_toast'.tr()
             : 'Bayaran Tempahan ${appt['id']} Selesai (RM ${amount.toStringAsFixed(2)})!',
         customColor: const Color(0xFF44CF6C),
@@ -2347,8 +3352,12 @@ Terima kasih!
                               _buildDetailRow(
                                 icon: HugeIcons.strokeRoundedShield01,
                                 label: 'stay_mgmt.security_deposit'.tr(),
-                                value: 'RM ${depositVal.toStringAsFixed(2)}',
-                                valueColor: isDark ? Colors.amberAccent : const Color(0xFFB45309),
+                                value:
+                                    'RM ${depositVal.toStringAsFixed(2)} • ${_securityDepositStatusLabel(_securityDepositStatus(appt))}',
+                                valueColor: _securityDepositStatus(appt) == 'collected' ||
+                                        _securityDepositStatus(appt) == 'refunded'
+                                    ? const Color(0xFF44CF6C)
+                                    : (isDark ? Colors.amberAccent : const Color(0xFFB45309)),
                               ),
                             ],
                             div,
@@ -2370,13 +3379,21 @@ Terima kasih!
                               icon: HugeIcons.strokeRoundedCheckmarkBadge01,
                               label: 'Status Bayaran',
                               value: appt['payment_status'] == 'paid'
-                                  ? 'SUDAH DIBAYAR PENUH ONLINE'
-                                  : (appt['payment_status'] == 'refund_pending'
-                                      ? 'PEMULANGAN WANG DIPROSES'
-                                      : 'BELUM DIBAYAR BAYAR DI KEDAI'),
+                                  ? 'appointments.status_paid_full'.tr()
+                                  : (appt['payment_status'] == 'deposit_paid'
+                                      ? 'appointments.status_deposit_paid_balance'.tr(args: [
+                                          ((price - ((appt['deposit'] as num?)?.toDouble() ?? 0.0))
+                                                  .clamp(0.0, double.infinity))
+                                              .toStringAsFixed(2),
+                                        ])
+                                      : (appt['payment_status'] == 'refund_pending'
+                                          ? 'appointments.status_refund_pending'.tr()
+                                          : 'appointments.status_unpaid_counter'.tr())),
                               valueColor: appt['payment_status'] == 'paid'
                                   ? const Color(0xFF44CF6C)
-                                  : (isDark ? Colors.orangeAccent : const Color(0xFFD97706)),
+                                  : (appt['payment_status'] == 'deposit_paid'
+                                      ? const Color(0xFF42A5F5)
+                                      : (isDark ? Colors.orangeAccent : const Color(0xFFD97706))),
                               isBold: true,
                             ),
                           ];
@@ -2608,7 +3625,7 @@ Terima kasih!
                                 ),
                                 onPressed: () {
                                   Navigator.pop(modalCtx);
-                                  _updateStatus(appt, AppointmentStatus.confirmed);
+                                  _handleAcceptBooking(appt);
                                 },
                                 child: Text('appointments.accept_booking'.tr(), style: const TextStyle(fontWeight: FontWeight.bold)),
                               ),
@@ -2623,7 +3640,11 @@ Terima kasih!
                                   ),
                                   onPressed: () {
                                     Navigator.pop(modalCtx);
-                                    _payAppointmentAtPos(appt);
+                                    if (isStay && status == AppointmentStatus.confirmed) {
+                                      _handleCheckInTap(appt);
+                                    } else {
+                                      _payAppointmentAtPos(appt);
+                                    }
                                   },
                                   icon: const HugeIcon(icon: HugeIcons.strokeRoundedFlash, size: 18),
                                   label: Text('appointments.pay_pos_btn'.tr(), style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -2640,7 +3661,7 @@ Terima kasih!
                                   ),
                                   onPressed: () {
                                     Navigator.pop(modalCtx);
-                                    _updateStatus(appt, AppointmentStatus.inProgress);
+                                    _handleCheckInTap(appt);
                                   },
                                   icon: const HugeIcon(icon: HugeIcons.strokeRoundedQrCode01, size: 18),
                                   label: Text(
@@ -2659,7 +3680,7 @@ Terima kasih!
                                     ),
                                     onPressed: () {
                                       Navigator.pop(modalCtx);
-                                      _updateStatus(appt, AppointmentStatus.completed);
+                                      _handleCompleteOrCheckoutTap(appt);
                                     },
                                     icon: const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, size: 18),
                                     label: Text('appointments.mark_completed_btn'.tr(), style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -2675,7 +3696,7 @@ Terima kasih!
                                   ),
                                   onPressed: () {
                                     Navigator.pop(modalCtx);
-                                    _updateStatus(appt, AppointmentStatus.completed);
+                                    _handleCompleteOrCheckoutTap(appt);
                                   },
                                   icon: const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, size: 18),
                                   label: Text(
@@ -2685,6 +3706,25 @@ Terima kasih!
                                 ),
                               ),
                             ],
+                          ] else if (status == AppointmentStatus.completed && appt['payment_status'] != 'paid') ...[
+                            Expanded(
+                              child: ElevatedButton.icon(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFFED1164),
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                ),
+                                onPressed: () {
+                                  Navigator.pop(modalCtx);
+                                  _payAppointmentAtPos(
+                                    appt,
+                                    targetStatus: AppointmentStatus.completed,
+                                  );
+                                },
+                                icon: const HugeIcon(icon: HugeIcons.strokeRoundedFlash, size: 18),
+                                label: Text('appointments.pay_pos_btn'.tr(), style: const TextStyle(fontWeight: FontWeight.bold)),
+                              ),
+                            ),
                           ] else ...[
                             Expanded(
                               child: ElevatedButton(
@@ -4367,9 +5407,12 @@ Terima kasih!
                   pills.add(_buildStayMiniChip('#$assignedNo', const Color(0xFF00E5FF)));
                 }
                 if (secDepVal > 0) {
+                  final secDepSt = _securityDepositStatus(appt);
                   pills.add(_buildStayMiniChip(
-                    '${'stay_mgmt.security_deposit'.tr()}: RM${secDepVal.toStringAsFixed(0)}',
-                    isDark ? Colors.amberAccent : const Color(0xFFB45309),
+                    '${'stay_mgmt.security_deposit'.tr()}: RM${secDepVal.toStringAsFixed(0)} (${_securityDepositStatusLabel(secDepSt)})',
+                    secDepSt == 'collected' || secDepSt == 'refunded'
+                        ? const Color(0xFF10B981)
+                        : (isDark ? Colors.amberAccent : const Color(0xFFB45309)),
                   ));
                 }
               }
@@ -4540,7 +5583,7 @@ Terima kasih!
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
-                      onPressed: () => _updateStatus(appt, AppointmentStatus.confirmed),
+                      onPressed: () => _handleAcceptBooking(appt),
                       child: Text('appointments.accept_short'.tr(), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
                     ),
                   )
@@ -4555,7 +5598,13 @@ Terima kasih!
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           elevation: 0,
                         ),
-                        onPressed: () => _payAppointmentAtPos(appt),
+                        onPressed: () {
+                          if (isStay && status == AppointmentStatus.confirmed) {
+                            _handleCheckInTap(appt);
+                          } else {
+                            _payAppointmentAtPos(appt);
+                          }
+                        },
                         icon: const HugeIcon(icon: HugeIcons.strokeRoundedFlash, size: 15),
                         label: Text('appointments.pay_pos_btn'.tr(), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
                       ),
@@ -4572,7 +5621,7 @@ Terima kasih!
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
-                        onPressed: () => _updateStatus(appt, AppointmentStatus.inProgress),
+                        onPressed: () => _handleCheckInTap(appt),
                         child: Text(
                           'stay_mgmt.checkin_btn'.tr(),
                           maxLines: 1,
@@ -4591,7 +5640,7 @@ Terima kasih!
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
-                        onPressed: () => _updateStatus(appt, AppointmentStatus.completed),
+                        onPressed: () => _handleCompleteOrCheckoutTap(appt),
                         child: Text(
                           isStay ? 'stay_mgmt.checkout_btn'.tr() : 'appointments.complete_short'.tr(),
                           maxLines: 1,
@@ -4600,6 +5649,24 @@ Terima kasih!
                         ),
                       ),
                     ),
+                ] else if (status == AppointmentStatus.completed && paySt != 'paid') ...[
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFED1164),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        elevation: 0,
+                      ),
+                      onPressed: () => _payAppointmentAtPos(
+                        appt,
+                        targetStatus: AppointmentStatus.completed,
+                      ),
+                      icon: const HugeIcon(icon: HugeIcons.strokeRoundedFlash, size: 15),
+                      label: Text('appointments.pay_pos_btn'.tr(), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
+                    ),
+                  ),
                 ],
               ],
             ),
