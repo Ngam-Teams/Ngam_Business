@@ -305,6 +305,21 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
             ? const Color(0xFFF9C80E)
             : const Color(0xFF44CF6C));
 
+    final aovSparkline = List<double>.generate(
+      data.revenueSparkline.length,
+      (i) {
+        final rev = data.revenueSparkline[i];
+        final tx = i < data.transactionsSparkline.length
+            ? data.transactionsSparkline[i]
+            : 0.0;
+        return tx > 0 ? rev / tx : 0.0;
+      },
+    );
+    final catalogueSparkline = List<double>.filled(
+      4,
+      data.activeCatalogueCount.toDouble(),
+    );
+
     final cards = [
       StatCard(
         label: 'analytics.revenue_period'.tr(args: [periodShort]),
@@ -336,6 +351,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
         icon: HugeIcons.strokeRoundedAnalytics01,
         accentColor: const Color(0xFFF9C80E),
         badgeColor: aovBadgeColor,
+        sparklineData: _isLoading ? null : aovSparkline,
         isLoading: _isLoading,
         onTap: () => context.push('/analytics/revenue?period=${_periodQuery()}'),
       ),
@@ -348,6 +364,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
         icon: HugeIcons.strokeRoundedPackage,
         accentColor: const Color(0xFFAB47BC),
         badgeColor: stockBadgeColor,
+        sparklineData: _isLoading ? null : catalogueSparkline,
         isLoading: _isLoading,
         onTap: () => context.push(
           '/analytics/products?period=${_periodQuery()}&tab=${stockIssues > 0 ? 'stock' : 'products'}',
@@ -355,20 +372,41 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
       ),
     ];
 
-    final crossAxisCount = isMobile ? 2 : (isTablet ? 2 : 4);
-    final double cardExtent = isMobile ? 132 : 128;
+    if (!isMobile && !isTablet) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: cards[0]),
+          const SizedBox(width: 12),
+          Expanded(child: cards[1]),
+          const SizedBox(width: 12),
+          Expanded(child: cards[2]),
+          const SizedBox(width: 12),
+          Expanded(child: cards[3]),
+        ],
+      );
+    }
 
-    return GridView(
-      padding: EdgeInsets.zero,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: crossAxisCount,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-        mainAxisExtent: cardExtent,
-      ),
-      children: cards,
+    return Column(
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: cards[0]),
+            const SizedBox(width: 12),
+            Expanded(child: cards[1]),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: cards[2]),
+            const SizedBox(width: 12),
+            Expanded(child: cards[3]),
+          ],
+        ),
+      ],
     );
   }
 

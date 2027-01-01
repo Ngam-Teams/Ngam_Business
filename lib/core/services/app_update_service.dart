@@ -33,7 +33,7 @@ class AppReleaseInfo {
 }
 
 class AppUpdateService {
-  static const String fallbackVersion = '1.0.329';
+  static const String fallbackVersion = '1.0.330';
   static const String _compiledVersion = String.fromEnvironment('APP_VERSION');
   static String get _bundledVersion =>
       _compiledVersion.isNotEmpty ? _compiledVersion : fallbackVersion;

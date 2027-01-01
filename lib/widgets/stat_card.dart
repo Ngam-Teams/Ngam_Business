@@ -46,7 +46,7 @@ class _StatCardState extends State<StatCard> {
     if (widget.sparklineData != null && widget.sparklineData!.length >= 2) {
       return widget.sparklineData!;
     }
-    return const [];
+    return const [0.0, 0.0, 0.0, 0.0];
   }
 
   @override
@@ -54,10 +54,6 @@ class _StatCardState extends State<StatCard> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final effectiveAccent =
         NgamSurfaceTokens.readableAccent(widget.accentColor, isDark);
-    final effectiveBadgeColor = NgamSurfaceTokens.readableAccent(
-      widget.badgeColor ?? widget.accentColor,
-      isDark,
-    );
     final sparkline = _resolveSparkline();
     final primaryText = NgamSurfaceTokens.textPrimary(isDark);
     final secondaryText = NgamSurfaceTokens.textSecondary(isDark);
@@ -112,17 +108,17 @@ class _StatCardState extends State<StatCard> {
               builder: (context, constraints) {
                 final cardWidth = constraints.maxWidth;
                 final double sparklineWidth =
-                    (cardWidth * 0.36).clamp(58.0, 136.0);
-                final double sparklineHeight =
-                    (sparklineWidth * 0.35).clamp(22.0, 28.0);
+                    (cardWidth * 0.44).clamp(62.0, 140.0);
+                const double sparklineHeight = 26.0;
 
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // 1. Top row: Icon box on left + Status pill badge on right
+                    // 1. Top row: Icon box on left + Honest Sparkline on right
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Container(
                           padding: const EdgeInsets.all(6.5),
@@ -144,78 +140,7 @@ class _StatCardState extends State<StatCard> {
                                   strokeWidth: 2.1,
                                 ),
                         ),
-                        if (widget.subtitle != null &&
-                            widget.subtitle!.isNotEmpty)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: effectiveBadgeColor
-                                  .withValues(alpha: isDark ? 0.14 : 0.12),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  width: 4.5,
-                                  height: 4.5,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: effectiveBadgeColor,
-                                  ),
-                                ),
-                                const SizedBox(width: 4.5),
-                                Text(
-                                  widget.subtitle!,
-                                  style: TextStyle(
-                                    fontSize: 9.5,
-                                    color: effectiveBadgeColor,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 0.1,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-
-                    // 2. Middle: Metric Value on left + Honest Sparkline on right
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Expanded(
-                          child: widget.isLoading || widget.value == '...'
-                              ? const Padding(
-                                  padding: EdgeInsets.symmetric(vertical: 2),
-                                  child: SkeletonBox(
-                                    width: 75,
-                                    height: 20,
-                                    borderRadius:
-                                        BorderRadius.all(Radius.circular(6)),
-                                  ),
-                                )
-                              : FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  alignment: Alignment.centerLeft,
-                                  child: Text(
-                                    widget.value,
-                                    style: TextStyle(
-                                      fontSize: 19.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: primaryText,
-                                      letterSpacing: -0.5,
-                                      height: 1.1,
-                                    ),
-                                  ),
-                                ),
-                        ),
-                        if (sparkline.length >= 2) ...[
-                          const SizedBox(width: 8),
+                        if (!widget.isLoading && sparkline.length >= 2)
                           SizedBox(
                             width: sparklineWidth,
                             height: sparklineHeight,
@@ -228,8 +153,40 @@ class _StatCardState extends State<StatCard> {
                               ),
                             ),
                           ),
-                        ],
                       ],
+                    ),
+                    const SizedBox(height: 10),
+
+                    // 2. Middle: Full-width Metric Value
+                    SizedBox(
+                      width: double.infinity,
+                      child: widget.isLoading || widget.value == '...'
+                          ? const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 2),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: SkeletonBox(
+                                  width: 75,
+                                  height: 20,
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(6)),
+                                ),
+                              ),
+                            )
+                          : FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                widget.value,
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w800,
+                                  color: primaryText,
+                                  letterSpacing: -0.5,
+                                  height: 1.1,
+                                ),
+                              ),
+                            ),
                     ),
                     const SizedBox(height: 4),
 
@@ -253,7 +210,9 @@ class _StatCardState extends State<StatCard> {
                           const SizedBox(width: 4),
                           HugeIcon(
                             icon: HugeIcons.strokeRoundedArrowRight01,
-                            color: _isHovered ? effectiveAccent : secondaryText.withValues(alpha: 0.7),
+                            color: _isHovered
+                                ? effectiveAccent
+                                : secondaryText.withValues(alpha: 0.7),
                             size: 13,
                           ),
                         ],
