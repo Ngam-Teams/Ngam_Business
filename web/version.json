@@ -1,6 +1,6 @@
 {
-  "version": "1.0.339",
-  "build_number": 319,
-  "released_at": "2027-01-02T10:41:30Z",
-  "changelog": "• Saiz dan gaya butang Tindakan Pantas di halaman Utama kini diseragamkan mengikut halaman Tetapan\n• Pemilih bulan di halaman Penggajian kini lebih kemas dan tidak melimpah keluar skrin\n• Semua penukar tab dan bar navigasi bawah kini menyokong seretan jari yang lancar seperti iOS\n• Penyata Z-Report dan Ringkasan Jualan Harian kini dilengkapi butang WhatsApp serta menu Eksport baharu (PDF, Excel dan CSV)\n• Butang tambah dan tolak kiraan wang tunai ditukar kepada bentuk bulat yang lebih kemas, dan nama syif kini lebih ringkas tanpa mengikut waktu pagi atau malam\n• Paparan halaman Jenis dan Kategori Perniagaan dikemas kini mengikut tema neutral gelap dan terang Ngam"
+  "version": "1.0.340",
+  "build_number": 320,
+  "released_at": "2027-01-02T11:32:24Z",
+  "changelog": "• Pembetulan jarak atas di halaman Ulasan Pelanggan supaya kad penilaian tidak lagi bertindih dengan tajuk halaman\n• Bahagian Tindakan Pantas di halaman Utama kini memaparkan semula senarai penuh 24 alat pengurusan kedai dalam susunan grid yang kemas"
 }

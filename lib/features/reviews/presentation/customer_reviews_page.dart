@@ -762,12 +762,13 @@ class _CustomerReviewsPageState extends State<CustomerReviewsPage> {
         : ((MediaQuery.sizeOf(context).width - 920.0) / 2).clamp(20.0, double.infinity);
 
     final Widget reviewsBody = RefreshIndicator(
+      edgeOffset: widget.isEmbedded ? 0 : 72,
       onRefresh: _loadLiveReviews,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(
           parent: BouncingScrollPhysics(),
         ),
-        padding: EdgeInsets.fromLTRB(hPad, widget.isEmbedded ? 4 : 16, hPad, 104),
+        padding: EdgeInsets.fromLTRB(hPad, widget.isEmbedded ? 4 : 76, hPad, 104),
         children: [
             // Overall rating summary card
             Container(

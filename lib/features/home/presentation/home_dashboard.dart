@@ -1096,31 +1096,8 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
   Widget _buildQuickActions(BuildContext context, {bool isDesktop = false}) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final caps = _caps;
-    final profile = _businessProfile ?? BusinessService.cachedProfile;
-    final settings = profile?['settings'];
-    final op = (settings is Map && settings['operating_hours'] is Map)
-        ? settings['operating_hours'] as Map
-        : null;
 
-    bool explicitWalkIn = false;
-    bool explicitPos = false;
-    bool explicitKds = false;
-    bool explicitOrdersTab = false;
-    if (op != null) {
-      if (op['service_modes'] is List) {
-        final modes = (op['service_modes'] as List)
-            .map((e) => e.toString().toLowerCase())
-            .toList();
-        explicitWalkIn = modes.contains('walkin');
-      } else if (op['enable_walkin'] == true) {
-        explicitWalkIn = true;
-      }
-      explicitPos = op['enable_pos'] == true;
-      explicitKds = op['enable_kds'] == true;
-      explicitOrdersTab = op['enable_orders_tab'] == true;
-    }
-
-    final primaryCatalogAction = caps.isPetHotel
+    final primaryAction = caps.isPetHotel
         ? (
             label: 'dashboard.qa_pet_cabins'.tr(),
             icon: HugeIcons.strokeRoundedHome01,
@@ -1145,69 +1122,58 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                     color: const Color(0xFF10B981),
                     onTap: () => context.push('/courts-management'),
                   )
-                : caps.isAppointmentService
-                    ? (
-                        label: 'dashboard.qa_services'.tr(),
-                        icon: HugeIcons.strokeRoundedSparkles,
-                        color: const Color(0xFF44CF6C),
-                        onTap: () => context.push('/services-management'),
-                      )
-                    : (
-                        label: caps.isFnb
-                            ? 'dashboard.qa_menu'.tr()
-                            : 'dashboard.qa_products'.tr(),
-                        icon: HugeIcons.strokeRoundedPackageDelivered,
-                        color: const Color(0xFFF9C80E),
-                        onTap: () => context.push('/product-catalogue'),
-                      );
+                : (
+                    label: 'settings.staff_management'.tr(),
+                    icon: HugeIcons.strokeRoundedUserGroup,
+                    color: const Color(0xFF6366F1),
+                    onTap: () => context.push('/staff-management'),
+                  );
 
-    final showSecondaryProducts = caps.isAppointmentService ||
-        ((caps.isStayOrPetHotel || caps.isSportsCourts) &&
-            (explicitOrdersTab || explicitPos));
-
+    // Full 24-tool grid (3x8 mobile, 4x6 tablet, 6x4 desktop — matching Settings Profile completeness)
     final actions = <({String label, dynamic icon, Color color, VoidCallback onTap})>[
-      primaryCatalogAction,
+      primaryAction,
       (
         label: 'dashboard.qa_bookings'.tr(),
         icon: HugeIcons.strokeRoundedCalendar01,
         color: const Color(0xFF42A5F5),
         onTap: () => context.push('/appointments'),
       ),
-      if (showSecondaryProducts)
-        (
-          label: 'dashboard.qa_products'.tr(),
-          icon: HugeIcons.strokeRoundedPackageDelivered,
-          color: const Color(0xFFF9C80E),
-          onTap: () => context.push('/product-catalogue'),
-        ),
-      if (caps.showQueueQuickAction || explicitWalkIn)
-        (
-          label: 'dashboard.qa_smart_queue'.tr(),
-          icon: HugeIcons.strokeRoundedTv01,
-          color: const Color(0xFF6C5CE7),
-          onTap: () => context.push('/queue'),
-        ),
-      if (caps.showKdsQuickAction || explicitKds)
-        (
-          label: 'dashboard.qa_kds'.tr(),
-          icon: HugeIcons.strokeRoundedTask01,
-          color: const Color(0xFFF9C80E),
-          onTap: () => context.push('/kds'),
-        ),
-      if (caps.showCashDrawerQuickAction || explicitPos)
-        (
-          label: 'dashboard.qa_cash_drawer'.tr(),
-          icon: HugeIcons.strokeRoundedMoney01,
-          color: const Color(0xFF26C6DA),
-          onTap: () => context.push('/cash-drawer'),
-        ),
-      if (caps.showReceiptPrinterQuickAction || explicitPos)
-        (
-          label: 'dashboard.qa_receipts'.tr(),
-          icon: HugeIcons.strokeRoundedPrinter,
-          color: const Color(0xFFEC4899),
-          onTap: () => context.push('/receipt-settings'),
-        ),
+      (
+        label: caps.isFnb ? 'dashboard.qa_menu'.tr() : 'dashboard.qa_products'.tr(),
+        icon: HugeIcons.strokeRoundedPackageDelivered,
+        color: const Color(0xFFF9C80E),
+        onTap: () => context.push('/product-catalogue'),
+      ),
+      (
+        label: 'dashboard.qa_services'.tr(),
+        icon: HugeIcons.strokeRoundedSparkles,
+        color: const Color(0xFF44CF6C),
+        onTap: () => context.push('/services-management'),
+      ),
+      (
+        label: 'dashboard.qa_smart_queue'.tr(),
+        icon: HugeIcons.strokeRoundedTv01,
+        color: const Color(0xFF6C5CE7),
+        onTap: () => context.push('/queue'),
+      ),
+      (
+        label: 'dashboard.qa_kds'.tr(),
+        icon: HugeIcons.strokeRoundedTask01,
+        color: const Color(0xFFF97316),
+        onTap: () => context.push('/kds'),
+      ),
+      (
+        label: 'dashboard.qa_cash_drawer'.tr(),
+        icon: HugeIcons.strokeRoundedMoney01,
+        color: const Color(0xFF26C6DA),
+        onTap: () => context.push('/cash-drawer'),
+      ),
+      (
+        label: 'dashboard.qa_receipts'.tr(),
+        icon: HugeIcons.strokeRoundedPrinter,
+        color: const Color(0xFFEC4899),
+        onTap: () => context.push('/receipt-settings'),
+      ),
       (
         label: 'dashboard.qa_hours'.tr(),
         icon: HugeIcons.strokeRoundedTime02,
