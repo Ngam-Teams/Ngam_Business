@@ -38,7 +38,8 @@ class OrderPickupQrScannerScreen extends StatefulWidget {
   State<OrderPickupQrScannerScreen> createState() => _OrderPickupQrScannerScreenState();
 }
 
-class _OrderPickupQrScannerScreenState extends State<OrderPickupQrScannerScreen> {
+class _OrderPickupQrScannerScreenState extends State<OrderPickupQrScannerScreen>
+    with WidgetsBindingObserver {
   final MobileScannerController _controller = MobileScannerController(
     detectionSpeed: DetectionSpeed.noDuplicates,
     facing: CameraFacing.back,
@@ -54,7 +55,37 @@ class _OrderPickupQrScannerScreenState extends State<OrderPickupQrScannerScreen>
   bool get _isBookingMode => widget.appointments != null;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  void _forceStopCamera() {
+    _controller.stop().catchError((_) {});
+    stopAllWebCameraStreams(scheduleDelayedSweep: true);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      _forceStopCamera();
+    } else if (state == AppLifecycleState.resumed && mounted && !_isProcessing) {
+      _controller.start().catchError((_) {});
+    }
+  }
+
+  @override
+  void deactivate() {
+    _forceStopCamera();
+    super.deactivate();
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _controller.stop().catchError((_) {});
     _controller.dispose();
     stopAllWebCameraStreams(scheduleDelayedSweep: true);

@@ -1,6 +1,6 @@
 {
-  "version": "1.0.337",
-  "build_number": 317,
-  "released_at": "2027-01-02T09:49:34Z",
-  "changelog": "• Ngam Shipping dinyahaktifkan buat sementara waktu\n• Header halaman utama kini lebih kemas tanpa subtajuk tambahan\n• Butang mod program kesetiaan dibersihkan tanpa subtajuk sempit supaya tajuk penuh jelas dipaparkan\n• Ikon dan label Tindakan Pantas di halaman Utama dibesarkan supaya lebih selesa dibaca dan ditekan\n• Halaman penginapan & gelanggang kini menggunakan butang tambah kaca ringkas di bahagian atas kanan serta tema Hotel Haiwan oren dipaparkan serta-merta tanpa kelipan ungu"
+  "version": "1.0.338",
+  "build_number": 318,
+  "released_at": "2027-01-02T10:01:32Z",
+  "changelog": "• Kad Keterlihatan Kedai di halaman Tetapan kini dipaparkan serta-merta tanpa kelipan paparan lama\n• Aktiviti Terkini dialihkan ke bawah Tindakan Pantas apabila masih tiada rekod aktiviti\n• Privasi kamera diperketat — kamera kini ditutup dan dimatikan secara automatik serta-merta selepas selesai imbasan, tutup modal atau tukar aplikasi\n• Penapis tempoh Analisis serta butang Muat Semula dan Eksport kini berbentuk pil bulat kemas dalam satu baris"
 }

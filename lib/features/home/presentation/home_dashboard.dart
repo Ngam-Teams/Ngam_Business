@@ -570,9 +570,21 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
                       _buildProfileIncompleteBanner(context),
                     _buildStatCards(cards, width, isLandscape: false),
                     const SizedBox(height: 16),
-                    _buildRecentActivity(isDesktop: false, liveRaw: data?['recentActivities'] as List?),
-                    const SizedBox(height: 16),
-                    _buildQuickActions(context, isDesktop: false),
+                    if ((data?['recentActivities'] as List?)?.isNotEmpty == true) ...[
+                      _buildRecentActivity(
+                        isDesktop: false,
+                        liveRaw: data?['recentActivities'] as List?,
+                      ),
+                      const SizedBox(height: 16),
+                      _buildQuickActions(context, isDesktop: false),
+                    ] else ...[
+                      _buildQuickActions(context, isDesktop: false),
+                      const SizedBox(height: 16),
+                      _buildRecentActivity(
+                        isDesktop: false,
+                        liveRaw: data?['recentActivities'] as List?,
+                      ),
+                    ],
                   ],
                 ),
               ),

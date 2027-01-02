@@ -119,7 +119,7 @@ class DynamicPosScannerModal extends StatefulWidget {
 }
 
 class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   final TextEditingController _inputCtrl = TextEditingController();
   final FocusNode _inputFocus = FocusNode();
   final MembershipService _memberService = MembershipService();
@@ -155,6 +155,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _laserAnim = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1600),
@@ -171,8 +172,35 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
     _loadActiveVouchers();
   }
 
+  void _forceStopCamera() {
+    _cameraController?.stop().catchError((_) {});
+    stopAllWebCameraStreams(scheduleDelayedSweep: true);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      _forceStopCamera();
+    } else if (state == AppLifecycleState.resumed &&
+        mounted &&
+        _isCameraActive &&
+        !_showToolsSheet) {
+      _cameraController?.start().catchError((_) {});
+    }
+  }
+
+  @override
+  void deactivate() {
+    _forceStopCamera();
+    super.deactivate();
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _cameraController?.stop().catchError((_) {});
     _cameraController?.dispose();
     stopAllWebCameraStreams(scheduleDelayedSweep: true);
@@ -205,7 +233,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
       if (_isCameraActive) {
         _cameraController?.start();
       } else {
-        _cameraController?.stop();
+        _forceStopCamera();
       }
     });
   }
@@ -722,6 +750,7 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                       ),
                       onPressed: () {
+                        _forceStopCamera();
                         setState(() {
                           _showToolsSheet = true;
                           if (_activeTab == 0) _activeTab = 1;
@@ -861,7 +890,10 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
       child: Stack(
         children: [
           GestureDetector(
-            onTap: () => setState(() => _showToolsSheet = false),
+            onTap: () {
+              setState(() => _showToolsSheet = false);
+              if (_isCameraActive) _cameraController?.start().catchError((_) {});
+            },
             child: Container(color: Colors.black.withValues(alpha: 0.55)),
           ),
           Align(
@@ -900,7 +932,12 @@ class _DynamicPosScannerModalState extends State<DynamicPosScannerModal>
                               alignment: Alignment.centerRight,
                               child: IconButton(
                                 visualDensity: VisualDensity.compact,
-                                onPressed: () => setState(() => _showToolsSheet = false),
+                                onPressed: () {
+                                  setState(() => _showToolsSheet = false);
+                                  if (_isCameraActive) {
+                                    _cameraController?.start().catchError((_) {});
+                                  }
+                                },
                                 icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.white70, size: 20),
                               ),
                             ),

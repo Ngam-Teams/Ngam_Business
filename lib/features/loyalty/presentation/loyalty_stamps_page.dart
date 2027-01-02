@@ -4,6 +4,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../core/theme/ngam_surface_tokens.dart';
+import '../../../core/utils/camera_cleanup.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
@@ -173,92 +174,113 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
     );
     bool handled = false;
 
-    final scanned = await showGlassModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      builder: (ctx) {
-        return Container(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-          decoration: BoxDecoration(
-            color: Colors.transparent,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-            border: Border(top: BorderSide(color: NgamSurfaceTokens.border(isDark))),
-          ),
-          child: SafeArea(
-            top: false,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Center(
-                  child: Container(
-                    width: 44,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: NgamSurfaceTokens.handleColor(isDark),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  'loyalty.scan_qr_title'.tr(),
-                  style: TextStyle(
-                    color: NgamSurfaceTokens.textPrimary(isDark),
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'loyalty.scan_qr_subtitle'.tr(),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12.5),
-                ),
-                const SizedBox(height: 16),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: SizedBox(
-                    height: 280,
-                    width: double.infinity,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        MobileScanner(
-                          controller: scannerCtrl,
-                          onDetect: (capture) {
-                            if (handled) return;
-                            for (final barcode in capture.barcodes) {
-                              final val = barcode.rawValue?.trim();
-                              if (val != null && val.isNotEmpty) {
-                                handled = true;
-                                Navigator.of(ctx).pop(val);
-                                break;
-                              }
-                            }
-                          },
+    String? scanned;
+    try {
+      scanned = await showGlassModalBottomSheet<String>(
+        context: context,
+        isScrollControlled: true,
+        builder: (ctx) {
+          return PopScope(
+            onPopInvokedWithResult: (didPop, _) {
+              if (didPop) {
+                scannerCtrl.stop().catchError((_) {});
+                stopAllWebCameraStreams(scheduleDelayedSweep: true);
+              }
+            },
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+              decoration: BoxDecoration(
+                color: Colors.transparent,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                border: Border(top: BorderSide(color: NgamSurfaceTokens.border(isDark))),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 44,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: NgamSurfaceTokens.handleColor(isDark),
+                          borderRadius: BorderRadius.circular(2),
                         ),
-                        Center(
-                          child: Container(
-                            width: 190,
-                            height: 190,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(18),
-                              border: Border.all(color: const Color(0xFF42A5F5), width: 2.5),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      'loyalty.scan_qr_title'.tr(),
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'loyalty.scan_qr_subtitle'.tr(),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: NgamSurfaceTokens.textMuted(isDark), fontSize: 12.5),
+                    ),
+                    const SizedBox(height: 16),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: SizedBox(
+                        height: 280,
+                        width: double.infinity,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            MobileScanner(
+                              controller: scannerCtrl,
+                              onDetect: (capture) async {
+                                if (handled) return;
+                                for (final barcode in capture.barcodes) {
+                                  final val = barcode.rawValue?.trim();
+                                  if (val != null && val.isNotEmpty) {
+                                    handled = true;
+                                    try {
+                                      await scannerCtrl.stop();
+                                    } catch (_) {}
+                                    stopAllWebCameraStreams(scheduleDelayedSweep: true);
+                                    if (ctx.mounted) Navigator.of(ctx).pop(val);
+                                    break;
+                                  }
+                                }
+                              },
                             ),
-                          ),
+                            Center(
+                              child: Container(
+                                width: 190,
+                                height: 190,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(color: const Color(0xFF42A5F5), width: 2.5),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
-          ),
-        );
-      },
-    );
-
-    await scannerCtrl.dispose();
+          );
+        },
+      );
+    } finally {
+      try {
+        await scannerCtrl.stop();
+      } catch (_) {}
+      try {
+        await scannerCtrl.dispose();
+      } catch (_) {}
+      stopAllWebCameraStreams(scheduleDelayedSweep: true);
+    }
 
     if (scanned != null && scanned.isNotEmpty && mounted) {
       targetCtrl.text = scanned;

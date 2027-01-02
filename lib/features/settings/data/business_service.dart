@@ -26,6 +26,47 @@ class BusinessService {
 
   static Map<String, dynamic>? get cachedProfile => _cachedProfile;
 
+  static StoreReadinessReport? _cachedReadinessReport;
+  static String? _cachedReadinessBizId;
+
+  static StoreReadinessReport? cachedReadinessFor(String? bizId) {
+    if (bizId == null || bizId.isEmpty) return null;
+    if (_cachedReadinessBizId == bizId) return _cachedReadinessReport;
+    return null;
+  }
+
+  /// Synchronous first-frame readiness evaluation from cached profile data so
+  /// Settings and Home never flash the old visibility container while fetching.
+  static StoreReadinessReport evaluateStoreReadinessSync(
+    Map<String, dynamic> profile,
+  ) {
+    final bizId = profile['id']?.toString() ?? '';
+    final cached = cachedReadinessFor(bizId);
+    if (cached != null) return cached;
+
+    int listingCount = 0;
+    final settings = profile['settings'];
+    final opHours = (settings is Map && settings['operating_hours'] is Map)
+        ? settings['operating_hours'] as Map
+        : null;
+    if (opHours != null) {
+      if (opHours['rooms'] is List) {
+        listingCount += (opHours['rooms'] as List)
+            .where((r) => r is Map && r['is_active'] != false)
+            .length;
+      }
+      if (opHours['courts'] is List) {
+        listingCount += (opHours['courts'] as List)
+            .where((c) => c is Map && c['is_active'] != false)
+            .length;
+      }
+    }
+    return StoreReadinessReport.evaluate(
+      profile: profile,
+      listingCount: listingCount,
+    );
+  }
+
   static const String _storageKey = 'cached_business_profile_v1';
 
   static bool _isCacheForUser(Map<String, dynamic>? prof, String uid) {
@@ -106,6 +147,8 @@ class BusinessService {
 
   static void clearCache() {
     _cachedProfile = null;
+    _cachedReadinessReport = null;
+    _cachedReadinessBizId = null;
     _inflightFetch = null;
     lastFetchFailed = false;
     profileNotifier.value = null;
@@ -116,6 +159,8 @@ class BusinessService {
 
   static Future<void> clearCacheAsync() async {
     _cachedProfile = null;
+    _cachedReadinessReport = null;
+    _cachedReadinessBizId = null;
     _inflightFetch = null;
     lastFetchFailed = false;
     profileNotifier.value = null;
@@ -976,10 +1021,15 @@ class BusinessService {
       }
     }
 
-    return StoreReadinessReport.evaluate(
+    final report = StoreReadinessReport.evaluate(
       profile: profile,
       listingCount: listingCount,
     );
+    if (bizId.isNotEmpty) {
+      _cachedReadinessBizId = bizId;
+      _cachedReadinessReport = report;
+    }
+    return report;
   }
 
   /// Publishes (Go Live) or unpublishes (Draft) a store on Ngam.

@@ -44,6 +44,10 @@ class _SettingsPageState extends State<SettingsPage> {
     super.initState();
     _businessProfile = BusinessService.cachedProfile;
     _loadingBusiness = _businessProfile == null;
+    if (_businessProfile != null && _businessProfile!['is_published'] != true) {
+      _readinessReport =
+          BusinessService.evaluateStoreReadinessSync(_businessProfile!);
+    }
     BusinessService.profileNotifier.addListener(_onProfileUpdated);
     _loadBusiness();
   }
@@ -402,7 +406,9 @@ class _SettingsPageState extends State<SettingsPage> {
     final bizId = profile['id']?.toString() ?? '';
     final isLive = profile['is_published'] == true;
 
-    if (!isLive && _readinessReport != null) {
+    if (!isLive) {
+      final report =
+          _readinessReport ?? BusinessService.evaluateStoreReadinessSync(profile);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -420,7 +426,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           StoreReadinessCard(
             profile: profile,
-            report: _readinessReport!,
+            report: report,
             onRefreshNeeded: _loadBusiness,
             compactDefault: true,
             margin: EdgeInsets.zero,

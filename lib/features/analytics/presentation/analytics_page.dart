@@ -221,58 +221,76 @@ class _AnalyticsPageState extends State<AnalyticsPage>
       isDark: isDark,
     );
 
-    final exportBtn = ElevatedButton.icon(
-      onPressed: () => AnalyticsExportHelper.showExportSheet(context, data),
-      icon: const HugeIcon(
-        icon: HugeIcons.strokeRoundedDownload04,
-        color: Colors.white,
-        size: 16,
+    final actionPill = Container(
+      decoration: BoxDecoration(
+        color: NgamSurfaceTokens.card(isDark),
+        borderRadius: BorderRadius.circular(50),
+        border: Border.all(
+          color: NgamSurfaceTokens.border(isDark),
+          width: 0.8,
+        ),
       ),
-      label: Text(
-        'analytics.export_short'.tr(),
-        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
-      ),
-      style: ElevatedButton.styleFrom(
-        backgroundColor: const Color(0xFF42A5F5),
-        foregroundColor: Colors.white,
-        elevation: 0,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ),
-    );
-
-    if (isMobile) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(50),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: periodBar,
-                ),
-              ),
-              const SizedBox(width: 8),
-              IconButton(
-                onPressed: () => _loadData(forceRefresh: true),
-                tooltip: 'common.refresh'.tr(),
-                style: IconButton.styleFrom(
-                  backgroundColor: NgamSurfaceTokens.card(isDark),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+              Tooltip(
+                message: 'common.refresh'.tr(),
+                child: InkWell(
+                  onTap: () => _loadData(forceRefresh: true),
+                  borderRadius: BorderRadius.circular(50),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: HugeIcon(
+                      icon: HugeIcons.strokeRoundedRefresh,
+                      color: NgamSurfaceTokens.textPrimary(isDark),
+                      size: 17,
+                    ),
                   ),
                 ),
-                icon: HugeIcon(
-                  icon: HugeIcons.strokeRoundedRefresh,
-                  color: NgamSurfaceTokens.textPrimary(isDark),
-                  size: 18,
+              ),
+              Container(
+                width: 1,
+                height: 16,
+                color: NgamSurfaceTokens.border(isDark),
+              ),
+              Tooltip(
+                message: 'analytics.export_short'.tr(),
+                child: InkWell(
+                  onTap: () => AnalyticsExportHelper.showExportSheet(context, data),
+                  borderRadius: BorderRadius.circular(50),
+                  child: const Padding(
+                    padding: EdgeInsets.all(8),
+                    child: HugeIcon(
+                      icon: HugeIcons.strokeRoundedDownload04,
+                      color: Color(0xFF42A5F5),
+                      size: 17,
+                    ),
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          SizedBox(width: double.infinity, child: exportBtn),
+        ),
+      ),
+    );
+
+    if (isMobile) {
+      return Row(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: periodBar,
+            ),
+          ),
+          const SizedBox(width: 8),
+          actionPill,
         ],
       );
     }
@@ -281,27 +299,7 @@ class _AnalyticsPageState extends State<AnalyticsPage>
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         periodBar,
-        Row(
-          children: [
-            IconButton(
-              onPressed: () => _loadData(forceRefresh: true),
-              tooltip: 'common.refresh'.tr(),
-              style: IconButton.styleFrom(
-                backgroundColor: NgamSurfaceTokens.card(isDark),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              icon: HugeIcon(
-                icon: HugeIcons.strokeRoundedRefresh,
-                color: NgamSurfaceTokens.textPrimary(isDark),
-                size: 18,
-              ),
-            ),
-            const SizedBox(width: 10),
-            exportBtn,
-          ],
-        ),
+        actionPill,
       ],
     );
   }

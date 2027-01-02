@@ -156,7 +156,14 @@ class AnalyticsPeriodSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(4),
-      decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 14),
+      decoration: BoxDecoration(
+        color: NgamSurfaceTokens.card(isDark),
+        borderRadius: BorderRadius.circular(50),
+        border: Border.all(
+          color: NgamSurfaceTokens.border(isDark),
+          width: 0.8,
+        ),
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: AnalyticsPeriod.values.map((period) {
@@ -165,10 +172,10 @@ class AnalyticsPeriodSelector extends StatelessWidget {
             onTap: () => onChanged(period),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
               decoration: BoxDecoration(
                 color: isSel ? const Color(0xFF42A5F5) : Colors.transparent,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(50),
               ),
               child: Text(
                 period.shortLabelKey.tr(),
