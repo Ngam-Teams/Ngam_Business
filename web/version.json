@@ -1,6 +1,6 @@
 {
-  "version": "1.0.335",
-  "build_number": 315,
-  "released_at": "2027-01-01T17:23:24Z",
-  "changelog": "• Pembaikan pepijat panel bayaran POS yang terkeluar secara tidak sengaja apabila membuka papan kekunci carian pada telefon\n• Butang Imbas QR Ahli kini diletakkan terus di sebelah carian POS dan di bar atas halaman Kesetiaan untuk imbasan pantas\n• Pembaikan pepijat onboarding yang muncul semula apabila sesi sedang dimuat semula"
+  "version": "1.0.336",
+  "build_number": 316,
+  "released_at": "2027-01-02T09:14:07Z",
+  "changelog": "• Pengesahan unik nombor telefon semasa pendaftaran dan kemas kini profil kedai agar tidak boleh digunakan oleh akaun pemilik lain\n• Pemilik akaun yang sama kekal boleh menggunakan nombor sendiri merentas Ngam, Ngam Business & cawangan sendiri\n• Ralat dipaparkan terus di bawah ruangan nombor telefon jika nombor telah didaftarkan"
 }

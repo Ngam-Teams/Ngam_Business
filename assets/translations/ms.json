@@ -1771,7 +1771,8 @@
     "email_required": "Emel wajib diisi",
     "email_invalid": "Masukkan alamat emel yang sah",
     "email_auto_account_hint": "Diisi automatik daripada e-mel akaun anda. Anda boleh tukar jika kedai guna e-mel berlainan.",
-    "check_highlighted_fields": "Sila semak ruangan yang bertanda merah"
+    "check_highlighted_fields": "Sila semak ruangan yang bertanda merah",
+    "phone_taken_error": "Nombor telefon ini sudah didaftarkan pada akaun lain."
   },
   "operating_hours": {
     "title": "Waktu Operasi",
@@ -3854,7 +3855,8 @@
     "error_address": "Sila masukkan Alamat 1.",
     "error_postcode": "Sila masukkan poskod 5 digit yang sah.",
     "error_state": "Sila pilih negeri",
-    "error_city": "Sila pilih bandar"
+    "error_city": "Sila pilih bandar",
+    "error_phone_taken": "Nombor telefon ini sudah didaftarkan pada akaun lain. Sila guna nombor lain."
   },
   "store_readiness": {
     "manage_hours_title": "Waktu Operasi & Waktu Puncak",

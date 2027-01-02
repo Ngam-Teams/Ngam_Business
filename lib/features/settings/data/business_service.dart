@@ -164,6 +164,26 @@ class BusinessService {
     }
   }
 
+  /// Check if a phone number is available for the current user (allows reusing
+  /// the same user's own number across Ngam, Ngam Business & branches, while
+  /// blocking numbers already claimed by another user/owner).
+  Future<bool> isPhoneAvailable(String phone, {String? excludeBusinessId}) async {
+    final trimmed = phone.trim();
+    if (trimmed.isEmpty) return false;
+    try {
+      final params = <String, dynamic>{'p_phone': trimmed};
+      if (excludeBusinessId != null && excludeBusinessId.isNotEmpty) {
+        params['p_exclude_business_id'] = excludeBusinessId;
+      }
+      final res = await _client.rpc('is_phone_available', params: params);
+      if (res is bool) return res;
+      return true;
+    } catch (e) {
+      debugPrint('isPhoneAvailable error: $e');
+      return true; // DB trigger still enforces on write if RPC fails
+    }
+  }
+
   /// Clears any stale in-flight fetch lock (e.g., when Android Chrome freezes a
   /// background tab mid-request and drops the TCP socket).
   static void resetInflightFetch() {

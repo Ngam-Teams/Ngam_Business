@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:ngam_business/core/config/app_env_urls.dart';
 import '../../../core/theme/ngam_surface_tokens.dart';
@@ -845,6 +846,18 @@ class _QuickBusinessOnboardingSheetState
         return;
       }
 
+      final phoneAvailable = await bizService.isPhoneAvailable(
+        phone,
+        excludeBusinessId: existingBizId,
+      );
+      if (!mounted) return;
+      if (!phoneAvailable) {
+        setState(() {
+          _phoneError = 'quick_setup.error_phone_taken'.tr();
+        });
+        return;
+      }
+
       final existingEmail =
           widget.profile?['business_email']?.toString().trim() ?? '';
       final accountEmail = bizService.currentAccountEmail ?? '';
@@ -887,6 +900,25 @@ class _QuickBusinessOnboardingSheetState
         if (_longitude != null) 'longitude': _longitude,
       });
 
+      // Keep the owner's personal profile phone synced when currently empty/N/A
+      try {
+        final uid = Supabase.instance.client.auth.currentUser?.id;
+        if (uid != null && phone.isNotEmpty) {
+          final userRow = await Supabase.instance.client
+              .from('users')
+              .select('user_phone')
+              .eq('id', uid)
+              .maybeSingle();
+          final curPhone = (userRow?['user_phone'] ?? '').toString().trim();
+          if (curPhone.isEmpty || curPhone.toUpperCase() == 'N/A') {
+            await Supabase.instance.client
+                .from('users')
+                .update({'user_phone': phone})
+                .eq('id', uid);
+          }
+        }
+      } catch (_) {}
+
       final existingSettings = widget.profile?['settings'];
       final opHours = (existingSettings is Map &&
               existingSettings['operating_hours'] is Map)
@@ -909,6 +941,18 @@ class _QuickBusinessOnboardingSheetState
       if (mounted) {
         showGlassToast(context, 'quick_setup.success'.tr());
         context.go('/home');
+      }
+    } on PostgrestException catch (e) {
+      if (mounted) {
+        final isPhoneTaken = e.code == '23505' &&
+            (e.message.contains('PHONE_ALREADY_IN_USE') ||
+                e.message.contains('idx_businesses_unique_owner_phone') ||
+                e.message.contains('phone'));
+        if (isPhoneTaken) {
+          setState(() => _phoneError = 'quick_setup.error_phone_taken'.tr());
+        } else {
+          showGlassToast(context, 'quick_setup.error_save'.tr(), isError: true);
+        }
       }
     } catch (e) {
       if (mounted) {

@@ -1771,7 +1771,8 @@
     "email_required": "Email is required",
     "email_invalid": "Enter a valid email address",
     "email_auto_account_hint": "Auto-filled from your account email. You can change it if your store uses a different email.",
-    "check_highlighted_fields": "Please check the highlighted fields"
+    "check_highlighted_fields": "Please check the highlighted fields",
+    "phone_taken_error": "This phone number is already registered to another account."
   },
   "operating_hours": {
     "title": "Operating Hours",
@@ -3854,7 +3855,8 @@
     "error_address": "Please enter Address 1.",
     "error_postcode": "Please enter a valid 5-digit postcode.",
     "error_state": "Please select a state",
-    "error_city": "Please select a city"
+    "error_city": "Please select a city",
+    "error_phone_taken": "This phone number is already registered to another account. Please use a different number."
   },
   "store_readiness": {
     "manage_hours_title": "Operating Hours & Rush Hour",

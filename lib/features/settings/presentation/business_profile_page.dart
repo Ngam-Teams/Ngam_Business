@@ -10,6 +10,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:ngam_business/core/config/app_env_urls.dart';
 import '../../../core/theme/ngam_surface_tokens.dart';
@@ -58,6 +59,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
 
   // Contact Controllers
   final _phoneController = TextEditingController();
+  String _initialPhone = '';
   final _emailController = TextEditingController();
   final _websiteController = TextEditingController();
 
@@ -178,6 +180,7 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
     _regNoController.text = data['business_registration_number'] ?? '';
     _sstNoController.text = data['sst_number'] ?? '';
     _phoneController.text = data['business_phone'] ?? '';
+    _initialPhone = _phoneController.text.trim();
 
     final savedEmail = (data['business_email'] as String?)?.trim() ?? '';
     final accountEmail = _service.currentAccountEmail ?? '';
@@ -430,6 +433,23 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
       return;
     }
 
+    final currentPhone = _phoneController.text.trim();
+    if (currentPhone.isNotEmpty &&
+        (_businessId == null || currentPhone != _initialPhone)) {
+      final phoneOk = await _service.isPhoneAvailable(
+        currentPhone,
+        excludeBusinessId: _businessId,
+      );
+      if (!phoneOk) {
+        setState(() => _isSaving = false);
+        if (mounted) {
+          _scrollToKey(_phoneFieldKey);
+          showGlassToast(context, 'business_profile.phone_taken_error'.tr(), isError: true);
+        }
+        return;
+      }
+    }
+
     final dbIndustry = BusinessTypeCatalog.toDbIndustry(_selectedIndustry);
     final selectedTypeItem = _selectedIndustry != null
         ? BusinessTypeCatalog.findById(_selectedIndustry)
@@ -530,6 +550,20 @@ class _BusinessProfilePageState extends State<BusinessProfilePage> {
         showGlassToast(context, 'business_profile.save_success'.tr());
         // Refresh profile state
         await _loadProfile();
+      }
+    } on PostgrestException catch (e, stack) {
+      debugPrint('Failed to save business details: $e\n$stack');
+      if (mounted) {
+        final isPhoneTaken = e.code == '23505' &&
+            (e.message.contains('PHONE_ALREADY_IN_USE') ||
+                e.message.contains('idx_businesses_unique_owner_phone') ||
+                e.message.contains('phone'));
+        if (isPhoneTaken) {
+          _scrollToKey(_phoneFieldKey);
+          showGlassToast(context, 'business_profile.phone_taken_error'.tr(), isError: true);
+        } else {
+          showGlassToast(context, 'business_profile.save_error'.tr(), isError: true);
+        }
       }
     } catch (e, stack) {
       debugPrint('Failed to save business details: $e\n$stack');
