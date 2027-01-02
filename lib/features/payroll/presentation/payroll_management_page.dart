@@ -1150,10 +1150,9 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
           children: [
             // Period Navigator
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
               decoration: NgamSurfaceTokens.cardDecoration(isDark: isDark, radius: 14),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   IconButton(
                     onPressed: () => _shiftMonth(-1),
@@ -1163,25 +1162,19 @@ class _PayrollManagementPageState extends State<PayrollManagementPage>
                       size: 18,
                     ),
                   ),
-                  Column(
-                    children: [
-                      Text(
-                        _periodLabel.toUpperCase(),
-                        style: TextStyle(
-                          color: NgamSurfaceTokens.textPrimary(isDark),
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.4,
-                        ),
+                  Expanded(
+                    child: Text(
+                      _periodLabel.toUpperCase(),
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: NgamSurfaceTokens.textPrimary(isDark),
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.4,
                       ),
-                      Text(
-                        'payroll.sync_teams_hint'.tr(),
-                        style: TextStyle(
-                          color: NgamSurfaceTokens.textMuted(isDark),
-                          fontSize: 10,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                   IconButton(
                     onPressed: _canGoNextMonth ? () => _shiftMonth(1) : null,

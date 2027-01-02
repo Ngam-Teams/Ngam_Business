@@ -1354,11 +1354,11 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
           final crossAxisCount = isDesktopGrid ? 6 : (availableWidth < 420 ? 3 : 4);
           final rowCount = (actions.length / crossAxisCount).ceil();
 
-          const crossAxisSpacing = 10.0;
-          const mainAxisSpacing = 10.0;
-          const minCardHeight = 84.0;
+          const crossAxisSpacing = 8.0;
+          const mainAxisSpacing = 8.0;
+          const minCardHeight = 86.0;
 
-          double cardHeight = 98.0;
+          double cardHeight = 102.0;
           ScrollPhysics physics = const NeverScrollableScrollPhysics();
 
           if (isDesktop && availableHeight.isFinite && availableHeight > 0) {
@@ -1518,12 +1518,12 @@ class _QuickActionButtonState extends State<_QuickActionButton> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final effColor = NgamSurfaceTokens.readableAccent(widget.color, isDark);
     final isSpacious = widget.cardHeight >= 92;
-    final iconBoxSize = isSpacious ? 44.0 : 38.0;
-    final iconSize = isSpacious ? 22.0 : 19.0;
-    final fontSize = isSpacious ? 12.5 : (widget.cardHeight >= 82 ? 11.5 : 10.5);
+    final iconBoxSize = isSpacious ? 36.0 : 32.0;
+    final iconSize = isSpacious ? 19.0 : 17.0;
+    final fontSize = isSpacious ? 11.0 : 10.5;
     final baseTileColor = isDark
         ? Colors.white.withValues(alpha: _isHovered ? 0.08 : 0.04)
-        : (_isHovered ? const Color(0xFFE5E5EA) : const Color(0xFFF2F2F7));
+        : (_isHovered ? const Color(0xFFE5E5EA) : const Color(0xFFF8FAFC));
 
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
@@ -1532,19 +1532,21 @@ class _QuickActionButtonState extends State<_QuickActionButton> {
         color: Colors.transparent,
         child: InkWell(
           onTap: widget.onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(14),
               color: baseTileColor,
-              border: _isHovered
-                  ? Border.all(
-                      color: effColor.withValues(alpha: 0.45),
-                      width: 1,
-                    )
-                  : null,
+              border: Border.all(
+                color: _isHovered
+                    ? effColor.withValues(alpha: 0.45)
+                    : (isDark
+                        ? Colors.white.withValues(alpha: 0.07)
+                        : Colors.black.withValues(alpha: 0.06)),
+                width: 1,
+              ),
               boxShadow: _isHovered
                   ? [
                       BoxShadow(
@@ -1562,31 +1564,34 @@ class _QuickActionButtonState extends State<_QuickActionButton> {
                   width: iconBoxSize,
                   height: iconBoxSize,
                   decoration: BoxDecoration(
-                    color: effColor.withValues(alpha: isDark ? 0.15 : 0.12),
-                    borderRadius: BorderRadius.circular(isSpacious ? 12 : 10),
+                    color: effColor.withValues(alpha: isDark ? 0.16 : 0.12),
+                    borderRadius: BorderRadius.circular(11),
                   ),
-                  child: Center(
-                    child: HugeIcon(
-                      icon: widget.icon,
-                      color: effColor,
-                      size: iconSize,
-                      strokeWidth: 2.1,
-                    ),
+                  alignment: Alignment.center,
+                  child: HugeIcon(
+                    icon: widget.icon,
+                    color: effColor,
+                    size: iconSize,
+                    strokeWidth: 2.1,
                   ),
                 ),
                 SizedBox(height: isSpacious ? 8 : 6),
-                Flexible(
-                  child: Text(
-                    widget.label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: NgamSurfaceTokens.textPrimary(isDark),
-                      fontSize: fontSize,
-                      fontWeight: FontWeight.w600,
-                      height: 1.18,
-                      letterSpacing: -0.15,
+                SizedBox(
+                  height: isSpacious ? 28 : 24,
+                  child: Center(
+                    child: Text(
+                      widget.label,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.92)
+                            : const Color(0xFF0F172A),
+                        fontSize: fontSize,
+                        fontWeight: FontWeight.w700,
+                        height: 1.22,
+                      ),
                     ),
                   ),
                 ),

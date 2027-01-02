@@ -2,13 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/services/audit_service.dart';
-import '../../../core/utils/file_saver/file_saver.dart';
+import '../../../widgets/glass_popover_menu.dart';
 import '../../../widgets/glass_toast.dart';
 import '../../orders/data/orders_service.dart';
 import '../../settings/data/business_service.dart';
@@ -16,6 +15,7 @@ import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
 import '../../../widgets/glass_pill_tab_bar.dart';
 import '../../../core/theme/ngam_surface_tokens.dart';
+import '../data/z_report_export_service.dart';
 
 // ============================================================
 // CashDrawerPage — Shift Management, Petty Cash & Z-Report
@@ -57,11 +57,9 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
 
   String _k(String key) => _businessId.isEmpty ? key : '${key}_$_businessId';
 
-  String _suggestedShiftName() {
-    final hour = DateTime.now().hour;
-    if (hour >= 5 && hour < 12) return 'cash_drawer.shift_morning'.tr();
-    if (hour >= 12 && hour < 18) return 'cash_drawer.shift_afternoon'.tr();
-    return 'cash_drawer.shift_night'.tr();
+  String _suggestedShiftName({int? sequence}) {
+    final seq = sequence ?? _computeNextDailySequence();
+    return 'cash_drawer.shift_numbered'.tr(args: ['$seq']);
   }
 
   String _generateShiftRef(DateTime date, int seq) {
@@ -421,12 +419,12 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
     final previewRef = _generateShiftRef(now, nextSeq);
     final todayLabel = DateFormat('EEE, dd MMM yyyy').format(now);
     final presets = [
-      'cash_drawer.shift_morning'.tr(),
-      'cash_drawer.shift_afternoon'.tr(),
-      'cash_drawer.shift_night'.tr(),
-      'cash_drawer.shift_full_day'.tr(),
+      _suggestedShiftName(sequence: nextSeq),
+      'cash_drawer.shift_main_counter'.tr(),
+      'cash_drawer.shift_counter_2'.tr(),
+      'cash_drawer.shift_daily'.tr(),
     ];
-    final nameCtrl = TextEditingController(text: _suggestedShiftName());
+    final nameCtrl = TextEditingController(text: _suggestedShiftName(sequence: nextSeq));
     final floatCtrl = TextEditingController(
       text: _openingFloat > 0 ? _openingFloat.toStringAsFixed(2) : '200.00',
     );
@@ -979,12 +977,13 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                     const SizedBox(width: 8),
                     InkWell(
                       onTap: count > 0 ? () => setModalState(() => onChanged(count - 1)) : null,
-                      borderRadius: BorderRadius.circular(20),
+                      customBorder: const CircleBorder(),
                       child: Container(
-                        width: 30,
-                        height: 30,
+                        width: 32,
+                        height: 32,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
+                          shape: BoxShape.circle,
                           color: NgamSurfaceTokens.subtleFill(
                             isDark,
                             darkAlpha: count > 0 ? 0.08 : 0.03,
@@ -1023,12 +1022,13 @@ class _CashDrawerPageState extends State<CashDrawerPage> {
                     ),
                     InkWell(
                       onTap: () => setModalState(() => onChanged(count + 1)),
-                      borderRadius: BorderRadius.circular(20),
+                      customBorder: const CircleBorder(),
                       child: Container(
-                        width: 30,
-                        height: 30,
+                        width: 32,
+                        height: 32,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
+                          shape: BoxShape.circle,
                           color: const Color(0xFF42A5F5).withValues(alpha: 0.16),
                           border: Border.all(color: const Color(0xFF42A5F5).withValues(alpha: 0.45)),
                         ),
@@ -1286,130 +1286,252 @@ Status: Syif Ditutup & Disahkan ke Cloud
     }
   }
 
-  Future<void> _downloadZReportReceipt({Map<String, dynamic>? shift}) async {
+  ShiftZReportData _buildShiftZReportData({Map<String, dynamic>? shift}) {
+    final bool isHist = shift != null;
+    final String sName = isHist
+        ? (shift['shift_name'] ?? 'cash_drawer.shift_daily'.tr()).toString()
+        : (_shiftName.isNotEmpty ? _shiftName : _suggestedShiftName(sequence: _dailySequence));
+    final String sRef = isHist
+        ? (shift['shift_ref'] ?? 'SHF').toString()
+        : (_shiftRef.isNotEmpty
+            ? _shiftRef
+            : _generateShiftRef(_shiftStartTime ?? DateTime.now(), _dailySequence));
+    final String cashier = isHist
+        ? (shift['cashier_name'] ?? _cashierName).toString()
+        : _cashierName;
+    final double openingFloat = isHist
+        ? ((shift['opening_float'] as num?)?.toDouble() ?? 0.0)
+        : _openingFloat;
+    final double cashSales = isHist
+        ? ((shift['cash_sales'] as num?)?.toDouble() ?? 0.0)
+        : _cashSales;
+    final double qrSales = isHist
+        ? ((shift['qr_sales'] as num?)?.toDouble() ?? 0.0)
+        : _qrSales;
+    final double cardSales = isHist
+        ? ((shift['card_sales'] as num?)?.toDouble() ?? 0.0)
+        : _cardSales;
+    final double pettyIn = isHist
+        ? ((shift['petty_cash_in'] as num?)?.toDouble() ?? 0.0)
+        : _totalPettyCashIn;
+    final double pettyOut = isHist
+        ? ((shift['petty_cash_out'] as num?)?.toDouble() ?? 0.0)
+        : _totalPettyCashOut;
+    final double expectedCash = isHist
+        ? ((shift['expected_cash'] as num?)?.toDouble() ?? 0.0)
+        : _expectedCashInDrawer;
+    final double counted = isHist
+        ? ((shift['counted_cash'] as num?)?.toDouble() ?? 0.0)
+        : (double.tryParse(_countedCashCtrl.text.trim()) ?? 0.0);
+    final double discrepancy = isHist
+        ? ((shift['discrepancy'] as num?)?.toDouble() ?? 0.0)
+        : _cashDiscrepancy;
+    final double totalRev = isHist
+        ? ((shift['total_revenue'] as num?)?.toDouble() ?? (cashSales + qrSales + cardSales))
+        : _totalShiftRevenue;
+    final DateTime? openDt = isHist
+        ? DateTime.tryParse((shift['opened_at'] ?? '').toString())
+        : _shiftStartTime;
+    final DateTime closeDt = isHist
+        ? (DateTime.tryParse((shift['closed_at'] ?? '').toString()) ?? DateTime.now())
+        : DateTime.now();
+    final List<Map<String, dynamic>> pettyList = isHist
+        ? ((shift['petty_cash_entries'] as List?)
+                ?.map((e) => Map<String, dynamic>.from(e as Map))
+                .toList() ??
+            const [])
+        : List<Map<String, dynamic>>.from(_pettyCashEntries);
+
+    return ShiftZReportData(
+      businessName: _businessName,
+      shiftName: sName,
+      shiftRef: sRef,
+      cashierName: cashier,
+      openedAt: openDt,
+      closedAt: closeDt,
+      openingFloat: openingFloat,
+      cashSales: cashSales,
+      qrSales: qrSales,
+      cardSales: cardSales,
+      pettyCashIn: pettyIn,
+      pettyCashOut: pettyOut,
+      expectedCash: expectedCash,
+      countedCash: counted,
+      discrepancy: discrepancy,
+      totalRevenue: totalRev,
+      pettyCashEntries: pettyList,
+    );
+  }
+
+  Future<void> _exportShiftZReport(String format, {Map<String, dynamic>? shift}) async {
     showGlassToast(context, 'export.preparing'.tr());
     try {
-      final bool isHist = shift != null;
-      final String sName = isHist
-          ? (shift['shift_name'] ?? 'Syif Harian').toString()
-          : (_shiftName.isNotEmpty ? _shiftName : _suggestedShiftName());
-      final String sRef = isHist
-          ? (shift['shift_ref'] ?? 'SHF').toString()
-          : (_shiftRef.isNotEmpty ? _shiftRef : 'SHF');
-      final String cashier = isHist
-          ? (shift['cashier_name'] ?? _cashierName).toString()
-          : _cashierName;
-      final double openingFloat = isHist
-          ? ((shift['opening_float'] as num?)?.toDouble() ?? 0.0)
-          : _openingFloat;
-      final double cashSales = isHist
-          ? ((shift['cash_sales'] as num?)?.toDouble() ?? 0.0)
-          : _cashSales;
-      final double qrSales = isHist
-          ? ((shift['qr_sales'] as num?)?.toDouble() ?? 0.0)
-          : _qrSales;
-      final double cardSales = isHist
-          ? ((shift['card_sales'] as num?)?.toDouble() ?? 0.0)
-          : _cardSales;
-      final double pettyIn = isHist
-          ? ((shift['petty_cash_in'] as num?)?.toDouble() ?? 0.0)
-          : _totalPettyCashIn;
-      final double pettyOut = isHist
-          ? ((shift['petty_cash_out'] as num?)?.toDouble() ?? 0.0)
-          : _totalPettyCashOut;
-      final double expectedCash = isHist
-          ? ((shift['expected_cash'] as num?)?.toDouble() ?? 0.0)
-          : _expectedCashInDrawer;
-      final double counted = isHist
-          ? ((shift['counted_cash'] as num?)?.toDouble() ?? 0.0)
-          : (double.tryParse(_countedCashCtrl.text.trim()) ?? 0.0);
-      final double discrepancy = isHist
-          ? ((shift['discrepancy'] as num?)?.toDouble() ?? 0.0)
-          : _cashDiscrepancy;
-      final double totalRev = isHist
-          ? ((shift['total_revenue'] as num?)?.toDouble() ?? (cashSales + qrSales + cardSales))
-          : _totalShiftRevenue;
-
-      final DateTime? openDt = isHist
-          ? DateTime.tryParse((shift['opened_at'] ?? '').toString())
-          : _shiftStartTime;
-      final DateTime closeDt = isHist
-          ? (DateTime.tryParse((shift['closed_at'] ?? '').toString()) ?? DateTime.now())
-          : DateTime.now();
-      final openLabel = openDt != null
-          ? DateFormat('dd/MM/yyyy hh:mm a').format(openDt)
-          : _formattedShiftStart;
-      final closeLabel = DateFormat('dd/MM/yyyy hh:mm a').format(closeDt);
-
-      final buffer = StringBuffer();
-      buffer.writeln('========================================');
-      buffer.writeln('       LAPORAN Z-REPORT PENUTUPAN SYIF  ');
-      buffer.writeln('========================================');
-      buffer.writeln('Perniagaan : $_businessName');
-      buffer.writeln('Nama Syif  : $sName');
-      buffer.writeln('Rujukan    : $sRef');
-      buffer.writeln('Juruwang   : $cashier');
-      buffer.writeln('Masa Mula  : $openLabel');
-      buffer.writeln('Masa Tamat : $closeLabel');
-      buffer.writeln('----------------------------------------');
-      buffer.writeln('RINGKASAN TUNAI LACI (DRAWER):');
-      buffer.writeln('- Baki Awal Float     : RM ${openingFloat.toStringAsFixed(2)}');
-      buffer.writeln('- Jualan Tunai        : RM ${cashSales.toStringAsFixed(2)}');
-      buffer.writeln('- Wang Runcit Masuk   : + RM ${pettyIn.toStringAsFixed(2)}');
-      buffer.writeln('- Wang Runcit Keluar  : - RM ${pettyOut.toStringAsFixed(2)}');
-      buffer.writeln('----------------------------------------');
-      buffer.writeln('Tunai Dijangka        : RM ${expectedCash.toStringAsFixed(2)}');
-      buffer.writeln('Tunai Sebenar Dikira  : RM ${counted.toStringAsFixed(2)}');
-      buffer.writeln('Perbezaan (Variance)  : RM ${discrepancy.toStringAsFixed(2)} (${discrepancy >= 0 ? "Tepat/Lebihan" : "Kurangan"})');
-      buffer.writeln('----------------------------------------');
-      buffer.writeln('SALURAN PEMBAYARAN BUKAN TUNAI:');
-      buffer.writeln('- DuitNow QR E-Wallet : RM ${qrSales.toStringAsFixed(2)}');
-      buffer.writeln('- Kad Debit / Kredit  : RM ${cardSales.toStringAsFixed(2)}');
-      buffer.writeln('========================================');
-      buffer.writeln('JUMLAH HASIL KESELURUHAN: RM ${totalRev.toStringAsFixed(2)}');
-      buffer.writeln('========================================');
-      buffer.writeln('Dijana oleh Sistem POS Ngam Business.');
-
-      await saveAndDownloadText(
-        textContent: buffer.toString(),
-        fileName: 'Z_Report_$sRef.txt',
-      );
-
-      final csvBuffer = StringBuffer();
-      csvBuffer.writeln('Kategori,Butiran,Jumlah_RM');
-      csvBuffer.writeln('Maklumat,Perniagaan,$_businessName');
-      csvBuffer.writeln('Maklumat,Nama_Syif,$sName');
-      csvBuffer.writeln('Maklumat,Rujukan_Syif,$sRef');
-      csvBuffer.writeln('Maklumat,Juruwang,$cashier');
-      csvBuffer.writeln('Tunai,Baki_Awal_Float,${openingFloat.toStringAsFixed(2)}');
-      csvBuffer.writeln('Tunai,Jualan_Tunai,${cashSales.toStringAsFixed(2)}');
-      csvBuffer.writeln('Tunai,Wang_Runcit_Masuk,${pettyIn.toStringAsFixed(2)}');
-      csvBuffer.writeln('Tunai,Wang_Runcit_Keluar,-${pettyOut.toStringAsFixed(2)}');
-      csvBuffer.writeln('Tunai,Tunai_Dijangka,${expectedCash.toStringAsFixed(2)}');
-      csvBuffer.writeln('Tunai,Tunai_Dikira,${counted.toStringAsFixed(2)}');
-      csvBuffer.writeln('Tunai,Perbezaan_Variance,${discrepancy.toStringAsFixed(2)}');
-      csvBuffer.writeln('Digital,DuitNow_QR,${qrSales.toStringAsFixed(2)}');
-      csvBuffer.writeln('Digital,Kad_Bank,${cardSales.toStringAsFixed(2)}');
-      csvBuffer.writeln('Ringkasan,JUMLAH_HASIL,${totalRev.toStringAsFixed(2)}');
-
-      await saveAndDownloadCsv(
-        csvContent: csvBuffer.toString(),
-        fileName: 'Z_Report_$sRef.csv',
-      );
-
-      if (mounted) {
-        showGlassToast(context, 'export.report_success'.tr());
+      final reportData = _buildShiftZReportData(shift: shift);
+      if (format == 'pdf') {
+        await ZReportExportService.exportShiftZReportPdf(reportData);
+        if (mounted) showGlassToast(context, 'cash_drawer.export_pdf_success'.tr());
+      } else if (format == 'excel') {
+        await ZReportExportService.exportShiftZReportExcel(reportData);
+        if (mounted) showGlassToast(context, 'cash_drawer.export_excel_success'.tr());
+      } else {
+        await ZReportExportService.exportShiftZReportCsv(reportData);
+        if (mounted) showGlassToast(context, 'cash_drawer.export_csv_success'.tr());
       }
-    } catch (e) {
+    } catch (_) {
       if (mounted) {
         showGlassToast(context, 'export.export_failed'.tr(), isError: true);
       }
     }
   }
 
+  Future<void> _shareDailySalesWhatsApp({
+    required String storeName,
+    required String dateStr,
+    required double totalRev,
+    required int totalOrders,
+    required int completedCount,
+    required int pendingCount,
+  }) async {
+    final fmt = NumberFormat.currency(locale: 'ms_MY', symbol: 'RM ');
+    final message = '''
+*RINGKASAN JUALAN HARIAN (Z-READING)*
+Premis: $storeName
+Tarikh: $dateStr
+--------------------------------
+*Jumlah Jualan Hari Ini: ${fmt.format(totalRev)}*
+Jumlah Pesanan: $totalOrders Pesanan
+Selesai: $completedCount | Menunggu: $pendingCount
+--------------------------------
+Dijana oleh Ngam Business
+''';
+    final uri = Uri.parse('https://wa.me/?text=${Uri.encodeComponent(message)}');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } else {
+      if (mounted) {
+        showGlassToast(context, 'cash_drawer.whatsapp_open_failed'.tr(), isError: true);
+      }
+    }
+  }
+
+  Widget _buildShareAndExportRow({
+    required BuildContext modalContext,
+    required bool isDark,
+    required VoidCallback onWhatsApp,
+    required VoidCallback onExportPdf,
+    required VoidCallback onExportExcel,
+    required VoidCallback onExportCsv,
+  }) {
+    final waReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF25D366), isDark);
+    return Row(
+      children: [
+        Expanded(
+          child: SizedBox(
+            height: 46,
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: waReadable,
+                side: BorderSide(color: waReadable),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+              ),
+              onPressed: onWhatsApp,
+              icon: HugeIcon(
+                icon: HugeIcons.strokeRoundedWhatsapp,
+                color: waReadable,
+                size: 18,
+              ),
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  'cash_drawer.share_whatsapp'.tr(),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Builder(
+            builder: (anchorCtx) => SizedBox(
+              height: 46,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF2196F3),
+                  foregroundColor: Colors.black,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                ),
+                onPressed: () {
+                  showGlassPopoverMenu(
+                    context: modalContext,
+                    anchorContext: anchorCtx,
+                    menuWidth: 184,
+                    isDark: isDark,
+                    items: [
+                      GlassPopoverMenuItem(
+                        icon: HugeIcons.strokeRoundedPdf01,
+                        label: 'cash_drawer.export_pdf'.tr(),
+                        color: const Color(0xFFEF4444),
+                        onTap: onExportPdf,
+                      ),
+                      GlassPopoverMenuItem(
+                        icon: HugeIcons.strokeRoundedXls01,
+                        label: 'cash_drawer.export_excel'.tr(),
+                        color: const Color(0xFF10B981),
+                        onTap: onExportExcel,
+                      ),
+                      GlassPopoverMenuItem(
+                        icon: HugeIcons.strokeRoundedCsv01,
+                        label: 'cash_drawer.export_csv'.tr(),
+                        color: const Color(0xFF3B82F6),
+                        onTap: onExportCsv,
+                      ),
+                    ],
+                  );
+                },
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const HugeIcon(
+                      icon: HugeIcons.strokeRoundedDownload04,
+                      color: Colors.black,
+                      size: 17,
+                    ),
+                    const SizedBox(width: 7),
+                    Flexible(
+                      child: Text(
+                        'cash_drawer.export_btn'.tr(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    const HugeIcon(
+                      icon: HugeIcons.strokeRoundedArrowDown01,
+                      color: Colors.black,
+                      size: 16,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   void _showZReportDialog() {
     final isBalanced = _cashDiscrepancy.abs() < 0.005;
-    final activeName = _shiftName.isNotEmpty ? _shiftName : _suggestedShiftName();
+    final activeName = _shiftName.isNotEmpty ? _shiftName : _suggestedShiftName(sequence: _dailySequence);
     final activeRef = _shiftRef.isNotEmpty
         ? _shiftRef
         : _generateShiftRef(_shiftStartTime ?? DateTime.now(), _dailySequence);
@@ -1421,7 +1543,6 @@ Status: Syif Ditutup & Disahkan ke Cloud
         final isDark = Theme.of(ctx).brightness == Brightness.dark;
         final greenReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
         final emeraldReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF10B981), isDark);
-        final waReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF25D366), isDark);
 
         return Container(
           padding: EdgeInsets.fromLTRB(22, 20, 22, MediaQuery.of(ctx).viewPadding.bottom + 24),
@@ -1501,34 +1622,13 @@ Status: Syif Ditutup & Disahkan ke Cloud
                 ),
                 const SizedBox(height: 18),
 
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: NgamSurfaceTokens.textPrimary(isDark),
-                          side: BorderSide(color: NgamSurfaceTokens.borderStrong(isDark)),
-                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                        ),
-                        onPressed: () => _downloadZReportReceipt(),
-                        icon: HugeIcon(icon: HugeIcons.strokeRoundedPrinter, color: NgamSurfaceTokens.textPrimary(isDark), size: 16),
-                        label: FittedBox(fit: BoxFit.scaleDown, child: Text('cash_drawer.download_report'.tr(), style: const TextStyle(fontSize: 12))),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: waReadable,
-                          side: BorderSide(color: waReadable),
-                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                        ),
-                        onPressed: () => _shareZReportWhatsApp(),
-                        icon: HugeIcon(icon: HugeIcons.strokeRoundedMessage01, color: waReadable, size: 16),
-                        label: FittedBox(fit: BoxFit.scaleDown, child: Text('cash_drawer.share_whatsapp'.tr(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold))),
-                      ),
-                    ),
-                  ],
+                _buildShareAndExportRow(
+                  modalContext: ctx,
+                  isDark: isDark,
+                  onWhatsApp: () => _shareZReportWhatsApp(),
+                  onExportPdf: () => _exportShiftZReport('pdf'),
+                  onExportExcel: () => _exportShiftZReport('excel'),
+                  onExportCsv: () => _exportShiftZReport('csv'),
                 ),
                 const SizedBox(height: 12),
 
@@ -1683,7 +1783,7 @@ Status: Syif Ditutup & Disahkan ke Cloud
         final greenReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
         return FutureBuilder<List<OrderModel>>(
           future: OrdersService().fetchOrders(),
-          builder: (context, snapshot) {
+          builder: (fbCtx, snapshot) {
             final orders = snapshot.data ?? [];
             final today = DateTime.now();
             final todayOrders = orders.where((o) =>
@@ -1776,74 +1876,70 @@ Status: Syif Ditutup & Disahkan ke Cloud
                     ),
                   ),
                   const SizedBox(height: 20),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: NgamSurfaceTokens.textPrimary(isDark),
-                            side: BorderSide(color: NgamSurfaceTokens.borderStrong(isDark)),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                          ),
-                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedShare08, size: 18),
-                          label: Text('dashboard.copy_summary'.tr()),
-                          onPressed: () {
-                            final reportText = '''
-RINGKASAN JUALAN (Z-REPORT)
-Kedai: $storeName
-Tarikh: $dateStr
-Jumlah Jualan: ${fmt.format(totalRev)}
-Jumlah Pesanan: ${todayOrders.length}
-Selesai: $completedCount
-Menunggu: $pendingCount
-— Dijana oleh Ngam Business
-''';
-                            Clipboard.setData(ClipboardData(text: reportText));
-                            Navigator.pop(ctx);
-                            showGlassToast(context, 'dashboard.summary_copied'.tr());
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(
-                            foregroundColor: Colors.black,
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                          ),
-                          icon: const HugeIcon(icon: HugeIcons.strokeRoundedDownload01, size: 18),
-                          label: Text('dashboard.export_csv'.tr(), style: const TextStyle(fontWeight: FontWeight.bold)),
-                          onPressed: () async {
-                            String sanitizeCsv(dynamic value) {
-                              if (value == null) return '';
-                              var s = value.toString();
-                              if (s.startsWith('=') || s.startsWith('+') || s.startsWith('-') || s.startsWith('@') || s.startsWith('\t') || s.startsWith('\r')) {
-                                s = "'$s";
-                              }
-                              if (s.contains(',') || s.contains('"') || s.contains('\n') || s.contains('\r')) {
-                                s = '"${s.replaceAll('"', '""')}"';
-                              }
-                              return s;
-                            }
-
-                            final buffer = StringBuffer();
-                            buffer.writeln('ID_Pesanan,Tarikh,Pelanggan,Jumlah_RM,Status,Sumber');
-                            for (final o in todayOrders) {
-                              buffer.writeln('${sanitizeCsv(o.id)},${sanitizeCsv(o.createdAt.toIso8601String())},${sanitizeCsv(o.customerName ?? "Pelanggan")},${o.total.toStringAsFixed(2)},${sanitizeCsv(o.status)},${sanitizeCsv(o.source)}');
-                            }
-                            final safeDate = DateFormat('yyyy-MM-dd').format(today);
-                            await saveAndDownloadCsv(
-                              csvContent: buffer.toString(),
-                              fileName: 'Z_Report_$safeDate.csv',
-                            );
-                            if (ctx.mounted) Navigator.pop(ctx);
-                            if (context.mounted) {
-                              showGlassToast(context, 'dashboard.csv_downloaded'.tr());
-                            }
-                          },
-                        ),
-                      ),
-                    ],
+                  _buildShareAndExportRow(
+                    modalContext: ctx,
+                    isDark: isDark,
+                    onWhatsApp: () => _shareDailySalesWhatsApp(
+                      storeName: storeName,
+                      dateStr: dateStr,
+                      totalRev: totalRev,
+                      totalOrders: todayOrders.length,
+                      completedCount: completedCount,
+                      pendingCount: pendingCount,
+                    ),
+                    onExportPdf: () async {
+                      showGlassToast(context, 'export.preparing'.tr());
+                      try {
+                        await ZReportExportService.exportDailySalesPdf(
+                          businessName: storeName,
+                          reportDate: today,
+                          orders: todayOrders,
+                        );
+                        if (ctx.mounted) Navigator.pop(ctx);
+                        if (mounted) {
+                          showGlassToast(context, 'cash_drawer.export_pdf_success'.tr());
+                        }
+                      } catch (_) {
+                        if (mounted) {
+                          showGlassToast(context, 'export.export_failed'.tr(), isError: true);
+                        }
+                      }
+                    },
+                    onExportExcel: () async {
+                      showGlassToast(context, 'export.preparing'.tr());
+                      try {
+                        await ZReportExportService.exportDailySalesExcel(
+                          businessName: storeName,
+                          reportDate: today,
+                          orders: todayOrders,
+                        );
+                        if (ctx.mounted) Navigator.pop(ctx);
+                        if (mounted) {
+                          showGlassToast(context, 'cash_drawer.export_excel_success'.tr());
+                        }
+                      } catch (_) {
+                        if (mounted) {
+                          showGlassToast(context, 'export.export_failed'.tr(), isError: true);
+                        }
+                      }
+                    },
+                    onExportCsv: () async {
+                      showGlassToast(context, 'export.preparing'.tr());
+                      try {
+                        await ZReportExportService.exportDailySalesCsv(
+                          reportDate: today,
+                          orders: todayOrders,
+                        );
+                        if (ctx.mounted) Navigator.pop(ctx);
+                        if (mounted) {
+                          showGlassToast(context, 'cash_drawer.export_csv_success'.tr());
+                        }
+                      } catch (_) {
+                        if (mounted) {
+                          showGlassToast(context, 'export.export_failed'.tr(), isError: true);
+                        }
+                      }
+                    },
                   ),
                 ],
               ),
@@ -2723,7 +2819,6 @@ Menunggu: $pendingCount
         final secondaryText = NgamSurfaceTokens.textSecondary(isDark);
         final greenReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF44CF6C), isDark);
         final emeraldReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF10B981), isDark);
-        final waReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF25D366), isDark);
 
         return Container(
           padding: EdgeInsets.fromLTRB(22, 20, 22, MediaQuery.of(ctx).viewPadding.bottom + 24),
@@ -2848,34 +2943,13 @@ Menunggu: $pendingCount
                 ],
 
                 const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: primaryText,
-                          side: BorderSide(color: NgamSurfaceTokens.borderStrong(isDark)),
-                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                        ),
-                        onPressed: () => _downloadZReportReceipt(shift: shift),
-                        icon: HugeIcon(icon: HugeIcons.strokeRoundedPrinter, color: primaryText, size: 16),
-                        label: FittedBox(fit: BoxFit.scaleDown, child: Text('cash_drawer.download_report'.tr(), style: const TextStyle(fontSize: 12))),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: waReadable,
-                          side: BorderSide(color: waReadable),
-                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                        ),
-                        onPressed: () => _shareZReportWhatsApp(shift: shift),
-                        icon: HugeIcon(icon: HugeIcons.strokeRoundedMessage01, color: waReadable, size: 16),
-                        label: FittedBox(fit: BoxFit.scaleDown, child: Text('cash_drawer.share_whatsapp'.tr(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold))),
-                      ),
-                    ),
-                  ],
+                _buildShareAndExportRow(
+                  modalContext: ctx,
+                  isDark: isDark,
+                  onWhatsApp: () => _shareZReportWhatsApp(shift: shift),
+                  onExportPdf: () => _exportShiftZReport('pdf', shift: shift),
+                  onExportExcel: () => _exportShiftZReport('excel', shift: shift),
+                  onExportCsv: () => _exportShiftZReport('csv', shift: shift),
                 ),
               ],
             ),
@@ -2973,7 +3047,6 @@ Menunggu: $pendingCount
 
   Widget _buildClosedShiftPlaceholder(bool isDark) {
     final now = DateTime.now();
-    final suggested = _suggestedShiftName();
     final todayLabel = DateFormat('EEE, dd MMM yyyy').format(now);
     final previewRef = _generateShiftRef(now, _computeNextDailySequence());
     final emeraldReadable = NgamSurfaceTokens.readableAccent(const Color(0xFF10B981), isDark);
@@ -2994,7 +3067,7 @@ Menunggu: $pendingCount
           ),
           const SizedBox(height: 14),
           Text(
-            'cash_drawer.ready_for_shift'.tr(args: [suggested]),
+            'cash_drawer.ready_for_shift'.tr(),
             style: TextStyle(
               color: NgamSurfaceTokens.textPrimary(isDark),
               fontSize: 17,
@@ -3033,7 +3106,7 @@ Menunggu: $pendingCount
               onPressed: _openStartShiftDialog,
               icon: const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, color: Colors.black, size: 18),
               label: Text(
-                'cash_drawer.open_shift_btn'.tr(args: [suggested]),
+                'cash_drawer.open_shift_btn'.tr(),
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
               ),
             ),

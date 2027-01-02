@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
 import '../../../../core/theme/ngam_surface_tokens.dart';
 import '../../../../core/utils/file_saver/file_saver.dart';
@@ -140,7 +141,8 @@ class AnalyticsFormatters {
 }
 
 /// Horizontal period pill bar shared across AnalyticsPage and all drilldowns.
-class AnalyticsPeriodSelector extends StatelessWidget {
+/// Supports both tap and smooth iOS-style horizontal finger dragging.
+class AnalyticsPeriodSelector extends StatefulWidget {
   final AnalyticsPeriod selected;
   final ValueChanged<AnalyticsPeriod> onChanged;
   final bool isDark;
@@ -153,43 +155,145 @@ class AnalyticsPeriodSelector extends StatelessWidget {
   });
 
   @override
+  State<AnalyticsPeriodSelector> createState() =>
+      _AnalyticsPeriodSelectorState();
+}
+
+class _AnalyticsPeriodSelectorState extends State<AnalyticsPeriodSelector> {
+  double? _dragAlignX;
+  int? _dragIndex;
+
+  void _updateDrag(double localDx, double width) {
+    final values = AnalyticsPeriod.values;
+    final count = values.length;
+    if (count <= 1 || width <= 0) return;
+    final segW = width / count;
+    final clampedLeft = (localDx - segW / 2).clamp(0.0, width - segW);
+    final maxTravel = width - segW;
+    final frac = maxTravel > 0 ? (clampedLeft / maxTravel).clamp(0.0, 1.0) : 0.0;
+    final alignX = -1.0 + (2.0 * frac);
+    final idx = (localDx / segW).floor().clamp(0, count - 1);
+    if (_dragIndex != idx) {
+      HapticFeedback.selectionClick();
+    }
+    setState(() {
+      _dragAlignX = alignX;
+      _dragIndex = idx;
+    });
+  }
+
+  void _endDrag() {
+    final target = _dragIndex;
+    setState(() {
+      _dragAlignX = null;
+      _dragIndex = null;
+    });
+    if (target != null) {
+      final period = AnalyticsPeriod.values[target];
+      if (period != widget.selected) {
+        widget.onChanged(period);
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final values = AnalyticsPeriod.values;
+    final count = values.length;
+    final selectedIdx = values.indexOf(widget.selected).clamp(0, count - 1);
+    final activeIdx = _dragIndex ?? selectedIdx;
+    final isDragging = _dragAlignX != null;
+    final restAlignX =
+        count <= 1 ? 0.0 : -1.0 + (2.0 * selectedIdx / (count - 1));
+    final alignX = _dragAlignX ?? restAlignX;
+
     return Container(
+      height: 40,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: NgamSurfaceTokens.card(isDark),
+        color: NgamSurfaceTokens.card(widget.isDark),
         borderRadius: BorderRadius.circular(50),
         border: Border.all(
-          color: NgamSurfaceTokens.border(isDark),
+          color: NgamSurfaceTokens.border(widget.isDark),
           width: 0.8,
         ),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: AnalyticsPeriod.values.map((period) {
-          final isSel = period == selected;
-          return GestureDetector(
-            onTap: () => onChanged(period),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-              decoration: BoxDecoration(
-                color: isSel ? const Color(0xFF42A5F5) : Colors.transparent,
-                borderRadius: BorderRadius.circular(50),
+      child: IntrinsicWidth(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onHorizontalDragStart: (d) =>
+                  _updateDrag(d.localPosition.dx, width),
+              onHorizontalDragUpdate: (d) =>
+                  _updateDrag(d.localPosition.dx, width),
+              onHorizontalDragEnd: (_) => _endDrag(),
+              onHorizontalDragCancel: _endDrag,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: AnimatedAlign(
+                      duration: isDragging
+                          ? Duration.zero
+                          : const Duration(milliseconds: 240),
+                      curve: Curves.easeOutCubic,
+                      alignment: Alignment(alignX, 0),
+                      child: FractionallySizedBox(
+                        widthFactor: 1.0 / count,
+                        heightFactor: 1.0,
+                        child: AnimatedScale(
+                          duration: const Duration(milliseconds: 120),
+                          scale: isDragging ? 0.96 : 1.0,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF42A5F5),
+                              borderRadius: BorderRadius.circular(50),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: List.generate(count, (i) {
+                      final period = values[i];
+                      final isSel = i == activeIdx;
+                      return Expanded(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            widget.onChanged(period);
+                          },
+                          child: Container(
+                            alignment: Alignment.center,
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            child: Text(
+                              period.shortLabelKey.tr(),
+                              maxLines: 1,
+                              softWrap: false,
+                              style: TextStyle(
+                                color: isSel
+                                    ? Colors.white
+                                    : NgamSurfaceTokens.textSecondary(
+                                        widget.isDark),
+                                fontSize: 11.5,
+                                fontWeight:
+                                    isSel ? FontWeight.w700 : FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                ],
               ),
-              child: Text(
-                period.shortLabelKey.tr(),
-                style: TextStyle(
-                  color: isSel
-                      ? Colors.white
-                      : NgamSurfaceTokens.textSecondary(isDark),
-                  fontSize: 12,
-                  fontWeight: isSel ? FontWeight.w700 : FontWeight.w600,
-                ),
-              ),
-            ),
-          );
-        }).toList(),
+            );
+          },
+        ),
       ),
     );
   }

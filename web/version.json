@@ -1,6 +1,6 @@
 {
-  "version": "1.0.338",
-  "build_number": 318,
-  "released_at": "2027-01-02T10:01:32Z",
-  "changelog": "• Kad Keterlihatan Kedai di halaman Tetapan kini dipaparkan serta-merta tanpa kelipan paparan lama\n• Aktiviti Terkini dialihkan ke bawah Tindakan Pantas apabila masih tiada rekod aktiviti\n• Privasi kamera diperketat — kamera kini ditutup dan dimatikan secara automatik serta-merta selepas selesai imbasan, tutup modal atau tukar aplikasi\n• Penapis tempoh Analisis serta butang Muat Semula dan Eksport kini berbentuk pil bulat kemas dalam satu baris"
+  "version": "1.0.339",
+  "build_number": 319,
+  "released_at": "2027-01-02T10:41:30Z",
+  "changelog": "• Saiz dan gaya butang Tindakan Pantas di halaman Utama kini diseragamkan mengikut halaman Tetapan\n• Pemilih bulan di halaman Penggajian kini lebih kemas dan tidak melimpah keluar skrin\n• Semua penukar tab dan bar navigasi bawah kini menyokong seretan jari yang lancar seperti iOS\n• Penyata Z-Report dan Ringkasan Jualan Harian kini dilengkapi butang WhatsApp serta menu Eksport baharu (PDF, Excel dan CSV)\n• Butang tambah dan tolak kiraan wang tunai ditukar kepada bentuk bulat yang lebih kemas, dan nama syif kini lebih ringkas tanpa mengikut waktu pagi atau malam\n• Paparan halaman Jenis dan Kategori Perniagaan dikemas kini mengikut tema neutral gelap dan terang Ngam"
 }

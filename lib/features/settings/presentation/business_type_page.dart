@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_nav_button.dart';
 import '../../../widgets/glass_toast.dart';
 import '../data/business_service.dart';
@@ -152,17 +153,20 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
     final activeItem = _selectedId != null ? BusinessTypeCatalog.findById(_selectedId) : null;
     final filtered = _filteredItems;
 
-    // Follow app theme background seamlessly in both Dark & Light modes
-    final pageBg = isDark ? theme.scaffoldBackgroundColor : const Color(0xFFF8FAFC);
-    final cardBg = isDark ? const Color(0xFF131322) : Colors.white;
-    final chipBg = isDark ? const Color(0xFF161626) : const Color(0xFFF1F5F9);
-    final bottomBarBg = isDark ? const Color(0xFF0C0C0C) : Colors.white;
-    final borderColor = isDark
-        ? Colors.white.withValues(alpha: 0.09)
-        : const Color(0xFFE2E8F0);
-    final primaryText = isDark ? Colors.white : const Color(0xFF0F172A);
-    final secondaryText = isDark ? Colors.white60 : const Color(0xFF64748B);
+    // Follow Ngam Graphite Neutral surface tokens seamlessly in Dark & Light modes
+    final pageBg = NgamSurfaceTokens.scaffoldBg(isDark);
+    final cardBg = NgamSurfaceTokens.card(isDark);
+    final chipBg = NgamSurfaceTokens.subCardBg(isDark);
+    final bottomBarBg = NgamSurfaceTokens.scaffoldBg(isDark);
+    final borderColor = NgamSurfaceTokens.border(isDark);
+    final primaryText = NgamSurfaceTokens.textPrimary(isDark);
+    final secondaryText = NgamSurfaceTokens.textSecondary(isDark);
+    final mutedText = NgamSurfaceTokens.textMuted(isDark);
     const brandGreen = Color(0xFF44CF6C);
+    final activeSurfaceBg = Color.alphaBlend(
+      brandGreen.withValues(alpha: isDark ? 0.11 : 0.08),
+      cardBg,
+    );
 
     return GlassScaffold(
       backgroundColor: pageBg,
@@ -230,28 +234,22 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
       body: Column(
         children: [
           const SizedBox(height: 68),
-          // ─── Search Section (48px standardized glass pill) ──────────────
+          // ─── Search Section (48px Graphite Neutral pill) ───────────────
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
             child: Container(
               height: 48,
               padding: const EdgeInsets.only(left: 16, right: 6),
               decoration: BoxDecoration(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.06)
-                    : Colors.white.withValues(alpha: 0.85),
+                color: cardBg,
                 borderRadius: BorderRadius.circular(26),
-                border: Border.all(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.14)
-                      : borderColor,
-                ),
+                border: Border.all(color: borderColor),
               ),
               child: Row(
                 children: [
                   HugeIcon(icon: HugeIcons.strokeRoundedSearch01,
                     size: 19,
-                    color: isDark ? Colors.white54 : const Color(0xFF64748B),
+                    color: secondaryText,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -266,7 +264,7 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
                         hintText: 'business_type.search_hint'.tr(),
                         hintStyle: TextStyle(
                           fontSize: 13.5,
-                          color: isDark ? Colors.white38 : const Color(0xFF94A3B8),
+                          color: mutedText,
                         ),
                         filled: false,
                         fillColor: Colors.transparent,
@@ -356,9 +354,9 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
               margin: const EdgeInsets.fromLTRB(16, 6, 16, 8),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: brandGreen.withValues(alpha: isDark ? 0.1 : 0.08),
+                color: activeSurfaceBg,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: brandGreen.withValues(alpha: 0.32)),
+                border: Border.all(color: brandGreen.withValues(alpha: 0.35)),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -367,7 +365,7 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: brandGreen.withValues(alpha: 0.2),
+                      color: brandGreen.withValues(alpha: 0.16),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Center(
@@ -452,9 +450,7 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
                         child: Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: hasActive
-                                ? brandGreen.withValues(alpha: isDark ? 0.12 : 0.08)
-                                : cardBg,
+                            color: hasActive ? activeSurfaceBg : cardBg,
                             borderRadius: BorderRadius.circular(18),
                             border: Border.all(
                               color: hasActive ? brandGreen : borderColor,
@@ -519,7 +515,7 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
                             children: [
                               HugeIcon(icon: HugeIcons.strokeRoundedSearchRemove,
                                 size: 48,
-                                color: isDark ? Colors.white30 : const Color(0xFF94A3B8),
+                                color: mutedText,
                               ),
                               const SizedBox(height: 12),
                               Text(
@@ -630,22 +626,13 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
         padding: const EdgeInsets.all(13),
         decoration: BoxDecoration(
           color: isSelected
-              ? brandGreen.withValues(alpha: isDark ? 0.1 : 0.08)
+              ? Color.alphaBlend(brandGreen.withValues(alpha: isDark ? 0.11 : 0.08), cardBg)
               : cardBg,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isSelected ? brandGreen : borderColor,
-            width: isSelected ? 1.6 : 1,
+            width: isSelected ? 1.5 : 1,
           ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: brandGreen.withValues(alpha: 0.14),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : null,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -655,18 +642,14 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
               height: 44,
               decoration: BoxDecoration(
                 color: isSelected
-                    ? brandGreen.withValues(alpha: 0.2)
-                    : (isDark
-                        ? Colors.white.withValues(alpha: 0.06)
-                        : const Color(0xFFF1F5F9)),
+                    ? brandGreen.withValues(alpha: 0.16)
+                    : NgamSurfaceTokens.subCardBg(isDark),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Center(
                 child: HugeIcon(
                   icon: item.icon,
-                  color: isSelected
-                      ? brandGreen
-                      : (isDark ? Colors.white70 : const Color(0xFF475569)),
+                  color: isSelected ? brandGreen : secondaryText,
                   size: 22,
                 ),
               ),
@@ -707,9 +690,7 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: isDark
-                              ? Colors.white.withValues(alpha: 0.08)
-                              : const Color(0xFFE2E8F0),
+                          color: NgamSurfaceTokens.subCardBg(isDark),
                           borderRadius: BorderRadius.circular(5),
                         ),
                         child: Text(
@@ -719,7 +700,7 @@ class _BusinessTypePageState extends State<BusinessTypePage> {
                           style: TextStyle(
                             fontSize: 9.5,
                             fontWeight: FontWeight.w600,
-                            color: isDark ? Colors.white70 : const Color(0xFF475569),
+                            color: secondaryText,
                           ),
                         ),
                       ),
