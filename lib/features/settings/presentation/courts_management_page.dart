@@ -7,7 +7,6 @@ import 'package:image_picker/image_picker.dart';
 import '../../../core/services/r2_storage_service.dart';
 import '../../../core/theme/ngam_surface_tokens.dart';
 import '../../../widgets/glass_bottom_sheet.dart';
-import '../../../widgets/liquid_glass_compat.dart';
 import '../../../widgets/ngam_network_image.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -30,7 +29,6 @@ class _CourtsManagementPageState extends State<CourtsManagementPage> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    const emerald = Color(0xFF10B981);
     return GlassScaffold(
       backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
       title: 'courts.page_title'.tr(),
@@ -42,65 +40,6 @@ class _CourtsManagementPageState extends State<CourtsManagementPage> {
           onTap: () => _bodyKey.currentState?.openCourtEditor(),
         ),
       ],
-      floatingActionButton: GlassContainer(
-        shape: const LiquidRoundedSuperellipse(borderRadius: 50.0),
-        settings: LiquidGlassSettings(
-          thickness: 0.1,
-          blur: 2.0,
-          glassColor: isDark
-              ? Colors.white.withValues(alpha: 0.08)
-              : Colors.white.withValues(alpha: 0.15),
-          lightIntensity: isDark ? 0.3 : 1.0,
-          ambientStrength: isDark ? 0.15 : 0.4,
-          saturation: 1.0,
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(50.0),
-            onTap: () => _bodyKey.currentState?.openCourtEditor(),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
-              decoration: BoxDecoration(
-                color: emerald.withValues(alpha: isDark ? 0.85 : 0.92),
-                borderRadius: BorderRadius.circular(50.0),
-                border: Border.all(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.18)
-                      : Colors.white.withValues(alpha: 0.45),
-                  width: 0.8,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.14),
-                    blurRadius: 24,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const HugeIcon(
-                    icon: HugeIcons.strokeRoundedAdd01,
-                    color: Colors.white,
-                    size: 19,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'courts.add_court_btn'.tr(),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 13.5,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
       body: CourtsManagementBody(
         key: _bodyKey,
         padding: const EdgeInsets.fromLTRB(16, 76, 16, 110),

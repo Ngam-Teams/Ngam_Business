@@ -1342,11 +1342,11 @@ class _HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserv
           final crossAxisCount = isDesktopGrid ? 6 : (availableWidth < 420 ? 3 : 4);
           final rowCount = (actions.length / crossAxisCount).ceil();
 
-          const crossAxisSpacing = 8.0;
-          const mainAxisSpacing = 8.0;
-          const minCardHeight = 74.0;
+          const crossAxisSpacing = 10.0;
+          const mainAxisSpacing = 10.0;
+          const minCardHeight = 84.0;
 
-          double cardHeight = 84.0;
+          double cardHeight = 98.0;
           ScrollPhysics physics = const NeverScrollableScrollPhysics();
 
           if (isDesktop && availableHeight.isFinite && availableHeight > 0) {
@@ -1506,9 +1506,9 @@ class _QuickActionButtonState extends State<_QuickActionButton> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final effColor = NgamSurfaceTokens.readableAccent(widget.color, isDark);
     final isSpacious = widget.cardHeight >= 92;
-    final iconBoxSize = isSpacious ? 32.0 : 26.0;
-    final iconSize = isSpacious ? 17.0 : 14.0;
-    final fontSize = isSpacious ? 11.0 : (widget.cardHeight >= 82 ? 10.5 : 9.5);
+    final iconBoxSize = isSpacious ? 44.0 : 38.0;
+    final iconSize = isSpacious ? 22.0 : 19.0;
+    final fontSize = isSpacious ? 12.5 : (widget.cardHeight >= 82 ? 11.5 : 10.5);
     final baseTileColor = isDark
         ? Colors.white.withValues(alpha: _isHovered ? 0.08 : 0.04)
         : (_isHovered ? const Color(0xFFE5E5EA) : const Color(0xFFF2F2F7));
@@ -1520,12 +1520,12 @@ class _QuickActionButtonState extends State<_QuickActionButton> {
         color: Colors.transparent,
         child: InkWell(
           onTap: widget.onTap,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(16),
               color: baseTileColor,
               border: _isHovered
                   ? Border.all(
@@ -1551,7 +1551,7 @@ class _QuickActionButtonState extends State<_QuickActionButton> {
                   height: iconBoxSize,
                   decoration: BoxDecoration(
                     color: effColor.withValues(alpha: isDark ? 0.15 : 0.12),
-                    borderRadius: BorderRadius.circular(isSpacious ? 9 : 7),
+                    borderRadius: BorderRadius.circular(isSpacious ? 12 : 10),
                   ),
                   child: Center(
                     child: HugeIcon(
@@ -1562,7 +1562,7 @@ class _QuickActionButtonState extends State<_QuickActionButton> {
                     ),
                   ),
                 ),
-                SizedBox(height: isSpacious ? 6 : 4),
+                SizedBox(height: isSpacious ? 8 : 6),
                 Flexible(
                   child: Text(
                     widget.label,
@@ -1573,8 +1573,8 @@ class _QuickActionButtonState extends State<_QuickActionButton> {
                       color: NgamSurfaceTokens.textPrimary(isDark),
                       fontSize: fontSize,
                       fontWeight: FontWeight.w600,
-                      height: 1.15,
-                      letterSpacing: -0.2,
+                      height: 1.18,
+                      letterSpacing: -0.15,
                     ),
                   ),
                 ),

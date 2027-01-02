@@ -614,4 +614,30 @@ class StayProfileConfig {
     }
     return null;
   }
+
+  /// Synchronously resolve a StayProfileConfig from an already-cached
+  /// `BusinessService.cachedProfile` map so screens render the right accent
+  /// color and title on frame 1 with zero homestay/purple flash.
+  static StayProfileConfig? fromBusinessMap(Map<String, dynamic>? profile) {
+    if (profile == null) return null;
+    final settings = profile['settings'];
+    final opHours = (settings is Map && settings['operating_hours'] is Map)
+        ? settings['operating_hours'] as Map
+        : null;
+    final rawRooms = opHours?['rooms'];
+    final hasRooms = rawRooms is List && rawRooms.isNotEmpty;
+    return resolve(
+      businessType:
+          (opHours?['business_type'] ?? profile['business_type'])?.toString(),
+      categoryGroup:
+          (opHours?['category_group'] ?? profile['category_group'])?.toString(),
+      bookingMode:
+          (opHours?['booking_mode'] ?? profile['booking_mode'])?.toString(),
+      category:
+          (profile['category'] ?? profile['business_category'])?.toString(),
+      industry:
+          (profile['business_industry'] ?? profile['industry'])?.toString(),
+      hasRooms: hasRooms,
+    );
+  }
 }

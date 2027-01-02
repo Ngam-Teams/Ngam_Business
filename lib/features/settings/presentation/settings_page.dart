@@ -616,7 +616,6 @@ class _SettingsPageState extends State<SettingsPage> {
       (label: 'settings.products_stock'.tr(), icon: HugeIcons.strokeRoundedPackageDelivered, color: const Color(0xFF34D399), onTap: () => context.push('/product-catalogue')),
       (label: 'settings.services_management'.tr(), icon: HugeIcons.strokeRoundedSparkles, color: const Color(0xFFC084FC), onTap: () => context.push('/services-management')),
       (label: 'settings.operating_hours'.tr(), icon: HugeIcons.strokeRoundedTime02, color: const Color(0xFFFBBF24), onTap: () => context.push('/operating-hours')),
-      (label: 'shipping_settings.settings_row_title'.tr(), icon: HugeIcons.strokeRoundedDeliveryTruck01, color: const Color(0xFFEC4899), onTap: () => context.push('/shipping-settings')),
     ];
 
     final marketingItems = [

@@ -1,7 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -27,95 +26,47 @@ class StayRoomsManagementPage extends StatefulWidget {
 
 class _StayRoomsManagementPageState extends State<StayRoomsManagementPage> {
   final _bodyKey = GlobalKey<StayRoomsManagementBodyState>();
-  StayProfileConfig _profile = StayProfileConfig.homestay;
+  late StayProfileConfig _profile;
+
+  @override
+  void initState() {
+    super.initState();
+    _profile =
+        StayProfileConfig.fromBusinessMap(BusinessService.cachedProfile) ??
+            StayProfileConfig.homestay;
+  }
 
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDarkMode;
-    final scaffoldBg = NgamSurfaceTokens.scaffoldBg(isDark);
     final topInset = MediaQuery.paddingOf(context).top;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
-    return Scaffold(
-      backgroundColor: scaffoldBg,
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: _profile.accentColor,
-        foregroundColor: Colors.white,
-        elevation: 4,
-        onPressed: () => _bodyKey.currentState?.openRoomEditor(),
-        icon: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01),
-        label: Text(
-          _profile.addBtnKey.tr(),
-          style: const TextStyle(fontWeight: FontWeight.w800),
+    return GlassScaffold(
+      backgroundColor: NgamSurfaceTokens.scaffoldBg(isDark),
+      title: _profile.pageTitleKey.tr(),
+      subtitle: _profile.pageSubtitleKey.tr(),
+      actionItems: [
+        GlassNavPillItem(
+          icon: HugeIcons.strokeRoundedAdd01,
+          tooltip: _profile.addBtnKey.tr(),
+          onTap: () => _bodyKey.currentState?.openRoomEditor(),
         ),
-      ),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: StayRoomsManagementBody(
-              key: _bodyKey,
-              padding: EdgeInsets.fromLTRB(
-                16,
-                topInset + 72,
-                16,
-                104 + bottomInset,
-              ),
-              onProfileLoaded: (p) {
-                if (mounted && p.kind != _profile.kind) {
-                  setState(() => _profile = p);
-                }
-              },
-            ),
-          ),
-          // Soft top scrim so scrolling room cards dissolve cleanly under the floating glass header
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: topInset + 72,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: const [0.0, 0.58, 1.0],
-                    colors: [
-                      scaffoldBg.withValues(alpha: 0.94),
-                      scaffoldBg.withValues(alpha: 0.65),
-                      scaffoldBg.withValues(alpha: 0.0),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          // Floating Ngam Glassmorphism Top Bar
-          Positioned(
-            top: topInset + 10,
-            left: 16,
-            right: 16,
-            child: Row(
-              children: [
-                GlassNavButton.back(
-                  context: context,
-                  onBack: () => context.pop(),
-                  isDark: isDark,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: GlassTitlePill(
-                    title: _profile.pageTitleKey.tr(),
-                    subtitle: _profile.pageSubtitleKey.tr(),
-                    isDark: isDark,
-                    centerTitle: false,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+      ],
+      body: StayRoomsManagementBody(
+        key: _bodyKey,
+        initialProfile: _profile,
+        padding: EdgeInsets.fromLTRB(
+          16,
+          topInset + 72,
+          16,
+          36 + bottomInset,
+        ),
+        onProfileLoaded: (p) {
+          if (mounted && p.kind != _profile.kind) {
+            setState(() => _profile = p);
+          }
+        },
       ),
     );
   }
@@ -254,7 +205,9 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
   @override
   void initState() {
     super.initState();
-    _profile = widget.initialProfile ?? StayProfileConfig.homestay;
+    _profile = widget.initialProfile ??
+        StayProfileConfig.fromBusinessMap(BusinessService.cachedProfile) ??
+        StayProfileConfig.homestay;
     loadRooms();
   }
 
@@ -1166,7 +1119,9 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
           : 'stay_checkin.guide_title'.tr(),
       subtitle: checkinConfigured
           ? 'stay_checkin.edit_btn'.tr()
-          : 'stay_checkin.setup_btn'.tr(),
+          : (_profile.isPetHotel
+              ? 'stay_checkin.pet_setup_btn'.tr()
+              : 'stay_checkin.setup_btn'.tr()),
       onTap: _openCheckinGuideEditor,
     );
 
@@ -1175,7 +1130,9 @@ class StayRoomsManagementBodyState extends State<StayRoomsManagementBody> {
       iconColor: _accent,
       title: 'stay_gallery.card_title'.tr(),
       subtitle: photos.isEmpty
-          ? 'stay_gallery.card_subtitle_empty'.tr()
+          ? (_profile.isPetHotel
+              ? 'stay_gallery.pet_card_subtitle_empty'.tr()
+              : 'stay_gallery.card_subtitle_empty'.tr())
           : 'stay_gallery.card_subtitle_count'.tr(args: ['${photos.length}']),
       onTap: _openPropertyGalleryEditor,
     );

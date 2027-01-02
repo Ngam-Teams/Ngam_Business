@@ -219,13 +219,6 @@ class _CustomerInfoHubViewState extends State<CustomerInfoHubView> {
         route: '/qr-generator',
       ),
       (
-        title: 'customers_hub.info_tool_shipping'.tr(),
-        subtitle: 'customers_hub.info_tool_shipping_desc'.tr(),
-        icon: HugeIcons.strokeRoundedDeliveryTruck01,
-        color: const Color(0xFFEC4899),
-        route: '/shipping-settings',
-      ),
-      (
         title: 'customers_hub.info_tool_help'.tr(),
         subtitle: 'customers_hub.info_tool_help_desc'.tr(),
         icon: HugeIcons.strokeRoundedCustomerService,

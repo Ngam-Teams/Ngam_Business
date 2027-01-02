@@ -3693,7 +3693,8 @@
     "cat_pet_outdoor_yard": "Laman Luar",
     "cat_pet_grooming_spa": "Spa Grooming",
     "cat_pet_feeding_zone": "Ruang Penyediaan Makanan",
-    "cat_pet_cctv_safety": "CCTV & Pengudaraan"
+    "cat_pet_cctv_safety": "CCTV & Pengudaraan",
+    "pet_card_subtitle_empty": "Tambah foto berlabel (Kabin, Ruang Bermain...)"
   },
   "stay_policies": {
     "card_title": "Polisi Pembatalan & Deposit",
@@ -3783,7 +3784,8 @@
     "guide_title": "Kaedah & Panduan Daftar Masuk",
     "setup_btn": "Ketik untuk tetapkan PIN / lockbox",
     "edit_btn": "Ditetapkan • Ketik untuk sunting",
-    "pet_guide_title": "Panduan Hantar & Penerimaan"
+    "pet_guide_title": "Panduan Hantar & Penerimaan",
+    "pet_setup_btn": "Ketik untuk tetapkan arahan hantar & ambil"
   },
   "quick_setup": {
     "title": "Sediakan Kedai Anda",

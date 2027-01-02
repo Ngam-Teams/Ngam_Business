@@ -533,7 +533,6 @@ class DashboardScaffold extends StatelessWidget {
     bool isCompactHeight = false,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bool hasSubtitle = pageSubtitle.trim().isNotEmpty;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         useSidebar ? (isCompactHeight ? 14 : 20) : 16,
@@ -549,33 +548,16 @@ class DashboardScaffold extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      pageTitle,
-                      style: TextStyle(
-                        color: NgamSurfaceTokens.textPrimary(isDark),
-                        fontSize: isCompactHeight ? 20 : 26,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.5,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (hasSubtitle && !isCompactHeight) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        pageSubtitle,
-                        style: TextStyle(
-                          color: NgamSurfaceTokens.textSecondary(isDark),
-                          fontSize: 14,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ],
+                child: Text(
+                  pageTitle,
+                  style: TextStyle(
+                    color: NgamSurfaceTokens.textPrimary(isDark),
+                    fontSize: isCompactHeight ? 20 : 26,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.5,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(width: 8),

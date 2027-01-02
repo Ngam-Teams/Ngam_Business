@@ -1,6 +1,6 @@
 {
-  "version": "1.0.336",
-  "build_number": 316,
-  "released_at": "2027-01-02T09:14:07Z",
-  "changelog": "• Pengesahan unik nombor telefon semasa pendaftaran dan kemas kini profil kedai agar tidak boleh digunakan oleh akaun pemilik lain\n• Pemilik akaun yang sama kekal boleh menggunakan nombor sendiri merentas Ngam, Ngam Business & cawangan sendiri\n• Ralat dipaparkan terus di bawah ruangan nombor telefon jika nombor telah didaftarkan"
+  "version": "1.0.337",
+  "build_number": 317,
+  "released_at": "2027-01-02T09:49:34Z",
+  "changelog": "• Ngam Shipping dinyahaktifkan buat sementara waktu\n• Header halaman utama kini lebih kemas tanpa subtajuk tambahan\n• Butang mod program kesetiaan dibersihkan tanpa subtajuk sempit supaya tajuk penuh jelas dipaparkan\n• Ikon dan label Tindakan Pantas di halaman Utama dibesarkan supaya lebih selesa dibaca dan ditekan\n• Halaman penginapan & gelanggang kini menggunakan butang tambah kaca ringkas di bahagian atas kanan serta tema Hotel Haiwan oren dipaparkan serta-merta tanpa kelipan ungu"
 }

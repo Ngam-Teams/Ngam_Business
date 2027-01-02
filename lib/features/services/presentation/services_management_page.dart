@@ -55,6 +55,8 @@ class _ServicesManagementPageState extends State<ServicesManagementPage> {
   @override
   void initState() {
     super.initState();
+    _stayProfile =
+        StayProfileConfig.fromBusinessMap(BusinessService.cachedProfile);
     _detectBusinessAndLoad();
   }
 

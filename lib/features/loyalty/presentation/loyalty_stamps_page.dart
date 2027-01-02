@@ -1204,38 +1204,38 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
               ),
             ),
             const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildModeOption(
-                    value: 'member_only',
-                    title: 'loyalty.mode_member_only_title'.tr(),
-                    subtitle: 'loyalty.mode_member_only_sub'.tr(),
-                    icon: HugeIcons.strokeRoundedTicket02,
-                    isDark: isDark,
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _buildModeOption(
+                      value: 'member_only',
+                      title: 'loyalty.mode_member_only_title'.tr(),
+                      icon: HugeIcons.strokeRoundedTicket02,
+                      isDark: isDark,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _buildModeOption(
-                    value: 'stamps',
-                    title: 'loyalty.mode_stamps_title'.tr(),
-                    subtitle: 'loyalty.mode_stamps_sub'.tr(),
-                    icon: HugeIcons.strokeRoundedGift,
-                    isDark: isDark,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _buildModeOption(
+                      value: 'stamps',
+                      title: 'loyalty.mode_stamps_title'.tr(),
+                      icon: HugeIcons.strokeRoundedGift,
+                      isDark: isDark,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _buildModeOption(
-                    value: 'points',
-                    title: 'loyalty.mode_points_title'.tr(),
-                    subtitle: 'loyalty.mode_points_sub'.tr(),
-                    icon: HugeIcons.strokeRoundedCoins01,
-                    isDark: isDark,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _buildModeOption(
+                      value: 'points',
+                      title: 'loyalty.mode_points_title'.tr(),
+                      icon: HugeIcons.strokeRoundedCoins01,
+                      isDark: isDark,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ],
@@ -1246,7 +1246,6 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
   Widget _buildModeOption({
     required String value,
     required String title,
-    required String subtitle,
     required List<List<dynamic>> icon,
     required bool isDark,
   }) {
@@ -1258,7 +1257,7 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
         _saveMembershipSettings();
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 13),
         decoration: BoxDecoration(
           color: selected
               ? const Color(0xFF42A5F5).withValues(alpha: isDark ? 0.16 : 0.12)
@@ -1270,35 +1269,26 @@ class _LoyaltyStampsPageState extends State<LoyaltyStampsPage> {
           ),
         ),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             HugeIcon(
               icon: icon,
               color: selected ? const Color(0xFF42A5F5) : NgamSurfaceTokens.iconMuted(isDark),
-              size: 19,
+              size: 20,
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 7),
             Text(
               title,
-              maxLines: 1,
+              textAlign: TextAlign.center,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: selected
                     ? (isDark ? Colors.white : const Color(0xFF1D4ED8))
                     : NgamSurfaceTokens.textPrimary(isDark),
-                fontSize: 11.5,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              subtitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: selected
-                    ? NgamSurfaceTokens.textSecondary(isDark)
-                    : NgamSurfaceTokens.textMuted(isDark),
-                fontSize: 9.5,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                height: 1.2,
               ),
             ),
           ],
